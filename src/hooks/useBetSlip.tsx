@@ -1,6 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
-import { toast } from 'sonner';
 import { hapticService, HapticPattern } from '@/services/hapticService';
+
+const toast = {
+  success: (msg: string) => import('sonner').then(({ toast: t }) => t.success(msg)).catch(() => {}),
+  info: (msg: string) => import('sonner').then(({ toast: t }) => t.info(msg)).catch(() => {}),
+  error: (msg: string) => import('sonner').then(({ toast: t }) => t.error(msg)).catch(() => {}),
+};
 
 export type SlipAccumulationMode = 'standard' | 'weekly_long_bet';
 

@@ -63,9 +63,9 @@ import {
 } from '@/services/bookmakerBookingCodes';
 import {
   settleJackpotPool,
+  archiveSettledJackpotEdition,
   getHistoricalJackpotEditions,
   triggerJackpotCronAction,
-  rollOverToNextJackpotSlate,
   JackpotMatchResult,
   JackpotSettlementSummary,
   HistoricalJackpotEdition,
@@ -104,14 +104,9 @@ export default function JackpotPredictions() {
   const [pools, setPools] = useState<Record<JackpotProviderId, JackpotGame[]>>(() =>
     getInitialOfficialJackpotPools()
   );
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [lastSyncedAt, setLastSyncedAt] = useState<string>(() => new Date().toISOString());
-  const [sourcesUsed, setSourcesUsed] = useState<string[]>([
-    'SPORTPESA DIRECT API',
-    'BETIKA DIRECT API',
-    'MOZZART OFFICIAL',
-  ]);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string>('');
   const [customPicks, setCustomPicks] = useState<Record<string, JackpotExtendedPick>>({});
   const [activeView, setActiveView] = useState<'predictions' | 'results' | 'history'>('predictions');
   const [cronTriggering, setCronTriggering] = useState<boolean>(false);
@@ -135,7 +130,6 @@ export default function JackpotPredictions() {
         ]);
         setPools(result.pools);
         setLastSyncedAt(result.lastSyncedAt);
-        setSourcesUsed(result.sourcesUsed);
 
         const combinedFeed = [
           ...(Array.isArray(liveRes?.predictions) ? liveRes.predictions : []),
@@ -449,9 +443,15 @@ export default function JackpotPredictions() {
     return settleJackpotPool(provider, currentPool, activePicks, realFeedMatches);
   }, [provider, currentPool, activePicks, realFeedMatches]);
 
+  useEffect(() => {
+    if (settlementSummary.isOver && settledMatches.length > 0) {
+      archiveSettledJackpotEdition(provider, settlementSummary, settledMatches);
+    }
+  }, [provider, settlementSummary, settledMatches]);
+
   const historicalEditions = useMemo(() => {
     return getHistoricalJackpotEditions(provider);
-  }, [provider]);
+  }, [provider, settlementSummary.isOver, settlementSummary.roundId]);
 
   const activeHistoryEdition = useMemo(() => {
     if (!selectedHistoryEditionId) return historicalEditions[0] || null;
@@ -469,29 +469,53 @@ export default function JackpotPredictions() {
       setCronStatusMessage(res.message);
 
       if (action === 'rollover') {
-        const nextSlate =
-          basePredictions.length >= 10
-            ? buildUpcomingJackpotPoolFromEspn(provider, basePredictions)
-            : rollOverToNextJackpotSlate(currentPool, provider);
-        setPools((prev) => ({ ...prev, [provider]: nextSlate }));
-        setActiveView('predictions');
-        toast({
-          title: '🔄 Loaded Live Upcoming Matchweek Jackpot Slate',
-          description: `Populated ${nextSlate.length} upcoming fixtures with live moneyline odds and Bivariate Poisson probabilities.`,
-        });
+        const synced = await fetchLiveJackpotPools(basePredictions, true);
+        const syncedPool = synced.pools[provider] || [];
+        const allFinishedInSynced =
+          syncedPool.length > 0 && syncedPool.every((g) => g.matchStatus === 'finished');
+
+        if (!allFinishedInSynced && syncedPool.length > 0) {
+          setPools(synced.pools);
+          setActiveView('predictions');
+          toast({
+            title: 'Synced Live Upcoming Jackpot Pool',
+            description: `Loaded ${syncedPool.length} active fixtures from official feeds.`,
+          });
+        } else if (basePredictions.length > 0) {
+          const nextSlate = buildUpcomingJackpotPoolFromEspn(provider, basePredictions);
+          if (nextSlate.length > 0) {
+            setPools((prev) => ({ ...prev, [provider]: nextSlate }));
+            setActiveView('predictions');
+            toast({
+              title: 'Loaded Real Upcoming Matchweek Slate',
+              description: `Populated ${nextSlate.length} upcoming fixtures with live moneyline odds and Bivariate Poisson probabilities.`,
+            });
+          } else {
+            toast({
+              title: 'No Upcoming Slate Available Yet',
+              description: 'Bookmakers have not opened the next round yet.',
+            });
+          }
+        } else {
+          toast({
+            title: 'No Upcoming Slate Available Yet',
+            description: 'Official feeds are awaiting the next published coupon.',
+          });
+        }
       } else if (action === 'settle') {
+        await loadRealJackpotData(true);
         setActiveView('results');
         toast({
-          title: '⚡ Real-Time Match Settlement Triggered',
-          description: `Checked FT scores & live progression. Won ${settlementSummary.correctSingleCount}/${settlementSummary.totalGames} picks (${settlementSummary.hitBonusTier || 'Tracking'}).`,
+          title: 'Live Score Verification Refreshed',
+          description: `Checked verified FT & live scores (${settlementSummary.finishedGames}/${settlementSummary.totalGames} settled).`,
         });
       } else {
         await loadRealJackpotData(true);
       }
     } catch (err: any) {
       toast({
-        title: 'Cron Execution Warning',
-        description: err?.message || 'Trigger completed via local worker.',
+        title: 'Sync Warning',
+        description: err?.message || 'Could not reach live jackpot worker.',
       });
     } finally {
       setCronTriggering(false);
@@ -535,7 +559,7 @@ export default function JackpotPredictions() {
                   <span className="text-slate-600" aria-hidden="true">·</span>
                   <span className="font-mono tabular-nums text-slate-300 flex items-center gap-1.5">
                     <Radio className="h-3 w-3 text-emerald-400" />
-                    Live Schedule ({currentPool.length} Fixtures)
+                    Live Schedule ({currentPool.length} Fixtures){lastSyncedAt ? ` · ${lastSyncedAt}` : ''}
                   </span>
                 </div>
 
@@ -657,19 +681,25 @@ export default function JackpotPredictions() {
                   </Badge>
                 </div>
                 <div className="space-y-1.5 text-xs">
-                  {topBankers.map((g) => (
-                    <div key={g.fixtureId} className="flex items-center justify-between py-1 border-b border-emerald-500/10 last:border-0">
-                      <span className="font-semibold text-foreground truncate mr-2">
-                        #{g.id} {g.homeTeam} vs {g.awayTeam}
-                      </span>
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        <span className="font-mono text-[11px] text-muted-foreground">{g.scoreline}</span>
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-black text-[11px]">
-                          Pick: {g.recommendedPick} ({Math.max(g.homeProb, g.awayProb)}%)
+                  {loading && topBankers.length === 0 ? (
+                    <p className="text-muted-foreground py-2">Syncing official banker selections...</p>
+                  ) : topBankers.length === 0 ? (
+                    <p className="text-muted-foreground py-2">No high-confidence bankers flagged in this slate yet.</p>
+                  ) : (
+                    topBankers.map((g) => (
+                      <div key={g.fixtureId} className="flex items-center justify-between py-1 border-b border-emerald-500/10 last:border-0">
+                        <span className="font-semibold text-foreground truncate mr-2">
+                          #{g.id} {g.homeTeam} vs {g.awayTeam}
                         </span>
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <span className="font-mono text-[11px] text-muted-foreground">{g.scoreline}</span>
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-black text-[11px]">
+                            Pick: {g.recommendedPick} ({Math.max(g.homeProb, g.awayProb)}%)
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </div>
 
@@ -685,19 +715,25 @@ export default function JackpotPredictions() {
                   </Badge>
                 </div>
                 <div className="space-y-1.5 text-xs">
-                  {topDrawTraps.map((g) => (
-                    <div key={g.fixtureId} className="flex items-center justify-between py-1 border-b border-amber-500/10 last:border-0">
-                      <span className="font-semibold text-foreground truncate mr-2">
-                        #{g.id} {g.homeTeam} vs {g.awayTeam}
-                      </span>
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        <span className="font-mono text-[11px] text-muted-foreground">Draw Prob: {g.drawProb}%</span>
-                        <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 font-black text-[11px]">
-                          Hedge: {g.doubleChance || '1X'}
+                  {loading && topDrawTraps.length === 0 ? (
+                    <p className="text-muted-foreground py-2">Syncing draw-parity diagnostics...</p>
+                  ) : topDrawTraps.length === 0 ? (
+                    <p className="text-muted-foreground py-2">No elevated stalemate alerts in this slate yet.</p>
+                  ) : (
+                    topDrawTraps.map((g) => (
+                      <div key={g.fixtureId} className="flex items-center justify-between py-1 border-b border-amber-500/10 last:border-0">
+                        <span className="font-semibold text-foreground truncate mr-2">
+                          #{g.id} {g.homeTeam} vs {g.awayTeam}
                         </span>
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <span className="font-mono text-[11px] text-muted-foreground">Draw Prob: {g.drawProb}%</span>
+                          <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 font-black text-[11px]">
+                            Hedge: {g.doubleChance || '1X'}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </div>
             </div>
@@ -1001,10 +1037,29 @@ export default function JackpotPredictions() {
 
               {/* Matches Table */}
               {loading && currentPool.length === 0 ? (
-                <div className="space-y-3">
+                <div className="space-y-3" aria-label="Loading official jackpot matches">
                   {Array.from({ length: 8 }).map((_, i) => (
                     <div key={i} className="h-16 rounded-xl bg-card border border-border/40 animate-pulse" />
                   ))}
+                </div>
+              ) : currentPool.length === 0 ? (
+                <div className="p-8 rounded-2xl border border-border/70 bg-card text-center space-y-3">
+                  <Trophy className="h-8 w-8 text-muted-foreground mx-auto" />
+                  <h3 className="text-base font-black text-foreground">
+                    Live {currentMeta.shortName} Pool Unavailable Right Now
+                  </h3>
+                  <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                    We only display live bookmaker coupons or verified upcoming fixtures—no demo or stale rounds. Click below to retry syncing official feeds.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => loadRealJackpotData(true)}
+                    disabled={refreshing}
+                    className="gap-1.5 font-bold text-xs"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                    <span>{refreshing ? 'Syncing Official Feeds...' : 'Sync Official Pools'}</span>
+                  </Button>
                 </div>
               ) : (
                 <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-xs">
@@ -1021,7 +1076,20 @@ export default function JackpotPredictions() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/50 text-xs">
-                      {filteredGames.map((g) => {
+                      {filteredGames.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="py-8 px-4 text-center text-muted-foreground">
+                            No fixtures match the selected filter in this live pool.{' '}
+                            <button
+                              type="button"
+                              onClick={() => setFilterMode('all')}
+                              className="font-bold text-primary underline cursor-pointer"
+                            >
+                              Show all {currentPool.length} fixtures
+                            </button>
+                          </td>
+                        </tr>
+                      ) : filteredGames.map((g) => {
                         const userPick = activePicks[g.fixtureId] || g.recommendedPick;
                         const inBetSlip = slipItems.some((item) => item.matchId === g.fixtureId);
                         const settledLeg = settledMatches.find((m) => m.fixtureId === g.fixtureId);
@@ -1067,7 +1135,7 @@ export default function JackpotPredictions() {
                                       </span>
                                     </>
                                   )}
-                                  {settledLeg?.status === 'finished' && (
+                                  {settledLeg?.status === 'finished' && settledLeg.actualOutcome !== null && (
                                     <>
                                       <span aria-hidden="true">·</span>
                                       <span
@@ -1317,119 +1385,130 @@ export default function JackpotPredictions() {
               </div>
 
               {/* Match-by-Match Results Scorecard Table */}
-              <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-xs">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-border/70 bg-muted/40 text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                      <th className="py-3 px-3 w-10">#</th>
-                      <th className="py-3 px-4 min-w-[200px]">Fixture &amp; Competition</th>
-                      <th className="py-3 px-3 text-center min-w-[100px]">Match Status</th>
-                      <th className="py-3 px-3 text-center min-w-[100px]">FT / Live Score</th>
-                      <th className="py-3 px-3 text-center min-w-[90px]">Actual Outcome</th>
-                      <th className="py-3 px-3 text-center min-w-[90px]">Model Pick</th>
-                      <th className="py-3 px-3 text-center min-w-[110px]">Result Status</th>
-                      <th className="py-3 px-3 text-center min-w-[100px]">Double Chance</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/50 text-xs">
-                    {settledMatches.map((m) => {
-                      const isFinished = m.status === 'finished';
-                      const isLive = m.status === 'live';
+              {settledMatches.length === 0 ? (
+                <div className="p-8 rounded-2xl border border-border/70 bg-card text-center space-y-2">
+                  <p className="text-sm font-bold text-foreground">No Active Matches to Settle</p>
+                  <p className="text-xs text-muted-foreground">
+                    Sync the live pool to track official kickoff times and verified full-time scores.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-xs">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-border/70 bg-muted/40 text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                        <th className="py-3 px-3 w-10">#</th>
+                        <th className="py-3 px-4 min-w-[200px]">Fixture &amp; Competition</th>
+                        <th className="py-3 px-3 text-center min-w-[100px]">Match Status</th>
+                        <th className="py-3 px-3 text-center min-w-[100px]">FT / Live Score</th>
+                        <th className="py-3 px-3 text-center min-w-[90px]">Actual Outcome</th>
+                        <th className="py-3 px-3 text-center min-w-[90px]">Model Pick</th>
+                        <th className="py-3 px-3 text-center min-w-[110px]">Result Status</th>
+                        <th className="py-3 px-3 text-center min-w-[100px]">Double Chance</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/50 text-xs">
+                      {settledMatches.map((m) => {
+                        const isFinished = m.status === 'finished' && m.actualOutcome !== null;
+                        const isLive = m.status === 'live';
 
-                      return (
-                        <tr key={m.fixtureId} className="hover:bg-muted/20 transition-colors">
-                          <td className="py-3.5 px-3 font-black text-muted-foreground font-mono">
-                            {m.id}
-                          </td>
+                        return (
+                          <tr key={m.fixtureId} className="hover:bg-muted/20 transition-colors">
+                            <td className="py-3.5 px-3 font-black text-muted-foreground font-mono">
+                              {m.id}
+                            </td>
 
-                          <td className="py-3.5 px-4">
-                            <div className="space-y-0.5">
-                              <div className="flex items-center gap-1.5 font-bold text-foreground">
-                                <TeamLogo team={m.homeTeam} logoUrl={m.homeLogo} size="xs" />
-                                <span className="truncate">{m.homeTeam}</span>
-                                <span className="text-muted-foreground font-semibold px-0.5">vs</span>
-                                <TeamLogo team={m.awayTeam} logoUrl={m.awayLogo} size="xs" />
-                                <span className="truncate">{m.awayTeam}</span>
+                            <td className="py-3.5 px-4">
+                              <div className="space-y-0.5">
+                                <div className="flex items-center gap-1.5 font-bold text-foreground">
+                                  <TeamLogo team={m.homeTeam} logoUrl={m.homeLogo} size="xs" />
+                                  <span className="truncate">{m.homeTeam}</span>
+                                  <span className="text-muted-foreground font-semibold px-0.5">vs</span>
+                                  <TeamLogo team={m.awayTeam} logoUrl={m.awayLogo} size="xs" />
+                                  <span className="truncate">{m.awayTeam}</span>
+                                </div>
+                                <p className="text-[10px] text-muted-foreground">{m.league}</p>
                               </div>
-                              <p className="text-[10px] text-muted-foreground">{m.league}</p>
-                            </div>
-                          </td>
+                            </td>
 
-                          <td className="py-3.5 px-3 text-center">
-                            {isFinished ? (
-                              <Badge variant="outline" className="text-[10px] font-mono font-bold bg-muted text-muted-foreground">
-                                FT
-                              </Badge>
-                            ) : isLive ? (
-                              <Badge className="text-[10px] font-bold bg-rose-600 text-white">
-                                {m.minute || 'LIVE'}
-                              </Badge>
-                            ) : (
-                              <Badge variant="outline" className="text-[10px] text-muted-foreground">
-                                Scheduled
-                              </Badge>
-                            )}
-                          </td>
-
-                          <td className="py-3.5 px-3 text-center font-mono tabular-nums font-black text-sm">
-                            {m.homeScore != null && m.awayScore != null ? (
-                              <span className="px-2 py-0.5 rounded bg-muted">
-                                {m.homeScore} - {m.awayScore}
-                              </span>
-                            ) : (
-                              <span className="text-muted-foreground font-normal">-</span>
-                            )}
-                          </td>
-
-                          <td className="py-3.5 px-3 text-center">
-                            {m.actualOutcome ? (
-                              <span className="font-mono font-black text-xs px-2 py-1 rounded bg-muted/60 border border-border">
-                                {m.actualOutcome}
-                              </span>
-                            ) : (
-                              <span className="text-muted-foreground">-</span>
-                            )}
-                          </td>
-
-                          <td className="py-3.5 px-3 text-center font-bold font-mono">
-                            <span className="px-2 py-1 rounded bg-primary/10 text-primary border border-primary/20">
-                              {m.userPick || m.recommendedPick}
-                            </span>
-                          </td>
-
-                          <td className="py-3.5 px-3 text-center">
-                            {isFinished ? (
-                              m.isWon ? (
-                                <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 text-[10px] font-bold gap-1">
-                                  <CheckCircle className="h-3 w-3" /> WON
+                            <td className="py-3.5 px-3 text-center">
+                              {isFinished ? (
+                                <Badge variant="outline" className="text-[10px] font-mono font-bold bg-muted text-muted-foreground">
+                                  FT
+                                </Badge>
+                              ) : isLive ? (
+                                <Badge className="text-[10px] font-bold bg-rose-600 text-white">
+                                  {m.minute || 'LIVE'}
                                 </Badge>
                               ) : (
-                                <Badge variant="outline" className="bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30 text-[10px] font-bold gap-1">
-                                  <XCircle className="h-3 w-3" /> MISSED
+                                <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                                  {m.minute || 'Scheduled'}
                                 </Badge>
-                              )
-                            ) : isLive ? (
-                              <Badge className="bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/40 text-[10px] font-bold">
-                                IN PLAY
-                              </Badge>
-                            ) : (
-                              <span className="text-[10px] text-muted-foreground">Awaiting Kickoff</span>
-                            )}
-                          </td>
+                              )}
+                            </td>
 
-                          <td className="py-3.5 px-3 text-center font-mono text-[11px]">
-                            {m.doubleChance && (
-                              <span className={`px-1.5 py-0.5 rounded font-bold ${m.doubleChanceWon ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'text-muted-foreground'}`}>
-                                {m.doubleChance} {m.doubleChanceWon ? '✅' : ''}
+                            <td className="py-3.5 px-3 text-center font-mono tabular-nums font-black text-sm">
+                              {m.homeScore != null && m.awayScore != null ? (
+                                <span className="px-2 py-0.5 rounded bg-muted">
+                                  {m.homeScore} - {m.awayScore}
+                                </span>
+                              ) : (
+                                <span className="text-muted-foreground font-normal">-</span>
+                              )}
+                            </td>
+
+                            <td className="py-3.5 px-3 text-center">
+                              {m.actualOutcome ? (
+                                <span className="font-mono font-black text-xs px-2 py-1 rounded bg-muted/60 border border-border">
+                                  {m.actualOutcome}
+                                </span>
+                              ) : (
+                                <span className="text-muted-foreground">-</span>
+                              )}
+                            </td>
+
+                            <td className="py-3.5 px-3 text-center font-bold font-mono">
+                              <span className="px-2 py-1 rounded bg-primary/10 text-primary border border-primary/20">
+                                {m.userPick || m.recommendedPick}
                               </span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                            </td>
+
+                            <td className="py-3.5 px-3 text-center">
+                              {isFinished ? (
+                                m.isWon ? (
+                                  <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 text-[10px] font-bold gap-1">
+                                    <CheckCircle className="h-3 w-3" /> WON
+                                  </Badge>
+                                ) : (
+                                  <Badge variant="outline" className="bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30 text-[10px] font-bold gap-1">
+                                    <XCircle className="h-3 w-3" /> MISSED
+                                  </Badge>
+                                )
+                              ) : isLive ? (
+                                <Badge className="bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/40 text-[10px] font-bold">
+                                  {m.homeScore != null ? 'IN PLAY' : 'LIVE · PENDING SCORE'}
+                                </Badge>
+                              ) : (
+                                <span className="text-[10px] text-muted-foreground">
+                                  {m.minute || 'Awaiting Kickoff'}
+                                </span>
+                              )}
+                            </td>
+
+                            <td className="py-3.5 px-3 text-center font-mono text-[11px]">
+                              {m.doubleChance && (
+                                <span className={`px-1.5 py-0.5 rounded font-bold ${m.doubleChanceWon ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'text-muted-foreground'}`}>
+                                  {m.doubleChance} {m.doubleChanceWon ? '✅' : ''}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
@@ -1446,71 +1525,81 @@ export default function JackpotPredictions() {
               </div>
 
               {/* Historical Edition Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {historicalEditions.map((ed) => (
-                  <div
-                    key={ed.roundId}
-                    className="p-5 rounded-2xl border bg-card/60 border-border/80 hover:border-primary/50 transition-all space-y-4"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Badge variant="outline" className="text-[10px] font-mono text-muted-foreground">
-                          {ed.roundId}
+              {historicalEditions.length === 0 ? (
+                <div className="p-8 rounded-2xl border border-border/70 bg-card text-center space-y-2">
+                  <History className="h-7 w-7 text-muted-foreground mx-auto" />
+                  <h4 className="font-bold text-sm text-foreground">No Completed Rounds Archived Yet</h4>
+                  <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                    Only genuinely finished {currentMeta.shortName} coupons with verified full-time scores are archived here—no demo or synthetic history.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {historicalEditions.map((ed) => (
+                    <div
+                      key={ed.roundId}
+                      className="p-5 rounded-2xl border bg-card/60 border-border/80 hover:border-primary/50 transition-all space-y-4"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <Badge variant="outline" className="text-[10px] font-mono text-muted-foreground">
+                            {ed.roundId}
+                          </Badge>
+                          <h4 className="font-black text-base text-foreground mt-1">{ed.title}</h4>
+                          <p className="text-xs text-muted-foreground">{ed.dateLabel}</p>
+                        </div>
+                        <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 font-bold text-xs">
+                          {ed.bonusWon}
                         </Badge>
-                        <h4 className="font-black text-base text-foreground mt-1">{ed.title}</h4>
-                        <p className="text-xs text-muted-foreground">{ed.dateLabel}</p>
                       </div>
-                      <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 font-bold text-xs">
-                        {ed.bonusWon}
-                      </Badge>
-                    </div>
 
-                    <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-muted/30 border border-border/50 text-xs text-center font-mono">
-                      <div>
-                        <span className="text-[10px] text-muted-foreground block">Correct Picks</span>
-                        <span className="font-black text-sm text-emerald-600 dark:text-emerald-400">
-                          {ed.correctSingles} / {ed.totalGames}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-muted-foreground block">Double Hedges</span>
-                        <span className="font-black text-sm text-primary">
-                          {ed.correctDoubles} / {ed.totalGames}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-muted-foreground block">Bonus Payout</span>
-                        <span className="font-black text-sm text-foreground">
-                          {ed.estimatedPayout}
-                        </span>
-                      </div>
-                    </div>
-
-                    {ed.matches.length > 0 && (
-                      <div className="space-y-1 pt-1 text-xs">
-                        <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                          Sample Match Results:
-                        </p>
-                        <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
-                          {ed.matches.slice(0, 6).map((m) => (
-                            <div key={m.id} className="flex items-center justify-between py-1 border-b border-border/40 text-[11px]">
-                              <span className="truncate mr-2">
-                                #{m.id} {m.homeTeam} vs {m.awayTeam}
-                              </span>
-                              <div className="flex items-center gap-2 flex-shrink-0 font-mono">
-                                <span className="font-bold">{m.homeScore} - {m.awayScore}</span>
-                                <Badge className="text-[9px] py-0 px-1 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-                                  Outcome: {m.actualOutcome} ✅
-                                </Badge>
-                              </div>
-                            </div>
-                          ))}
+                      <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-muted/30 border border-border/50 text-xs text-center font-mono">
+                        <div>
+                          <span className="text-[10px] text-muted-foreground block">Correct Picks</span>
+                          <span className="font-black text-sm text-emerald-600 dark:text-emerald-400">
+                            {ed.correctSingles} / {ed.totalGames}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-muted-foreground block">Double Hedges</span>
+                          <span className="font-black text-sm text-primary">
+                            {ed.correctDoubles} / {ed.totalGames}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-muted-foreground block">Bonus Payout</span>
+                          <span className="font-black text-sm text-foreground">
+                            {ed.estimatedPayout}
+                          </span>
                         </div>
                       </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+
+                      {ed.matches.length > 0 && (
+                        <div className="space-y-1 pt-1 text-xs">
+                          <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                            Sample Match Results:
+                          </p>
+                          <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
+                            {ed.matches.slice(0, 6).map((m) => (
+                              <div key={m.id} className="flex items-center justify-between py-1 border-b border-border/40 text-[11px]">
+                                <span className="truncate mr-2">
+                                  #{m.id} {m.homeTeam} vs {m.awayTeam}
+                                </span>
+                                <div className="flex items-center gap-2 flex-shrink-0 font-mono">
+                                  <span className="font-bold">{m.homeScore} - {m.awayScore}</span>
+                                  <Badge className="text-[9px] py-0 px-1 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                                    Outcome: {m.actualOutcome} ✅
+                                  </Badge>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </section>

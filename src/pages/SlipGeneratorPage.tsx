@@ -393,10 +393,14 @@ export default function SlipGeneratorPage() {
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              AI Slip Generator &amp; Universal Booking Code Converter
+              {isBookingCodesRoute
+                ? 'Daily Verified Football Booking Codes & Ready Slips'
+                : 'AI Bet Slip Generator & Custom Target-Odds Acca Builder'}
             </h1>
             <p className="text-slate-300 text-xs sm:text-sm max-w-2xl mt-1 leading-relaxed">
-              Engineer custom target-odds accumulators, lock your favorite banker picks, export high-DPI PNG slip cards, and convert booking codes across 20+ global sportsbooks.
+              {isBookingCodesRoute
+                ? 'Copy verified daily booking codes for SportyBet, 1xBet, Bet9ja, Betika, SportPesa, and Betway with 1-click slip loading and cross-bookmaker conversion.'
+                : 'Engineer custom target-odds accumulators, lock your favorite banker picks, export high-DPI PNG slip cards, and convert slips across 20+ global sportsbooks.'}
             </p>
           </div>
 

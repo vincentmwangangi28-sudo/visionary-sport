@@ -87,6 +87,7 @@ export const JackpotGeneratorPage: React.FC = () => {
     parseSelectedProviderParam(searchParams.get('provider'))
   );
   const [pools, setPools] = useState(() => getInitialOfficialJackpotPools());
+  const [loading, setLoading] = useState<boolean>(true);
   const [useLiveEspnSlate, setUseLiveEspnSlate] = useState<boolean>(false);
   const [syncingEspn, setSyncingEspn] = useState<boolean>(false);
   const [realFeedMatches, setRealFeedMatches] = useState<any[]>([]);
@@ -127,9 +128,10 @@ export const JackpotGeneratorPage: React.FC = () => {
         }
       } catch {
         if (showToast) {
-          toast.info('Using verified local jackpot pool telemetry.');
+          toast.error('Could not sync live jackpot pools. Check connection and retry.');
         }
       } finally {
+        setLoading(false);
         setSyncingEspn(false);
       }
     },
@@ -510,7 +512,7 @@ export const JackpotGeneratorPage: React.FC = () => {
                 >
                   <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1 font-mono tabular-nums">
                     <span>
-                      {meta.countryFlag} {pools[id]?.length || meta.gameCount} Games
+                      {meta.countryFlag} {pools[id]?.length ?? 0} Games
                     </span>
                     <span className="font-bold text-primary">
                       {meta.currencySymbol} {meta.baseStake}/line
@@ -639,6 +641,31 @@ export const JackpotGeneratorPage: React.FC = () => {
             </div>
           </CardHeader>
           <CardContent className="p-0 overflow-x-auto">
+            {loading && activeFixtures.length === 0 ? (
+              <div className="p-6 space-y-2.5" aria-label="Loading generator fixtures">
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div key={idx} className="h-12 rounded-lg bg-muted/50 animate-pulse" />
+                ))}
+              </div>
+            ) : activeFixtures.length === 0 ? (
+              <div className="p-8 text-center space-y-3">
+                <p className="text-sm font-bold text-foreground">
+                  No Live Fixtures Loaded for {activeProviderMeta.shortName}
+                </p>
+                <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                  This generator only loads live official bookmaker coupons or upcoming ESPN matches—no demo or stale fixtures. Click Sync Live Pools to retry.
+                </p>
+                <Button
+                  size="sm"
+                  onClick={() => loadLivePools(true)}
+                  disabled={syncingEspn}
+                  className="gap-1.5 text-xs font-bold"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${syncingEspn ? 'animate-spin' : ''}`} />
+                  <span>{syncingEspn ? 'Syncing...' : 'Sync Live Pools'}</span>
+                </Button>
+              </div>
+            ) : (
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-y border-border bg-muted/40 text-muted-foreground uppercase">
@@ -776,6 +803,7 @@ export const JackpotGeneratorPage: React.FC = () => {
                 })}
               </tbody>
             </table>
+            )}
           </CardContent>
         </Card>
 

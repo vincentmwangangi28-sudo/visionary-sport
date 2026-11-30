@@ -227,6 +227,12 @@ export function AdminOverviewTab({ stats, onRefresh, fetching, onNavigateTab }: 
                 <Button variant="outline" size="sm" onClick={() => onNavigateTab('user-analysis')} className="text-xs h-8 font-bold text-emerald-800 dark:text-emerald-300 border-emerald-500/40 bg-emerald-500/10">
                   User Analysis &amp; Cohorts &rarr;
                 </Button>
+                <Button variant="outline" size="sm" onClick={() => onNavigateTab('community-contests')} className="text-xs h-8 font-bold text-emerald-800 dark:text-emerald-300 border-emerald-500/40 bg-emerald-500/10">
+                  Tips, Contests &amp; Referrals &rarr;
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => onNavigateTab('payments-store')} className="text-xs h-8 font-bold text-amber-800 dark:text-amber-300 border-amber-500/40 bg-amber-500/10">
+                  Payments, VIP &amp; Coin Store &rarr;
+                </Button>
                 <Button variant="outline" size="sm" onClick={() => onNavigateTab('app-stores')} className="text-xs h-8 font-bold text-emerald-800 dark:text-emerald-300 border-emerald-500/40 bg-emerald-500/10">
                   App Stores (.AAB / .IPA) &amp; OTA &rarr;
                 </Button>

@@ -65,32 +65,27 @@ export const AdminJackpotAndCodesManagerTab: React.FC = () => {
   const syncLiveJackpotFromApi = async (notify = false) => {
     setLoadingJackpot(true);
     try {
-      const res = await fetch('/api/jackpots?type=mega');
-      if (!res.ok) throw new Error('Failed to fetch jackpot pool');
-      const data = await res.json();
-      const apiGames = Array.isArray(data?.matches) ? data.matches : [];
-      if (apiGames.length > 0) {
-        const mapped: JackpotOverrideItem[] = apiGames.slice(0, 17).map((g: any, idx: number) => {
-          const single: '1' | 'X' | '2' =
-            g.predictedPick === 'Away Win' || g.predictedPick === '2'
-              ? '2'
-              : g.predictedPick === 'Draw' || g.predictedPick === 'X'
-              ? 'X'
-              : '1';
-          const conf = Number(g.confidence || 72);
+      const { fetchLiveJackpotPools } = await import('@/services/jackpotService');
+      const result = await fetchLiveJackpotPools([], notify);
+      const spGames = result.pools.sportpesa || [];
+      if (spGames.length > 0) {
+        const mapped: JackpotOverrideItem[] = spGames.slice(0, 17).map((g, idx) => {
+          const conf = Math.max(g.homeProb, g.drawProb, g.awayProb);
           return {
-            gameNo: Number(g.gameNumber || idx + 1),
+            gameNo: Number(g.id || idx + 1),
             homeTeam: g.homeTeam,
             awayTeam: g.awayTeam,
             league: g.league || 'League',
-            singlePick: single,
-            doubleCover: conf >= 78 ? 'None (Banker)' : (g.doubleChancePick as JackpotOverrideItem['doubleCover']) || '1X',
+            singlePick: g.recommendedPick,
+            doubleCover: g.isBanker ? 'None (Banker)' : (g.doubleChance as JackpotOverrideItem['doubleCover']) || '1X',
             confidence: conf,
-            isBankerLock: conf >= 78,
+            isBankerLock: g.isBanker,
           };
         });
         setJackpotPool(mapped);
-        if (notify) toast.success(`Synced ${mapped.length} real Mega Jackpot fixtures!`);
+        if (notify) toast.success(`Synced ${mapped.length} live Mega Jackpot fixtures!`);
+      } else if (notify) {
+        toast.info('No live Mega Jackpot fixtures returned right now.');
       }
     } catch {
       if (notify) toast.error('Could not load live Mega Jackpot schedule.');

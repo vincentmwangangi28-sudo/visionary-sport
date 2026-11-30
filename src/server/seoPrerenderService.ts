@@ -10,7 +10,7 @@ import { getAllSitemapEntries, CLUB_ANALYTICS_HUBS, BLOG_POSTS_METADATA, GLOBAL_
 import { getContextualPageIntegration } from '../services/seoKeywords.ts';
 import { getRouteAhrefsOptimizationBundle } from '../services/ahrefsOpportunitiesService.ts';
 
-export const SITE_BASE_URL = process.env.SITE_URL || 'https://predictpro.guru';
+export const SITE_BASE_URL = process.env.SITE_URL || 'https://www.predictpro.guru';
 
 const DEFAULT_SUPABASE_URL = 'https://bhgjlhgevyggkhyytulv.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY =

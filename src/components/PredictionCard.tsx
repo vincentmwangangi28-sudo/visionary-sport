@@ -16,7 +16,6 @@ import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { hapticService } from '@/services/hapticService';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
-import { toast } from 'sonner';
 
 const MatchAnalyticsModal = lazyWithRetry(() =>
   import('./MatchAnalyticsModal').then((m) => ({ default: m.MatchAnalyticsModal }))
@@ -84,7 +83,8 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
       odds: resolvedOdds,
       confidence,
     });
-    toast.success(`Added ${p.home_team} vs ${p.away_team} (${marketLabel} @${resolvedOdds.toFixed(2)}) to Bet Slip`);
+    const msg = `Added ${p.home_team} vs ${p.away_team} (${marketLabel} @${resolvedOdds.toFixed(2)}) to Bet Slip`;
+    import('sonner').then(({ toast }) => toast.success(msg)).catch(() => {});
   };
 
   const winProbabilities = useMemo(() => {

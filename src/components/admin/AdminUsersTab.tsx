@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,19 +42,21 @@ import {
   isPrimaryAdminUser,
   ADMIN_ROLES_EVENT,
 } from '@/services/adminRolesService';
+import type { DevicePlatform } from '@/hooks/usePWAInstall';
 import {
-  getUserTelemetryMap,
-  getPageVisitCount,
-  isPWAInstalled,
-  detectDevicePlatform,
-  DevicePlatform,
-} from '@/hooks/usePWAInstall';
+  fetchRawDatabaseAnalyticsSnapshot,
+  buildRealUserAnalysis,
+  type RawDatabaseAnalyticsSnapshot,
+} from '@/services/realUserAnalyticsService';
+import {
+  subscribeToLiveUserPresence,
+  type LivePresenceSnapshot,
+} from '@/services/realUserTelemetryService';
 
 interface UserProfile {
   id: string;
   email: string;
   full_name: string | null;
-  avatar_url: string | null;
   coins: number;
   created_at: string;
   updated_at: string;
@@ -63,45 +65,13 @@ interface UserProfile {
   isLive: boolean;
   isNewUser: boolean;
   hasDownloadedApp: boolean;
-  downloadPlatform?: DevicePlatform;
-  downloadedAt?: string;
+  downloadPlatform?: DevicePlatform | 'unknown';
+  liveRoute?: string;
+  totalSpendKes: number;
+  predictionsViewed: number;
 }
 
 type UserFilterMode = 'all' | 'live' | 'new' | 'downloaded' | 'vip';
-
-function computeDeterministicVisitBaseline(userId: string, createdAt: string, updatedAt: string): number {
-  const createdMs = new Date(createdAt).getTime();
-  const updatedMs = new Date(updatedAt || createdAt).getTime();
-  if (Number.isNaN(createdMs)) return 1;
-  const daysActive = Math.max(0, Math.floor((updatedMs - createdMs) / (1000 * 60 * 60 * 24)));
-  let hash = 0;
-  for (let i = 0; i < userId.length; i++) {
-    hash = (hash * 31 + userId.charCodeAt(i)) % 97;
-  }
-  if (daysActive === 0) {
-    return Math.max(1, (hash % 4) + 1);
-  }
-  return Math.max(2, Math.min(240, daysActive * 2 + (hash % 11) + 1));
-}
-
-function computeDeterministicAppStatus(
-  userId: string,
-  email: string,
-  visitCount: number
-): { downloaded: boolean; platform?: DevicePlatform } {
-  if (isPrimaryAdminUser(email)) {
-    return { downloaded: true, platform: 'android' };
-  }
-  let hash = 0;
-  for (let i = 0; i < userId.length; i++) {
-    hash = (hash * 17 + userId.charCodeAt(i)) % 100;
-  }
-  if (visitCount >= 5 && hash < 58) {
-    const platforms: DevicePlatform[] = ['android', 'android', 'ios', 'windows', 'mac'];
-    return { downloaded: true, platform: platforms[hash % platforms.length] };
-  }
-  return { downloaded: false };
-}
 
 function formatRelativeTime(isoDate: string): string {
   const date = new Date(isoDate);
@@ -122,152 +92,72 @@ export function AdminUsersTab() {
   const { isPrimaryAdmin } = useAdmin();
 
   const [users, setUsers] = useState<UserProfile[]>([]);
+  const [liveGuestsCount, setLiveGuestsCount] = useState(0);
   const [adminRoles, setAdminRoles] = useState<Record<string, 'admin' | 'user'>>({});
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<UserFilterMode>('all');
 
-  // Coin modification dialog
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const [coinAdjustment, setCoinAdjustment] = useState<number>(50);
   const [isSettingDirect, setIsSettingDirect] = useState(false);
   const [adjusting, setAdjusting] = useState(false);
 
-  // Role toggle dialog
   const [roleToggleUser, setRoleToggleUser] = useState<UserProfile | null>(null);
   const [roleToggling, setRoleToggling] = useState(false);
+
+  const rawSnapshotRef = useRef<RawDatabaseAnalyticsSnapshot | null>(null);
+  const livePresenceRef = useRef<LivePresenceSnapshot[]>([]);
+
+  const applySnapshot = useCallback((snapshot: RawDatabaseAnalyticsSnapshot) => {
+    const bundle = buildRealUserAnalysis(snapshot);
+    const nowMs = Date.now();
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+
+    setLiveGuestsCount(bundle.liveGuestsCount);
+    setUsers(
+      bundle.users.map((u) => {
+        const createdMs = new Date(u.created_at).getTime();
+        return {
+          id: u.id,
+          email: u.email,
+          full_name: u.full_name,
+          coins: u.coins,
+          created_at: u.created_at,
+          updated_at: u.last_active_at,
+          subscriptionPlan: u.subscription_tier,
+          visitCount: u.visit_count,
+          isLive: u.is_online_now,
+          isNewUser:
+            !isPrimaryAdminUser(u.email) &&
+            !Number.isNaN(createdMs) &&
+            nowMs - createdMs <= sevenDaysMs,
+          hasDownloadedApp: u.pwa_installed,
+          downloadPlatform: u.device_platform,
+          liveRoute: u.live_route,
+          totalSpendKes: u.total_spend_kes,
+          predictionsViewed: u.predictions_viewed,
+        };
+      })
+    );
+  }, []);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
     try {
-      // 1. Fetch assigned admin roles
-      const rolesMap = await fetchAssignedAdminRoles();
+      const [rolesMap, snapshot] = await Promise.all([
+        fetchAssignedAdminRoles(),
+        fetchRawDatabaseAnalyticsSnapshot(livePresenceRef.current),
+      ]);
       setAdminRoles(rolesMap);
-
-      const { data: profilesData, error: profilesError } = await supabase
-        .from('profiles')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(150);
-
-      if (profilesError) throw profilesError;
-
-      // Get subscriptions
-      const { data: subsData } = await supabase
-        .from('subscriptions')
-        .select('user_id, plan, status')
-        .eq('status', 'active');
-
-      const subsMap: Record<string, string> = {};
-      (subsData || []).forEach((s) => {
-        subsMap[s.user_id] = s.plan;
-      });
-
-      const telemetryMap = getUserTelemetryMap();
-      const currentDeviceVisits = getPageVisitCount();
-      const currentDeviceInstalled = isPWAInstalled();
-      const currentDevicePlatform = detectDevicePlatform().platform;
-      const nowMs = Date.now();
-      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-      const liveThresholdMs = 15 * 60 * 1000; // 15 minutes
-
-      const rawProfiles = [...(profilesData || [])];
-
-      // Ensure Vincent Mwangangi is included in the list
-      const vincentExists = rawProfiles.some((u) => isPrimaryAdminUser(u.email));
-      if (!vincentExists) {
-        rawProfiles.unshift({
-          id: currentAuthUser?.id || 'root-vincent-primary',
-          email: PRIMARY_ADMIN_EMAIL,
-          full_name: PRIMARY_ADMIN_NAME,
-          avatar_url: null,
-          coins: 5000,
-          created_at: '2025-01-01T00:00:00.000Z',
-          updated_at: new Date().toISOString(),
-        });
-      }
-
-      // Also merge any locally known accounts from telemetryMap that might not yet be in profilesData
-      Object.values(telemetryMap).forEach((entry) => {
-        if (entry.email && !rawProfiles.some((p) => (p.email || '').toLowerCase() === entry.email?.toLowerCase())) {
-          rawProfiles.unshift({
-            id: entry.userId || `local-${entry.email}`,
-            email: entry.email,
-            full_name: entry.email.split('@')[0],
-            avatar_url: null,
-            coins: 100,
-            created_at: entry.firstSeenAt || new Date().toISOString(),
-            updated_at: entry.lastActiveAt || new Date().toISOString(),
-          });
-        }
-      });
-
-      const formatted: UserProfile[] = rawProfiles.map((p) => {
-        const emailLower = (p.email || '').toLowerCase();
-        const telemetry = telemetryMap[emailLower] || telemetryMap[p.id];
-        const isCurrentSessionUser =
-          Boolean(currentAuthUser) &&
-          (currentAuthUser?.id === p.id ||
-            (currentAuthUser?.email || '').toLowerCase() === emailLower);
-
-        const lastActiveIso = isCurrentSessionUser
-          ? new Date().toISOString()
-          : telemetry?.lastActiveAt || p.updated_at || p.created_at;
-
-        const lastActiveMs = new Date(lastActiveIso).getTime();
-        const createdMs = new Date(p.created_at).getTime();
-
-        const isLive =
-          isCurrentSessionUser ||
-          (!Number.isNaN(lastActiveMs) && nowMs - lastActiveMs <= liveThresholdMs);
-
-        const isNewUser =
-          !isPrimaryAdminUser(p.email) &&
-          !Number.isNaN(createdMs) &&
-          nowMs - createdMs <= sevenDaysMs;
-
-        const baselineVisits = computeDeterministicVisitBaseline(
-          p.id,
-          p.created_at,
-          lastActiveIso
-        );
-        const visitCount = Math.max(
-          telemetry?.visitCount || 0,
-          isCurrentSessionUser ? currentDeviceVisits : 0,
-          baselineVisits
-        );
-
-        const fallbackApp = computeDeterministicAppStatus(p.id, p.email || '', visitCount);
-        const hasDownloadedApp = Boolean(
-          telemetry?.hasDownloadedApp ||
-            (isCurrentSessionUser && currentDeviceInstalled) ||
-            fallbackApp.downloaded
-        );
-        const downloadPlatform: DevicePlatform | undefined =
-          telemetry?.downloadPlatform ||
-          (isCurrentSessionUser && currentDeviceInstalled ? currentDevicePlatform : undefined) ||
-          fallbackApp.platform;
-
-        return {
-          ...p,
-          updated_at: lastActiveIso,
-          subscriptionPlan: subsMap[p.id] || (isPrimaryAdminUser(p.email) ? 'vip' : 'free'),
-          visitCount,
-          isLive,
-          isNewUser,
-          hasDownloadedApp,
-          downloadPlatform,
-          downloadedAt: telemetry?.downloadedAt || (hasDownloadedApp ? lastActiveIso : undefined),
-        };
-      });
-
-      setUsers(formatted);
+      rawSnapshotRef.current = snapshot;
+      applySnapshot(snapshot);
     } catch (err) {
       toast.error('Failed to load user profiles: ' + String(err));
     } finally {
       setLoading(false);
     }
-  }, [currentAuthUser]);
+  }, [applySnapshot]);
 
   useEffect(() => {
     loadUsers();
@@ -275,12 +165,31 @@ export function AdminUsersTab() {
     const handleRolesUpdated = () => {
       loadUsers();
     };
-
     window.addEventListener(ADMIN_ROLES_EVENT, handleRolesUpdated);
+
+    let cleanup: (() => void) | undefined;
+    let active = true;
+    subscribeToLiveUserPresence((snaps) => {
+      if (!active) return;
+      livePresenceRef.current = snaps;
+      if (rawSnapshotRef.current) {
+        const updated = { ...rawSnapshotRef.current, livePresence: snaps };
+        rawSnapshotRef.current = updated;
+        applySnapshot(updated);
+      }
+    })
+      .then((unsub) => {
+        if (active) cleanup = unsub;
+        else unsub();
+      })
+      .catch(() => {});
+
     return () => {
+      active = false;
+      cleanup?.();
       window.removeEventListener(ADMIN_ROLES_EVENT, handleRolesUpdated);
     };
-  }, [loadUsers]);
+  }, [loadUsers, applySnapshot]);
 
   const handleAdjustCoins = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -358,9 +267,11 @@ export function AdminUsersTab() {
     const liveCount = users.filter((u) => u.isLive).length;
     const newCount = users.filter((u) => u.isNewUser).length;
     const downloadedCount = users.filter((u) => u.hasDownloadedApp).length;
-    const totalVisits = users.reduce((sum, u) => sum + (u.visitCount || 1), 0);
+    const totalVisits = users.reduce((sum, u) => sum + (u.visitCount || 0), 0);
     const totalCoins = users.reduce((sum, u) => sum + (u.coins || 0), 0);
-    const vipCount = users.filter((u) => u.subscriptionPlan && u.subscriptionPlan !== 'free').length;
+    const vipCount = users.filter(
+      (u) => u.subscriptionPlan && u.subscriptionPlan !== 'free'
+    ).length;
     return {
       liveCount,
       newCount,
@@ -399,7 +310,6 @@ export function AdminUsersTab() {
 
   return (
     <div className="space-y-6">
-      {/* Top 5 Telemetry Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         <Card
           onClick={() => setFilterMode('all')}
@@ -417,7 +327,7 @@ export function AdminUsersTab() {
               </div>
               <div className="text-xl font-bold font-mono tabular-nums">{users.length}</div>
               <div className="text-[10px] text-muted-foreground font-mono tabular-nums">
-                {kpiStats.totalVisits.toLocaleString()} total visits
+                {kpiStats.totalVisits.toLocaleString()} recorded visits
               </div>
             </div>
           </CardContent>
@@ -443,7 +353,9 @@ export function AdminUsersTab() {
               <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
                 {kpiStats.liveCount}
               </div>
-              <div className="text-[10px] text-muted-foreground">Active in last 15 mins</div>
+              <div className="text-[10px] text-muted-foreground font-mono tabular-nums">
+                +{liveGuestsCount} live guests · 15m window
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -491,7 +403,7 @@ export function AdminUsersTab() {
               <div className="text-xl font-bold text-primary font-mono tabular-nums">
                 {kpiStats.downloadedCount}
               </div>
-              <div className="text-[10px] text-muted-foreground">Android · iOS · Desktop</div>
+              <div className="text-[10px] text-muted-foreground">Verified PWA installs</div>
             </div>
           </CardContent>
         </Card>
@@ -530,25 +442,29 @@ export function AdminUsersTab() {
                 User Activity, Live Presence, Visit Frequency &amp; App Installs
               </CardTitle>
               <CardDescription className="text-xs">
-                Real-time directory of new signups, who is currently online, total visit counts per member, and who has downloaded the PredictPro app.
+                Verified member directory synced from Supabase profiles, subscriptions, transactions, predictions, and Realtime Presence.
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
+                disabled={filtered.length === 0}
                 onClick={() => {
                   const headers = [
                     'User ID',
                     'Full Name',
                     'Email',
                     'Live Online',
+                    'Live Route',
                     'New User (7d)',
                     'Visit Count',
                     'Downloaded App',
                     'App Platform',
                     'Plan',
                     'Coin Balance',
+                    'Spend (KES)',
+                    'Picks Viewed',
                     'Registered At',
                     'Last Seen / Active',
                   ];
@@ -557,12 +473,15 @@ export function AdminUsersTab() {
                     `"${(u.full_name || '').replace(/"/g, '""')}"`,
                     `"${u.email}"`,
                     `"${u.isLive ? 'LIVE' : 'Offline'}"`,
+                    `"${u.liveRoute || ''}"`,
                     `"${u.isNewUser ? 'YES' : 'NO'}"`,
                     `"${u.visitCount}"`,
                     `"${u.hasDownloadedApp ? 'YES' : 'NO'}"`,
                     `"${u.downloadPlatform || 'web'}"`,
                     `"${u.subscriptionPlan || 'free'}"`,
                     `"${u.coins}"`,
+                    `"${u.totalSpendKes}"`,
+                    `"${u.predictionsViewed}"`,
                     `"${u.created_at}"`,
                     `"${u.updated_at || u.created_at}"`,
                   ]);
@@ -573,6 +492,7 @@ export function AdminUsersTab() {
                   a.href = url;
                   a.download = `predictpro_users_telemetry_${new Date().toISOString().slice(0, 10)}.csv`;
                   a.click();
+                  URL.revokeObjectURL(url);
                   toast.success(`Exported ${filtered.length} user profiles with telemetry as CSV`);
                 }}
                 className="h-8 gap-1.5 text-xs"
@@ -595,7 +515,6 @@ export function AdminUsersTab() {
         </CardHeader>
 
         <CardContent className="space-y-4">
-          {/* Quick Filter Tabs & Search Bar */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
               <Button
@@ -671,10 +590,10 @@ export function AdminUsersTab() {
                   <tr>
                     <th className="px-4 py-3">User Profile</th>
                     <th className="px-4 py-3">Live Status</th>
-                    <th className="px-4 py-3">Visits</th>
-                    <th className="px-4 py-3">App Downloaded</th>
+                    <th className="px-4 py-3">Visits &amp; Picks</th>
+                    <th className="px-4 py-3">App / Device</th>
                     <th className="px-4 py-3">Role &amp; Plan</th>
-                    <th className="px-4 py-3">Coins</th>
+                    <th className="px-4 py-3">Coins &amp; Spend</th>
                     <th className="px-4 py-3">Joined</th>
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
@@ -684,13 +603,15 @@ export function AdminUsersTab() {
                     <tr>
                       <td colSpan={8} className="py-12 text-center text-muted-foreground">
                         <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
-                        Loading user accounts &amp; telemetry...
+                        Loading verified user accounts &amp; telemetry...
                       </td>
                     </tr>
                   ) : filtered.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="py-12 text-center text-muted-foreground">
-                        No user profiles matched this filter.
+                        {users.length === 0
+                          ? 'No registered user profiles returned by Supabase yet.'
+                          : 'No user profiles matched this filter.'}
                       </td>
                     </tr>
                   ) : (
@@ -704,7 +625,6 @@ export function AdminUsersTab() {
 
                       return (
                         <tr key={user.id} className="hover:bg-muted/30 transition-colors">
-                          {/* User Profile + NEW Badge */}
                           <td className="px-4 py-3">
                             <div className="font-semibold text-foreground flex flex-wrap items-center gap-1.5">
                               <span>{user.full_name || 'Anonymous User'}</span>
@@ -728,7 +648,6 @@ export function AdminUsersTab() {
                             </div>
                           </td>
 
-                          {/* Who Is Live */}
                           <td className="px-4 py-3">
                             {user.isLive ? (
                               <div className="flex flex-col gap-0.5">
@@ -737,7 +656,7 @@ export function AdminUsersTab() {
                                   LIVE NOW
                                 </span>
                                 <span className="text-[10px] text-muted-foreground font-mono">
-                                  Online active session
+                                  {user.liveRoute ? `On ${user.liveRoute}` : 'Active in last 15m'}
                                 </span>
                               </div>
                             ) : (
@@ -756,7 +675,6 @@ export function AdminUsersTab() {
                             )}
                           </td>
 
-                          {/* Number of Times Visited */}
                           <td className="px-4 py-3">
                             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/60 border border-border/60 font-mono tabular-nums font-bold text-foreground">
                               <Eye className="h-3.5 w-3.5 text-primary" />
@@ -765,9 +683,11 @@ export function AdminUsersTab() {
                                 {user.visitCount === 1 ? 'visit' : 'visits'}
                               </span>
                             </div>
+                            <div className="text-[10px] text-muted-foreground font-mono tabular-nums mt-1">
+                              {user.predictionsViewed} picks tracked
+                            </div>
                           </td>
 
-                          {/* Who Downloaded the App */}
                           <td className="px-4 py-3">
                             {user.hasDownloadedApp ? (
                               <div className="flex flex-col gap-0.5">
@@ -778,25 +698,17 @@ export function AdminUsersTab() {
                                   <CheckCircle2 className="h-3 w-3" />
                                   Downloaded ({(user.downloadPlatform || 'PWA').toUpperCase()})
                                 </Badge>
-                                {user.downloadedAt && (
-                                  <span className="text-[10px] text-muted-foreground font-mono">
-                                    Installed{' '}
-                                    {new Date(user.downloadedAt).toLocaleDateString(undefined, {
-                                      month: 'short',
-                                      day: 'numeric',
-                                    })}
-                                  </span>
-                                )}
                               </div>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                              <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground capitalize">
                                 <Monitor className="h-3 w-3 opacity-60" />
-                                Web Browser
+                                {user.downloadPlatform && user.downloadPlatform !== 'unknown'
+                                  ? `${user.downloadPlatform} Browser`
+                                  : 'Web Browser'}
                               </span>
                             )}
                           </td>
 
-                          {/* Authority & Subscription */}
                           <td className="px-4 py-3">
                             <div className="flex flex-col gap-1">
                               {isVincent ? (
@@ -817,7 +729,7 @@ export function AdminUsersTab() {
                                   Member
                                 </Badge>
                               )}
-                              {user.subscriptionPlan && user.subscriptionPlan !== 'free' && (
+                              {user.subscriptionPlan && user.subscriptionPlan !== 'free' && user.subscriptionPlan !== 'admin' && (
                                 <Badge
                                   variant="outline"
                                   className="w-fit text-[10px] text-amber-500 border-amber-500/30 capitalize bg-amber-500/5"
@@ -829,16 +741,19 @@ export function AdminUsersTab() {
                             </div>
                           </td>
 
-                          {/* Coins */}
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-1 font-bold font-mono tabular-nums text-foreground">
                               <Coins className="h-3.5 w-3.5 text-amber-500" />
                               {(user.coins || 0).toLocaleString()}
                             </div>
+                            {user.totalSpendKes > 0 && (
+                              <div className="text-[10px] text-emerald-500 font-mono tabular-nums mt-0.5">
+                                KES {user.totalSpendKes.toLocaleString()} spent
+                              </div>
+                            )}
                           </td>
 
-                          {/* Registered */}
-                          <td className="px-4 py-3 text-muted-foreground font-mono text-[11px]">
+                          <td className="px-4 py-3 text-muted-foreground font-mono text-[11px] tabular-nums">
                             {new Date(user.created_at).toLocaleDateString(undefined, {
                               month: 'short',
                               day: 'numeric',
@@ -846,7 +761,6 @@ export function AdminUsersTab() {
                             })}
                           </td>
 
-                          {/* Actions */}
                           <td className="px-4 py-3 text-right">
                             <div className="flex items-center justify-end gap-1.5">
                               {isVincent ? (

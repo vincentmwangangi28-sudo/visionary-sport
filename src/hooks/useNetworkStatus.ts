@@ -1,5 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
-import { toast } from 'sonner';
+
+const toast = {
+  success: (msg: string, opts?: Record<string, unknown>) =>
+    import('sonner').then(({ toast: t }) => t.success(msg, opts)).catch(() => {}),
+  info: (msg: string, opts?: Record<string, unknown>) =>
+    import('sonner').then(({ toast: t }) => t.info(msg, opts)).catch(() => {}),
+  error: (msg: string, opts?: Record<string, unknown>) =>
+    import('sonner').then(({ toast: t }) => t.error(msg, opts)).catch(() => {}),
+};
 
 const LAST_SYNC_KEY = 'predictpro_last_offline_sync_v4';
 

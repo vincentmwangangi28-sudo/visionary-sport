@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSubscription } from '@/hooks/useSubscription';
 import { Prediction, getPrediction, getConfidence } from '@/types/prediction';
@@ -220,9 +220,27 @@ export const usePredictions = (
 
   const cachedInitial = getCachedInitialPredictionsPayload(league);
   const hasInitialData = cachedInitial.payload.allPredictions.length > 0;
+  const [paintReady, setPaintReady] = useState(
+    () => import.meta.env.MODE === 'test' || hasInitialData
+  );
+
+  useEffect(() => {
+    if (paintReady) return;
+    let cancelled = false;
+    const rafId = window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        if (!cancelled) setPaintReady(true);
+      }, 0);
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [paintReady]);
 
   const query = useQuery({
     queryKey: queryKeys.predictions.list(leagueKey),
+    enabled: paintReady,
     ...(hasInitialData
       ? {
           initialData: cachedInitial.payload,

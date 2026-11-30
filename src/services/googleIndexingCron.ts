@@ -319,28 +319,29 @@ class GoogleIndexingCronService {
   private async dispatchIndexNow(urls: string[], trigger: 'auto' | 'manual'): Promise<IndexingLogEntry> {
     const key = this.settings.indexNowKey || DEFAULT_INDEXNOW_KEY;
     const priorityAssets = [
-      'https://predictpro.guru/',
-      'https://predictpro.guru/slip-generator',
-      'https://predictpro.guru/booking-codes',
-      'https://predictpro.guru/code-converter',
-      'https://predictpro.guru/teams',
-      'https://predictpro.guru/favicon.ico',
-      'https://predictpro.guru/favicon.svg',
-      'https://predictpro.guru/favicon-120x120.png',
-      'https://predictpro.guru/sitemap-index.xml',
-      'https://predictpro.guru/sitemap.xml',
-      'https://predictpro.guru/sitemap-discover-news.xml',
-      'https://predictpro.guru/sitemap-yandex.xml',
-      'https://predictpro.guru/rss.xml',
-      'https://predictpro.guru/feed.xml',
-      'https://predictpro.guru/feed-predictions.xml',
-      'https://predictpro.guru/llms.txt',
+      'https://www.predictpro.guru/',
+      'https://www.predictpro.guru/slip-generator',
+      'https://www.predictpro.guru/booking-codes',
+      'https://www.predictpro.guru/code-converter',
+      'https://www.predictpro.guru/pro-command-center',
+      'https://www.predictpro.guru/teams',
+      'https://www.predictpro.guru/favicon.ico',
+      'https://www.predictpro.guru/favicon.svg',
+      'https://www.predictpro.guru/favicon-120x120.png',
+      'https://www.predictpro.guru/sitemap-index.xml',
+      'https://www.predictpro.guru/sitemap.xml',
+      'https://www.predictpro.guru/sitemap-discover-news.xml',
+      'https://www.predictpro.guru/sitemap-yandex.xml',
+      'https://www.predictpro.guru/rss.xml',
+      'https://www.predictpro.guru/feed.xml',
+      'https://www.predictpro.guru/feed-predictions.xml',
+      'https://www.predictpro.guru/llms.txt',
     ];
     const mergedUrls = Array.from(new Set([...priorityAssets, ...urls])).slice(0, 100);
     const payload = {
-      host: 'predictpro.guru',
+      host: 'www.predictpro.guru',
       key,
-      keyLocation: `https://predictpro.guru/${key}.txt`,
+      keyLocation: `https://www.predictpro.guru/${key}.txt`,
       urlList: mergedUrls,
     };
 

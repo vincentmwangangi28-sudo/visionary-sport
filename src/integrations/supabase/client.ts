@@ -146,22 +146,18 @@ export function getSupabaseConfigStatus(): SupabaseConfigStatus {
 }
 
 const UNPROVISIONED_FALLBACK_TABLES = new Set([
-  'error_logs',
   'jackpot_pools',
   'admins',
   'matches',
-  'coin_packages',
-  'profiles',
-  'transactions',
-  'predictions',
-  'subscriptions',
-  'user_roles',
   'user_coins',
   'coin_transactions',
-  'referrals',
 ]);
 
 let supabaseNetworkCooldownUntil = 0;
+
+export function clearSupabaseCircuitBreaker(): void {
+  supabaseNetworkCooldownUntil = 0;
+}
 
 function createSyntheticStandbyResponse(isHead: boolean, isRestTable: boolean): Response {
   const body = isHead
@@ -202,7 +198,7 @@ const resilientSupabaseFetch: typeof fetch = async (input, init) => {
 
   const isAuthEndpoint = urlStr.includes('/auth/v1/');
   const isHead = init?.method?.toUpperCase() === 'HEAD';
-  const restMatch = urlStr.match(/\/rest\/v1\/([a-zA-Z0-9_]+)/);
+  const restMatch = urlStr.match(/\/rest\/v1\/(?:rpc\/)?([a-zA-Z0-9_]+)/);
   const isRestTable = Boolean(restMatch);
 
   // CRITICAL: Never intercept or return synthetic standby responses for Supabase Auth endpoints (/auth/v1/*).
@@ -250,17 +246,18 @@ const resilientSupabaseFetch: typeof fetch = async (input, init) => {
         res.status === 503 ||
         res.status === 504)
     ) {
-      if (res.status === 401 || res.status === 403 || res.status === 404) {
+      // Only cache 404s (missing table/RPC); never blacklist auth-gated 401/403 endpoints across session changes.
+      if (res.status === 404) {
         UNPROVISIONED_FALLBACK_TABLES.add(restMatch[1]);
-      } else {
-        supabaseNetworkCooldownUntil = Date.now() + 60 * 1000;
+      } else if (res.status >= 500) {
+        supabaseNetworkCooldownUntil = Date.now() + 30 * 1000;
       }
       return createSyntheticStandbyResponse(isHead, true);
     }
     return res;
   } catch {
-    // Activate 60-second circuit breaker for non-auth REST tables only
-    supabaseNetworkCooldownUntil = Date.now() + 60 * 1000;
+    // Activate short 30-second circuit breaker for non-auth REST tables on hard network failure
+    supabaseNetworkCooldownUntil = Date.now() + 30 * 1000;
     return createSyntheticStandbyResponse(isHead, isRestTable);
   } finally {
     if (timeoutId) clearTimeout(timeoutId);

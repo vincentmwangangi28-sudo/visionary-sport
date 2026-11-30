@@ -136,6 +136,13 @@ export function markAppDownloadedTelemetry(platform?: DevicePlatform): void {
       downloadedAt: nowIso,
       lastActiveAt: nowIso,
     });
+    if (typeof navigator !== 'undefined' && navigator.onLine !== false) {
+      window.setTimeout(() => {
+        import('@/services/realUserTelemetryService')
+          .then((m) => m.syncTelemetryHeartbeatToSupabase({ force: true }))
+          .catch(() => {});
+      }, 0);
+    }
   } catch {
     // ignore
   }

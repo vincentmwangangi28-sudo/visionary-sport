@@ -24,7 +24,7 @@ export interface BreadcrumbOptions {
   baseUrl?: string;
 }
 
-const DEFAULT_BASE_URL = 'https://predictpro.guru';
+const DEFAULT_BASE_URL = 'https://www.predictpro.guru';
 
 // Well-known blog titles and categories for rich crumbs
 const KNOWN_BLOG_POSTS: Record<string, { title: string; category: string }> = {

@@ -9,8 +9,10 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
-import { Search, Plus, CheckCircle, XCircle, Clock, Sparkles, RefreshCw, Download } from 'lucide-react';
+import { Search, Plus, CheckCircle, XCircle, Clock, Sparkles, RefreshCw, Download, Pencil, Trash2, Crown } from 'lucide-react';
 import { toast } from 'sonner';
+import { logAdminAction } from '@/services/adminAuditService';
+import { PRIMARY_ADMIN_EMAIL, PRIMARY_ADMIN_NAME } from '@/hooks/useAdmin';
 
 
 interface PredictionRow {
@@ -34,9 +36,11 @@ export function AdminPredictionsTab() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedLeague, setSelectedLeague] = useState<string>('all');
   
-  // Add modal state
+  // Add & Edit modal state
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [editingRow, setEditingRow] = useState<PredictionRow | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
   const [formData, setFormData] = useState({
     home_team: '',
     away_team: '',
@@ -115,6 +119,79 @@ export function AdminPredictionsTab() {
       // If updating fails (e.g. offline or fallback id), update locally
       setPredictions(prev => prev.map(p => p.id === id ? { ...p, result: newResult } : p));
       toast.info(`Updated locally: ${newResult.toUpperCase()}`);
+    }
+  };
+
+  const handleToggleVip = async (row: PredictionRow) => {
+    const nextVip = !row.is_premium;
+    try {
+      const { error } = await supabase
+        .from('predictions')
+        .update({ is_premium: nextVip })
+        .eq('id', row.id);
+      if (error) throw error;
+
+      setPredictions(prev => prev.map(p => p.id === row.id ? { ...p, is_premium: nextVip } : p));
+      toast.success(`${row.home_team} vs ${row.away_team} set to ${nextVip ? 'VIP Premium' : 'Free Tier'}`);
+    } catch {
+      setPredictions(prev => prev.map(p => p.id === row.id ? { ...p, is_premium: nextVip } : p));
+      toast.info(`Updated locally to ${nextVip ? 'VIP' : 'Free'}`);
+    }
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRow) return;
+    setSavingEdit(true);
+    try {
+      const { error } = await supabase
+        .from('predictions')
+        .update({
+          league: editingRow.league,
+          prediction: editingRow.prediction,
+          confidence: Number(editingRow.confidence) || 70,
+          reasoning: editingRow.reasoning,
+          is_premium: Boolean(editingRow.is_premium),
+        })
+        .eq('id', editingRow.id);
+      if (error) throw error;
+
+      setPredictions(prev => prev.map(p => p.id === editingRow.id ? editingRow : p));
+      logAdminAction({
+        actorName: PRIMARY_ADMIN_NAME,
+        actorEmail: PRIMARY_ADMIN_EMAIL,
+        category: 'predictions',
+        action: 'Updated Prediction Pick',
+        details: `${editingRow.home_team} vs ${editingRow.away_team}: ${editingRow.prediction} (${editingRow.confidence}%)`,
+        severity: 'info',
+        targetId: editingRow.id,
+      });
+      toast.success('Prediction updated');
+      setEditingRow(null);
+    } catch (err) {
+      toast.error('Failed to update prediction: ' + String(err));
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleDeletePrediction = async (row: PredictionRow) => {
+    try {
+      const { error } = await supabase.from('predictions').delete().eq('id', row.id);
+      if (error) throw error;
+      setPredictions(prev => prev.filter(p => p.id !== row.id));
+      logAdminAction({
+        actorName: PRIMARY_ADMIN_NAME,
+        actorEmail: PRIMARY_ADMIN_EMAIL,
+        category: 'predictions',
+        action: 'Deleted Prediction',
+        details: `Removed ${row.home_team} vs ${row.away_team} (${row.prediction})`,
+        severity: 'warning',
+        targetId: row.id,
+      });
+      toast.success('Prediction removed');
+    } catch (err) {
+      toast.error('Could not delete prediction: ' + String(err));
     }
   };
 
@@ -381,6 +458,33 @@ export function AdminPredictionsTab() {
                               >
                                 Reset
                               </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => handleToggleVip(item)}
+                                title={item.is_premium ? 'Switch to Free' : 'Promote to VIP'}
+                                className={`h-7 px-2 text-[11px] ${item.is_premium ? 'text-amber-500' : 'text-muted-foreground'}`}
+                              >
+                                <Crown className="h-3 w-3" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => setEditingRow(item)}
+                                title="Edit prediction"
+                                className="h-7 px-2 text-[11px]"
+                              >
+                                <Pencil className="h-3 w-3" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => handleDeletePrediction(item)}
+                                title="Delete prediction"
+                                className="h-7 px-2 text-[11px] text-rose-500"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
                             </div>
                           </td>
                         </tr>
@@ -505,6 +609,79 @@ export function AdminPredictionsTab() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Prediction Dialog */}
+      <Dialog open={!!editingRow} onOpenChange={(open) => !open && setEditingRow(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-base">Edit Match Prediction</DialogTitle>
+            <DialogDescription className="text-xs">
+              {editingRow ? `${editingRow.home_team} vs ${editingRow.away_team}` : ''}
+            </DialogDescription>
+          </DialogHeader>
+          {editingRow && (
+            <form onSubmit={handleSaveEdit} className="space-y-3 py-2">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label className="text-xs">League</Label>
+                  <Input
+                    value={editingRow.league}
+                    onChange={(e) => setEditingRow({ ...editingRow, league: e.target.value })}
+                    className="h-8 text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">Confidence (%)</Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={99}
+                    value={editingRow.confidence}
+                    onChange={(e) => setEditingRow({ ...editingRow, confidence: Number(e.target.value) })}
+                    className="h-8 text-xs font-mono"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Suggested Pick</Label>
+                <Input
+                  value={editingRow.prediction}
+                  onChange={(e) => setEditingRow({ ...editingRow, prediction: e.target.value })}
+                  className="h-8 text-xs"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Reasoning</Label>
+                <Input
+                  value={editingRow.reasoning}
+                  onChange={(e) => setEditingRow({ ...editingRow, reasoning: e.target.value })}
+                  className="h-8 text-xs"
+                />
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                <input
+                  type="checkbox"
+                  id="edit_is_vip"
+                  checked={Boolean(editingRow.is_premium)}
+                  onChange={(e) => setEditingRow({ ...editingRow, is_premium: e.target.checked })}
+                  className="rounded border-border"
+                />
+                <Label htmlFor="edit_is_vip" className="text-xs cursor-pointer">
+                  Mark as VIP Premium Pick
+                </Label>
+              </div>
+              <DialogFooter className="pt-2">
+                <Button type="button" variant="outline" size="sm" onClick={() => setEditingRow(null)}>
+                  Cancel
+                </Button>
+                <Button type="submit" size="sm" disabled={savingEdit}>
+                  {savingEdit ? 'Saving...' : 'Save Changes'}
+                </Button>
+              </DialogFooter>
+            </form>
+          )}
         </DialogContent>
       </Dialog>
     </div>

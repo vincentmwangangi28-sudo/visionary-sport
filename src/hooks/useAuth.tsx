@@ -430,7 +430,9 @@ export async function syncUserProfileActivity(user: User) {
   if (!user?.id) return;
   savePersistedMemberUser(user);
   try {
-    const supabase = await getSupabase();
+    const clientMod = await import('@/integrations/supabase/client');
+    clientMod.clearSupabaseCircuitBreaker?.();
+    const supabase = clientMod.supabase;
     const avatarUrl = user.user_metadata?.avatar_url as string | undefined;
     const fullName = (user.user_metadata?.full_name ?? user.user_metadata?.name) as string | undefined;
     const nowIso = new Date().toISOString();
@@ -449,6 +451,10 @@ export async function syncUserProfileActivity(user: User) {
       .from('profiles')
       .update(updatePayload)
       .eq('id', user.id);
+
+    import('@/services/realUserTelemetryService')
+      .then((m) => m.syncTelemetryHeartbeatToSupabase({ userId: user.id, force: true }))
+      .catch(() => {});
   } catch {
     // Non-fatal when profiles table RLS is in read-only / standby mode
   }

@@ -293,6 +293,7 @@ export const ALL_PAGES_INTEGRATION_CLUSTERS: PageIntegrationCluster[] = [
       { path: '/in-play-predictions', label: 'Live In-Play Next-Goal Predictions', badge: 'Live AI', keywords: ['in-play football predictions', 'next team to score live', 'live appm momentum'] },
       { path: '/in-play-edge', label: "In-Play 75'+ Late-Goal Edge Radar", badge: "75'+ Radar", keywords: ['late goal scanner 75 minute', 'in-play pressure index', 'live goal alert radar'] },
       { path: '/live-multiview', label: 'Live 4-Match Multi-View Command', badge: '2×2 Grid', keywords: ['live football multiview', 'watch 4 live scores simultaneously', 'in-play syndicate desk'] },
+      { path: '/pro-command-center', label: 'Pro Matchday Command Center', badge: 'Pro Hub', keywords: ['pro command center football', 'shot maps xt referee cards', 'sgp copula command grid'] },
       { path: '/pitch-telemetry', label: '2D Pitch Shot Map & xT Grid', badge: '2D Pitch', keywords: ['2d football shot map', 'expected threat xt grid', 'passing network & ppda'] },
       { path: '/xpts-standings', label: 'Expected Points (xPTS) Justice Table', badge: 'xPTS', keywords: ['expected points xpts table', 'justice table premier league', 'xg regression candidates'] },
       { path: '/standings', label: 'Live League Standings & Form Tables', badge: '40+ Tables', keywords: ['football league standings', 'premier league table 2026', 'home away form table'] },

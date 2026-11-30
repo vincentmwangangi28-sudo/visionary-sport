@@ -45,6 +45,7 @@ export default function MidweekJackpotPredictions() {
 
   const [provider, setProvider] = useState<MidweekProviderId>('sportpesa_midweek');
   const [pools, setPools] = useState(() => getInitialOfficialJackpotPools());
+  const [loading, setLoading] = useState(true);
   const [customPicks, setCustomPicks] = useState<Record<string, JackpotExtendedPick>>({});
   const [refreshing, setRefreshing] = useState(false);
   const [copiedSlip, setCopiedSlip] = useState(false);
@@ -53,6 +54,7 @@ export default function MidweekJackpotPredictions() {
   const loadPools = useCallback(
     async (manual = false) => {
       if (manual) setRefreshing(true);
+      else setLoading(true);
       try {
         const res = await fetchLiveJackpotPools(basePredictions, manual);
         setPools(res.pools);
@@ -60,8 +62,11 @@ export default function MidweekJackpotPredictions() {
           toast.success('Synced live SportPesa 13 & Betika 15 Midweek Jackpot pools.');
         }
       } catch {
-        // Retain current pool state
+        if (manual) {
+          toast.error('Could not reach live Midweek Jackpot feeds.');
+        }
       } finally {
+        setLoading(false);
         setRefreshing(false);
       }
     },
@@ -258,7 +263,7 @@ export default function MidweekJackpotPredictions() {
             {(['sportpesa_midweek', 'betika'] as MidweekProviderId[]).map((pid) => {
               const meta = JACKPOT_PROVIDERS[pid];
               const active = provider === pid;
-              const count = pools[pid]?.length || meta.gameCount;
+              const count = pools[pid]?.length ?? 0;
               return (
                 <button
                   key={pid}
@@ -365,8 +370,33 @@ export default function MidweekJackpotPredictions() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5">
-            {currentPool.map((item) => {
+          {loading && currentPool.length === 0 ? (
+            <div className="space-y-2.5" aria-label="Loading Midweek Jackpot fixtures">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="h-20 rounded-xl border border-border/50 bg-card animate-pulse" />
+              ))}
+            </div>
+          ) : currentPool.length === 0 ? (
+            <Card className="p-8 text-center space-y-3 border-border/70">
+              <p className="text-sm font-bold text-foreground">
+                Live {currentMeta.shortName} Pool Unavailable
+              </p>
+              <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                Only live bookmaker coupons or verified upcoming matches are displayed—no stale or demo fixtures. Retry syncing below.
+              </p>
+              <Button
+                size="sm"
+                onClick={() => loadPools(true)}
+                disabled={refreshing}
+                className="gap-1.5 text-xs font-semibold"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                <span>{refreshing ? 'Syncing...' : 'Sync Live Pool'}</span>
+              </Button>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 gap-2.5">
+              {currentPool.map((item) => {
               const selectedPick = activePicks[item.fixtureId] || item.recommendedPick;
               const isHedged = selectedPick.length >= 2;
               const bestOddsProb = Math.max(item.homeProb, item.drawProb, item.awayProb);
@@ -463,7 +493,8 @@ export default function MidweekJackpotPredictions() {
                 </Card>
               );
             })}
-          </div>
+            </div>
+          )}
         </section>
 
         <section className="rounded-xl border border-border bg-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

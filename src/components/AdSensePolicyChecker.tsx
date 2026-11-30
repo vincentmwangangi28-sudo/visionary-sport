@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -349,9 +349,9 @@ export const AdSensePolicyChecker: React.FC = () => {
                 CI Hook: scripts/audit-adsense-policy.mjs
               </Badge>
             </div>
-            <CardTitle className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground leading-none">
               AdSense Program Policy Scanner: Content, Ad Placements &amp; Pop-Up Governance
-            </CardTitle>
+            </h1>
             <CardDescription className="text-xs sm:text-sm text-muted-foreground max-w-3xl">
               Executes automatically after every <code className="font-mono text-foreground">npm run build</code> across{' '}
               <strong className="text-foreground">{prohibitedStats.filesScanned} codebase files</strong>, scanning for

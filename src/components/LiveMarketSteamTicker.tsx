@@ -139,10 +139,10 @@ export const LiveMarketSteamTicker: React.FC = () => {
         {/* Action Link */}
         <Link 
           to={activeAlert.link} 
-          aria-label={`View market alert: ${activeAlert.badge} — ${activeAlert.text}`}
-          className="shrink-0 font-bold text-[11px] text-primary hover:underline flex items-center justify-center gap-0.5 ml-2 min-h-[44px] min-w-[44px] px-2"
+          aria-label={`Inspect market alert: ${activeAlert.badge} — ${activeAlert.text}`}
+          className="shrink-0 font-bold text-[11px] text-primary hover:underline flex items-center justify-center gap-0.5 ml-2 min-h-[44px] min-w-[44px] px-2 whitespace-nowrap"
         >
-          <span>View</span>
+          <span>Inspect {activeAlert.badge}</span>
           <ChevronRight className="w-3 h-3" aria-hidden="true" />
         </Link>
       </div>

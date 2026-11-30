@@ -201,7 +201,7 @@ describe('LivePitchVisualizer, Broadcast Hub & GlobalMatchdayCommandRibbon', () 
     expect(classifyPressDesk('Serie A')).toBe("Europe (Kicker / Gazzetta / L'Équipe)");
   });
 
-  it('exposes 8 specialized publisher embed widgets, 3 SVG authority badges, and 12 deep-link semantic anchor hubs', () => {
+  it('exposes 8 specialized publisher embed widgets, 3 SVG authority badges, and 13 deep-link semantic anchor hubs', () => {
     expect(WIDGET_TYPES).toHaveLength(8);
     const ids = WIDGET_TYPES.map((w) => w.id);
     expect(ids).toContain('player-radar');
@@ -209,9 +209,9 @@ describe('LivePitchVisualizer, Broadcast Hub & GlobalMatchdayCommandRibbon', () 
     expect(ids).toContain('live-pitch');
 
     expect(SVG_AUTHORITY_BADGES).toHaveLength(3);
-    expect(SVG_AUTHORITY_BADGES[0].fullUrl).toContain('https://predictpro.guru/badges/');
+    expect(SVG_AUTHORITY_BADGES[0].fullUrl).toContain('https://www.predictpro.guru/badges/');
 
-    expect(TARGET_ANCHOR_HUBS).toHaveLength(12);
+    expect(TARGET_ANCHOR_HUBS).toHaveLength(13);
     expect(TARGET_ANCHOR_HUBS.map((h) => h.path)).toContain('/accumulator');
     expect(TARGET_ANCHOR_HUBS.map((h) => h.path)).toContain('/afcon-predictions');
   });

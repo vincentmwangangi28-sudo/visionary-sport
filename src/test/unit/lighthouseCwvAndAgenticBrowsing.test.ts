@@ -25,7 +25,7 @@ describe('Lighthouse 13.6 CWV, Accessibility Contrast, Form Attributes & Agentic
     expect(slugs.length).toBeGreaterThanOrEqual(25);
     expect(payload.title.length).toBeLessThanOrEqual(60);
     expect(payload.description.length).toBeLessThanOrEqual(155);
-    expect(html).toContain('<link rel="canonical" href="https://predictpro.guru/" />');
+    expect(html).toContain('<link rel="canonical" href="https://www.predictpro.guru/" />');
     expect(elapsedMs).toBeLessThan(150);
   });
 

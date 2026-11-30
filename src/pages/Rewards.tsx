@@ -183,7 +183,13 @@ export default function Rewards() {
                     <p className="text-xs text-muted-foreground">{desc}</p>
                     <Badge className="mt-1 bg-amber-500/10 text-amber-700 border-amber-500/30 text-xs">+{reward}</Badge>
                   </div>
-                  {link && <Link to={link}><Button variant="outline" size="sm">Go</Button></Link>}
+                  {link && (
+                    <Link to={link}>
+                      <Button variant="outline" size="sm">
+                        {label === 'Share a Tip' ? 'Post Tip on Tipsters' : 'Track Winning Tips'}
+                      </Button>
+                    </Link>
+                  )}
                 </CardContent>
               </Card>
             ))}

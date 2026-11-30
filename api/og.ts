@@ -112,7 +112,7 @@ export default async function handler(request: Request) {
 
   <!-- Footer Attribution Bar -->
   <text x="68" y="542" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600">40+ Global Football Leagues · Expected Goals (xG) · H2H Analytics · +EV Value Scanner</text>
-  <text x="1132" y="542" fill="#10B981" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" font-weight="800" text-anchor="end">https://predictpro.guru</text>
+  <text x="1132" y="542" fill="#10B981" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" font-weight="800" text-anchor="end">https://www.predictpro.guru</text>
 </svg>`;
 
   return new Response(svg, {

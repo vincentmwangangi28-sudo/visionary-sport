@@ -11,9 +11,10 @@ import { Link, useLocation } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 import { 
   DollarSign, Sparkles, LayoutDashboard, Clock, ShieldCheck, 
-  ShieldAlert, Zap, Users, AlertTriangle, LogIn, BarChart3, CheckCircle2, LogOut, Lock,
+  Zap, Users, AlertTriangle, LogIn, BarChart3, CheckCircle2, LogOut, Lock,
   Megaphone, Ticket, CheckCheck, Settings2, FileText, Activity, Key, Radio, Globe, Database, ExternalLink,
-  Smartphone, Trophy, Flame, Image as ImageIcon, Send, Code2, Languages
+  Smartphone, Trophy, Flame, Image as ImageIcon, Send, Code2, Languages,
+  MessageSquare, CreditCard, Search, Command as CommandIcon
 } from 'lucide-react';
 import { GeminiTelegramAutomationHub } from '@/components/GeminiTelegramAutomationHub';
 import { AdminCronJobsManager } from '@/components/AdminCronJobsManager';
@@ -23,6 +24,14 @@ import { LiveServerSeoInspector } from '@/components/LiveServerSeoInspector';
 import { AdSensePolicyAuditor } from '@/components/AdSensePolicyAuditor';
 import { SEO } from '@/components/SEO';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  CommandDialog,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+} from '@/components/ui/command';
 import { AdminOverviewTab } from '@/components/admin/AdminOverviewTab';
 import { AdminPredictionsTab } from '@/components/admin/AdminPredictionsTab';
 import { AdminUsersTab } from '@/components/admin/AdminUsersTab';
@@ -51,6 +60,8 @@ import { AdminClvAndLocalizationTab } from '@/components/admin/AdminClvAndLocali
 import { AdminSocialStoryStudioTab } from '@/components/admin/AdminSocialStoryStudioTab';
 import { AdminUserAnalysisTab } from '@/components/admin/AdminUserAnalysisTab';
 import { AdminAnalyticsSummary } from '@/components/admin/AdminAnalyticsSummary';
+import { AdminCommunityAndContestsTab } from '@/components/admin/AdminCommunityAndContestsTab';
+import { AdminPaymentsAndStoreTab } from '@/components/admin/AdminPaymentsAndStoreTab';
 
 interface DailyStat {
   date: string;
@@ -69,12 +80,16 @@ export default function AdminDashboard() {
     checking: adminChecking, 
   } = useAdmin();
   
+  const [commandOpen, setCommandOpen] = useState(false);
+
   const [activeTab, setActiveTab] = useState<string>(() => {
     const params = new URLSearchParams(location.search);
     const tabParam = params.get('tab');
     if (tabParam) return tabParam;
     if (location.pathname.includes('/app-store-metadata')) return 'app-store-metadata';
     if (location.pathname.includes('/user-analysis')) return 'user-analysis';
+    if (location.pathname.includes('/community-contests')) return 'community-contests';
+    if (location.pathname.includes('/payments-store')) return 'payments-store';
     if (location.pathname.includes('/users')) return 'users';
     if (location.pathname.includes('/seo')) return 'seo';
     if (location.pathname.includes('/roles')) return 'roles';
@@ -91,6 +106,10 @@ export default function AdminDashboard() {
       setActiveTab('app-store-metadata');
     } else if (location.pathname.includes('/user-analysis')) {
       setActiveTab('user-analysis');
+    } else if (location.pathname.includes('/community-contests')) {
+      setActiveTab('community-contests');
+    } else if (location.pathname.includes('/payments-store')) {
+      setActiveTab('payments-store');
     } else if (location.pathname.includes('/users')) {
       setActiveTab('users');
     } else if (location.pathname.includes('/seo')) {
@@ -99,6 +118,26 @@ export default function AdminDashboard() {
       setActiveTab('roles');
     }
   }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isAdmin]);
+
+  const jumpToTab = (tabId: string) => {
+    setActiveTab(tabId);
+    setCommandOpen(false);
+    if (window.scrollY > 250) {
+      window.scrollTo({ top: 140, behavior: 'smooth' });
+    }
+  };
 
   const handleUnlockPrimaryAdmin = () => {
     const nowIso = new Date().toISOString();
@@ -199,11 +238,11 @@ export default function AdminDashboard() {
         totalRevenue,
         activeUsers: activeUsers ?? 0,
         totalTransactions: transactions.length,
-        totalPredictions: predictionsCount ?? 8,
+        totalPredictions: predictionsCount ?? 0,
         errorCount: errorsCount ?? 0,
       });
     } catch {
-      // Fallback safe state
+      // Keep zeroed stats on connection standby
     } finally {
       setFetching(false);
     }
@@ -347,6 +386,19 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setCommandOpen(true)}
+              className="h-8 gap-2 text-xs px-2.5 border-border/80 bg-card hover:bg-muted/60"
+            >
+              <Search className="h-3.5 w-3.5 text-muted-foreground" />
+              <span>Quick Jump</span>
+              <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                <CommandIcon className="h-2.5 w-2.5" />K
+              </kbd>
+            </Button>
             <span className="text-xs text-muted-foreground hidden sm:inline">
               Admin Session: <strong className="text-foreground">{isPrimaryAdmin ? designatedAdminName : (user?.email || 'Authorized Administrator')}</strong>
             </span>
@@ -439,6 +491,16 @@ export default function AdminDashboard() {
               <TabsTrigger value="predictions" className="gap-2 text-xs">
                 <Zap className="h-3.5 w-3.5 text-amber-500" />
                 <span>Predictions</span>
+              </TabsTrigger>
+
+              <TabsTrigger value="community-contests" className="gap-2 text-xs">
+                <MessageSquare className="h-3.5 w-3.5 text-emerald-500" />
+                <span>Tips &amp; Contests</span>
+              </TabsTrigger>
+
+              <TabsTrigger value="payments-store" className="gap-2 text-xs">
+                <CreditCard className="h-3.5 w-3.5 text-amber-500" />
+                <span>Payments &amp; VIP Store</span>
               </TabsTrigger>
 
               <TabsTrigger value="settler" className="gap-2 text-xs">
@@ -595,6 +657,16 @@ export default function AdminDashboard() {
             <AdminPredictionsTab />
           </TabsContent>
 
+          {/* Community Tips, Contests & Referrals Operations Tab */}
+          <TabsContent value="community-contests" className="space-y-6">
+            <AdminCommunityAndContestsTab />
+          </TabsContent>
+
+          {/* Payments Ledger, VIP Subscriptions & Coin Store Catalog Tab */}
+          <TabsContent value="payments-store" className="space-y-6">
+            <AdminPaymentsAndStoreTab />
+          </TabsContent>
+
           {/* Match Auto-Settler Tab */}
           <TabsContent value="settler" className="space-y-6">
             <AdminAutoSettlerTab />
@@ -708,6 +780,127 @@ export default function AdminDashboard() {
           </TabsContent>
         </Tabs>
       </main>
+
+      {/* Admin Command Palette (Cmd/Ctrl + K) */}
+      <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
+        <CommandInput placeholder="Jump to any admin console module (e.g. tips, payments, predictions, database)..." />
+        <CommandList>
+          <CommandEmpty>No matching admin module found.</CommandEmpty>
+          <CommandGroup heading="Operations & Analytics">
+            <CommandItem onSelect={() => jumpToTab('overview')}>
+              <LayoutDashboard className="mr-2 h-4 w-4 text-muted-foreground" />
+              <span>Overview</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('user-analysis')}>
+              <Activity className="mr-2 h-4 w-4 text-emerald-500" />
+              <span>User Analysis &amp; Cohorts</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('trends')}>
+              <BarChart3 className="mr-2 h-4 w-4 text-sky-500" />
+              <span>Trends &amp; DAU</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('revenue')}>
+              <DollarSign className="mr-2 h-4 w-4 text-emerald-500" />
+              <span>Revenue Analytics</span>
+            </CommandItem>
+          </CommandGroup>
+          <CommandGroup heading="Community, Payments & Content">
+            <CommandItem onSelect={() => jumpToTab('community-contests')}>
+              <MessageSquare className="mr-2 h-4 w-4 text-emerald-500" />
+              <span>Tips, Contests &amp; Referrals</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('payments-store')}>
+              <CreditCard className="mr-2 h-4 w-4 text-amber-500" />
+              <span>Payments, VIP &amp; Coin Store</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('predictions')}>
+              <Zap className="mr-2 h-4 w-4 text-amber-500" />
+              <span>Predictions Catalog (VIP, Edit, Delete)</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('settler')}>
+              <CheckCheck className="mr-2 h-4 w-4 text-emerald-500" />
+              <span>Auto-Settler</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('users')}>
+              <Users className="mr-2 h-4 w-4 text-violet-500" />
+              <span>Users &amp; Coins</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('jackpot-codes')}>
+              <Trophy className="mr-2 h-4 w-4 text-amber-500" />
+              <span>Jackpot &amp; Booking Codes</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('editorial-overrides')}>
+              <Flame className="mr-2 h-4 w-4 text-orange-500" />
+              <span>MOTD &amp; Overrides</span>
+            </CommandItem>
+          </CommandGroup>
+          <CommandGroup heading="Automation, Growth & Distribution">
+            <CommandItem onSelect={() => jumpToTab('automation')}>
+              <Sparkles className="mr-2 h-4 w-4 text-primary" />
+              <span>AI &amp; Telegram</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('telegram-webhooks')}>
+              <Send className="mr-2 h-4 w-4 text-emerald-500" />
+              <span>Auto-Poster &amp; Webhooks</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('broadcasts')}>
+              <Megaphone className="mr-2 h-4 w-4 text-amber-500" />
+              <span>Broadcasts &amp; Banners</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('promos')}>
+              <Ticket className="mr-2 h-4 w-4 text-primary" />
+              <span>Promo Vouchers</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('affiliates')}>
+              <DollarSign className="mr-2 h-4 w-4 text-emerald-500" />
+              <span>Affiliate Links &amp; CPA</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('seo')}>
+              <Globe className="mr-2 h-4 w-4 text-sky-500" />
+              <span>SEO &amp; Indexing</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('app-stores')}>
+              <Smartphone className="mr-2 h-4 w-4 text-emerald-500" />
+              <span>App Stores &amp; APK</span>
+            </CommandItem>
+          </CommandGroup>
+          <CommandGroup heading="System, Database & Compliance">
+            <CommandItem onSelect={() => jumpToTab('database')}>
+              <Database className="mr-2 h-4 w-4 text-teal-500" />
+              <span>Database &amp; Supabase (12-Table Health)</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('roles')}>
+              <Key className="mr-2 h-4 w-4 text-amber-500" />
+              <span>Supabase Admins &amp; Roles</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('crons')}>
+              <Clock className="mr-2 h-4 w-4 text-emerald-500" />
+              <span>Cron Jobs</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('config')}>
+              <Settings2 className="mr-2 h-4 w-4 text-primary" />
+              <span>Feature Flags</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('audit')}>
+              <FileText className="mr-2 h-4 w-4 text-violet-500" />
+              <span>Audit Trail</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('diagnostics')}>
+              <Activity className="mr-2 h-4 w-4 text-emerald-500" />
+              <span>Diagnostics</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('external-apis')}>
+              <Radio className="mr-2 h-4 w-4 text-emerald-500" />
+              <span>External APIs &amp; Latency</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('errors')}>
+              <AlertTriangle className="mr-2 h-4 w-4 text-rose-500" />
+              <span>Errors ({stats.errorCount})</span>
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </CommandDialog>
+
       <Footer />
     </div>
   );

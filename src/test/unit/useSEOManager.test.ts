@@ -303,13 +303,13 @@ describe('useSEOManager - International SEO & Locale Detection', () => {
       const validLink = document.createElement('link');
       validLink.setAttribute('rel', 'alternate');
       validLink.setAttribute('hreflang', 'es');
-      validLink.setAttribute('href', 'https://predictpro.guru/?lang=es');
+      validLink.setAttribute('href', 'https://www.predictpro.guru/?lang=es');
       document.head.appendChild(validLink);
 
       const staleLink = document.createElement('link');
       staleLink.setAttribute('rel', 'alternate');
       staleLink.setAttribute('hreflang', 'xx-INVALID');
-      staleLink.setAttribute('href', 'https://predictpro.guru/?lang=xx-INVALID');
+      staleLink.setAttribute('href', 'https://www.predictpro.guru/?lang=xx-INVALID');
       document.head.appendChild(staleLink);
 
       expect(document.head.querySelectorAll('link[rel="alternate"]').length).toBe(2);
@@ -327,12 +327,12 @@ describe('useSEOManager - International SEO & Locale Detection', () => {
       const resolvedDated = resolveMatchPredictionForSEO('/predict/arsenal-vs-chelsea-2026-10-17');
       expect(resolvedDated).not.toBeNull();
       expect(resolvedDated?.canonicalPath).toBe('/predict/arsenal-vs-chelsea');
-      expect(resolvedDated?.canonicalUrl).toBe('https://predictpro.guru/predict/arsenal-vs-chelsea');
+      expect(resolvedDated?.canonicalUrl).toBe('https://www.predictpro.guru/predict/arsenal-vs-chelsea');
 
       const resolvedClean = resolveMatchPredictionForSEO('/predict/gor-mahia-vs-afc-leopards');
       expect(resolvedClean).not.toBeNull();
       expect(resolvedClean?.canonicalPath).toBe('/predict/gor-mahia-vs-afc-leopards');
-      expect(resolvedClean?.canonicalUrl).toBe('https://predictpro.guru/predict/gor-mahia-vs-afc-leopards');
+      expect(resolvedClean?.canonicalUrl).toBe('https://www.predictpro.guru/predict/gor-mahia-vs-afc-leopards');
     });
 
     it('generates clean undated match slugs and self-canonicalized hreflangs in sitemapGenerator', () => {
@@ -341,23 +341,23 @@ describe('useSEOManager - International SEO & Locale Detection', () => {
       expect(matchEntries.length).toBeGreaterThanOrEqual(20);
       for (const m of matchEntries) {
         expect(m.path).not.toMatch(/-\d{4}-\d{2}-\d{2}$/);
-        expect(m.url).toBe(`https://predictpro.guru${m.path}`);
+        expect(m.url).toBe(`https://www.predictpro.guru${m.path}`);
       }
 
       const xml = generateSitemapXml();
       expect(xml).not.toContain('?lang=');
-      expect(xml).toContain('https://predictpro.guru/predict/arsenal-vs-chelsea');
-      expect(xml).toContain('https://predictpro.guru/predict/mamelodi-sundowns-vs-orlando-pirates');
+      expect(xml).toContain('https://www.predictpro.guru/predict/arsenal-vs-chelsea');
+      expect(xml).toContain('https://www.predictpro.guru/predict/mamelodi-sundowns-vs-orlando-pirates');
     });
 
     it('generates valid sitemap-index.xml referencing all category sub-sitemaps', () => {
       const indexXml = generateSitemapIndexXml();
       expect(indexXml).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
-      expect(indexXml).toContain('https://predictpro.guru/sitemap-core.xml');
-      expect(indexXml).toContain('https://predictpro.guru/sitemap-leagues.xml');
-      expect(indexXml).toContain('https://predictpro.guru/sitemap-matches.xml');
-      expect(indexXml).toContain('https://predictpro.guru/sitemap-blog.xml');
-      expect(indexXml).toContain('https://predictpro.guru/sitemap-yandex.xml');
+      expect(indexXml).toContain('https://www.predictpro.guru/sitemap-core.xml');
+      expect(indexXml).toContain('https://www.predictpro.guru/sitemap-leagues.xml');
+      expect(indexXml).toContain('https://www.predictpro.guru/sitemap-matches.xml');
+      expect(indexXml).toContain('https://www.predictpro.guru/sitemap-blog.xml');
+      expect(indexXml).toContain('https://www.predictpro.guru/sitemap-yandex.xml');
     });
 
     it('generates route-specific AI Search Markdown titles & summaries for Semrush indexed routes (/about, /accumulator, /afcon-predictions, /archive)', () => {

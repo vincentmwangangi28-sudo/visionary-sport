@@ -131,6 +131,7 @@ const CORE_PAGES = [
   { path: '/social-card-studio', priority: 0.85, freq: 'weekly', title: 'Social Slip & Match Card Studio | High-DPI PNG Exporter' },
   { path: '/tournament-simulator', priority: 0.85, freq: 'daily', title: 'Monte Carlo Tournament Group Simulator | 10,000 Runs' },
   { path: '/live-multiview', priority: 0.90, freq: 'hourly', title: 'Multi-Match Live Command Grid | 2x2 Simultaneous Pitch Tracker' },
+  { path: '/pro-command-center', priority: 0.90, freq: 'daily', title: 'Pro Matchday Command Center & SGP Builder | PredictPro' },
   { path: '/closing-line-value', priority: 0.90, freq: 'hourly', title: 'Closing Line Value (CLV) & Steam Move Radar | PredictPro' },
   { path: '/sgp-builder', priority: 0.90, freq: 'daily', title: 'Same-Game Parlay (SGP) Copula Correlation Lab | PredictPro' },
   { path: '/pitch-telemetry', priority: 0.85, freq: 'daily', title: '2D Pitch Shot Map, xT Grid & Pass Network Telemetry' },

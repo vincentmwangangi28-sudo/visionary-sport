@@ -27,8 +27,8 @@ export default async function handler(request: Request) {
       ``,
       `Today's AI predictions have settled with positive strike rates across top European and African leagues!`,
       ``,
-      `📊 <b>View Verified Track Record:</b> https://predictpro.guru/track-record`,
-      `🎟️ <b>Tomorrow's Early Bankers:</b> https://predictpro.guru/best-bets`,
+      `📊 <b>View Verified Track Record:</b> https://www.predictpro.guru/track-record`,
+      `🎟️ <b>Tomorrow's Early Bankers:</b> https://www.predictpro.guru/best-bets`,
       ``,
       `<i>Transparency first. Backtested mathematical models.</i>`,
     ].join('\n');

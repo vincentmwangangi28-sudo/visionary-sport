@@ -6,94 +6,1262 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/predictions", "destination": "/predict", "permanent": true },
-    { "source": "/predictions/:matchSlug", "destination": "/predict/:matchSlug", "permanent": true },
-    { "source": "/match/:matchSlug", "destination": "/predict/:matchSlug", "permanent": true },
-    { "source": "/match-prediction/:matchSlug", "destination": "/predict/:matchSlug", "permanent": true },
-    { "source": "/football-predictions", "destination": "/", "permanent": true },
-    { "source": "/soccer-predictions", "destination": "/", "permanent": true },
-    { "source": "/tips", "destination": "/best-bets", "permanent": true },
-    { "source": "/free-tips", "destination": "/best-bets", "permanent": true },
-    { "source": "/sure-bets", "destination": "/best-bets", "permanent": true },
-    { "source": "/banker-bets", "destination": "/best-bets", "permanent": true },
-    { "source": "/betting-tips", "destination": "/best-bets", "permanent": true },
-    { "source": "/today", "destination": "/best-bets", "permanent": true },
-    { "source": "/tomorrow", "destination": "/tomorrow-predictions", "permanent": true },
-    { "source": "/weekend", "destination": "/weekend-predictions", "permanent": true },
-    { "source": "/fixtures", "destination": "/upcoming", "permanent": true },
-    { "source": "/vip", "destination": "/shop", "permanent": true },
-    { "source": "/premium", "destination": "/shop", "permanent": true },
-    { "source": "/pricing", "destination": "/shop", "permanent": true },
-    { "source": "/jackpot", "destination": "/jackpot-predictions", "permanent": true },
-    { "source": "/mega-jackpot", "destination": "/jackpot-predictions", "permanent": true },
-    { "source": "/sportpesa-jackpot", "destination": "/jackpot-predictions", "permanent": true },
-    { "source": "/betika-jackpot", "destination": "/jackpot-predictions", "permanent": true },
-    { "source": "/mozzart-jackpot", "destination": "/jackpot-predictions", "permanent": true },
-    { "source": "/epl", "destination": "/premier-league-predictions", "permanent": true },
-    { "source": "/epl-predictions", "destination": "/premier-league-predictions", "permanent": true },
-    { "source": "/premier-league", "destination": "/premier-league-predictions", "permanent": true },
-    { "source": "/ucl", "destination": "/champions-league-predictions", "permanent": true },
-    { "source": "/ucl-predictions", "destination": "/champions-league-predictions", "permanent": true },
-    { "source": "/champions-league", "destination": "/champions-league-predictions", "permanent": true },
-    { "source": "/laliga", "destination": "/la-liga-predictions", "permanent": true },
-    { "source": "/la-liga", "destination": "/la-liga-predictions", "permanent": true },
-    { "source": "/seriea", "destination": "/serie-a-predictions", "permanent": true },
-    { "source": "/serie-a", "destination": "/serie-a-predictions", "permanent": true },
-    { "source": "/bundesliga", "destination": "/bundesliga-predictions", "permanent": true },
-    { "source": "/kpl", "destination": "/kpl-predictions", "permanent": true },
-    { "source": "/kenya-premier-league", "destination": "/kpl-predictions", "permanent": true },
-    { "source": "/world-cup", "destination": "/world-cup-predictions", "permanent": true },
-    { "source": "/afcon", "destination": "/afcon-predictions", "permanent": true },
-    { "source": "/mls", "destination": "/mls-predictions", "permanent": true },
-    { "source": "/livescore", "destination": "/live", "permanent": true },
-    { "source": "/livescores", "destination": "/live", "permanent": true },
-    { "source": "/live-scores", "destination": "/live", "permanent": true },
-    { "source": "/acca", "destination": "/accumulator", "permanent": true },
-    { "source": "/accumulators", "destination": "/accumulator", "permanent": true },
-    { "source": "/both-teams-to-score", "destination": "/btts", "permanent": true },
-    { "source": "/over-2-5-goals", "destination": "/btts", "permanent": true },
-    { "source": "/over-under-2-5", "destination": "/btts", "permanent": true },
-    { "source": "/correct-scores", "destination": "/correct-score", "permanent": true },
-    { "source": "/ht-ft", "destination": "/halftime-fulltime-predictions", "permanent": true },
-    { "source": "/asian-handicap", "destination": "/asian-handicap-predictions", "permanent": true },
-    { "source": "/table", "destination": "/standings", "permanent": true },
-    { "source": "/tables", "destination": "/standings", "permanent": true },
-    { "source": "/odds", "destination": "/dropping-odds", "permanent": true },
-    { "source": "/privacy-policy", "destination": "/privacy", "permanent": true },
-    { "source": "/terms-of-service", "destination": "/terms", "permanent": true },
-    { "source": "/cookie-policy", "destination": "/cookies", "permanent": true },
-    { "source": "/contact-us", "destination": "/contact", "permanent": true },
-    { "source": "/upcoming-fixtures", "destination": "/upcoming", "permanent": true },
-    { "source": "/global-tournaments", "destination": "/tournaments", "permanent": true },
-    { "source": "/trends", "destination": "/streaks", "permanent": true },
-    { "source": "/results", "destination": "/archive", "permanent": true },
-    { "source": "/compare", "destination": "/h2h", "permanent": true },
-    { "source": "/disclaimer", "destination": "/responsible-gaming", "permanent": true },
-    { "source": "/ads-policy", "destination": "/responsible-gaming", "permanent": true },
-    { "source": "/sure-wins", "destination": "/sure-win-predictions", "permanent": true },
-    { "source": "/100-sure-predictions", "destination": "/sure-win-predictions", "permanent": true },
-    { "source": "/sure-banker-picks", "destination": "/sure-win-predictions", "permanent": true },
-    { "source": "/corners", "destination": "/corners-predictions", "permanent": true },
-    { "source": "/corner-predictions", "destination": "/corners-predictions", "permanent": true },
-    { "source": "/cards", "destination": "/cards-predictions", "permanent": true },
-    { "source": "/card-predictions", "destination": "/cards-predictions", "permanent": true },
-    { "source": "/booking-predictions", "destination": "/cards-predictions", "permanent": true },
-    { "source": "/championship", "destination": "/championship-predictions", "permanent": true },
-    { "source": "/efl", "destination": "/championship-predictions", "permanent": true },
-    { "source": "/efl-championship", "destination": "/championship-predictions", "permanent": true },
-    { "source": "/eredivisie", "destination": "/eredivisie-predictions", "permanent": true },
-    { "source": "/dutch-eredivisie", "destination": "/eredivisie-predictions", "permanent": true },
-    { "source": "/primeira-liga", "destination": "/primeira-liga-predictions", "permanent": true },
-    { "source": "/liga-portugal", "destination": "/primeira-liga-predictions", "permanent": true },
-    { "source": "/portuguese-league", "destination": "/primeira-liga-predictions", "permanent": true },
-    { "source": "/conference-league", "destination": "/conference-league-predictions", "permanent": true },
-    { "source": "/uefa-conference-league", "destination": "/conference-league-predictions", "permanent": true },
-    { "source": "/copa-libertadores", "destination": "/copa-libertadores-predictions", "permanent": true },
-    { "source": "/libertadores", "destination": "/copa-libertadores-predictions", "permanent": true },
-    { "source": "/ev-calculator", "destination": "/value-bet-calculator", "permanent": true },
-    { "source": "/expected-value-calculator", "destination": "/value-bet-calculator", "permanent": true },
-    { "source": "/kelly-calculator", "destination": "/kelly-criterion-calculator", "permanent": true },
-    { "source": "/over-1-5", "destination": "/over-1-5-goals-predictions", "permanent": true }
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "predictpro.guru"
+        }
+      ],
+      "destination": "https://www.predictpro.guru/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/predictions",
+      "destination": "/predict",
+      "permanent": true
+    },
+    {
+      "source": "/predictions/:matchSlug",
+      "destination": "/predict/:matchSlug",
+      "permanent": true
+    },
+    {
+      "source": "/match/:matchSlug",
+      "destination": "/predict/:matchSlug",
+      "permanent": true
+    },
+    {
+      "source": "/match-prediction/:matchSlug",
+      "destination": "/predict/:matchSlug",
+      "permanent": true
+    },
+    {
+      "source": "/football-predictions",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/soccer-predictions",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/tips",
+      "destination": "/best-bets",
+      "permanent": true
+    },
+    {
+      "source": "/free-tips",
+      "destination": "/best-bets",
+      "permanent": true
+    },
+    {
+      "source": "/sure-bets",
+      "destination": "/best-bets",
+      "permanent": true
+    },
+    {
+      "source": "/banker-bets",
+      "destination": "/best-bets",
+      "permanent": true
+    },
+    {
+      "source": "/betting-tips",
+      "destination": "/best-bets",
+      "permanent": true
+    },
+    {
+      "source": "/today",
+      "destination": "/best-bets",
+      "permanent": true
+    },
+    {
+      "source": "/tomorrow",
+      "destination": "/tomorrow-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/weekend",
+      "destination": "/weekend-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/fixtures",
+      "destination": "/upcoming",
+      "permanent": true
+    },
+    {
+      "source": "/vip",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/premium",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/pricing",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/jackpot",
+      "destination": "/jackpot-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/mega-jackpot",
+      "destination": "/jackpot-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/sportpesa-jackpot",
+      "destination": "/jackpot-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/betika-jackpot",
+      "destination": "/jackpot-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/mozzart-jackpot",
+      "destination": "/jackpot-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/epl",
+      "destination": "/premier-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/epl-predictions",
+      "destination": "/premier-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/premier-league",
+      "destination": "/premier-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/ucl",
+      "destination": "/champions-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/ucl-predictions",
+      "destination": "/champions-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/champions-league",
+      "destination": "/champions-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/laliga",
+      "destination": "/la-liga-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/la-liga",
+      "destination": "/la-liga-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/seriea",
+      "destination": "/serie-a-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/serie-a",
+      "destination": "/serie-a-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/bundesliga",
+      "destination": "/bundesliga-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/kpl",
+      "destination": "/kpl-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/kenya-premier-league",
+      "destination": "/kpl-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/world-cup",
+      "destination": "/world-cup-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/afcon",
+      "destination": "/afcon-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/mls",
+      "destination": "/mls-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/livescore",
+      "destination": "/live",
+      "permanent": true
+    },
+    {
+      "source": "/livescores",
+      "destination": "/live",
+      "permanent": true
+    },
+    {
+      "source": "/live-scores",
+      "destination": "/live",
+      "permanent": true
+    },
+    {
+      "source": "/acca",
+      "destination": "/accumulator",
+      "permanent": true
+    },
+    {
+      "source": "/accumulators",
+      "destination": "/accumulator",
+      "permanent": true
+    },
+    {
+      "source": "/both-teams-to-score",
+      "destination": "/btts",
+      "permanent": true
+    },
+    {
+      "source": "/over-2-5-goals",
+      "destination": "/btts",
+      "permanent": true
+    },
+    {
+      "source": "/over-under-2-5",
+      "destination": "/btts",
+      "permanent": true
+    },
+    {
+      "source": "/correct-scores",
+      "destination": "/correct-score",
+      "permanent": true
+    },
+    {
+      "source": "/ht-ft",
+      "destination": "/halftime-fulltime-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/asian-handicap",
+      "destination": "/asian-handicap-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/table",
+      "destination": "/standings",
+      "permanent": true
+    },
+    {
+      "source": "/tables",
+      "destination": "/standings",
+      "permanent": true
+    },
+    {
+      "source": "/odds",
+      "destination": "/dropping-odds",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-service",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/cookie-policy",
+      "destination": "/cookies",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/upcoming-fixtures",
+      "destination": "/upcoming",
+      "permanent": true
+    },
+    {
+      "source": "/global-tournaments",
+      "destination": "/tournaments",
+      "permanent": true
+    },
+    {
+      "source": "/trends",
+      "destination": "/streaks",
+      "permanent": true
+    },
+    {
+      "source": "/results",
+      "destination": "/archive",
+      "permanent": true
+    },
+    {
+      "source": "/compare",
+      "destination": "/h2h",
+      "permanent": true
+    },
+    {
+      "source": "/disclaimer",
+      "destination": "/responsible-gaming",
+      "permanent": true
+    },
+    {
+      "source": "/ads-policy",
+      "destination": "/responsible-gaming",
+      "permanent": true
+    },
+    {
+      "source": "/sure-wins",
+      "destination": "/sure-win-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/100-sure-predictions",
+      "destination": "/sure-win-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/sure-banker-picks",
+      "destination": "/sure-win-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/corners",
+      "destination": "/corners-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/corner-predictions",
+      "destination": "/corners-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/cards",
+      "destination": "/cards-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/card-predictions",
+      "destination": "/cards-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/booking-predictions",
+      "destination": "/cards-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/championship",
+      "destination": "/championship-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/efl",
+      "destination": "/championship-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/efl-championship",
+      "destination": "/championship-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/eredivisie",
+      "destination": "/eredivisie-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/dutch-eredivisie",
+      "destination": "/eredivisie-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/primeira-liga",
+      "destination": "/primeira-liga-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/liga-portugal",
+      "destination": "/primeira-liga-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/portuguese-league",
+      "destination": "/primeira-liga-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/conference-league",
+      "destination": "/conference-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/uefa-conference-league",
+      "destination": "/conference-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/copa-libertadores",
+      "destination": "/copa-libertadores-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/libertadores",
+      "destination": "/copa-libertadores-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/ev-calculator",
+      "destination": "/value-bet-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/expected-value-calculator",
+      "destination": "/value-bet-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/kelly-calculator",
+      "destination": "/kelly-criterion-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/over-1-5",
+      "destination": "/over-1-5-goals-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/my-dashboard",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/seo-audit",
+      "destination": "/seo-indexing",
+      "permanent": true
+    },
+    {
+      "source": "/ahrefs",
+      "destination": "/ahrefs-opportunities",
+      "permanent": true
+    },
+    {
+      "source": "/ahrefs-audit",
+      "destination": "/ahrefs-opportunities",
+      "permanent": true
+    },
+    {
+      "source": "/site-audit",
+      "destination": "/seo-indexing",
+      "permanent": true
+    },
+    {
+      "source": "/adsense-audit",
+      "destination": "/adsense-policy-checker",
+      "permanent": true
+    },
+    {
+      "source": "/multiview",
+      "destination": "/live-multiview",
+      "permanent": true
+    },
+    {
+      "source": "/clv",
+      "destination": "/closing-line-value",
+      "permanent": true
+    },
+    {
+      "source": "/copula-builder",
+      "destination": "/sgp-builder",
+      "permanent": true
+    },
+    {
+      "source": "/shot-map",
+      "destination": "/pitch-telemetry",
+      "permanent": true
+    },
+    {
+      "source": "/justice-table",
+      "destination": "/xpts-standings",
+      "permanent": true
+    },
+    {
+      "source": "/knockout-bracket",
+      "destination": "/bracket-simulator",
+      "permanent": true
+    },
+    {
+      "source": "/late-goal-radar",
+      "destination": "/in-play-edge",
+      "permanent": true
+    },
+    {
+      "source": "/social-studio",
+      "destination": "/social-card-studio",
+      "permanent": true
+    },
+    {
+      "source": "/group-simulator",
+      "destination": "/tournament-simulator",
+      "permanent": true
+    },
+    {
+      "source": "/roi-ledger",
+      "destination": "/bet-tracker",
+      "permanent": true
+    },
+    {
+      "source": "/invite",
+      "destination": "/referrals",
+      "permanent": true
+    },
+    {
+      "source": "/copy-bets",
+      "destination": "/community-slips",
+      "permanent": true
+    },
+    {
+      "source": "/pick-em",
+      "destination": "/pick-em-challenge",
+      "permanent": true
+    },
+    {
+      "source": "/telegram-alerts",
+      "destination": "/alert-center",
+      "permanent": true
+    },
+    {
+      "source": "/odds-comparison",
+      "destination": "/arbitrage-finder",
+      "permanent": true
+    },
+    {
+      "source": "/bookmaker-odds",
+      "destination": "/arbitrage-finder",
+      "permanent": true
+    },
+    {
+      "source": "/surebet-finder",
+      "destination": "/arbitrage-finder",
+      "permanent": true
+    },
+    {
+      "source": "/compound-ladder",
+      "destination": "/rollover-challenge",
+      "permanent": true
+    },
+    {
+      "source": "/quarter-line-calculator",
+      "destination": "/asian-handicap-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/mini-leagues",
+      "destination": "/syndicate-pools",
+      "permanent": true
+    },
+    {
+      "source": "/corner-matrix",
+      "destination": "/corner-stats-scanner",
+      "permanent": true
+    },
+    {
+      "source": "/live-hedge-optimizer",
+      "destination": "/cash-out-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/card-markets-hub",
+      "destination": "/referee-stats-scanner",
+      "permanent": true
+    },
+    {
+      "source": "/shots-on-target-scanner",
+      "destination": "/player-props-lab",
+      "permanent": true
+    },
+    {
+      "source": "/system-bet-simulator",
+      "destination": "/trixie-yankee-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/command-center",
+      "destination": "/pro-command-center",
+      "permanent": true
+    },
+    {
+      "source": "/app-store-publish",
+      "destination": "/admin",
+      "permanent": true
+    },
+    {
+      "source": "/mobile-app",
+      "destination": "/admin",
+      "permanent": true
+    },
+    {
+      "source": "/download-app",
+      "destination": "/admin",
+      "permanent": true
+    },
+    {
+      "source": "/apk",
+      "destination": "/admin",
+      "permanent": true
+    },
+    {
+      "source": "/public-betting-splits",
+      "destination": "/sharp-money-splits",
+      "permanent": true
+    },
+    {
+      "source": "/reverse-line-movement",
+      "destination": "/sharp-money-splits",
+      "permanent": true
+    },
+    {
+      "source": "/lineup-injuries",
+      "destination": "/injury-lineup-impact",
+      "permanent": true
+    },
+    {
+      "source": "/penalty-takers",
+      "destination": "/set-piece-specialists",
+      "permanent": true
+    },
+    {
+      "source": "/live-predictions",
+      "destination": "/in-play-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/mega-jackpot-generator",
+      "destination": "/jackpot-generator",
+      "permanent": true
+    },
+    {
+      "source": "/sportpesa-mega-jackpot-predictions",
+      "destination": "/jackpot-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/betika-grand-jackpot-predictions",
+      "destination": "/jackpot-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/mozzart-super-grand-jackpot",
+      "destination": "/jackpot-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/corners-cards-predictions",
+      "destination": "/corners-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/forebet-predictions",
+      "destination": "/predict",
+      "permanent": true
+    },
+    {
+      "source": "/predictz-tips",
+      "destination": "/predict",
+      "permanent": true
+    },
+    {
+      "source": "/windrawwin-tips",
+      "destination": "/predict",
+      "permanent": true
+    },
+    {
+      "source": "/footystats-xg",
+      "destination": "/statistics",
+      "permanent": true
+    },
+    {
+      "source": "/understat-xg",
+      "destination": "/xpts-standings",
+      "permanent": true
+    },
+    {
+      "source": "/math-predictions",
+      "destination": "/poisson-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/1x2-predictions",
+      "destination": "/best-bets",
+      "permanent": true
+    },
+    {
+      "source": "/correct-score-today",
+      "destination": "/correct-score",
+      "permanent": true
+    },
+    {
+      "source": "/banker-of-the-day",
+      "destination": "/bet-of-the-day",
+      "permanent": true
+    },
+    {
+      "source": "/free-vip-tips",
+      "destination": "/best-bets",
+      "permanent": true
+    },
+    {
+      "source": "/referee-card-stats",
+      "destination": "/referee-stats-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/convert-bet-code",
+      "destination": "/booking-code-converter",
+      "permanent": true
+    },
+    {
+      "source": "/ligi-kuu-bara-predictions",
+      "destination": "/tanzania-premier-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/gpl-predictions",
+      "destination": "/ghana-premier-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/botola-pro-predictions",
+      "destination": "/morocco-botola-pro-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/upl-predictions",
+      "destination": "/uganda-premier-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/sportybet-code-converter",
+      "destination": "/code-converter",
+      "permanent": true
+    },
+    {
+      "source": "/1xbet-code-converter",
+      "destination": "/code-converter",
+      "permanent": true
+    },
+    {
+      "source": "/bet9ja-code-converter",
+      "destination": "/code-converter",
+      "permanent": true
+    },
+    {
+      "source": "/rollover-tips",
+      "destination": "/rollover-bets-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/daily-2-odds-rollover",
+      "destination": "/rollover-bets-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/1-50-odds-rollover",
+      "destination": "/rollover-bets-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/7-day-rollover-challenge",
+      "destination": "/rollover-bets-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/sure-2-odds",
+      "destination": "/daily-2-odds-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/2-odds-daily-tips",
+      "destination": "/daily-2-odds-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/sure-3-odds-predictions",
+      "destination": "/daily-2-odds-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/10-odds-predictions",
+      "destination": "/5-odds-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/same-game-parlay-predictions",
+      "destination": "/bet-builder-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/sgp-football-tips",
+      "destination": "/bet-builder-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/bet-builder-tips-today",
+      "destination": "/bet-builder-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/to-win-both-halves-predictions",
+      "destination": "/both-halves-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/score-in-both-halves-predictions",
+      "destination": "/both-halves-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/team-to-score-both-halves",
+      "destination": "/both-halves-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/dutch-betting-calculator",
+      "destination": "/dutching-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/correct-score-dutching-calculator",
+      "destination": "/dutching-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/betting-roi-calculator",
+      "destination": "/roi-yield-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/yield-calculator-betting",
+      "destination": "/roi-yield-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/win-rate-break-even-calculator",
+      "destination": "/roi-yield-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/npfl-predictions",
+      "destination": "/nigerian-npfl-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/nigeria-premier-league-predictions",
+      "destination": "/nigerian-npfl-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/sportybet-npfl-tips",
+      "destination": "/nigerian-npfl-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/egypt-premier-league-predictions",
+      "destination": "/egyptian-premier-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/al-ahly-zamalek-predictions",
+      "destination": "/egyptian-premier-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/j1-league-predictions",
+      "destination": "/j-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/japanese-football-predictions",
+      "destination": "/j-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/a-league-predictions",
+      "destination": "/australian-a-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/a-league-men-tips",
+      "destination": "/australian-a-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/under-2-5",
+      "destination": "/under-2-5-goals-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/under-2-5-goals",
+      "destination": "/under-2-5-goals-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/low-scoring-predictions",
+      "destination": "/under-2-5-goals-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/2nd-half-goals-predictions",
+      "destination": "/second-half-goals-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/highest-scoring-half-predictions",
+      "destination": "/second-half-goals-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/over-1-5-second-half-goals",
+      "destination": "/second-half-goals-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/european-handicap-predictions",
+      "destination": "/handicap-1x2-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/minus-1-handicap-predictions",
+      "destination": "/handicap-1x2-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/3-way-handicap-tips",
+      "destination": "/handicap-1x2-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/midweek-jackpot",
+      "destination": "/midweek-jackpot-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/13-games-jackpot-predictions",
+      "destination": "/midweek-jackpot-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/sportpesa-midweek-jackpot",
+      "destination": "/midweek-jackpot-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/betika-midweek-jackpot",
+      "destination": "/midweek-jackpot-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/trixie-calculator",
+      "destination": "/system-bet-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/yankee-calculator",
+      "destination": "/system-bet-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/patent-bet-calculator",
+      "destination": "/system-bet-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/lucky-15-calculator",
+      "destination": "/trixie-yankee-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/live-hedge-calculator",
+      "destination": "/cash-out-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/lock-in-profit-calculator",
+      "destination": "/cash-out-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/mexican-liga-mx-predictions",
+      "destination": "/liga-mx-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/liga-mx-tips",
+      "destination": "/liga-mx-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/major-league-soccer-predictions",
+      "destination": "/mls-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/inter-miami-predictions",
+      "destination": "/mls-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/super-league-greece-predictions",
+      "destination": "/greek-super-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/betway-premiership-predictions",
+      "destination": "/south-africa-psl-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/dstv-premiership-predictions",
+      "destination": "/south-africa-psl-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/psl-predictions",
+      "destination": "/south-africa-psl-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/over-0-5-first-half-goals",
+      "destination": "/first-half-goals-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/ht-over-0-5-predictions",
+      "destination": "/first-half-goals-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/1st-half-goals-tips",
+      "destination": "/first-half-goals-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/over-3-5",
+      "destination": "/over-3-5-goals-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/over-3-5-goals",
+      "destination": "/over-3-5-goals-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/btts-and-win",
+      "destination": "/both-teams-to-score-and-win-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/btts-over-2-5-predictions",
+      "destination": "/both-teams-to-score-and-win-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/goalscorer-predictions",
+      "destination": "/anytime-goalscorer-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/first-goalscorer-tips",
+      "destination": "/anytime-goalscorer-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/player-shots-on-target",
+      "destination": "/anytime-goalscorer-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/accumulator-calculator",
+      "destination": "/parlay-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/acca-odds-calculator",
+      "destination": "/parlay-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/overround-calculator",
+      "destination": "/margin-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/vig-calculator",
+      "destination": "/margin-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/no-vig-calculator",
+      "destination": "/margin-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/carabao-cup-predictions",
+      "destination": "/fa-cup-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/efl-cup-predictions",
+      "destination": "/fa-cup-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/super-lig-predictions",
+      "destination": "/turkish-super-lig-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/jupiler-pro-league-predictions",
+      "destination": "/belgian-pro-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/liga-profesional-predictions",
+      "destination": "/argentina-primera-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/tomorrow-tips",
+      "destination": "/tomorrow-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/predictions-for-tomorrow",
+      "destination": "/tomorrow-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/saturday-predictions",
+      "destination": "/weekend-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/sunday-predictions",
+      "destination": "/weekend-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/handicap-predictions",
+      "destination": "/asian-handicap-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/draw-no-bet",
+      "destination": "/draw-no-bet-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/dnb",
+      "destination": "/draw-no-bet-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/dnb-predictions",
+      "destination": "/draw-no-bet-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/win-to-nil",
+      "destination": "/win-to-nil-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/clean-sheet-predictions",
+      "destination": "/win-to-nil-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/surebet-calculator",
+      "destination": "/arbitrage-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/hedge-calculator",
+      "destination": "/hedge-bet-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/implied-probability-calculator",
+      "destination": "/odds-converter",
+      "permanent": true
+    },
+    {
+      "source": "/betting-odds-calculator",
+      "destination": "/odds-converter",
+      "permanent": true
+    },
+    {
+      "source": "/saudi-league-predictions",
+      "destination": "/saudi-pro-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/spl-predictions",
+      "destination": "/saudi-pro-league-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/brasileirao-predictions",
+      "destination": "/brazilian-serie-a-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/spfl-predictions",
+      "destination": "/scottish-premiership-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/over-2-5-goals-predictions",
+      "destination": "/over-under-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/ht-ft-predictions",
+      "destination": "/halftime-fulltime-predictions",
+      "permanent": true
+    },
+    {
+      "source": "/daily-2-odds",
+      "destination": "/daily-2-odds-predictions",
+      "permanent": true
+    }
   ],
   "rewrites": [
     {
@@ -140,49 +1308,103 @@
     {
       "source": "/.well-known/api-catalog",
       "headers": [
-        { "key": "Content-Type", "value": "application/linkset+json; charset=utf-8" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "application/linkset+json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     },
     {
       "source": "/.well-known/(openid-configuration|oauth-authorization-server|oauth-protected-resource|http-message-signatures-directory|ucp)",
       "headers": [
-        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     },
     {
       "source": "/.well-known/(.*\\.json)",
       "headers": [
-        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     },
     {
       "source": "/(auth\\.md|\\.well-known/agent-skills/.*/SKILL\\.md)",
       "headers": [
-        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     },
     {
       "source": "/openapi.json",
       "headers": [
-        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     },
     {
       "source": "/(llms\\.txt|llms-full\\.txt)",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     },
     {
@@ -260,7 +1482,7 @@
       ]
     },
     {
-      "source": "/(admin|auth)",
+      "source": "/(admin|admin-dashboard|admin-panel|admin/.*|auth|adsense-policy-checker|dashboard|preferences)",
       "headers": [
         {
           "key": "X-Robots-Tag",

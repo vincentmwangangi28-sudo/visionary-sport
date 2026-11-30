@@ -18,7 +18,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Strategy",
     readTime: "7 min",
     date: "2026-10-23",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     featured: true,
     keywords: "bet code converter, sportybet code converter, 1xbet to sportybet converter, bet9ja booking code, universal slip generator"
   },
@@ -29,7 +29,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Strategy",
     readTime: "9 min",
     date: "2026-10-23",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "bivariate poisson football model, dixon coles adjustment explained, 6x6 score matrix, expected goals probability calculator"
   },
   {
@@ -39,7 +39,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Markets",
     readTime: "6 min",
     date: "2026-10-22",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "correct score dutching strategy, 2 score cover betting, equal profit dutching calculator, poisson exact score tips"
   },
   {
@@ -49,7 +49,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Markets",
     readTime: "7 min",
     date: "2026-10-21",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "referee card stats football, corner predictions model, over 9.5 corners strategy, bookings predictions yellow cards"
   },
   { 
@@ -59,7 +59,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Strategy", 
     readTime: "5 min", 
     date: "2026-10-15",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "confidence score, probability, odds calculation, value betting, ai football predictions"
   },
   {
@@ -69,7 +69,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Strategy",
     readTime: "8 min",
     date: "2026-10-14",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "expected goals xg explained, xg football betting model, xga stats, expected points xpts, understat xg strategy"
   },
   {
@@ -79,7 +79,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Markets",
     readTime: "7 min",
     date: "2026-10-12",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "ht ft predictions today, halftime fulltime betting strategy, draw home x/1 tips, ht ft turnaround football"
   },
   { 
@@ -89,7 +89,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Strategy", 
     readTime: "8 min", 
     date: "2026-10-10",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "expected value, EV, edge, bookmaker margins, bankroll, value bets"
   },
   {
@@ -99,7 +99,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Markets",
     readTime: "7 min",
     date: "2026-10-08",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "asian handicap explained, -0.5 handicap, -0.75 asian handicap, quarter goal lines, football handicap tips"
   },
   {
@@ -109,7 +109,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Strategy",
     readTime: "6 min",
     date: "2026-10-06",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "draw no bet explained, double chance 1x x2, dnb vs double chance, safe football betting markets"
   },
   {
@@ -119,7 +119,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Markets",
     readTime: "8 min",
     date: "2026-10-04",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "closing line value clv, dropping odds strategy, sharp money football, steam moves betting"
   },
   { 
@@ -129,7 +129,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Finance", 
     readTime: "6 min", 
     date: "2026-10-02",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "kelly criterion, bankroll, staking, risk management, units"
   },
   { 
@@ -139,7 +139,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Premier League", 
     readTime: "10 min", 
     date: "2026-09-29",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "premier league, arsenal, manchester city, liverpool, chelsea, epl xG"
   },
   { 
@@ -149,7 +149,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Champions League", 
     readTime: "7 min", 
     date: "2026-09-27",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "champions league, ucl, league phase, real madrid, bayern munich"
   },
   { 
@@ -159,7 +159,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Markets", 
     readTime: "6 min", 
     date: "2026-09-25",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "btts, both teams to score, over 2.5 goals, under 2.5, goal markets"
   },
   { 
@@ -169,7 +169,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "KPL", 
     readTime: "5 min", 
     date: "2026-09-23",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "kpl, kenya premier league, gor mahia, afc leopards, m-pesa, tusker"
   },
   { 
@@ -179,7 +179,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Strategy", 
     readTime: "7 min", 
     date: "2026-09-21",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "accumulator, acca, parlay, multibet, 5-fold, odds boost"
   },
   { 
@@ -189,7 +189,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Markets", 
     readTime: "6 min", 
     date: "2026-09-19",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "correct score, exact score, scoreline, probability matrix"
   },
   {
@@ -199,7 +199,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "Jackpots",
     readTime: "8 min",
     date: "2026-09-17",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "sportpesa mega jackpot prediction 17 games, betika midweek jackpot, mozzart grand jackpot, jackpot bonus tips, double chance combinations"
   },
   {
@@ -209,7 +209,7 @@ export const STRATEGY_POSTS: BlogPostItem[] = [
     category: "US Soccer",
     readTime: "7 min",
     date: "2026-09-15",
-    lastUpdated: "2026-10-23",
+    lastUpdated: "2026-11-29",
     keywords: "mls predictions, us soccer betting picks, american odds moneyline, spread betting mls, inter miami la galaxy odds"
   },
 ];

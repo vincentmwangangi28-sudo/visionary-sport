@@ -113,7 +113,7 @@
 /odds-comparison            /arbitrage-finder             301
 /bookmaker-odds             /arbitrage-finder             301
 /seo-audit                  /seo-indexing                 301
-/ahrefs-audit               /seo-indexing                 301
+/ahrefs-audit               /ahrefs-opportunities         301
 /site-audit                 /seo-indexing                 301
 /predict/manchester-united-vs-tottenham-hotspur /predict/manchester-united-vs-tottenham 301
 /predict/young-africans-vs-simba-sc /predict/simba-sc-vs-young-africans 301
@@ -121,6 +121,143 @@
 /predict/ajax-vs-psv-eindhoven /predict/ajax-vs-feyenoord 301
 /predict/benfica-vs-porto   /predict/benfica-vs-sporting-cp 301
 /predict/inter-miami-vs-la-galaxy /predict/inter-miami-vs-new-york-red-bulls 301
+
+# Synchronized App.tsx & SEO 404 reclamation 301 redirects
+/my-dashboard               /dashboard                    301
+/ahrefs                     /ahrefs-opportunities         301
+/adsense-audit              /adsense-policy-checker       301
+/multiview                  /live-multiview               301
+/clv                        /closing-line-value           301
+/copula-builder             /sgp-builder                  301
+/shot-map                   /pitch-telemetry              301
+/justice-table              /xpts-standings               301
+/knockout-bracket           /bracket-simulator            301
+/late-goal-radar            /in-play-edge                 301
+/social-studio              /social-card-studio           301
+/group-simulator            /tournament-simulator         301
+/roi-ledger                 /bet-tracker                  301
+/invite                     /referrals                    301
+/copy-bets                  /community-slips              301
+/pick-em                    /pick-em-challenge            301
+/telegram-alerts            /alert-center                 301
+/surebet-finder             /arbitrage-finder             301
+/compound-ladder            /rollover-challenge           301
+/quarter-line-calculator    /asian-handicap-calculator    301
+/mini-leagues               /syndicate-pools              301
+/corner-matrix              /corner-stats-scanner         301
+/command-center             /pro-command-center           301
+/app-store-publish          /admin                        301
+/mobile-app                 /admin                        301
+/download-app               /admin                        301
+/apk                        /admin                        301
+/public-betting-splits      /sharp-money-splits           301
+/reverse-line-movement      /sharp-money-splits           301
+/lineup-injuries            /injury-lineup-impact         301
+/penalty-takers             /set-piece-specialists        301
+/live-predictions           /in-play-predictions          301
+/mega-jackpot-generator     /jackpot-generator            301
+/referee-card-stats         /referee-stats-predictions    301
+/convert-bet-code           /booking-code-converter       301
+/ligi-kuu-bara-predictions  /tanzania-premier-league-predictions301
+/gpl-predictions            /ghana-premier-league-predictions301
+/botola-pro-predictions     /morocco-botola-pro-predictions301
+/upl-predictions            /uganda-premier-league-predictions301
+/rollover-tips              /rollover-bets-predictions    301
+/daily-2-odds-rollover      /rollover-bets-predictions    301
+/1-50-odds-rollover         /rollover-bets-predictions    301
+/7-day-rollover-challenge   /rollover-bets-predictions    301
+/sure-2-odds                /daily-2-odds-predictions     301
+/2-odds-daily-tips          /daily-2-odds-predictions     301
+/sure-3-odds-predictions    /daily-2-odds-predictions     301
+/10-odds-predictions        /5-odds-predictions           301
+/same-game-parlay-predictions/bet-builder-predictions      301
+/sgp-football-tips          /bet-builder-predictions      301
+/bet-builder-tips-today     /bet-builder-predictions      301
+/to-win-both-halves-predictions/both-halves-predictions      301
+/score-in-both-halves-predictions/both-halves-predictions      301
+/team-to-score-both-halves  /both-halves-predictions      301
+/dutch-betting-calculator   /dutching-calculator          301
+/correct-score-dutching-calculator/dutching-calculator          301
+/betting-roi-calculator     /roi-yield-calculator         301
+/yield-calculator-betting   /roi-yield-calculator         301
+/win-rate-break-even-calculator/roi-yield-calculator         301
+/npfl-predictions           /nigerian-npfl-predictions    301
+/nigeria-premier-league-predictions/nigerian-npfl-predictions    301
+/sportybet-npfl-tips        /nigerian-npfl-predictions    301
+/egypt-premier-league-predictions/egyptian-premier-league-predictions301
+/al-ahly-zamalek-predictions/egyptian-premier-league-predictions301
+/j1-league-predictions      /j-league-predictions         301
+/japanese-football-predictions/j-league-predictions         301
+/a-league-predictions       /australian-a-league-predictions301
+/a-league-men-tips          /australian-a-league-predictions301
+/under-2-5                  /under-2-5-goals-predictions  301
+/under-2-5-goals            /under-2-5-goals-predictions  301
+/low-scoring-predictions    /under-2-5-goals-predictions  301
+/2nd-half-goals-predictions /second-half-goals-predictions301
+/highest-scoring-half-predictions/second-half-goals-predictions301
+/over-1-5-second-half-goals /second-half-goals-predictions301
+/european-handicap-predictions/handicap-1x2-predictions     301
+/minus-1-handicap-predictions/handicap-1x2-predictions     301
+/3-way-handicap-tips        /handicap-1x2-predictions     301
+/midweek-jackpot            /midweek-jackpot-predictions  301
+/13-games-jackpot-predictions/midweek-jackpot-predictions  301
+/sportpesa-midweek-jackpot  /midweek-jackpot-predictions  301
+/betika-midweek-jackpot     /midweek-jackpot-predictions  301
+/trixie-calculator          /system-bet-calculator        301
+/yankee-calculator          /system-bet-calculator        301
+/patent-bet-calculator      /system-bet-calculator        301
+/lucky-15-calculator        /trixie-yankee-calculator     301
+/live-hedge-calculator      /cash-out-calculator          301
+/lock-in-profit-calculator  /cash-out-calculator          301
+/mexican-liga-mx-predictions/liga-mx-predictions          301
+/liga-mx-tips               /liga-mx-predictions          301
+/major-league-soccer-predictions/mls-predictions              301
+/inter-miami-predictions    /mls-predictions              301
+/super-league-greece-predictions/greek-super-league-predictions301
+/betway-premiership-predictions/south-africa-psl-predictions 301
+/dstv-premiership-predictions/south-africa-psl-predictions 301
+/psl-predictions            /south-africa-psl-predictions 301
+/over-0-5-first-half-goals  /first-half-goals-predictions 301
+/ht-over-0-5-predictions    /first-half-goals-predictions 301
+/1st-half-goals-tips        /first-half-goals-predictions 301
+/over-3-5                   /over-3-5-goals-predictions   301
+/over-3-5-goals             /over-3-5-goals-predictions   301
+/btts-and-win               /both-teams-to-score-and-win-predictions301
+/btts-over-2-5-predictions  /both-teams-to-score-and-win-predictions301
+/goalscorer-predictions     /anytime-goalscorer-predictions301
+/first-goalscorer-tips      /anytime-goalscorer-predictions301
+/player-shots-on-target     /anytime-goalscorer-predictions301
+/accumulator-calculator     /parlay-calculator            301
+/acca-odds-calculator       /parlay-calculator            301
+/overround-calculator       /margin-calculator            301
+/vig-calculator             /margin-calculator            301
+/no-vig-calculator          /margin-calculator            301
+/carabao-cup-predictions    /fa-cup-predictions           301
+/efl-cup-predictions        /fa-cup-predictions           301
+/super-lig-predictions      /turkish-super-lig-predictions301
+/jupiler-pro-league-predictions/belgian-pro-league-predictions301
+/liga-profesional-predictions/argentina-primera-predictions301
+/tomorrow-tips              /tomorrow-predictions         301
+/predictions-for-tomorrow   /tomorrow-predictions         301
+/saturday-predictions       /weekend-predictions          301
+/sunday-predictions         /weekend-predictions          301
+/handicap-predictions       /asian-handicap-predictions   301
+/draw-no-bet                /draw-no-bet-predictions      301
+/dnb                        /draw-no-bet-predictions      301
+/dnb-predictions            /draw-no-bet-predictions      301
+/win-to-nil                 /win-to-nil-predictions       301
+/clean-sheet-predictions    /win-to-nil-predictions       301
+/surebet-calculator         /arbitrage-calculator         301
+/hedge-calculator           /hedge-bet-calculator         301
+/implied-probability-calculator/odds-converter               301
+/betting-odds-calculator    /odds-converter               301
+/saudi-league-predictions   /saudi-pro-league-predictions 301
+/spl-predictions            /saudi-pro-league-predictions 301
+/brasileirao-predictions    /brazilian-serie-a-predictions301
+/spfl-predictions           /scottish-premiership-predictions301
+/over-2-5-goals-predictions /over-under-predictions       301
+/ht-ft-predictions          /halftime-fulltime-predictions301
+/daily-2-odds               /daily-2-odds-predictions     301
 
 # Cloudflare Pages & Edge Functions:
 # API routes under /api/* and /mcp are handled natively by Cloudflare Pages Functions in functions/api/

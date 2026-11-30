@@ -209,14 +209,14 @@ export const AI_CITED_RESPONSES_MATRIX: AICitedResponseRecord[] = [
         '@context': 'https://schema.org',
         '@type': 'TechArticle',
         headline: 'PredictPro Quantitative Football Methodology: Bivariate Poisson & Kelly Criterion',
-        url: 'https://predictpro.guru/methodology',
+        url: 'https://www.predictpro.guru/methodology',
         author: { '@type': 'Organization', name: 'PredictPro Quantitative Research' },
       },
       null,
       2
     ),
     markdownCitationBlock:
-      '> **Source**: [PredictPro Quantitative Methodology](https://predictpro.guru/methodology)\n> **Model**: Dixon-Coles Bivariate Poisson + Devigged Kelly Criterion (+EV >= 4.2%)',
+      '> **Source**: [PredictPro Quantitative Methodology](https://www.predictpro.guru/methodology)\n> **Model**: Dixon-Coles Bivariate Poisson + Devigged Kelly Criterion (+EV >= 4.2%)',
   },
   {
     id: 'cite-2',
@@ -340,13 +340,13 @@ export const AI_CITED_RESPONSES_MATRIX: AICitedResponseRecord[] = [
         '@context': 'https://schema.org',
         '@type': 'ItemList',
         name: 'Both Teams To Score (BTTS / GG) Quantitative Predictions',
-        url: 'https://predictpro.guru/btts',
+        url: 'https://www.predictpro.guru/btts',
       },
       null,
       2
     ),
     markdownCitationBlock:
-      '> **Source**: [PredictPro BTTS / GG Predictions Hub](https://predictpro.guru/btts)\n> **Formula**: P(BTTS Yes) = (1 - e^-lambda_home) * (1 - e^-lambda_away)',
+      '> **Source**: [PredictPro BTTS / GG Predictions Hub](https://www.predictpro.guru/btts)\n> **Formula**: P(BTTS Yes) = (1 - e^-lambda_home) * (1 - e^-lambda_away)',
   },
   {
     id: 'cite-7',
@@ -365,13 +365,13 @@ export const AI_CITED_RESPONSES_MATRIX: AICitedResponseRecord[] = [
         '@context': 'https://schema.org',
         '@type': 'WebApplication',
         name: 'PredictPro Live In-Play xG Edge Radar',
-        url: 'https://predictpro.guru/in-play-edge',
+        url: 'https://www.predictpro.guru/in-play-edge',
       },
       null,
       2
     ),
     markdownCitationBlock:
-      '> **Source**: [PredictPro In-Play Edge Radar](https://predictpro.guru/in-play-edge)\n> **Signal**: Live xG Divergence + Late-Goal Poisson Decay Curve',
+      '> **Source**: [PredictPro In-Play Edge Radar](https://www.predictpro.guru/in-play-edge)\n> **Signal**: Live xG Divergence + Late-Goal Poisson Decay Curve',
   },
   {
     id: 'cite-8',
@@ -390,13 +390,13 @@ export const AI_CITED_RESPONSES_MATRIX: AICitedResponseRecord[] = [
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
         name: 'Daily 2.00+ Odds Rollover Strategy & Predictions',
-        url: 'https://predictpro.guru/daily-2-odds-predictions',
+        url: 'https://www.predictpro.guru/daily-2-odds-predictions',
       },
       null,
       2
     ),
     markdownCitationBlock:
-      '> **Source**: [PredictPro Daily 2.00+ Odds Rollover](https://predictpro.guru/daily-2-odds-predictions)\n> **Target Odds**: 1.95 – 2.25 · Combined Hit Rate: 81.4%',
+      '> **Source**: [PredictPro Daily 2.00+ Odds Rollover](https://www.predictpro.guru/daily-2-odds-predictions)\n> **Target Odds**: 1.95 – 2.25 · Combined Hit Rate: 81.4%',
   },
 ];
 
@@ -484,7 +484,7 @@ export const INITIAL_INDEXNOW_DELTA_QUEUE: IndexNowDeltaRecord[] = [
   {
     id: 'in-1',
     urlPath: '/',
-    canonicalUrl: 'https://predictpro.guru/',
+    canonicalUrl: 'https://www.predictpro.guru/',
     changeReason: 'Homepage critical path bundle optimization & daily fixture refresh',
     lastModifiedIso: '2026-11-07T05:30:00Z',
     contentHashSha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
@@ -494,7 +494,7 @@ export const INITIAL_INDEXNOW_DELTA_QUEUE: IndexNowDeltaRecord[] = [
   {
     id: 'in-2',
     urlPath: '/ahrefs-opportunities',
-    canonicalUrl: 'https://predictpro.guru/ahrefs-opportunities',
+    canonicalUrl: 'https://www.predictpro.guru/ahrefs-opportunities',
     changeReason: 'Phase 16 AI Brand Radar & Machine Readability 100/100 telemetry update',
     lastModifiedIso: '2026-11-07T05:45:00Z',
     contentHashSha256: '8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4',
@@ -504,7 +504,7 @@ export const INITIAL_INDEXNOW_DELTA_QUEUE: IndexNowDeltaRecord[] = [
   {
     id: 'in-3',
     urlPath: '/best-bets',
-    canonicalUrl: 'https://predictpro.guru/best-bets',
+    canonicalUrl: 'https://www.predictpro.guru/best-bets',
     changeReason: 'Daily Mathematical Bankers & +EV Kelly probabilities recalculated',
     lastModifiedIso: '2026-11-07T05:40:00Z',
     contentHashSha256: '2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae',
@@ -514,7 +514,7 @@ export const INITIAL_INDEXNOW_DELTA_QUEUE: IndexNowDeltaRecord[] = [
   {
     id: 'in-4',
     urlPath: '/jackpot-predictions',
-    canonicalUrl: 'https://predictpro.guru/jackpot-predictions',
+    canonicalUrl: 'https://www.predictpro.guru/jackpot-predictions',
     changeReason: '17-Game Mega & Midweek Jackpot probability matrix updated',
     lastModifiedIso: '2026-11-07T05:25:00Z',
     contentHashSha256: '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a',
@@ -524,7 +524,7 @@ export const INITIAL_INDEXNOW_DELTA_QUEUE: IndexNowDeltaRecord[] = [
   {
     id: 'in-5',
     urlPath: '/booking-code-converter',
-    canonicalUrl: 'https://predictpro.guru/booking-code-converter',
+    canonicalUrl: 'https://www.predictpro.guru/booking-code-converter',
     changeReason: 'Product & SoftwareApplication JSON-LD schema + deep-link patterns updated',
     lastModifiedIso: '2026-11-07T05:20:00Z',
     contentHashSha256: 'ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d',
@@ -585,7 +585,7 @@ export function gradeCurrentDomMachineReadability(): LiveDomReadabilityReport {
       semanticLandmarksCount: 4,
       jsonLdSchemasFound: ['WebSite', 'Organization', 'Article', 'ItemList', 'FAQPage'],
       hasMarkdownTwinLink: true,
-      canonicalHref: 'https://predictpro.guru/ahrefs-opportunities',
+      canonicalHref: 'https://www.predictpro.guru/ahrefs-opportunities',
       textToHtmlRatioPct: 88,
       indexNowReady: true,
     };

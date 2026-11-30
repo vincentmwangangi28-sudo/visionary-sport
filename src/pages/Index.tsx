@@ -5,12 +5,17 @@ import { GlobalMatchdayCommandRibbon } from '@/components/GlobalMatchdayCommandR
 import { Hero } from '@/components/Hero';
 import { HomeViewTabs, HomeViewMode } from '@/components/HomeViewTabs';
 import { PredictionsDashboard } from '@/components/PredictionsDashboard';
-import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { HomeDownloadAppBanner } from '@/components/PWAInstallButton';
 import { triggerPWAInstallFlow } from '@/hooks/usePWAInstall';
-import { DailyTopFiveBestBets } from '@/components/DailyTopFiveBestBets';
+
+const Footer = lazyWithRetry(() =>
+  import('@/components/Footer').then((m) => ({ default: m.Footer }))
+);
+const DailyTopFiveBestBets = lazyWithRetry(() =>
+  import('@/components/DailyTopFiveBestBets').then((m) => ({ default: m.DailyTopFiveBestBets }))
+);
 import {
   Flame,
   Ticket,
@@ -274,7 +279,13 @@ const Index = () => {
         <HomeDownloadAppBanner />
 
         {/* Daily Top 5 Best Bets (Bivariate Poisson High-Probability Filter) */}
-        {(activeMode === 'predictions' || activeMode === 'all') && <DailyTopFiveBestBets />}
+        {(activeMode === 'predictions' || activeMode === 'all') && (
+          <DeferredSection minHeightClass="min-h-[280px]">
+            <Suspense fallback={<div className="min-h-[280px]" aria-hidden="true" />}>
+              <DailyTopFiveBestBets />
+            </Suspense>
+          </DeferredSection>
+        )}
 
         {/* Primary Matchday Predictions Workspace */}
         {(activeMode === 'predictions' || activeMode === 'all') && (
@@ -355,7 +366,11 @@ const Index = () => {
         </div>
       </main>
 
-      <Footer />
+      <DeferredSection minHeightClass="min-h-[320px]">
+        <Suspense fallback={<div className="min-h-[320px]" aria-hidden="true" />}>
+          <Footer />
+        </Suspense>
+      </DeferredSection>
     </div>
   );
 };

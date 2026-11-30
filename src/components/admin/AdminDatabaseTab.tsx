@@ -19,8 +19,9 @@ import {
   ArrowRight,
   RotateCcw,
   Sparkles,
+  Copy,
 } from 'lucide-react';
-import { supabase, DEFAULT_SUPABASE_URL } from '@/integrations/supabase/client';
+import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseWalkthrough } from '@/hooks/useSupabaseWalkthrough';
 import { SupabaseWalkthroughModal } from '@/components/SupabaseWalkthroughModal';
 import { PRIMARY_ADMIN_NAME, PRIMARY_ADMIN_EMAIL } from '@/hooks/useAdmin';
@@ -56,6 +57,12 @@ export function AdminDatabaseTab() {
     { tableName: 'subscriptions', count: null, status: 'loading' },
     { tableName: 'error_logs', count: null, status: 'loading' },
     { tableName: 'user_roles', count: null, status: 'loading' },
+    { tableName: 'user_telemetry_sessions', count: null, status: 'loading' },
+    { tableName: 'community_tips', count: null, status: 'loading' },
+    { tableName: 'contests', count: null, status: 'loading' },
+    { tableName: 'contest_entries', count: null, status: 'loading' },
+    { tableName: 'referrals', count: null, status: 'loading' },
+    { tableName: 'coin_packages', count: null, status: 'loading' },
   ]);
   const [refreshingTables, setRefreshingTables] = useState(false);
 
@@ -88,7 +95,20 @@ export function AdminDatabaseTab() {
   // Load table counts
   const loadTableCounts = useCallback(async () => {
     setRefreshingTables(true);
-    const tables = ['predictions', 'profiles', 'transactions', 'subscriptions', 'error_logs', 'user_roles'];
+    const tables = [
+      'predictions',
+      'profiles',
+      'transactions',
+      'subscriptions',
+      'error_logs',
+      'user_roles',
+      'user_telemetry_sessions',
+      'community_tips',
+      'contests',
+      'contest_entries',
+      'referrals',
+      'coin_packages',
+    ];
     const results: TableHealth[] = [];
 
     for (const table of tables) {
@@ -359,6 +379,35 @@ export function AdminDatabaseTab() {
                 </span>
               </div>
             ))}
+          </div>
+
+          <div className="mt-4 pt-4 border-t border-border/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div>
+              <p className="font-semibold text-foreground">
+                Real-User Telemetry &amp; Verified Leaderboard Migration
+              </p>
+              <p className="text-muted-foreground mt-0.5">
+                File: <span className="font-mono">supabase/migrations/20261127000001_user_telemetry_and_verified_leaderboard.sql</span> · Provisions <span className="font-mono">user_telemetry_sessions</span> and <span className="font-mono">get_verified_prediction_leaderboard()</span>.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 text-xs gap-1.5 shrink-0"
+              onClick={async () => {
+                const sqlCliHint = 'supabase db push --include-all';
+                try {
+                  await navigator.clipboard.writeText(sqlCliHint);
+                  toast.success('Copied CLI push command to clipboard');
+                } catch {
+                  toast.info(sqlCliHint);
+                }
+              }}
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Copy Migration CLI Command
+            </Button>
           </div>
         </CardContent>
       </Card>

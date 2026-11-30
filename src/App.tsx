@@ -13,8 +13,6 @@ import { useWebMCPTools } from "@/hooks/useWebMCPTools";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
-import { OfflineBanner } from "@/components/OfflineBanner";
-import { BreadcrumbLayoutSchema } from "@/components/BreadcrumbLayoutSchema";
 import { queryClient } from "@/lib/queryClient";
 import React, { Suspense, memo, useState, useEffect, useCallback, startTransition, ComponentType, ReactNode } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
@@ -22,7 +20,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PredictionCardSkeleton } from "@/components/PredictionCardSkeleton";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, RefreshCw, WifiOff } from "lucide-react";
-import { Toaster as Sonner } from "@/components/ui/sonner";
+
+const Sonner = lazyWithRetry(() =>
+  import("@/components/ui/sonner").then((m) => ({ default: m.Toaster }))
+);
+const OfflineBanner = lazyWithRetry(() =>
+  import("@/components/OfflineBanner").then((m) => ({ default: m.OfflineBanner }))
+);
 
 const SEORuntime = lazyWithRetry(() => import("@/components/SEORuntime"));
 const DeferredBackgroundHooks = lazyWithRetry(() => import("@/components/DeferredBackgroundHooks"));
@@ -447,6 +451,27 @@ const WebMCPInitializer: React.FC = () => {
   return null;
 };
 
+const OfflineBannerGate: React.FC = () => {
+  const [shouldLoad, setShouldLoad] = useState(
+    () => typeof navigator !== "undefined" && navigator.onLine === false
+  );
+
+  useEffect(() => {
+    if (shouldLoad || typeof window === "undefined") return;
+    const onOffline = () => setShouldLoad(true);
+    window.addEventListener("offline", onOffline, { once: true });
+    return () => window.removeEventListener("offline", onOffline);
+  }, [shouldLoad]);
+
+  if (!shouldLoad) return null;
+
+  return (
+    <Suspense fallback={null}>
+      <OfflineBanner />
+    </Suspense>
+  );
+};
+
 const DeferredGlobalOverlays = () => {
   const [ready, setReady] = useState(false);
   const { isOpen: betSlipOpen, selections } = useBetSlip();
@@ -480,9 +505,6 @@ const DeferredGlobalOverlays = () => {
 
   return (
     <>
-      <ErrorBoundary fallback={null}>
-        <Sonner />
-      </ErrorBoundary>
       {(ready || betSlipOpen || selections.length > 0) && (
         <ErrorBoundary fallback={null}>
           <Suspense fallback={null}>
@@ -499,6 +521,11 @@ const DeferredGlobalOverlays = () => {
       )}
       {ready && (
         <>
+          <ErrorBoundary fallback={null}>
+            <Suspense fallback={null}>
+              <Sonner />
+            </Suspense>
+          </ErrorBoundary>
           <ErrorBoundary fallback={null}>
             <Suspense fallback={null}>
               <PWAInstallToast />
@@ -550,8 +577,7 @@ const App = () => (
                       >
                         Skip to content
                       </a>
-                      <OfflineBanner />
-                      <BreadcrumbLayoutSchema />
+                      <OfflineBannerGate />
                       <Suspense fallback={<RouteLoadingFallback />}>
                         <ErrorBoundary>
                           <Routes>

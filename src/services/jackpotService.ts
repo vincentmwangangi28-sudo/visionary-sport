@@ -165,104 +165,10 @@ export const JACKPOT_PROVIDERS: Record<JackpotProviderId, JackpotProviderMeta> =
 };
 
 // ============================================================================
-// VERIFIED OFFICIAL BOOKMAKER POOLS (Direct Snapshot from SportPesa, Betika & Mozzart APIs)
-// Ensures 100% authentic bookmaker matches, SMS codes, odds, and official scores.
+// LIVE BOOKMAKER POOLS ONLY (Zero Hardcoded / Stale / Demo Snapshots)
+// Official match coupons load dynamically from /api/jackpots (SportPesa, Betika, Mozzart)
+// and live /api/football upcoming fixtures.
 // ============================================================================
-
-const OFFICIAL_SPORTPESA_MEGA_17: RawDirectJackpotMatch[] = [
-  { pos: 1, fixtureId: 'sp-mega-1556700', homeTeam: 'Aberdeen', awayTeam: 'Hibernian', homeLogo: 'https://media.api-sports.io/football/teams/252.png', awayLogo: 'https://media.api-sports.io/football/teams/249.png', league: 'Scotland · Premiership', kickoffIso: '2026-11-07T17:45:00Z', homeOdds: 2.40, drawOdds: 3.30, awayOdds: 2.70, officialTip: 'DC1X', homeScore: 0, awayScore: 4, matchStatus: 'finished', minute: 'FT', venue: 'Pittodrie Stadium', source: 'sportpesa_direct' },
-  { pos: 2, fixtureId: 'sp-mega-1552529', homeTeam: 'PAU', awayTeam: 'Nantes', homeLogo: 'https://media.api-sports.io/football/teams/1297.png', awayLogo: 'https://media.api-sports.io/football/teams/83.png', league: 'France · Ligue 2', kickoffIso: '2026-11-07T19:00:00Z', homeOdds: 2.90, drawOdds: 3.10, awayOdds: 2.30, officialTip: 'DC21', homeScore: 0, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Nouste Camp', source: 'sportpesa_direct' },
-  { pos: 3, fixtureId: 'sp-mega-1555419', homeTeam: 'Grasshoppers', awayTeam: 'Lausanne', homeLogo: 'https://media.api-sports.io/football/teams/1013.png', awayLogo: 'https://media.api-sports.io/football/teams/1014.png', league: 'Switzerland · Super League', kickoffIso: '2026-11-07T19:30:00Z', homeOdds: 2.45, drawOdds: 3.30, awayOdds: 2.62, officialTip: 'DCX1', homeScore: 1, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Stade de la Tuiliere', source: 'sportpesa_direct' },
-  { pos: 4, fixtureId: 'sp-mega-1558675', homeTeam: 'RAAL La Louvière', awayTeam: 'Cercle Brugge', homeLogo: 'https://media.api-sports.io/football/teams/5902.png', awayLogo: 'https://media.api-sports.io/football/teams/741.png', league: 'Belgium · Jupiler Pro League', kickoffIso: '2026-11-07T19:45:00Z', homeOdds: 2.62, drawOdds: 3.25, awayOdds: 2.50, officialTip: '2', homeScore: 0, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Easi Arena', source: 'sportpesa_direct' },
-  { pos: 5, fixtureId: 'sp-mega-1494332', homeTeam: 'IFK Goteborg', awayTeam: 'Malmo FF', homeLogo: 'https://media.api-sports.io/football/teams/366.png', awayLogo: 'https://media.api-sports.io/football/teams/375.png', league: 'Sweden · Allsvenskan', kickoffIso: '2026-11-08T13:00:00Z', homeOdds: 2.30, drawOdds: 3.30, awayOdds: 2.75, officialTip: '2', homeScore: 0, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'Gamla Ullevi', source: 'sportpesa_direct' },
-  { pos: 6, fixtureId: 'sp-mega-1561965', homeTeam: 'WSG Wattens', awayTeam: 'Austria Vienna', homeLogo: 'https://media.api-sports.io/football/teams/1398.png', awayLogo: 'https://media.api-sports.io/football/teams/601.png', league: 'Austria · Bundesliga', kickoffIso: '2026-11-08T13:30:00Z', homeOdds: 2.62, drawOdds: 3.25, awayOdds: 2.45, officialTip: 'DC1X', homeScore: 1, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Tivoli Stadion Tirol', source: 'sportpesa_direct' },
-  { pos: 7, fixtureId: 'sp-mega-1561961', homeTeam: 'TSV Hartberg', awayTeam: 'SCR Altach', homeLogo: 'https://media.api-sports.io/football/teams/1072.png', awayLogo: 'https://media.api-sports.io/football/teams/618.png', league: 'Austria · Bundesliga', kickoffIso: '2026-11-08T13:30:00Z', homeOdds: 2.45, drawOdds: 3.30, awayOdds: 2.62, officialTip: '1', homeScore: 3, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'Profertil Arena', source: 'sportpesa_direct' },
-  { pos: 8, fixtureId: 'sp-mega-1558040', homeTeam: 'Brinje-Grosuplje', awayTeam: 'Aluminij', homeLogo: 'https://media.api-sports.io/football/teams/12744.png', awayLogo: 'https://media.api-sports.io/football/teams/4358.png', league: 'Slovenia · 1. SNL', kickoffIso: '2026-11-08T14:00:00Z', homeOdds: 2.40, drawOdds: 3.10, awayOdds: 2.70, officialTip: '2', homeScore: 1, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'Nogometni park Brinje', source: 'sportpesa_direct' },
-  { pos: 9, fixtureId: 'sp-mega-1601597', homeTeam: 'Virtus Entella', awayTeam: 'Modena', homeLogo: 'https://media.api-sports.io/football/teams/527.png', awayLogo: 'https://media.api-sports.io/football/teams/899.png', league: 'Italy · Serie B', kickoffIso: '2026-11-08T14:00:00Z', homeOdds: 2.90, drawOdds: 3.00, awayOdds: 2.40, officialTip: '2', homeScore: 0, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Stadio Comunale', source: 'sportpesa_direct' },
-  { pos: 10, fixtureId: 'sp-mega-1494330', homeTeam: 'IF Brommapojkarna', awayTeam: 'Mjallby AIF', homeLogo: 'https://media.api-sports.io/football/teams/371.png', awayLogo: 'https://media.api-sports.io/football/teams/2240.png', league: 'Sweden · Allsvenskan', kickoffIso: '2026-11-08T15:30:00Z', homeOdds: 2.38, drawOdds: 3.25, awayOdds: 2.75, officialTip: 'DCX2', homeScore: 0, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'Grimsta IP', source: 'sportpesa_direct' },
-  { pos: 11, fixtureId: 'sp-mega-1601595', homeTeam: 'Carrarese', awayTeam: 'Sampdoria', homeLogo: 'https://media.api-sports.io/football/teams/1581.png', awayLogo: 'https://media.api-sports.io/football/teams/498.png', league: 'Italy · Serie B', kickoffIso: '2026-11-08T16:15:00Z', homeOdds: 2.40, drawOdds: 3.00, awayOdds: 2.90, officialTip: 'DC1X', homeScore: 0, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Stadio dei Marmi', source: 'sportpesa_direct' },
-  { pos: 12, fixtureId: 'sp-mega-1552813', homeTeam: 'Le Havre', awayTeam: 'Lorient', homeLogo: 'https://media.api-sports.io/football/teams/111.png', awayLogo: 'https://media.api-sports.io/football/teams/97.png', league: 'France · Ligue 1', kickoffIso: '2026-11-08T16:15:00Z', homeOdds: 2.62, drawOdds: 3.20, awayOdds: 2.45, officialTip: '2', homeScore: 0, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Stade Océane', source: 'sportpesa_direct' },
-  { pos: 13, fixtureId: 'sp-mega-1552812', homeTeam: 'Stade Brestois 29', awayTeam: 'Lyon', homeLogo: 'https://media.api-sports.io/football/teams/106.png', awayLogo: 'https://media.api-sports.io/football/teams/80.png', league: 'France · Ligue 1', kickoffIso: '2026-11-08T16:15:00Z', homeOdds: 2.70, drawOdds: 3.30, awayOdds: 2.38, officialTip: '2', homeScore: 2, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'Stade Francis-Le-Blé', source: 'sportpesa_direct' },
-  { pos: 14, fixtureId: 'sp-mega-1557464', homeTeam: 'Manchester United', awayTeam: 'Aston Villa', homeLogo: 'https://media.api-sports.io/football/teams/33.png', awayLogo: 'https://media.api-sports.io/football/teams/66.png', league: 'England · Premier League', kickoffIso: '2026-11-08T16:30:00Z', homeOdds: 2.15, drawOdds: 3.60, awayOdds: 3.00, officialTip: 'DC1X', homeScore: 4, awayScore: 4, matchStatus: 'finished', minute: 'FT', venue: 'Old Trafford', source: 'sportpesa_direct' },
-  { pos: 15, fixtureId: 'sp-mega-1560069', homeTeam: 'Plzen', awayTeam: 'Sparta Praha', homeLogo: 'https://media.api-sports.io/football/teams/567.png', awayLogo: 'https://media.api-sports.io/football/teams/628.png', league: 'Czech-Republic · Czech Liga', kickoffIso: '2026-11-08T17:00:00Z', homeOdds: 2.62, drawOdds: 3.40, awayOdds: 2.40, officialTip: '2', homeScore: 1, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Doosan Arena', source: 'sportpesa_direct' },
-  { pos: 16, fixtureId: 'sp-mega-1494796', homeTeam: 'Fredrikstad', awayTeam: 'Brann', homeLogo: 'https://media.api-sports.io/football/teams/2149.png', awayLogo: 'https://media.api-sports.io/football/teams/319.png', league: 'Norway · Eliteserien', kickoffIso: '2026-11-08T18:15:00Z', homeOdds: 2.50, drawOdds: 3.50, awayOdds: 2.45, officialTip: '2', homeScore: 2, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Fredrikstad Stadion', source: 'sportpesa_direct' },
-  { pos: 17, fixtureId: 'sp-mega-1601599', homeTeam: 'Vicenza Virtus', awayTeam: 'Cremonese', homeLogo: 'https://media.api-sports.io/football/teams/1584.png', awayLogo: 'https://media.api-sports.io/football/teams/520.png', league: 'Italy · Serie B', kickoffIso: '2026-11-08T18:30:00Z', homeOdds: 2.88, drawOdds: 3.10, awayOdds: 2.40, officialTip: '2', homeScore: 1, awayScore: 4, matchStatus: 'finished', minute: 'FT', venue: 'Stadio Romeo Menti', source: 'sportpesa_direct' },
-];
-
-const OFFICIAL_BETIKA_MIDWEEK_15: RawDirectJackpotMatch[] = [
-  { pos: 1, fixtureId: 'betika-mw-1635656', homeTeam: 'FC Porto', awayTeam: 'Napoli', homeLogo: 'https://media.api-sports.io/football/teams/212.png', awayLogo: 'https://media.api-sports.io/football/teams/492.png', league: 'World · UEFA Champions League', kickoffIso: '2026-11-04T20:00:00Z', homeOdds: 2.02, drawOdds: 3.55, awayOdds: 3.65, officialTip: 'DC21', homeScore: 4, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Estádio do Dragão', source: 'betika_direct' },
-  { pos: 2, fixtureId: 'betika-mw-1635669', homeTeam: 'Galatasaray', awayTeam: 'VfB Stuttgart', homeLogo: 'https://media.api-sports.io/football/teams/645.png', awayLogo: 'https://media.api-sports.io/football/teams/172.png', league: 'World · UEFA Champions League', kickoffIso: '2026-11-03T17:45:00Z', homeOdds: 2.20, drawOdds: 3.80, awayOdds: 2.75, officialTip: '1', homeScore: 2, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'Rams Park', source: 'betika_direct' },
-  { pos: 3, fixtureId: 'betika-mw-1635695', homeTeam: 'Manchester United', awayTeam: 'AS Roma', homeLogo: 'https://media.api-sports.io/football/teams/33.png', awayLogo: 'https://media.api-sports.io/football/teams/497.png', league: 'World · UEFA Champions League', kickoffIso: '2026-11-03T20:00:00Z', homeOdds: 2.25, drawOdds: 3.70, awayOdds: 2.75, officialTip: 'DC1X', homeScore: 3, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Old Trafford', source: 'betika_direct' },
-  { pos: 4, fixtureId: 'betika-mw-1635681', homeTeam: 'Lens', awayTeam: 'Como', homeLogo: 'https://media.api-sports.io/football/teams/116.png', awayLogo: 'https://media.api-sports.io/football/teams/895.png', league: 'World · UEFA Champions League', kickoffIso: '2026-11-04T20:00:00Z', homeOdds: 3.95, drawOdds: 3.90, awayOdds: 1.85, officialTip: '2', homeScore: 1, awayScore: 9, matchStatus: 'finished', minute: 'FT', venue: 'Stade Bollaert-Delelis', source: 'betika_direct' },
-  { pos: 5, fixtureId: 'betika-mw-1635707', homeTeam: 'PSV Eindhoven', awayTeam: 'Club Brugge KV', homeLogo: 'https://media.api-sports.io/football/teams/197.png', awayLogo: 'https://media.api-sports.io/football/teams/569.png', league: 'World · UEFA Champions League', kickoffIso: '2026-11-04T20:00:00Z', homeOdds: 2.10, drawOdds: 3.90, awayOdds: 2.88, officialTip: '1', homeScore: 1, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Philips Stadion', source: 'betika_direct' },
-  { pos: 6, fixtureId: 'betika-mw-1636289', homeTeam: 'Lillestrom', awayTeam: 'Plzen', homeLogo: 'https://media.api-sports.io/football/teams/321.png', awayLogo: 'https://media.api-sports.io/football/teams/567.png', league: 'World · UEFA Europa League', kickoffIso: '2026-11-05T17:45:00Z', homeOdds: 2.70, drawOdds: 3.50, awayOdds: 2.30, officialTip: 'DCX1', homeScore: 0, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Åråsen Stadion', source: 'betika_direct' },
-  { pos: 7, fixtureId: 'betika-mw-1636264', homeTeam: 'Hapoel Beer Sheva', awayTeam: 'OFI', homeLogo: 'https://media.api-sports.io/football/teams/563.png', awayLogo: 'https://media.api-sports.io/football/teams/1124.png', league: 'World · UEFA Europa League', kickoffIso: '2026-11-05T20:00:00Z', homeOdds: 2.05, drawOdds: 3.40, awayOdds: 3.25, officialTip: '1', homeScore: 0, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Giulești', source: 'betika_direct' },
-  { pos: 8, fixtureId: 'betika-mw-1636250', homeTeam: 'Celtic', awayTeam: 'Beşiktaş', homeLogo: 'https://media.api-sports.io/football/teams/247.png', awayLogo: 'https://media.api-sports.io/football/teams/549.png', league: 'World · UEFA Europa League', kickoffIso: '2026-11-05T20:00:00Z', homeOdds: 2.80, drawOdds: 3.50, awayOdds: 2.25, officialTip: '2', homeScore: 3, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Celtic Park', source: 'betika_direct' },
-  { pos: 9, fixtureId: 'betika-mw-1636324', homeTeam: 'Rennes', awayTeam: 'Olympiakos Piraeus', homeLogo: 'https://media.api-sports.io/football/teams/94.png', awayLogo: 'https://media.api-sports.io/football/teams/553.png', league: 'World · UEFA Europa League', kickoffIso: '2026-11-04T15:30:00Z', homeOdds: 2.10, drawOdds: 3.40, awayOdds: 3.20, officialTip: 'DC2X', homeScore: 0, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'Roazhon Park', source: 'betika_direct' },
-  { pos: 10, fixtureId: 'betika-mw-1636376', homeTeam: 'Aarhus', awayTeam: 'SC Braga', homeLogo: 'https://media.api-sports.io/football/teams/406.png', awayLogo: 'https://media.api-sports.io/football/teams/217.png', league: 'World · UEFA Europa Conference League', kickoffIso: '2026-11-05T17:45:00Z', homeOdds: 3.50, drawOdds: 3.25, awayOdds: 2.00, officialTip: '2', homeScore: 0, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'Cepheus Park Randers', source: 'betika_direct' },
-  { pos: 11, fixtureId: 'betika-mw-1636476', homeTeam: 'Trabzonspor', awayTeam: 'SC Freiburg', homeLogo: 'https://media.api-sports.io/football/teams/998.png', awayLogo: 'https://media.api-sports.io/football/teams/160.png', league: 'World · UEFA Europa Conference League', kickoffIso: '2026-11-05T17:45:00Z', homeOdds: 2.50, drawOdds: 3.40, awayOdds: 2.50, officialTip: '1', homeScore: 0, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Papara Park', source: 'betika_direct' },
-  { pos: 12, fixtureId: 'betika-mw-1636473', homeTeam: 'FC Thun', awayTeam: 'Heart Of Midlothian', homeLogo: 'https://media.api-sports.io/football/teams/1012.png', awayLogo: 'https://media.api-sports.io/football/teams/254.png', league: 'World · UEFA Europa Conference League', kickoffIso: '2026-11-05T17:45:00Z', homeOdds: 2.40, drawOdds: 3.40, awayOdds: 2.62, officialTip: 'DCX1', homeScore: 3, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Stockhorn Arena', source: 'betika_direct' },
-  { pos: 13, fixtureId: 'betika-mw-1636452', homeTeam: 'Mjallby AIF', awayTeam: 'Borac Banja Luka', homeLogo: 'https://media.api-sports.io/football/teams/2240.png', awayLogo: 'https://media.api-sports.io/football/teams/3364.png', league: 'World · UEFA Europa Conference League', kickoffIso: '2026-11-05T17:45:00Z', homeOdds: 2.15, drawOdds: 3.10, awayOdds: 3.20, officialTip: '1', homeScore: 2, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'Olympia', source: 'betika_direct' },
-  { pos: 14, fixtureId: 'betika-mw-1636448', homeTeam: 'FC Midtjylland', awayTeam: 'Ajax', homeLogo: 'https://media.api-sports.io/football/teams/397.png', awayLogo: 'https://media.api-sports.io/football/teams/194.png', league: 'World · UEFA Europa Conference League', kickoffIso: '2026-11-05T17:45:00Z', homeOdds: 2.70, drawOdds: 3.40, awayOdds: 2.30, officialTip: '2', homeScore: 1, awayScore: 6, matchStatus: 'finished', minute: 'FT', venue: 'MCH Arena', source: 'betika_direct' },
-  { pos: 15, fixtureId: 'betika-mw-1636466', homeTeam: 'Riga', awayTeam: 'FK Jablonec', homeLogo: 'https://media.api-sports.io/football/teams/10124.png', awayLogo: 'https://media.api-sports.io/football/teams/1122.png', league: 'World · UEFA Europa Conference League', kickoffIso: '2026-11-05T20:00:00Z', homeOdds: 2.25, drawOdds: 3.10, awayOdds: 3.00, officialTip: '1', homeScore: 1, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Skonto', source: 'betika_direct' },
-];
-
-const OFFICIAL_BETIKA_GRAND_15: RawDirectJackpotMatch[] = [
-  { pos: 1, fixtureId: 'betika-2550-1', smsId: '#34562', homeTeam: 'Bournemouth', awayTeam: 'Nottm Forest', league: 'England · Premier League', kickoffIso: '2026-11-21T18:00:00Z', homeOdds: 2.05, drawOdds: 3.55, awayOdds: 3.60, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 2, fixtureId: 'betika-2550-2', smsId: '#88940', homeTeam: 'Coventry City', awayTeam: 'Crystal Palace', league: 'England · Premier League', kickoffIso: '2026-11-21T18:00:00Z', homeOdds: 2.37, drawOdds: 3.60, awayOdds: 2.85, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 3, fixtureId: 'betika-2550-3', smsId: '#31023', homeTeam: 'Lille', awayTeam: 'Lyon', league: 'France · Ligue 1', kickoffIso: '2026-11-21T22:45:00Z', homeOdds: 2.36, drawOdds: 3.35, awayOdds: 3.05, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 4, fixtureId: 'betika-2550-4', smsId: '#39404', homeTeam: 'Strasbourg', awayTeam: 'Brest', league: 'France · Ligue 1', kickoffIso: '2026-11-21T22:45:00Z', homeOdds: 2.22, drawOdds: 3.75, awayOdds: 3.00, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 5, fixtureId: 'betika-2550-5', smsId: '#10061', homeTeam: 'Lorient', awayTeam: 'Rennes', league: 'France · Ligue 1', kickoffIso: '2026-11-22T19:15:00Z', homeOdds: 2.90, drawOdds: 3.50, awayOdds: 2.40, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 6, fixtureId: 'betika-2550-6', smsId: '#82067', homeTeam: 'Elversberg', awayTeam: 'Freiburg', league: 'Germany · Bundesliga', kickoffIso: '2026-11-21T17:30:00Z', homeOdds: 3.30, drawOdds: 3.80, awayOdds: 2.07, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 7, fixtureId: 'betika-2550-7', smsId: '#37639', homeTeam: 'Eintracht Fr', awayTeam: 'Hoffenheim', league: 'Germany · Bundesliga', kickoffIso: '2026-11-21T17:30:00Z', homeOdds: 2.40, drawOdds: 3.95, awayOdds: 2.65, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 8, fixtureId: 'betika-2550-8', smsId: '#79989', homeTeam: 'Augsburg', awayTeam: 'Mainz', league: 'Germany · Bundesliga', kickoffIso: '2026-11-22T17:30:00Z', homeOdds: 2.70, drawOdds: 3.85, awayOdds: 2.39, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 9, fixtureId: 'betika-2550-9', smsId: '#78592', homeTeam: 'Sassuolo', awayTeam: 'Genoa', league: 'Italy · Serie A', kickoffIso: '2026-11-22T17:00:00Z', homeOdds: 2.55, drawOdds: 3.35, awayOdds: 2.80, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 10, fixtureId: 'betika-2550-10', smsId: '#79720', homeTeam: 'Alaves', awayTeam: 'Deportivo A Coruna', league: 'Spain · LaLiga', kickoffIso: '2026-11-21T16:00:00Z', homeOdds: 2.13, drawOdds: 3.35, awayOdds: 3.55, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 11, fixtureId: 'betika-2550-11', smsId: '#56105', homeTeam: 'Sevilla', awayTeam: 'Betis', league: 'Spain · LaLiga', kickoffIso: '2026-11-21T20:30:00Z', homeOdds: 2.95, drawOdds: 3.55, awayOdds: 2.32, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 12, fixtureId: 'betika-2550-12', smsId: '#06421', homeTeam: 'Racing Santander', awayTeam: 'Real Sociedad', league: 'Spain · LaLiga', kickoffIso: '2026-11-22T18:15:00Z', homeOdds: 3.05, drawOdds: 3.85, awayOdds: 2.16, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 13, fixtureId: 'betika-2550-13', smsId: '#65326', homeTeam: 'Swansea', awayTeam: 'West Brom', league: 'England · Championship', kickoffIso: '2026-11-21T18:00:00Z', homeOdds: 2.55, drawOdds: 3.40, awayOdds: 2.75, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 14, fixtureId: 'betika-2550-14', smsId: '#09288', homeTeam: 'Lincoln City', awayTeam: 'Wrexham', league: 'England · Championship', kickoffIso: '2026-11-21T18:00:00Z', homeOdds: 2.80, drawOdds: 3.35, awayOdds: 2.50, matchStatus: 'upcoming', source: 'betika_direct' },
-  { pos: 15, fixtureId: 'betika-2550-15', smsId: '#72370', homeTeam: 'Stoke', awayTeam: 'Birmingham', league: 'England · Championship', kickoffIso: '2026-11-21T18:00:00Z', homeOdds: 2.85, drawOdds: 3.40, awayOdds: 2.47, matchStatus: 'upcoming', source: 'betika_direct' },
-];
-
-const OFFICIAL_SPORTPESA_MIDWEEK_13: RawDirectJackpotMatch[] = [
-  { pos: 1, fixtureId: 'sp-mw-9412357', smsId: 'SMS #1737', homeTeam: 'Northampton', awayTeam: 'Oldham', league: 'England · Championship', kickoffIso: '2026-11-03T19:45:00.000Z', homeOdds: 2.24, drawOdds: 3.10, awayOdds: 3.05, homeScore: 0, awayScore: 1, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-  { pos: 2, fixtureId: 'sp-mw-9422123', smsId: 'SMS #4952', homeTeam: 'QPR', awayTeam: 'Burnley', league: 'England · Championship', kickoffIso: '2026-11-03T19:45:00.000Z', homeOdds: 1.91, drawOdds: 3.75, awayOdds: 3.85, homeScore: 1, awayScore: 1, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-  { pos: 3, fixtureId: 'sp-mw-9422127', smsId: 'SMS #1580', homeTeam: 'Preston', awayTeam: 'Sheffield Utd', league: 'England · Championship', kickoffIso: '2026-11-03T19:45:00.000Z', homeOdds: 3.95, drawOdds: 3.70, awayOdds: 1.90, homeScore: 2, awayScore: 3, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-  { pos: 4, fixtureId: 'sp-mw-9422209', smsId: 'SMS #5106', homeTeam: 'Watford', awayTeam: 'Lincoln', league: 'England · Championship', kickoffIso: '2026-11-03T19:45:00.000Z', homeOdds: 2.41, drawOdds: 3.45, awayOdds: 2.90, homeScore: 1, awayScore: 0, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-  { pos: 5, fixtureId: 'sp-mw-9422215', smsId: 'SMS #3443', homeTeam: 'Portsmouth', awayTeam: 'Swansea', league: 'England · Championship', kickoffIso: '2026-11-03T19:45:00.000Z', homeOdds: 2.60, drawOdds: 3.40, awayOdds: 2.70, homeScore: 3, awayScore: 1, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-  { pos: 6, fixtureId: 'sp-mw-9422223', smsId: 'SMS #5589', homeTeam: 'Blackburn', awayTeam: 'Stoke City', league: 'England · Championship', kickoffIso: '2026-11-03T19:45:00.000Z', homeOdds: 2.85, drawOdds: 3.35, awayOdds: 2.48, homeScore: 1, awayScore: 2, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-  { pos: 7, fixtureId: 'sp-mw-9398243', smsId: 'SMS #4870', homeTeam: 'Manchester Utd', awayTeam: 'Roma', league: 'International · Championship', kickoffIso: '2026-11-03T20:00:00.000Z', homeOdds: 2.14, drawOdds: 4.00, awayOdds: 3.00, homeScore: 3, awayScore: 2, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-  { pos: 8, fixtureId: 'sp-mw-9422213', smsId: 'SMS #1140', homeTeam: 'West Bromwich', awayTeam: 'Southampton', league: 'England · Championship', kickoffIso: '2026-11-03T20:00:00.000Z', homeOdds: 2.34, drawOdds: 3.45, awayOdds: 3.00, homeScore: 1, awayScore: 1, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-  { pos: 9, fixtureId: 'sp-mw-9425901', smsId: 'SMS #3674', homeTeam: 'SK Artis Brno', awayTeam: 'Bohemians', league: 'Czech Republic · Championship', kickoffIso: '2026-11-04T17:00:00.000Z', homeOdds: 2.39, drawOdds: 3.30, awayOdds: 2.65, homeScore: 1, awayScore: 2, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-  { pos: 10, fixtureId: 'sp-mw-9426303', smsId: 'SMS #4762', homeTeam: 'Kortrijk', awayTeam: 'Mechelen', league: 'Belgium · Championship', kickoffIso: '2026-11-04T19:30:00.000Z', homeOdds: 2.40, drawOdds: 3.45, awayOdds: 2.75, homeScore: 1, awayScore: 3, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-  { pos: 11, fixtureId: 'sp-mw-9426301', smsId: 'SMS #1588', homeTeam: 'Oxford Utd', awayTeam: 'Reading', league: 'England · Championship', kickoffIso: '2026-11-04T19:45:00.000Z', homeOdds: 2.75, drawOdds: 3.35, awayOdds: 2.39, homeScore: 2, awayScore: 0, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-  { pos: 12, fixtureId: 'sp-mw-9395745', smsId: 'SMS #4334', homeTeam: 'FC Porto', awayTeam: 'Napoli', league: 'International · Championship', kickoffIso: '2026-11-04T20:00:00.000Z', homeOdds: 2.02, drawOdds: 3.55, awayOdds: 3.65, homeScore: 4, awayScore: 1, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-  { pos: 13, fixtureId: 'sp-mw-9398267', smsId: 'SMS #3403', homeTeam: 'Lens', awayTeam: 'Como', league: 'International · Championship', kickoffIso: '2026-11-04T20:00:00.000Z', homeOdds: 3.95, drawOdds: 3.90, awayOdds: 1.85, homeScore: 1, awayScore: 9, matchStatus: 'finished', minute: 'FT', source: 'sportpesa_direct' },
-];
-
-const OFFICIAL_MOZZART_GRAND_20: RawDirectJackpotMatch[] = [
-  { pos: 1, fixtureId: 'mozzart-1557461', homeTeam: 'Fulham', awayTeam: 'Newcastle', homeLogo: 'https://media.api-sports.io/football/teams/36.png', awayLogo: 'https://media.api-sports.io/football/teams/34.png', league: 'England · Premier League', kickoffIso: '2026-11-07T15:00:00Z', homeOdds: 1.91, drawOdds: 3.70, awayOdds: 3.40, officialTip: 'DC12', homeScore: 1, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Craven Cottage', source: 'mozzart_direct' },
-  { pos: 2, fixtureId: 'mozzart-1570446', homeTeam: 'Espanyol', awayTeam: 'Deportivo La Coruna', homeLogo: 'https://media.api-sports.io/football/teams/540.png', awayLogo: 'https://media.api-sports.io/football/teams/544.png', league: 'Spain · La Liga', kickoffIso: '2026-11-07T15:15:00Z', homeOdds: 2.25, drawOdds: 3.25, awayOdds: 3.10, officialTip: '1', homeScore: 0, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'RCDE Stadium', source: 'mozzart_direct' },
-  { pos: 3, fixtureId: 'mozzart-1552217', homeTeam: 'Fortuna Sittard', awayTeam: 'Telstar', homeLogo: 'https://media.api-sports.io/football/teams/205.png', awayLogo: 'https://media.api-sports.io/football/teams/427.png', league: 'Netherlands · Eredivisie', kickoffIso: '2026-11-07T15:30:00Z', homeOdds: 2.00, drawOdds: 3.40, awayOdds: 3.25, officialTip: '1', homeScore: 2, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Fortuna Sittard Stadion', source: 'mozzart_direct' },
-  { pos: 4, fixtureId: 'mozzart-1575540', homeTeam: 'Nacional', awayTeam: 'Academico Viseu', homeLogo: 'https://media.api-sports.io/football/teams/225.png', awayLogo: 'https://media.api-sports.io/football/teams/238.png', league: 'Portugal · Primeira Liga', kickoffIso: '2026-11-08T15:30:00Z', homeOdds: 2.90, drawOdds: 3.10, awayOdds: 2.38, officialTip: 'DC2X', homeScore: 1, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'Estádio da Madeira', source: 'mozzart_direct' },
-  { pos: 5, fixtureId: 'mozzart-1570448', homeTeam: 'Osasuna', awayTeam: 'Athletic Club', homeLogo: 'https://media.api-sports.io/football/teams/727.png', awayLogo: 'https://media.api-sports.io/football/teams/531.png', league: 'Spain · La Liga', kickoffIso: '2026-11-07T17:30:00Z', homeOdds: 3.30, drawOdds: 3.30, awayOdds: 2.10, officialTip: 'DCX2', homeScore: 1, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Estadio El Sadar', source: 'mozzart_direct' },
-  { pos: 6, fixtureId: 'mozzart-1552220', homeTeam: 'ADO Den Haag', awayTeam: 'Sparta Rotterdam', homeLogo: 'https://media.api-sports.io/football/teams/198.png', awayLogo: 'https://media.api-sports.io/football/teams/426.png', league: 'Netherlands · Eredivisie', kickoffIso: '2026-11-07T17:45:00Z', homeOdds: 2.40, drawOdds: 3.40, awayOdds: 2.62, officialTip: '2', homeScore: 3, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Bingoal Stadion', source: 'mozzart_direct' },
-  { pos: 7, fixtureId: 'mozzart-1552218', homeTeam: 'Excelsior', awayTeam: 'GO Ahead Eagles', homeLogo: 'https://media.api-sports.io/football/teams/196.png', awayLogo: 'https://media.api-sports.io/football/teams/410.png', league: 'Netherlands · Eredivisie', kickoffIso: '2026-11-07T20:00:00Z', homeOdds: 2.70, drawOdds: 3.50, awayOdds: 2.30, officialTip: 'DC2X', homeScore: 0, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Van Donge & De Roo Stadion', source: 'mozzart_direct' },
-  { pos: 8, fixtureId: 'mozzart-1550193', homeTeam: 'Napoli', awayTeam: 'Lazio', homeLogo: 'https://media.api-sports.io/football/teams/492.png', awayLogo: 'https://media.api-sports.io/football/teams/487.png', league: 'Italy · Serie A', kickoffIso: '2026-11-08T11:30:00Z', homeOdds: 2.15, drawOdds: 3.40, awayOdds: 3.00, officialTip: 'DC12', homeScore: 1, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Maradona Stadium', source: 'mozzart_direct' },
-  { pos: 9, fixtureId: 'mozzart-1570445', homeTeam: 'Elche', awayTeam: 'Real Betis', homeLogo: 'https://media.api-sports.io/football/teams/797.png', awayLogo: 'https://media.api-sports.io/football/teams/543.png', league: 'Spain · La Liga', kickoffIso: '2026-11-08T13:00:00Z', homeOdds: 3.10, drawOdds: 3.60, awayOdds: 2.05, officialTip: '2', homeScore: 0, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Estadio Manuel Martínez Valero', source: 'mozzart_direct' },
-  { pos: 10, fixtureId: 'mozzart-1552222', homeTeam: 'Twente', awayTeam: 'Ajax', homeLogo: 'https://media.api-sports.io/football/teams/415.png', awayLogo: 'https://media.api-sports.io/football/teams/194.png', league: 'Netherlands · Eredivisie', kickoffIso: '2026-11-08T13:30:00Z', homeOdds: 2.20, drawOdds: 3.60, awayOdds: 2.75, officialTip: '2', homeScore: 2, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'De Grolsch Veste', source: 'mozzart_direct' },
-  { pos: 11, fixtureId: 'mozzart-1557466', homeTeam: 'Sunderland', awayTeam: 'Chelsea', homeLogo: 'https://media.api-sports.io/football/teams/746.png', awayLogo: 'https://media.api-sports.io/football/teams/49.png', league: 'England · Premier League', kickoffIso: '2026-11-08T14:00:00Z', homeOdds: 3.50, drawOdds: 3.50, awayOdds: 2.00, officialTip: 'DC2X', homeScore: 1, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'Stadium of Light', source: 'mozzart_direct' },
-  { pos: 12, fixtureId: 'mozzart-1550192', homeTeam: 'Monza', awayTeam: 'Atalanta', homeLogo: 'https://media.api-sports.io/football/teams/1579.png', awayLogo: 'https://media.api-sports.io/football/teams/499.png', league: 'Italy · Serie A', kickoffIso: '2026-11-08T14:00:00Z', homeOdds: 3.20, drawOdds: 3.60, awayOdds: 2.00, officialTip: '2', homeScore: 0, awayScore: 1, matchStatus: 'finished', minute: 'FT', venue: 'Stadio Brianteo', source: 'mozzart_direct' },
-  { pos: 13, fixtureId: 'mozzart-1552816', homeTeam: 'Rennes', awayTeam: 'Lille', homeLogo: 'https://media.api-sports.io/football/teams/94.png', awayLogo: 'https://media.api-sports.io/football/teams/79.png', league: 'France · Ligue 1', kickoffIso: '2026-11-08T14:00:00Z', homeOdds: 2.10, drawOdds: 3.50, awayOdds: 3.00, officialTip: 'DCX1', homeScore: 1, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Roazhon Park', source: 'mozzart_direct' },
-  { pos: 14, fixtureId: 'mozzart-1575542', homeTeam: 'Santa Clara', awayTeam: 'GIL Vicente', homeLogo: 'https://media.api-sports.io/football/teams/227.png', awayLogo: 'https://media.api-sports.io/football/teams/762.png', league: 'Portugal · Primeira Liga', kickoffIso: '2026-11-08T15:30:00Z', homeOdds: 2.20, drawOdds: 3.00, awayOdds: 3.40, officialTip: '1', homeScore: 1, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Estádio de São Miguel', source: 'mozzart_direct' },
-  { pos: 15, fixtureId: 'mozzart-1552810', homeTeam: 'Angers', awayTeam: 'Nice', homeLogo: 'https://media.api-sports.io/football/teams/77.png', awayLogo: 'https://media.api-sports.io/football/teams/84.png', league: 'France · Ligue 1', kickoffIso: '2026-11-08T16:15:00Z', homeOdds: 3.30, drawOdds: 3.40, awayOdds: 2.00, officialTip: '2', homeScore: 0, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Stade Raymond Kopa', source: 'mozzart_direct' },
-  { pos: 16, fixtureId: 'mozzart-1552813', homeTeam: 'Le Havre', awayTeam: 'Lorient', homeLogo: 'https://media.api-sports.io/football/teams/111.png', awayLogo: 'https://media.api-sports.io/football/teams/97.png', league: 'France · Ligue 1', kickoffIso: '2026-11-08T16:15:00Z', homeOdds: 2.62, drawOdds: 3.20, awayOdds: 2.45, officialTip: '2', homeScore: 0, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Stade Océane', source: 'mozzart_direct' },
-  { pos: 17, fixtureId: 'mozzart-1552812', homeTeam: 'Stade Brestois 29', awayTeam: 'Lyon', homeLogo: 'https://media.api-sports.io/football/teams/106.png', awayLogo: 'https://media.api-sports.io/football/teams/80.png', league: 'France · Ligue 1', kickoffIso: '2026-11-08T16:15:00Z', homeOdds: 2.70, drawOdds: 3.30, awayOdds: 2.38, officialTip: '2', homeScore: 2, awayScore: 0, matchStatus: 'finished', minute: 'FT', venue: 'Stade Francis-Le-Blé', source: 'mozzart_direct' },
-  { pos: 18, fixtureId: 'mozzart-1557464', homeTeam: 'Manchester United', awayTeam: 'Aston Villa', homeLogo: 'https://media.api-sports.io/football/teams/33.png', awayLogo: 'https://media.api-sports.io/football/teams/66.png', league: 'England · Premier League', kickoffIso: '2026-11-08T16:30:00Z', homeOdds: 2.15, drawOdds: 3.60, awayOdds: 3.00, officialTip: '1', homeScore: 4, awayScore: 4, matchStatus: 'finished', minute: 'FT', venue: 'Old Trafford', source: 'mozzart_direct' },
-  { pos: 19, fixtureId: 'mozzart-1550189', homeTeam: 'Fiorentina', awayTeam: 'Juventus', homeLogo: 'https://media.api-sports.io/football/teams/502.png', awayLogo: 'https://media.api-sports.io/football/teams/496.png', league: 'Italy · Serie A', kickoffIso: '2026-11-08T19:45:00Z', homeOdds: 3.25, drawOdds: 3.40, awayOdds: 2.05, officialTip: '2', homeScore: 2, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Stadio Artemio Franchi', source: 'mozzart_direct' },
-  { pos: 20, fixtureId: 'mozzart-1552818', homeTeam: 'Lens', awayTeam: 'Marseille', homeLogo: 'https://media.api-sports.io/football/teams/116.png', awayLogo: 'https://media.api-sports.io/football/teams/81.png', league: 'France · Ligue 1', kickoffIso: '2026-11-08T19:45:00Z', homeOdds: 2.20, drawOdds: 3.70, awayOdds: 2.75, officialTip: 'DC1X', homeScore: 1, awayScore: 2, matchStatus: 'finished', minute: 'FT', venue: 'Stade Bollaert-Delelis', source: 'mozzart_direct' },
-];
 
 export function rawMatchToJackpotGame(raw: RawDirectJackpotMatch): JackpotGame {
   if (raw.homeLogo) registerRuntimeTeamLogo(raw.homeTeam, raw.homeLogo);
@@ -388,34 +294,52 @@ export function rawMatchToJackpotGame(raw: RawDirectJackpotMatch): JackpotGame {
 
 export function getInitialOfficialJackpotPools(): Record<JackpotProviderId, JackpotGame[]> {
   return {
-    sportpesa: OFFICIAL_SPORTPESA_MEGA_17.map(rawMatchToJackpotGame),
-    betika: OFFICIAL_BETIKA_MIDWEEK_15.map(rawMatchToJackpotGame),
-    betika_grand: OFFICIAL_BETIKA_GRAND_15.map(rawMatchToJackpotGame),
-    sportpesa_midweek: OFFICIAL_SPORTPESA_MIDWEEK_13.map(rawMatchToJackpotGame),
-    mozzart: OFFICIAL_MOZZART_GRAND_20.map(rawMatchToJackpotGame),
+    sportpesa: [],
+    betika: [],
+    betika_grand: [],
+    sportpesa_midweek: [],
+    mozzart: [],
   };
 }
 
 /**
- * Builds an active upcoming matchweek pool for a provider from real upcoming ESPN fixtures
- * when the user switches to the "Next Upcoming Matchweek Slate" while a bookmaker is between draws.
+ * Builds an active upcoming matchweek pool for a provider strictly from real upcoming ESPN fixtures
+ * without duplicating matches or falling back to hardcoded demo data.
  */
 export function buildUpcomingJackpotPoolFromEspn(
   provider: JackpotProviderId,
   upcomingFixtures: Prediction[]
 ): JackpotGame[] {
   const count = JACKPOT_PROVIDERS[provider].gameCount;
-  const clean = (upcomingFixtures || []).filter(
-    (m) =>
-      m.home_team &&
-      m.away_team &&
-      !/\btbd\b/i.test(m.home_team) &&
-      !/\btbd\b/i.test(m.away_team) &&
-      !/ncaa/i.test(m.league || '')
-  );
+  const nowCutoffMs = Date.now() - 4 * 3600000;
+  const seenKeys = new Set<string>();
+
+  const clean = (upcomingFixtures || []).filter((m) => {
+    if (
+      !m.home_team ||
+      !m.away_team ||
+      m.home_team.trim().toLowerCase() === m.away_team.trim().toLowerCase() ||
+      /\btbd\b/i.test(m.home_team) ||
+      /\btbd\b/i.test(m.away_team) ||
+      /ncaa/i.test(m.league || '') ||
+      m.status === 'finished'
+    ) {
+      return false;
+    }
+    if (m.match_date) {
+      const ms = new Date(m.match_date).getTime();
+      if (Number.isFinite(ms) && ms < nowCutoffMs) return false;
+    }
+    const normKey = `${m.home_team.toLowerCase().replace(/[^a-z0-9]/g, '')}_${m.away_team
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '')}`;
+    if (seenKeys.has(normKey)) return false;
+    seenKeys.add(normKey);
+    return true;
+  });
 
   if (clean.length === 0) {
-    return getInitialOfficialJackpotPools()[provider];
+    return [];
   }
 
   // Sort by competitive parity (closest moneyline odds first, typical for Jackpot coupons)
@@ -432,10 +356,8 @@ export function buildUpcomingJackpotPoolFromEspn(
       ? 'mozzart_direct'
       : 'sportpesa_direct';
 
-  const raws: RawDirectJackpotMatch[] = [];
-  for (let i = 0; i < count; i++) {
-    const m = sorted[i % sorted.length];
-    if (!m) continue;
+  const selected = sorted.slice(0, count);
+  const raws: RawDirectJackpotMatch[] = selected.map((m, i) => {
     const hOdd = Number((m.home_odds || 2.35).toFixed(2));
     const dOdd = Number((m.draw_odds || 3.25).toFixed(2));
     const aOdd = Number((m.away_odds || 2.80).toFixed(2));
@@ -450,7 +372,7 @@ export function buildUpcomingJackpotPoolFromEspn(
         ? '1'
         : '2';
 
-    raws.push({
+    return {
       pos: i + 1,
       fixtureId: `${provider}-upcoming-${m.id || i + 1}`,
       smsId: `#${String(m.id || 1000 + i).replace(/\D/g, '').slice(-4) || 2400 + i}`,
@@ -467,15 +389,15 @@ export function buildUpcomingJackpotPoolFromEspn(
       matchStatus: 'upcoming',
       venue: m.venue || null,
       source: sourceTag,
-    });
-  }
+    };
+  });
 
   return raws.map(rawMatchToJackpotGame);
 }
 
 /**
  * Fetches official jackpot pools directly from /api/jackpots (SportPesa + Betika + Mozzart official feeds).
- * Safe on both full-stack servers and static CDN hosts (Render Static Sites).
+ * Any unavailable bookmaker pool backfills solely from real upcoming ESPN fixtures (never hardcoded demo matches).
  */
 export async function fetchLiveJackpotPools(
   fallbackPredictions: Prediction[] = [],
@@ -489,7 +411,7 @@ export async function fetchLiveJackpotPools(
 }> {
   const pools = getInitialOfficialJackpotPools();
   let prizes: DirectJackpotResponse['prizes'] = {};
-  let apiSucceeded = false;
+  const activeSources = new Set<string>();
 
   try {
     if (forceCronTrigger) {
@@ -497,7 +419,7 @@ export async function fetchLiveJackpotPools(
     }
 
     const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), 8000);
+    const t = setTimeout(() => controller.abort(), 15000);
     const endpoint = forceCronTrigger ? '/api/jackpots?force=true' : '/api/jackpots';
     const res = await fetch(endpoint, {
       headers: { Accept: 'application/json' },
@@ -508,7 +430,6 @@ export async function fetchLiveJackpotPools(
     const contentType = (res.headers.get('content-type') || '').toLowerCase();
     if (res.ok && contentType.includes('application/json')) {
       const data = (await res.json()) as DirectJackpotResponse;
-      apiSucceeded = true;
       if (data?.prizes) {
         prizes = data.prizes;
         if (prizes.sportpesaMega) JACKPOT_PROVIDERS.sportpesa.prizePool = prizes.sportpesaMega;
@@ -518,32 +439,73 @@ export async function fetchLiveJackpotPools(
         if (prizes.mozzartGrand) JACKPOT_PROVIDERS.mozzart.prizePool = prizes.mozzartGrand;
       }
 
-      if (Array.isArray(data?.pools?.sportpesa) && data.pools.sportpesa.length >= 13) {
-        pools.sportpesa = data.pools.sportpesa.map(rawMatchToJackpotGame);
+      const validRaw = (list?: RawDirectJackpotMatch[]) =>
+        Array.isArray(list)
+          ? list.filter((m) => Boolean(m?.homeTeam && m?.awayTeam && m.homeTeam !== m.awayTeam))
+          : [];
+
+      const spMega = validRaw(data?.pools?.sportpesa);
+      if (spMega.length > 0) {
+        pools.sportpesa = spMega.map(rawMatchToJackpotGame);
+        activeSources.add('SPORTPESA DIRECT API');
       }
-      if (Array.isArray(data?.pools?.betika) && data.pools.betika.length >= 12) {
-        pools.betika = data.pools.betika.map(rawMatchToJackpotGame);
+      const bkMid = validRaw(data?.pools?.betika);
+      if (bkMid.length > 0) {
+        pools.betika = bkMid.map(rawMatchToJackpotGame);
+        activeSources.add('BETIKA DIRECT API');
       }
-      if (Array.isArray(data?.pools?.betika_grand) && data.pools.betika_grand.length >= 12) {
-        pools.betika_grand = data.pools.betika_grand.map(rawMatchToJackpotGame);
+      const bkGrand = validRaw(data?.pools?.betika_grand);
+      if (bkGrand.length > 0) {
+        pools.betika_grand = bkGrand.map(rawMatchToJackpotGame);
+        activeSources.add('BETIKA DIRECT API');
       }
-      if (Array.isArray(data?.pools?.sportpesa_midweek) && data.pools.sportpesa_midweek.length >= 10) {
-        pools.sportpesa_midweek = data.pools.sportpesa_midweek.map(rawMatchToJackpotGame);
+      const spMid = validRaw(data?.pools?.sportpesa_midweek);
+      if (spMid.length > 0) {
+        pools.sportpesa_midweek = spMid.map(rawMatchToJackpotGame);
+        activeSources.add('SPORTPESA DIRECT API');
       }
-      if (Array.isArray(data?.pools?.mozzart) && data.pools.mozzart.length >= 15) {
-        pools.mozzart = data.pools.mozzart.map(rawMatchToJackpotGame);
+      const moz = validRaw(data?.pools?.mozzart);
+      if (moz.length > 0) {
+        pools.mozzart = moz.map(rawMatchToJackpotGame);
+        activeSources.add('MOZZART OFFICIAL');
       }
     }
   } catch {
-    // Fallback below
+    // Backfill below using real upcoming ESPN fixtures if available
   }
 
-  if (!apiSucceeded && fallbackPredictions.length >= 13) {
-    (Object.keys(pools) as JackpotProviderId[]).forEach((pid) => {
-      if (pools[pid].every((g) => g.matchStatus === 'finished')) {
-        pools[pid] = buildUpcomingJackpotPoolFromEspn(pid, fallbackPredictions);
+  // Only backfill empty pools from real upcoming /api/football fixtures (no static demo fixtures)
+  const emptyProviders = (Object.keys(pools) as JackpotProviderId[]).filter(
+    (pid) => pools[pid].length === 0
+  );
+
+  if (emptyProviders.length > 0) {
+    let realUpcoming: Prediction[] = fallbackPredictions;
+    if (realUpcoming.length === 0) {
+      try {
+        const fbRes = await fetch('/api/football?type=upcoming', {
+          headers: { Accept: 'application/json' },
+        });
+        if (fbRes.ok) {
+          const fbJson = await fbRes.json();
+          if (Array.isArray(fbJson?.fixtures)) {
+            realUpcoming = fbJson.fixtures;
+          }
+        }
+      } catch {
+        // Offline — leave empty cleanly
       }
-    });
+    }
+
+    if (realUpcoming.length > 0) {
+      emptyProviders.forEach((pid) => {
+        const built = buildUpcomingJackpotPoolFromEspn(pid, realUpcoming);
+        if (built.length > 0) {
+          pools[pid] = built;
+          activeSources.add('ESPN UPCOMING FIXTURES');
+        }
+      });
+    }
   }
 
   const totalRealFixtures =
@@ -558,7 +520,7 @@ export async function fetchLiveJackpotPools(
     prizes,
     totalRealFixtures,
     lastSyncedAt: new Date().toISOString(),
-    sourcesUsed: ['SPORTPESA DIRECT API', 'BETIKA DIRECT API', 'MOZZART OFFICIAL'],
+    sourcesUsed: Array.from(activeSources),
   };
 }
 

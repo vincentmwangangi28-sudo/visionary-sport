@@ -66,7 +66,7 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
       expect(bundle.aiOverviewAnswer.length).toBeGreaterThan(40);
       expect(bundle.aiOverviewBullets.length).toBeGreaterThanOrEqual(3);
       expect(bundle.strikingDistanceKeywords.length).toBeGreaterThanOrEqual(1);
-      expect(bundle.lastModifiedIso).toBe('2026-10-30');
+      expect(bundle.lastModifiedIso).toBe('2026-11-29');
       expect(bundle.contextualInternalLinks.length).toBeGreaterThanOrEqual(4);
       expect(
         bundle.contextualInternalLinks.every(
@@ -107,7 +107,7 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
 
     expect(rendered).toContain('<link rel="canonical" href="https://predictpro.guru/value-bets" />');
     expect(rendered).toContain('SpeakableSpecification');
-    expect(rendered).toContain('2026-10-30');
+    expect(rendered).toContain('2026-11-29');
     expect(rendered).toContain('daily value bets today (+ev)');
   });
 

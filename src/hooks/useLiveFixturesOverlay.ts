@@ -62,11 +62,11 @@ export function useLiveFixturesOverlay() {
     };
 
     if (typeof w.requestIdleCallback === 'function') {
-      const idleId = w.requestIdleCallback(() => setEnabled(true), { timeout: 650 });
+      const idleId = w.requestIdleCallback(() => setEnabled(true), { timeout: 2500 });
       return () => w.cancelIdleCallback?.(idleId);
     }
 
-    const timer = window.setTimeout(() => setEnabled(true), 450);
+    const timer = window.setTimeout(() => setEnabled(true), 2000);
     return () => window.clearTimeout(timer);
   }, [enabled]);
 

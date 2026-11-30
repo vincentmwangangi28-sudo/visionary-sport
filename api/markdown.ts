@@ -4,7 +4,7 @@ export default async function handler(request: Request) {
   const url = new URL(request.url);
   const targetPath = url.searchParams.get('path') || url.pathname || '/';
   const cleanPath = targetPath.startsWith('/') ? targetPath : `/${targetPath}`;
-  const canonical = cleanPath === '/' ? 'https://predictpro.guru/' : `https://predictpro.guru${cleanPath}`;
+  const canonical = cleanPath === '/' ? 'https://www.predictpro.guru/' : `https://www.predictpro.guru${cleanPath}`;
   const { markdown, tokens } = buildMarkdownForRoute(cleanPath);
 
   return new Response(markdown, {

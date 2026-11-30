@@ -565,6 +565,90 @@ export type Database = {
           },
         ]
       }
+      community_tips: {
+        Row: {
+          created_at: string | null
+          dislikes: number | null
+          id: string
+          likes: number | null
+          match: string
+          odds: number | null
+          prediction: string
+          reasoning: string
+          result: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          dislikes?: number | null
+          id?: string
+          likes?: number | null
+          match: string
+          odds?: number | null
+          prediction: string
+          reasoning: string
+          result?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          dislikes?: number | null
+          id?: string
+          likes?: number | null
+          match?: string
+          odds?: number | null
+          prediction?: string
+          reasoning?: string
+          result?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_telemetry_sessions: {
+        Row: {
+          country: string | null
+          device_platform: string
+          favorite_feature: string | null
+          features_used: Json
+          first_seen_at: string
+          last_route: string | null
+          last_seen_at: string
+          pwa_installed: boolean
+          updated_at: string
+          user_id: string | null
+          visit_count: number
+          visitor_key: string
+        }
+        Insert: {
+          country?: string | null
+          device_platform?: string
+          favorite_feature?: string | null
+          features_used?: Json
+          first_seen_at?: string
+          last_route?: string | null
+          last_seen_at?: string
+          pwa_installed?: boolean
+          updated_at?: string
+          user_id?: string | null
+          visit_count?: number
+          visitor_key: string
+        }
+        Update: {
+          country?: string | null
+          device_platform?: string
+          favorite_feature?: string | null
+          features_used?: Json
+          first_seen_at?: string
+          last_route?: string | null
+          last_seen_at?: string
+          pwa_installed?: boolean
+          updated_at?: string
+          user_id?: string | null
+          visit_count?: number
+          visitor_key?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -604,12 +688,40 @@ export type Database = {
         Args: { _contest_id: string; _entry_fee: number }
         Returns: Json
       }
+      get_verified_prediction_leaderboard: {
+        Args: { limit_count?: number }
+        Returns: {
+          accuracy_pct: number
+          avatar_url: string | null
+          community_likes: number
+          community_tips_count: number
+          contest_score: number
+          current_streak: number
+          display_name: string
+          losses: number
+          settled_picks: number
+          user_id: string
+          wins: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      sync_user_telemetry_heartbeat: {
+        Args: {
+          _country?: string | null
+          _device_platform?: string
+          _favorite_feature?: string | null
+          _last_route?: string | null
+          _pwa_installed?: boolean
+          _visit_count?: number
+          _visitor_key: string
+        }
+        Returns: undefined
       }
       unlock_prediction: {
         Args: { _coin_cost?: number; _prediction_id: string }

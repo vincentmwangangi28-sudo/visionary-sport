@@ -21,7 +21,11 @@ import {
   DevicePlatform,
 } from '@/hooks/usePWAInstall';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+
+const toast = {
+  success: (msg: string, opts?: Record<string, unknown>) =>
+    import('sonner').then(({ toast: t }) => t.success(msg, opts)).catch(() => {}),
+};
 
 export const PWAInstallButton: React.FC = () => {
   const {

@@ -65,7 +65,7 @@ export const Footer = () => {
                 type="button"
                 onClick={() => triggerPWAInstallFlow()}
                 data-testid="footer-download-app-btn"
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-emerald-500/40 bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-emerald-500/40 bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-900 dark:text-emerald-200 text-xs font-bold transition-colors cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Download App (Android · iOS · Desktop)</span>
@@ -171,9 +171,9 @@ export const Footer = () => {
                 <li><Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link></li>
                 <li><Link to="/cookies" className="hover:text-foreground transition-colors">Cookie Policy (AdSense &amp; GDPR)</Link></li>
                 <li><Link to="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link></li>
-                <li><Link to="/adsense-policy-checker" className="hover:text-foreground transition-colors font-semibold text-emerald-600 dark:text-emerald-400">AdSense Policy Checker</Link></li>
+                <li><Link to="/adsense-policy-checker" className="hover:text-foreground transition-colors font-semibold text-emerald-800 dark:text-emerald-300">AdSense Policy Checker</Link></li>
                 <li><Link to="/sitemap" className="hover:text-foreground transition-colors font-semibold text-primary">HTML Sitemap &amp; SEO Directory</Link></li>
-                <li><Link to="/admin" className="hover:text-foreground transition-colors text-muted-foreground/80">Admin Operations Console</Link></li>
+                <li><Link to="/admin" className="hover:text-foreground transition-colors text-muted-foreground">Admin Operations Console</Link></li>
               </ul>
             </div>
           </div>

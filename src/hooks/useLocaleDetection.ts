@@ -62,8 +62,14 @@ export function useLocaleDetection(): UseLocaleDetectionReturn {
 
   // Current detected profile from browser / system
   const [profile, setProfile] = useState<LocaleProfile>(() => detectFullLocaleProfile());
-  const [isFirstLoad, setIsFirstLoad] = useState<boolean>(false);
-  const [hasAutoAdjusted, setHasAutoAdjusted] = useState<boolean>(false);
+  const [isFirstLoad] = useState<boolean>(() => {
+    try {
+      return !localStorage.getItem(FIRST_LOAD_STORAGE_KEY);
+    } catch {
+      return false;
+    }
+  });
+  const [hasAutoAdjusted, setHasAutoAdjusted] = useState<boolean>(true);
 
   // Redetect fresh from navigator
   const redetect = useCallback((): LocaleProfile => {
@@ -78,14 +84,12 @@ export function useLocaleDetection(): UseLocaleDetectionReturn {
       const alreadyAdjusted = localStorage.getItem(FIRST_LOAD_STORAGE_KEY);
 
       if (!alreadyAdjusted) {
-        setIsFirstLoad(true);
-
         // Adjust language only if supported and different from current preference
         if (profile.isLanguageSupported && profile.supportedLanguage !== preferences.language) {
           updatePreferences({ language: profile.supportedLanguage });
         }
 
-        // Mark as auto-adjusted
+        // Mark as auto-adjusted without forcing an extra full-tree React state commit
         localStorage.setItem(
           FIRST_LOAD_STORAGE_KEY,
           JSON.stringify({
@@ -97,10 +101,6 @@ export function useLocaleDetection(): UseLocaleDetectionReturn {
             rawLocale: profile.rawLocale,
           })
         );
-
-        setHasAutoAdjusted(true);
-      } else {
-        setHasAutoAdjusted(true);
       }
     } catch (e) {
       console.warn('Auto-adjusting locale failed on first load:', e);
@@ -112,10 +112,7 @@ export function useLocaleDetection(): UseLocaleDetectionReturn {
     profile.supportedLanguage,
     profile.timeFormat,
     profile.timezone,
-    preferences.dateFormat,
     preferences.language,
-    preferences.timeFormat,
-    preferences.timezone,
     updatePreferences,
   ]);
 

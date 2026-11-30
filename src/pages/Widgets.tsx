@@ -172,6 +172,7 @@ export const TARGET_ANCHOR_HUBS = [
   { path: '/btts', anchorText: 'Both Teams To Score (BTTS) & Over 2.5 Goals Poisson Predictions' },
   { path: '/correct-score', anchorText: 'Bivariate Poisson Exact Correct Score Football Predictions' },
   { path: '/archive', anchorText: 'Verified Football Prediction Archive & Settled 90-Minute ROI Ledger' },
+  { path: '/pro-command-center', anchorText: 'Pro Matchday Command Center: Shot Maps, Referee Cards & SGP Copula Lab' },
 ];
 
 export const SVG_AUTHORITY_BADGES = [
@@ -179,19 +180,19 @@ export const SVG_AUTHORITY_BADGES = [
     id: 'xg-verified',
     label: 'Verified xG Telemetry Badge',
     src: '/badges/predictpro-xg-verified.svg',
-    fullUrl: 'https://predictpro.guru/badges/predictpro-xg-verified.svg',
+    fullUrl: 'https://www.predictpro.guru/badges/predictpro-xg-verified.svg',
   },
   {
     id: 'live-odds',
     label: 'Live 1X2 & Poisson Odds Badge',
     src: '/badges/predictpro-live-odds.svg',
-    fullUrl: 'https://predictpro.guru/badges/predictpro-live-odds.svg',
+    fullUrl: 'https://www.predictpro.guru/badges/predictpro-live-odds.svg',
   },
   {
     id: 'accuracy-rating',
     label: '84% Audited Hit Rate Badge',
     src: '/badges/predictpro-accuracy-rating.svg',
-    fullUrl: 'https://predictpro.guru/badges/predictpro-accuracy-rating.svg',
+    fullUrl: 'https://www.predictpro.guru/badges/predictpro-accuracy-rating.svg',
   },
 ];
 
@@ -231,13 +232,13 @@ export default function Widgets() {
   const active = hydratedWidgets.find((w) => w.id === selectedWidget) || hydratedWidgets[0];
   const targetHub = TARGET_ANCHOR_HUBS.find((h) => h.path === targetHubPath) || TARGET_ANCHOR_HUBS[0];
   const activeBadge = SVG_AUTHORITY_BADGES.find((b) => b.id === selectedBadgeId) || SVG_AUTHORITY_BADGES[0];
-  const targetCanonicalUrl = targetHub.path === '/' ? 'https://predictpro.guru/' : `https://predictpro.guru${targetHub.path}`;
+  const targetCanonicalUrl = targetHub.path === '/' ? 'https://www.predictpro.guru/' : `https://www.predictpro.guru${targetHub.path}`;
 
   // 1. Frame + Text Backlink (Iframe Embed)
   const iframeEmbedCode = `<!-- PredictPro Football Analytics Widget (Frame + Contextual Anchor Backlink) -->
 <div class="predictpro-widget-container" style="max-width: ${width}; width: 100%; margin: 12px auto; font-family: system-ui, -apple-system, sans-serif;">
   <iframe
-    src="https://predictpro.guru/embed/${active.id}?theme=${theme}"
+    src="https://www.predictpro.guru/embed/${active.id}?theme=${theme}"
     width="100%"
     height="${active.defaultHeight}"
     frameborder="0"
@@ -269,7 +270,7 @@ export default function Widgets() {
 
   // 3. Form Backlink (Interactive xG Quick-Simulator Form)
   const formWidgetEmbedCode = `<!-- PredictPro Interactive Poisson xG Calculator Form (Builds Form + Text Backlink Equity) -->
-<form action="https://predictpro.guru/poisson-calculator" method="get" target="_blank" style="max-width: ${width}; width: 100%; margin: 14px auto; padding: 16px; border-radius: 12px; border: 1px solid #1e293b; background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif;">
+<form action="https://www.predictpro.guru/poisson-calculator" method="get" target="_blank" style="max-width: ${width}; width: 100%; margin: 14px auto; padding: 16px; border-radius: 12px; border: 1px solid #1e293b; background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif;">
   <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #22c55e; margin-bottom: 6px;">
     Interactive Poisson xG Match Simulator
   </div>

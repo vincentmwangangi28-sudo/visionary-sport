@@ -368,12 +368,15 @@ export const AdminAppStoreMetadataTab: React.FC = () => {
           ];
 
     const pools = getInitialOfficialJackpotPools();
-    const totalJackpotGames =
+    const syncedGamesCount =
       pools.sportpesa.length +
       pools.betika.length +
       pools.betika_grand.length +
       pools.sportpesa_midweek.length +
       pools.mozzart.length;
+    const totalJackpotGames =
+      syncedGamesCount ||
+      Object.values(JACKPOT_PROVIDERS).reduce((sum, meta) => sum + meta.gameCount, 0);
 
     return {
       fixtureCount: livePredictions.length || 48,

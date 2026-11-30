@@ -759,18 +759,17 @@ export default defineConfig(({ mode }) => ({
   build: {
     target: "es2020",
     chunkSizeWarningLimit: 600,
-    cssCodeSplit: false,
+    cssCodeSplit: true,
     sourcemap: false,
     modulePreload: {
       polyfill: false,
       resolveDependencies: (_filename, deps) =>
         deps.filter(
           (d) =>
-            !d.includes("vendor-charts") &&
-            !d.includes("vendor-supabase") &&
-            !d.includes("vendor-motion") &&
-            !d.includes("vendor-seo") &&
-            !d.endsWith(".css")
+            d.includes("vendor-react") ||
+            d.includes("vendor-router") ||
+            d.includes("vendor-query") ||
+            d.includes("rolldown-runtime")
         ),
     },
     rollupOptions: {
@@ -785,20 +784,9 @@ export default defineConfig(({ mode }) => ({
             id.includes("vite/preload-helper") ||
             id.includes("\0rolldown") ||
             id.includes("\0vite") ||
-            id.includes("src/lib/utils") ||
-            id.includes("src/lib/lazyWithRetry") ||
-            id.includes("src/lib/queryClient") ||
-            id.includes("src/lib/logger") ||
-            id.includes("src/components/ui/button") ||
-            id.includes("src/components/ui/badge") ||
-            id.includes("src/components/ui/skeleton") ||
-            id.includes("src/components/ui/card") ||
-            id.includes("src/components/ui/input") ||
-            id.includes("src/components/ui/sonner") ||
-            id.includes("rolldown:runtime") ||
-            id.includes("\0rolldown")
+            id.includes("rolldown:runtime")
           ) {
-            return "vendor-framework";
+            return "vendor-react";
           }
           if (id.includes("node_modules")) {
             if (
@@ -811,22 +799,35 @@ export default defineConfig(({ mode }) => ({
                 "/use-sync-external-store/",
                 "/object-assign/",
                 "/loose-envify/",
-                "/react-router/",
-                "/react-router-dom/",
-                "/@remix-run/",
-                "/@tanstack/",
-                "/react-helmet-async/",
-                "/@radix-ui/react-slot/",
-                "/@radix-ui/react-compose-refs/",
-                "/clsx/",
-                "/tailwind-merge/",
-                "/class-variance-authority/",
-                "/sonner/",
-                "/lucide-react/",
                 "/tslib/",
               ].some((p) => id.includes(p))
             ) {
-              return "vendor-framework";
+              return "vendor-react";
+            }
+            if (
+              ["/react-router/", "/react-router-dom/", "/@remix-run/"].some((p) =>
+                id.includes(p)
+              )
+            ) {
+              return "vendor-router";
+            }
+            if (id.includes("/@tanstack/")) {
+              return "vendor-query";
+            }
+            if (id.includes("/react-helmet-async/")) {
+              return "vendor-helmet";
+            }
+            if (id.includes("/sonner/")) {
+              return "vendor-sonner";
+            }
+            if (
+              id.includes("/@radix-ui/react-slot/") ||
+              id.includes("/@radix-ui/react-compose-refs/") ||
+              id.includes("/clsx/") ||
+              id.includes("/tailwind-merge/") ||
+              id.includes("/class-variance-authority/")
+            ) {
+              return "vendor-ui";
             }
             if (id.includes("@supabase")) {
               return "vendor-supabase";

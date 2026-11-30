@@ -28,9 +28,9 @@ export default async function handler(request: Request) {
       ``,
       `Daily AI Pro Tips and high-confidence Value Bets (+EV) for today are live!`,
       ``,
-      `👉 <b>Today's Verified Predictions:</b> https://predictpro.guru/predict`,
-      `🎟️ <b>AI Accumulator Builder:</b> https://predictpro.guru/accumulator`,
-      `💎 <b>Value Scanner (+EV):</b> https://predictpro.guru/value-bets`,
+      `👉 <b>Today's Verified Predictions:</b> https://www.predictpro.guru/predict`,
+      `🎟️ <b>AI Accumulator Builder:</b> https://www.predictpro.guru/accumulator`,
+      `💎 <b>Value Scanner (+EV):</b> https://www.predictpro.guru/value-bets`,
       ``,
       `<i>Mathematical probability models. 18+ Gamble responsibly.</i>`,
     ].join('\n');

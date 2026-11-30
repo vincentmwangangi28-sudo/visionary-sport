@@ -651,6 +651,11 @@ const INTERNAL_KEYWORD_LINKS: Array<{ phrase: RegExp; to: string; title: string 
   { phrase: /\bUS Soccer & MLS Predictions\b/i, to: '/us-soccer-predictions', title: 'Major League Soccer (MLS) & US Soccer Moneyline Predictions' },
   { phrase: /\bInteractive AI Match Outcome Predictor\b/i, to: '/predict', title: 'Interactive AI Football Match Outcome & Poisson Simulator' },
   { phrase: /\bToday's Best Bets\b/i, to: '/best-bets', title: 'Today’s 75%+ Confidence AI Football Banker Predictions' },
+  { phrase: /\bExpected Points \(xPTS\)\b/i, to: '/xpts-standings', title: 'Expected Points (xPTS) Justice Standings & Regression Radar' },
+  { phrase: /\bClosing Line Value \(CLV\)\b/i, to: '/closing-line-value', title: 'Closing Line Value (CLV) & Sharp Steam Scanner' },
+  { phrase: /\bAsian Handicap\b/i, to: '/asian-handicap-predictions', title: 'Asian Handicap (-0.5, -0.75, -1.5) Football Predictions' },
+  { phrase: /\bReferee Cards & Wing Corners\b/i, to: '/referee-stats-scanner', title: 'Referee Cards-Per-90 Strictness & Booking Points Matrix' },
+  { phrase: /\bPro Command Center\b/i, to: '/pro-command-center', title: 'Pro Matchday Command Center: Shot Maps, Referee Cards & SGP Copula Lab' },
 ];
 
 function renderParagraphWithInternalLinks(rawLine: string, linkedTargets: Set<string>): React.ReactNode {
@@ -945,7 +950,7 @@ export default function BlogPost() {
         article={{
           headline: post.title,
           publishedTime: post.date,
-          modifiedTime: '2026-10-23',
+          modifiedTime: '2026-11-29',
           section: post.category,
           authorName: 'PredictPro Quantitative Research',
         }}
@@ -967,30 +972,30 @@ export default function BlogPost() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "BlogPosting",
-            "@id": `https://predictpro.guru/blog/${slug}#article`,
+            "@id": `https://www.predictpro.guru/blog/${slug}#article`,
             headline: post.title,
             description: post.description,
-            url: `https://predictpro.guru/blog/${slug}`,
+            url: `https://www.predictpro.guru/blog/${slug}`,
             mainEntityOfPage: {
               "@type": "WebPage",
-              "@id": `https://predictpro.guru/blog/${slug}`,
+              "@id": `https://www.predictpro.guru/blog/${slug}`,
             },
             datePublished: `${post.date}T08:00:00+00:00`,
-            dateModified: "2026-10-23T08:00:00+00:00",
+            dateModified: "2026-11-29T08:00:00+00:00",
             author: {
               "@type": "Organization",
               name: "PredictPro Quantitative Research Desk",
-              url: "https://predictpro.guru",
+              url: "https://www.predictpro.guru",
             },
             publisher: {
               "@type": "Organization",
               name: "PredictPro",
               logo: {
                 "@type": "ImageObject",
-                url: "https://predictpro.guru/icon-512.png",
+                url: "https://www.predictpro.guru/icon-512.png",
               },
             },
-            image: "https://predictpro.guru/og-image.jpg",
+            image: "https://www.predictpro.guru/og-image.jpg",
           }),
         }}
       />
@@ -1014,8 +1019,8 @@ export default function BlogPost() {
         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-6 pb-6 border-b">
           <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" />{post.readTime} read</span>
           <span>Published {new Date(post.date).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-          <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">· Updated 23 Oct 2026 (2026/27 Season)</span>
-          <WhatsAppShare text={`${post.title} — predictpro.guru/blog/${slug}`} className="ml-auto" />
+          <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">· Updated 29 Nov 2026 (2026/27 Season)</span>
+          <WhatsAppShare text={`${post.title} — https://www.predictpro.guru/blog/${slug}`} className="ml-auto" />
         </div>
 
         {/* AI Overview & Position-Zero Featured Snippet Summary Box */}

@@ -12,11 +12,6 @@
     <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
     <meta name="googlebot" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
     <meta name="bingbot" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
-
-    <!-- Google AdSense Official Site Verification & Auto Ads Script (Placed in <head> across all pages) -->
-    <meta name="google-adsense-account" content="ca-pub-1375386376692976" />
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1375386376692976"
-     crossorigin="anonymous"></script>
     <style id="predictpro-critical-mobile-cwv">
       html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
       body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
@@ -267,17 +262,14 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 
-    <!-- Permissions Policy: permit unload to prevent browser extension violations (e.g. chext_loader) -->
-    <meta http-equiv="Permissions-Policy" content="unload=*" />
-
-    <!-- Performance: DNS-prefetch origins (zero unused preconnect warnings) -->
+    <!-- Performance: Preconnect & DNS-prefetch origins -->
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
     <link rel="dns-prefetch" href="https://site.api.espn.com" />
     <link rel="dns-prefetch" href="https://a.espncdn.com" />
     <link rel="dns-prefetch" href="https://bhgjlhgevyggkhyytulv.supabase.co" />
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-    <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
 
-    <!-- Third-party scripts (AdSense, Ahrefs, GA4) deferred strictly until user interaction -->
+    <!-- Third-party GA4 analytics deferred strictly until user interaction -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -299,53 +291,19 @@
 
       (function() {
         var loaded = false;
-        var adsenseInjected = false;
         var perfBotPattern = /Googlebot|Google-InspectionTool|InspectionTool|Storebot|bingbot|Yandex|Baiduspider|DuckDuckBot|Slurp|Applebot|AhrefsBot|SemrushBot|HeadlessChrome|Lighthouse|PTST|Speed Insights/i;
-        var adsenseCrawlerPattern = /Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot/i;
 
-        function injectAdSenseSdk() {
-          if (adsenseInjected) return;
-          if (
-            document.getElementById('predictpro-adsense-sdk') ||
-            document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')
-          ) {
-            adsenseInjected = true;
-            return;
-          }
-          adsenseInjected = true;
-          var ads = document.createElement('script');
-          ads.id = 'predictpro-adsense-sdk';
-          ads.async = true;
-          ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1375386376692976';
-          ads.crossOrigin = 'anonymous';
-          ads.onerror = function(e){ if (e && e.preventDefault) e.preventDefault(); };
-          document.head.appendChild(ads);
-        }
-
-        // Immediately load AdSense SDK for official Google AdSense review crawlers (Mediapartners-Google / AdsBot-Google)
-        if (typeof navigator !== 'undefined' && adsenseCrawlerPattern.test(navigator.userAgent || '')) {
-          injectAdSenseSdk();
-        }
-
-        function loadThirdPartyScripts() {
+        function loadThirdPartyAnalytics() {
           if (loaded) return;
           loaded = true;
           setTimeout(function() {
             try {
               var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
-              if (adsenseCrawlerPattern.test(ua)) {
-                injectAdSenseSdk();
-                return;
-              }
               if ((typeof navigator !== 'undefined' && navigator.webdriver) || perfBotPattern.test(ua)) {
                 return;
               }
-              // Load Google AdSense Auto Ads SDK on first human interaction
-              injectAdSenseSdk();
-
               var host = window.location.hostname;
               var isProd = (host === 'predictpro.guru' || host === 'www.predictpro.guru');
-
               if (isProd) {
                 var ga = document.createElement('script');
                 ga.async = true;
@@ -357,12 +315,11 @@
           }, 1200);
         }
 
-        window.addEventListener('scroll', loadThirdPartyScripts, { once: true, passive: true });
-        window.addEventListener('pointerdown', loadThirdPartyScripts, { once: true, passive: true });
-        window.addEventListener('touchstart', loadThirdPartyScripts, { once: true, passive: true });
-        window.addEventListener('keydown', loadThirdPartyScripts, { once: true, passive: true });
+        window.addEventListener('scroll', loadThirdPartyAnalytics, { once: true, passive: true });
+        window.addEventListener('pointerdown', loadThirdPartyAnalytics, { once: true, passive: true });
+        window.addEventListener('touchstart', loadThirdPartyAnalytics, { once: true, passive: true });
+        window.addEventListener('keydown', loadThirdPartyAnalytics, { once: true, passive: true });
 
-        // Remove any Netlify-injected HUD / Collaborative Drawer / Deploy Preview watermark overlay
         function stripNetlifyWatermark() {
           try {
             var selectors = [
@@ -391,7 +348,6 @@
             }
           } catch (e) {}
         }
-        stripNetlifyWatermark();
         document.addEventListener('DOMContentLoaded', stripNetlifyWatermark, { once: true });
         window.addEventListener('load', stripNetlifyWatermark, { once: true });
       })();
@@ -444,7 +400,7 @@
           "description": "Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues.",
           "image": ["https://www.predictpro.guru/og-image.jpg"],
           "datePublished": "2026-01-15T00:00:00+00:00",
-          "dateModified": "2026-11-17T04:00:00+00:00",
+          "dateModified": "2026-11-29T04:00:00+00:00",
           "author": {
             "@type": "Organization",
             "@id": "https://www.predictpro.guru/#organization",
@@ -593,6 +549,10 @@
       ]
     }
     </script>
+
+    <!-- Google AdSense Official Site Verification & Auto Ads Script (Placed at end of <head> across all pages) -->
+    <meta name="google-adsense-account" content="ca-pub-1375386376692976" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1375386376692976" crossorigin="anonymous"></script>
   </head>
   <body>
     <div id="root">

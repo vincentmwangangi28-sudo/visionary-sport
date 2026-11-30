@@ -29,7 +29,7 @@ const ROUTE_META = {
   },
   '/best-bets': {
     title: 'High-Consensus Football Match Forecasts | PredictPro',
-    description: 'Verified daily football match forecasts and 1X2 statistical models with 75% to 92% AI confidence across 40+ global leagues.',
+    description: 'Verified daily football forecasts and 1X2 statistical models with 75% to 92% AI confidence across high-probability match winners and Double Chance.',
   },
   '/upcoming': {
     title: 'Upcoming Football Fixtures & 7-Day AI Odds | PredictPro',
@@ -45,7 +45,7 @@ const ROUTE_META = {
   },
   '/value-bets': {
     title: 'Daily Value Bets Today (+EV): Fair Odds | PredictPro',
-    description: 'Daily positive expected value (+EV) football match analysis. Compare Bivariate Poisson probabilities against market implied odds across 40+ leagues.',
+    description: 'Daily positive expected value (+EV) football probability models. Compare AI Poisson probabilities vs bookmaker implied odds to spot statistical edges.',
   },
   '/streaks': {
     title: 'Football Team Winning Streaks & Goal Trends Radar',
@@ -89,7 +89,7 @@ const ROUTE_META = {
   },
   '/track-record': {
     title: 'Verified AI Prediction Track Record & Historical ROI',
-    description: 'Inspect PredictPro’s audited historical prediction accuracy, unit Return on Investment (ROI), strike rate by league, and Closing Line Value (CLV).',
+    description: 'Inspect PredictPro audited historical prediction accuracy, unit Return on Investment (ROI), strike rate by league, and Closing Line Value (CLV).',
   },
   '/statistics': {
     title: 'Football Team & League Expected Goals (xG) Statistics',
@@ -105,7 +105,7 @@ const ROUTE_META = {
   },
   '/teams': {
     title: 'Club Expected Goals (xG) & FDR Hub | PredictPro',
-    description: 'Explore rolling 5-match Expected Goals (xG vs xGA) trendlines, Home vs Away Poisson λ splits, 6-axis tactical DNA profiles, and 5-match Fixture Difficulty Ratings (FDR).',
+    description: 'Explore rolling 5-match xG vs xGA trendlines, Home vs Away Poisson splits, 6-axis tactical DNA profiles, and 5-match Fixture Difficulty Ratings.',
   },
   '/insights': {
     title: 'Tactical Football Matchday Intelligence & xG Briefings',
@@ -169,7 +169,7 @@ const ROUTE_META = {
   },
   '/premier-league-predictions': {
     title: 'English Premier League (EPL) AI Predictions & xG Tips',
-    description: 'Expert AI Premier League predictions for every matchweek. Get EPL 1X2 banker picks, Expected Goals (xG) projections, BTTS tips, and score probabilities.',
+    description: 'Expert AI Premier League predictions every matchweek. Get EPL 1X2 banker picks, Expected Goals (xG) projections, BTTS tips, and score probabilities.',
   },
   '/champions-league-predictions': {
     title: 'UEFA Champions League AI Predictions & Knockout Odds',
@@ -197,7 +197,7 @@ const ROUTE_META = {
   },
   '/kpl-predictions': {
     title: 'FKF Kenya Premier League (KPL) AI Predictions & Tips',
-    description: 'Official FKF Kenya Premier League AI predictions covering Gor Mahia, AFC Leopards, Tusker FC, and Kenya Police FC with full statistical H2H breakdowns.',
+    description: 'Official FKF Kenya Premier League AI predictions covering Gor Mahia, AFC Leopards, Tusker FC, and Kenya Police FC with Expected Goals (xG) stats.',
   },
   '/jackpot-predictions': {
     title: '17-Game SportPesa Mega Jackpot & Betika AI Predictions',
@@ -217,7 +217,7 @@ const ROUTE_META = {
   },
   '/blog': {
     title: 'Football Betting Strategy Blog: +EV, xG & Handicap Guides',
-    description: 'Master quantitative football betting with our in-depth strategy guides on Expected Value (+EV), Asian Handicap lines, Closing Line Value, and Kelly staking.',
+    description: 'Master quantitative football analytics with strategy guides on Expected Value (+EV), Asian Handicap lines, Closing Line Value (CLV), and Kelly staking.',
   },
   '/widgets': {
     title: 'Embeddable AI Football Predictions Widget & Odds Feed',
@@ -237,7 +237,7 @@ const ROUTE_META = {
   },
   '/bet-of-the-day': {
     title: 'Bet of the Day: Daily AI Banker & High-Confidence Lock',
-    description: 'Today’s single highest-conviction AI football bet. Verified Expected Goals (xG) advantage, Poisson win probability, fair decimal odds, and Kelly stake.',
+    description: 'Today’s single highest-conviction AI football match forecast with Expected Goals (xG) edge, Poisson win probability, fair decimal odds & Kelly sizing.',
   },
   '/over-under-predictions': {
     title: 'Over/Under 2.5 Goals Predictions & Poisson Goal Odds',
@@ -257,11 +257,11 @@ const ROUTE_META = {
   },
   '/europa-league-predictions': {
     title: 'UEFA Europa & Conference League AI Predictions & Odds',
-    description: 'Expert AI predictions for UEFA Europa League and Conference League fixtures. Matchweek win probabilities, knockout progression odds, and Thursday banker tips.',
+    description: 'Expert AI predictions for UEFA Europa League and Conference League fixtures. Matchweek win probabilities, knockout odds, and Thursday banker tips.',
   },
   '/ligue-1-predictions': {
     title: 'French Ligue 1 AI Predictions: PSG, Marseille & xG Odds',
-    description: 'French Ligue 1 football predictions. Comprehensive Expected Goals (xG) projections, BTTS probabilities, and value betting tips for PSG, Marseille, and Monaco.',
+    description: 'French Ligue 1 football predictions with Expected Goals (xG) projections, BTTS probabilities, and value analytics for PSG, Marseille, and Monaco.',
   },
   '/poisson-calculator': {
     title: 'Poisson Football Calculator & xG Score Simulator',
@@ -269,7 +269,7 @@ const ROUTE_META = {
   },
   '/sure-win-predictions': {
     title: 'High-Probability Football Consensus Picks (88%+ Conf)',
-    description: 'Daily mathematical high-consensus football predictions. Filter highest-confidence match models (88%+ strike rate), xG differentials, and +EV odds.',
+    description: 'Daily mathematical high-probability football predictions and statistical match analysis. Filter 88%+ consensus picks and Expected Goals (xG) trends.',
   },
   '/corners-predictions': {
     title: 'Corner Predictions Today: Over 8.5, 9.5 & 10.5 Corners',
@@ -301,7 +301,7 @@ const ROUTE_META = {
   },
   '/value-bet-calculator': {
     title: 'Value Bet Calculator (+EV): Fair Odds | PredictPro',
-    description: 'Free +EV Value Bet Calculator. Calculate positive expected value, bookmaker edge vs true probability, fair decimal odds, and recommended Kelly staking size.',
+    description: 'Free +EV Value Bet Calculator. Compute positive expected value, bookmaker edge vs true probability, fair decimal odds, and fractional Kelly staking.',
   },
   '/kelly-criterion-calculator': {
     title: 'Kelly Criterion Calculator: Bankroll Staking Tool',
@@ -309,7 +309,7 @@ const ROUTE_META = {
   },
   '/over-1-5-goals-predictions': {
     title: 'Over 1.5 Goals Predictions Today: High-Prob Multi Tips',
-    description: 'Daily Over 1.5 goals football predictions. Filter matches by Bivariate Poisson goal expectancy, 1st half goal frequency, and low-risk accumulator anchors.',
+    description: 'Daily Over 1.5 goals football predictions filtered by Bivariate Poisson goal expectancy, 1st-half scoring frequency, and low-variance combo anchors.',
   },
   '/tomorrow-predictions': {
     title: "Tomorrow's Football Predictions: Early AI xG Odds",
@@ -317,11 +317,11 @@ const ROUTE_META = {
   },
   '/weekend-predictions': {
     title: 'Weekend Football Predictions: Sat & Sun Banker Tips',
-    description: 'Free AI weekend football predictions for Saturday and Sunday. Get 85%+ confidence banker picks, weekend 5-fold accumulator slips, BTTS, and Over 2.5 goals tips.',
+    description: 'Free AI weekend football predictions for Saturday and Sunday. Get 85%+ confidence banker picks, weekend 5-fold accumulators, BTTS, and Over 2.5 tips.',
   },
   '/asian-handicap-predictions': {
     title: 'Asian Handicap Predictions Today: -0.5 & -1.5 Picks',
-    description: 'Free Asian Handicap football predictions today. Evaluate goal-line spreads with expected goal (xG) differential models for -0.5, -0.75, -1.0, and +0.5 lines.',
+    description: 'Free Asian Handicap football predictions today. Evaluate goal spreads with Expected Goals (xG) differential models for -0.5, -0.75, and -1.0 lines.',
   },
   '/draw-no-bet-predictions': {
     title: 'Draw No Bet Predictions Today (DNB): Safe Refund Tips',
@@ -337,15 +337,15 @@ const ROUTE_META = {
   },
   '/odds-converter': {
     title: 'Betting Odds Converter & Implied Probability Tool',
-    description: 'Free sports betting odds converter and implied probability calculator. Instantly convert Decimal, Fractional (UK), American Moneyline, and implied win percentages.',
+    description: 'Free sports betting odds converter and implied probability calculator. Convert Decimal, Fractional (UK), American Moneyline, and implied win percentages.',
   },
   '/saudi-pro-league-predictions': {
     title: 'Saudi Pro League Predictions Today: Al-Hilal & SPL',
-    description: 'Free Saudi Pro League (Roshn SPL) AI football predictions today. High-scoring Over 2.5 goals, BTTS, and Asian Handicap picks for Al-Hilal, Al-Nassr & Al-Ittihad.',
+    description: 'Free Saudi Pro League (Roshn SPL) AI football predictions today. High-scoring Over 2.5 goals, BTTS, and handicap picks for Al-Hilal & Al-Nassr.',
   },
   '/brazilian-serie-a-predictions': {
     title: 'Brazilian Serie A Predictions Today: Brasileirão AI',
-    description: 'Free Brazilian Serie A (Brasileirão) AI football predictions today. Get home-advantage 1X2 picks, BTTS, and xG forecasts for Palmeiras, Flamengo & Botafogo.',
+    description: 'Free Brazilian Serie A (Brasileirão) AI football predictions today. Home-advantage 1X2 picks, BTTS, and xG forecasts for Palmeiras & Flamengo.',
   },
   '/scottish-premiership-predictions': {
     title: 'Scottish Premiership Predictions: Celtic & Rangers Tips',
@@ -357,15 +357,15 @@ const ROUTE_META = {
   },
   '/over-3-5-goals-predictions': {
     title: 'Over 3.5 Goals Predictions Today: 4+ Goal AI Tips',
-    description: 'Free Over 3.5 goals football predictions today. Target high-odds (2.40+) goal-fest fixtures backed by 3.35+ combined Expected Goals (xG) and Poisson simulations.',
+    description: 'Free Over 3.5 goals football predictions today. Target high-odds (2.40+) fixtures backed by 3.35+ combined Expected Goals (xG) & Poisson simulations.',
   },
   '/both-teams-to-score-and-win-predictions': {
     title: 'BTTS & Win Predictions Today: Goal Combo AI Tips',
-    description: 'Free Both Teams to Score and Win (BTTS & Win) and BTTS & Over 2.5 Goals football predictions today. High-value 3.00+ odds combo picks backed by 2-1 & 3-1 Poisson models.',
+    description: 'Both Teams to Score and Win (BTTS & Win) and BTTS & Over 2.5 Goals predictions today. High-value combo picks backed by 2-1 & 3-1 Poisson models.',
   },
   '/anytime-goalscorer-predictions': {
     title: 'Anytime Goalscorer Predictions: Player xG & Shots',
-    description: 'Free Anytime Goalscorer, First Goalscorer, and Player Shots on Target predictions today. Backed by xG per 90, penalty-taker status, and defensive xGA matchups.',
+    description: 'Free Anytime Goalscorer, First Goalscorer, and Player Shots on Target predictions today. Backed by xG per 90, penalty duties, and defensive xGA.',
   },
   '/parlay-calculator': {
     title: 'Parlay & Accumulator Odds Calculator: Multi Payouts',
@@ -385,11 +385,11 @@ const ROUTE_META = {
   },
   '/belgian-pro-league-predictions': {
     title: 'Belgian Pro League AI Predictions | PredictPro',
-    description: 'Free Belgian Jupiler Pro League AI football predictions today. High-strike-rate BTTS, Over 2.5 goals, and 1X2 tips for Club Brugge, Anderlecht, Genk & Union SG.',
+    description: 'Free Belgian Jupiler Pro League AI football predictions today. High-strike-rate BTTS, Over 2.5 goals, and 1X2 tips for Club Brugge & Anderlecht.',
   },
   '/argentina-primera-predictions': {
     title: 'Argentina Primera División Predictions: Liga Pro AI',
-    description: 'Free Argentina Liga Profesional (Primera División) AI football predictions today. Get home-banker 1X2, Under 2.5, and Draw No Bet tips for River Plate & Boca Juniors.',
+    description: 'Free Argentina Liga Profesional AI football predictions today. Home-banker 1X2, Under 2.5, and Draw No Bet tips for River Plate & Boca Juniors.',
   },
   '/under-2-5-goals-predictions': {
     title: 'Under 2.5 Goals Predictions Today: Low-Scoring AI',
@@ -409,15 +409,15 @@ const ROUTE_META = {
   },
   '/system-bet-calculator': {
     title: 'System Bet Calculator: Trixie, Yankee & Lucky 15',
-    description: 'Free System Bet Calculator for football and sports betting. Calculate exact payouts for Trixie (4 bets), Patent (7), Yankee (11), and Lucky 15 (15) combinations.',
+    description: 'Free System Bet Calculator for football betting. Calculate exact payouts for Trixie (4 bets), Patent (7), Yankee (11), and Lucky 15 (15) permutations.',
   },
   '/hedge-bet-calculator': {
     title: 'Hedge Bet Calculator: Counter-Stake | PredictPro',
-    description: 'Free Hedge Bet & Cash-Out Equity Calculator. Calculate the exact opposite counter-stake on the final leg of a multi-match slip to balance outcomes.',
+    description: 'Free Hedge Stake & Cash-Out Comparison Calculator. Compute the exact counter-stake on the final leg of a multi-match slip to balance returns.',
   },
   '/liga-mx-predictions': {
     title: 'Liga MX Predictions Today: América & Monterrey Tips',
-    description: 'Free Mexican Liga MX (Apertura & Clausura) AI football predictions today. High-altitude home xG picks, BTTS, and Liguilla tips for Club América, Tigres & Monterrey.',
+    description: 'Free Mexican Liga MX (Apertura & Clausura) AI football predictions today. Altitude home xG picks, BTTS, and Liguilla tips for Club América & Tigres.',
   },
   '/mls-predictions': {
     title: 'MLS Predictions Today: Inter Miami & LAFC AI Tips',
@@ -425,15 +425,15 @@ const ROUTE_META = {
   },
   '/greek-super-league-predictions': {
     title: 'Greek Super League Predictions: Olympiacos & PAOK',
-    description: 'Free Greek Super League (Stoiximan Super League) AI football predictions today. Home banker 1X2, Under 2.5, and Championship Playoff tips for Olympiacos & PAOK.',
+    description: 'Free Greek Stoiximan Super League AI football predictions today. Home banker 1X2, Under 2.5, and Championship Playoff tips for Olympiacos & PAOK.',
   },
   '/south-africa-psl-predictions': {
     title: 'South Africa PSL Predictions: Betway Premiership AI',
-    description: 'Free South Africa PSL (Betway Premiership) AI football predictions today. Mamelodi Sundowns, Orlando Pirates & Kaizer Chiefs 1X2, Under 2.5, and Nedbank Cup tips.',
+    description: 'Free South Africa PSL (Betway Premiership) AI predictions today. Mamelodi Sundowns, Orlando Pirates & Kaizer Chiefs 1X2 and Under 2.5 forecasts.',
   },
   '/rollover-bets-predictions': {
     title: 'Rollover Bets Predictions: 7-Day 1.50 & 2.00 Odds',
-    description: 'Free daily Rollover football predictions today. Join the 7-Day 1.50x & 2.00x Odds Rollover Challenge backed by 90%+ AI probability locks and compounding stakes.',
+    description: 'Free daily Rollover football predictions today. Follow the 7-Day 1.50x & 2.00x Odds Challenge backed by 90%+ AI probability locks and compounding.',
   },
   '/daily-2-odds-predictions': {
     title: 'Daily 2.00x, 3.00x & 5.00x Odds Combos | PredictPro',
@@ -441,7 +441,7 @@ const ROUTE_META = {
   },
   '/bet-builder-predictions': {
     title: 'Bet Builder Predictions: Same-Game Parlay AI Tips',
-    description: 'Free Football Bet Builder and Same-Game Parlay (SGP) predictions today. Positive-correlation 4-leg match combos combining Goals, Corners, Cards & Shots on Target.',
+    description: 'Free Football Bet Builder and Same-Game Parlay (SGP) predictions today. Correlated 4-leg combos across Goals, Corners, Cards & Shots on Target.',
   },
   '/both-halves-predictions': {
     title: 'Score in Both Halves & Win Both Halves Predictions',
@@ -457,7 +457,7 @@ const ROUTE_META = {
   },
   '/nigerian-npfl-predictions': {
     title: 'Nigeria NPFL Predictions: Enyimba & Remo Stars Tips',
-    description: 'Free Nigeria Premier Football League (NPFL) AI predictions today. Home-banker 1X2, Under 2.5, and Correct Score tips for Enyimba, Remo Stars, Rangers & Kano Pillars.',
+    description: 'Free Nigeria Premier Football League (NPFL) AI predictions today. Home-banker 1X2, Under 2.5, and Correct Score tips for Enyimba & Remo Stars.',
   },
   '/egyptian-premier-league-predictions': {
     title: 'Egyptian Premier League Predictions: Al Ahly & Zamalek',
@@ -465,11 +465,11 @@ const ROUTE_META = {
   },
   '/j-league-predictions': {
     title: 'Japan J1 League Predictions: Early xG & Corners Tips',
-    description: 'Free Japanese J1 League AI football predictions today. Early-morning Over 2.5 goals, Corners Over 9.5, and BTTS picks for Vissel Kobe, Yokohama F. Marinos & Sanfrecce.',
+    description: 'Free Japanese J1 League AI football predictions today. Early-morning Over 2.5 goals, Corners Over 9.5, and BTTS picks for Vissel Kobe & Yokohama.',
   },
   '/australian-a-league-predictions': {
     title: 'Australian A-League Predictions: Over 2.5 & Corners',
-    description: 'Free Australian A-League Men AI football predictions today. High-scoring Over 2.5 goals, BTTS, and Over 10.5 Corners picks for Melbourne Victory & Sydney FC.',
+    description: 'Free Australian A-League Men AI football predictions today. High-scoring Over 2.5 goals, BTTS, and Over 10.5 Corners picks for Sydney FC & Victory.',
   },
   '/today-predictions': {
     title: "Today's Football Predictions: Daily AI Tips & Odds",
@@ -493,7 +493,7 @@ const ROUTE_META = {
   },
   '/booking-codes': {
     title: 'Daily Football Booking Codes & Slips | PredictPro',
-    description: 'Copy verified daily AI football booking codes for SportyBet, 1xBet, Bet9ja, Betway, and Betika with 1-click slip loading and Poisson probability breakdowns.',
+    description: 'Copy verified daily AI football booking codes for SportyBet, 1xBet, Bet9ja, Betway, and Betika with 1-click slip loading and Poisson probabilities.',
   },
   '/code-converter': {
     title: 'Universal Bet Code Converter: SportyBet & Bet9ja',
@@ -673,11 +673,11 @@ const ROUTE_META = {
   },
   '/adsense-policy-checker': {
     title: 'AdSense Policy & Build Compliance Checker | PredictPro',
-    description: 'Post-build and real-time Google AdSense Program Policy compliance checker auditing prohibited content, ad placements, and pop-up governance across PredictPro.',
+    description: 'Real-time Google AdSense Program Policy compliance checker auditing prohibited content, ad placement density, and pop-up governance on PredictPro.',
   },
   '/pro-command-center': {
     title: 'Pro Matchday Command Center & SGP Builder | PredictPro',
-    description: 'Unified football intelligence command center combining 2D pitch shot maps, 12-zone xT, referee card matrices, SGP Copula builders, and line-movement tracking.',
+    description: 'Unified football intelligence command center combining 2D pitch shot maps, 12-zone xT, referee card matrices, SGP Copula builders, and steam alerts.',
   },
 };
 

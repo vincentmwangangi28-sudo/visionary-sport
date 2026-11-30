@@ -152,4 +152,20 @@ if (typeof window !== 'undefined') {
   }, 10000);
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+const mountApp = () => {
+  const rootEl = document.getElementById("root");
+  if (!rootEl) return;
+  createRoot(rootEl).render(<App />);
+};
+
+if (
+  import.meta.env.MODE !== "test" &&
+  typeof window !== "undefined" &&
+  typeof window.requestAnimationFrame === "function"
+) {
+  window.requestAnimationFrame(() => {
+    window.setTimeout(mountApp, 0);
+  });
+} else {
+  mountApp();
+}

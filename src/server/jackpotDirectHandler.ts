@@ -360,22 +360,35 @@ export async function handleDirectJackpotFetch(forceRefresh = false): Promise<Di
       };
     };
 
+    const isRecentPool = (list: RawDirectJackpotMatch[]): boolean => {
+      if (list.length === 0) return false;
+      const fourDaysAgo = Date.now() - 4 * 24 * 60 * 60 * 1000;
+      const newestKickoff = list.reduce((maxMs, item) => {
+        const ms = new Date(item.kickoffIso).getTime();
+        return Number.isFinite(ms) && ms > maxMs ? ms : maxMs;
+      }, 0);
+      return newestKickoff === 0 || newestKickoff >= fourDaysAgo;
+    };
+
     if (spMegaRaw.length > 0) {
-      pools.sportpesa = spMegaRaw.map((x: any, idx: number) =>
-        parseSokapediaMatch(x, idx, 'sp-mega', 'sportpesa_direct')
-      );
+      const parsed = spMegaRaw
+        .map((x: any, idx: number) => parseSokapediaMatch(x, idx, 'sp-mega', 'sportpesa_direct'))
+        .filter((m) => m.homeTeam && m.awayTeam && m.homeTeam !== m.awayTeam);
+      if (isRecentPool(parsed)) pools.sportpesa = parsed;
     }
 
     if (mozzartRaw.length > 0) {
-      pools.mozzart = mozzartRaw.map((x: any, idx: number) =>
-        parseSokapediaMatch(x, idx, 'mozzart', 'mozzart_direct')
-      );
+      const parsed = mozzartRaw
+        .map((x: any, idx: number) => parseSokapediaMatch(x, idx, 'mozzart', 'mozzart_direct'))
+        .filter((m) => m.homeTeam && m.awayTeam && m.homeTeam !== m.awayTeam);
+      if (isRecentPool(parsed)) pools.mozzart = parsed;
     }
 
     if ((!pools.betika || pools.betika.length < 12) && bkMidweekRaw.length > 0) {
-      pools.betika = bkMidweekRaw.map((x: any, idx: number) =>
-        parseSokapediaMatch(x, idx, 'betika-mw', 'betika_direct')
-      );
+      const parsed = bkMidweekRaw
+        .map((x: any, idx: number) => parseSokapediaMatch(x, idx, 'betika-mw', 'betika_direct'))
+        .filter((m) => m.homeTeam && m.awayTeam && m.homeTeam !== m.awayTeam);
+      if (isRecentPool(parsed)) pools.betika = parsed;
     }
   })();
 
@@ -393,12 +406,23 @@ export async function handleDirectJackpotFetch(forceRefresh = false): Promise<Di
 
     if (needsBackfill) {
       const espnUpcoming = await fetchServerUpcomingFixtures();
-      const cleanUpcoming = (espnUpcoming || []).filter(
-        (m) =>
-          !/\btbd\b/i.test(m.home_team || '') &&
-          !/\btbd\b/i.test(m.away_team || '') &&
-          !/ncaa/i.test(m.league || '')
-      );
+      const seenMatchKeys = new Set<string>();
+      const cleanUpcoming = (espnUpcoming || []).filter((m) => {
+        if (
+          !m.home_team ||
+          !m.away_team ||
+          m.home_team === m.away_team ||
+          /\btbd\b/i.test(m.home_team) ||
+          /\btbd\b/i.test(m.away_team) ||
+          /ncaa/i.test(m.league || '')
+        ) {
+          return false;
+        }
+        const key = `${normTeam(m.home_team)}_${normTeam(m.away_team)}`;
+        if (seenMatchKeys.has(key)) return false;
+        seenMatchKeys.add(key);
+        return true;
+      });
       if (cleanUpcoming.length > 0) {
         // Sort by competitive parity (closest moneyline odds first, typical for Jackpot coupons)
         const competitiveFixtures = [...cleanUpcoming].sort((a, b) => {
@@ -413,9 +437,11 @@ export async function handleDirectJackpotFetch(forceRefresh = false): Promise<Di
           prefix: string,
           sourceTag: RawDirectJackpotMatch['source']
         ): RawDirectJackpotMatch[] => {
+          const len = competitiveFixtures.length;
+          const uniqueTarget = Math.min(count, len);
           const slice: RawDirectJackpotMatch[] = [];
-          for (let i = 0; i < count; i++) {
-            const m = competitiveFixtures[(offset + i) % competitiveFixtures.length];
+          for (let i = 0; i < uniqueTarget; i++) {
+            const m = competitiveFixtures[(offset + i) % len];
             if (!m) continue;
             const hOdd = Number((m.home_odds || 2.35).toFixed(2));
             const dOdd = Number((m.draw_odds || 3.25).toFixed(2));
@@ -445,6 +471,7 @@ export async function handleDirectJackpotFetch(forceRefresh = false): Promise<Di
               drawOdds: dOdd,
               awayOdds: aOdd,
               officialTip: tip,
+              matchStatus: 'upcoming',
               source: sourceTag,
             });
           }

@@ -49,6 +49,7 @@ const PRIORITY_URLS = [
   `${BASE_URL}/social-card-studio`,
   `${BASE_URL}/tournament-simulator`,
   `${BASE_URL}/live-multiview`,
+  `${BASE_URL}/pro-command-center`,
   `${BASE_URL}/closing-line-value`,
   `${BASE_URL}/sgp-builder`,
   `${BASE_URL}/pitch-telemetry`,

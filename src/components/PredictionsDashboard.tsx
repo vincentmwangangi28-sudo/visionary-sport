@@ -47,7 +47,11 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { LEAGUE_HUBS } from '@/data/leagueHubs';
-import { toast } from 'sonner';
+
+const toast = {
+  success: (msg: string) => import('sonner').then(({ toast: t }) => t.success(msg)).catch(() => {}),
+  info: (msg: string) => import('sonner').then(({ toast: t }) => t.info(msg)).catch(() => {}),
+};
 
 interface PredictionsDashboardProps {
   initialLeague?: string;
@@ -244,7 +248,7 @@ export const PredictionsDashboard = ({
     if (typeof w.requestIdleCallback === 'function') {
       const idleId = w.requestIdleCallback(() => {
         if (!cancelled) loadStandings();
-      }, { timeout: 900 });
+      }, { timeout: 2500 });
       return () => {
         cancelled = true;
         w.cancelIdleCallback?.(idleId);
@@ -253,7 +257,7 @@ export const PredictionsDashboard = ({
 
     const timer = window.setTimeout(() => {
       if (!cancelled) loadStandings();
-    }, 600);
+    }, 2000);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -686,7 +690,7 @@ export const PredictionsDashboard = ({
               }}
               className="h-8 text-xs font-bold gap-1.5 border-emerald-500/40 bg-background hover:bg-emerald-500/10 cursor-pointer"
             >
-              <Sparkles className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+              <Sparkles className="h-3.5 w-3.5 text-emerald-800 dark:text-emerald-300" aria-hidden="true" />
               <span>Load 5-Game Pack</span>
             </Button>
 

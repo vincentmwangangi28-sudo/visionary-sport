@@ -6,7 +6,7 @@ import {
   generateDeterministicPrediction,
 } from '@/services/predictionStorage';
 
-const BASE_URL = 'https://predictpro.guru';
+const BASE_URL = 'https://www.predictpro.guru';
 
 export interface ResolvedMatchSEOData {
   slug: string;

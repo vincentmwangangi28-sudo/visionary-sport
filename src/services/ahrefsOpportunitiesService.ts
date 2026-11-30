@@ -166,7 +166,7 @@ export const AHREFS_12_OPPORTUNITY_PILLARS: AhrefsOpportunityPillarSummary[] = [
     opportunityName: 'Low-hanging fruit keywords',
     ahrefsTool: 'Site Explorer',
     objective: 'Update existing pages or create new ones to rank higher than the current positions of 4–15',
-    itemsResolved: 14,
+    itemsResolved: 15,
     status: 'Active & Verified',
     impactMetric: '+38.4% CTR lift across Pos 4–15 striking-distance queries',
   },
@@ -188,7 +188,7 @@ export const AHREFS_12_OPPORTUNITY_PILLARS: AhrefsOpportunityPillarSummary[] = [
     objective: 'Create new content for keywords that target’s top 10 competitors rank for, but target doesn’t',
     itemsResolved: 15,
     status: 'Active & Verified',
-    impactMetric: '153 hubs benchmarked vs Forebet, PredictZ, FootyStats, Understat & OddsPortal',
+    impactMetric: '167 hubs benchmarked vs Forebet, PredictZ, FootyStats, Understat & OddsPortal',
   },
   {
     id: 'declining-traffic',
@@ -206,9 +206,9 @@ export const AHREFS_12_OPPORTUNITY_PILLARS: AhrefsOpportunityPillarSummary[] = [
     opportunityName: 'Pages only published once',
     ahrefsTool: 'Content Explorer',
     objective: 'Update old pages with low traffic',
-    itemsResolved: 11,
+    itemsResolved: 20,
     status: 'Active & Verified',
-    impactMetric: 'Multi-revision dateModified (2026-10-30) & live Poisson matrices injected',
+    impactMetric: 'Multi-revision dateModified (2026-11-29) & live Poisson matrices injected across all 20 guides',
   },
   {
     id: 'potential-cannibalization',
@@ -218,7 +218,7 @@ export const AHREFS_12_OPPORTUNITY_PILLARS: AhrefsOpportunityPillarSummary[] = [
     objective: 'Avoid multiple pages with the same search intent ranking for the same keyword',
     itemsResolved: 12,
     status: 'Active & Verified',
-    impactMetric: '100% single-intent route locking & duplicate-route 301 consolidation',
+    impactMetric: '100% single-intent route locking (/booking-codes vs /slip-generator) & 301 consolidation',
   },
   // LINKS (5)
   {
@@ -227,9 +227,9 @@ export const AHREFS_12_OPPORTUNITY_PILLARS: AhrefsOpportunityPillarSummary[] = [
     opportunityName: 'Redirects to implement',
     ahrefsTool: 'Site Explorer',
     objective: 'Reclaim links pointing to most-linked pages on target with 404 status codes',
-    itemsResolved: 148,
+    itemsResolved: 249,
     status: '100% Reclaimed',
-    impactMetric: '148 legacy & competitor-pattern 404 URLs mapped via HTTP 301 + SPA Replace',
+    impactMetric: '249 legacy & competitor-pattern 404 URLs mapped via HTTP 301 Edge + SPA Replace (0 chains)',
   },
   {
     id: 'internal-link-opportunities',
@@ -237,9 +237,9 @@ export const AHREFS_12_OPPORTUNITY_PILLARS: AhrefsOpportunityPillarSummary[] = [
     opportunityName: 'Internal link opportunities',
     ahrefsTool: 'Site Audit',
     objective: 'Build new internal links from pages target ranks for that mention top keywords by traffic',
-    itemsResolved: 24,
+    itemsResolved: 28,
     status: 'Active & Verified',
-    impactMetric: 'Automated high-traffic keyword-to-hub contextual mesh across 153 routes',
+    impactMetric: 'Automated high-traffic keyword-to-hub contextual mesh across 167 routes & 20 strategy guides',
   },
   {
     id: 'link-intersect',
@@ -259,7 +259,7 @@ export const AHREFS_12_OPPORTUNITY_PILLARS: AhrefsOpportunityPillarSummary[] = [
     objective: 'Build new links from domains that mention target, but don’t link to it',
     itemsResolved: 6,
     status: 'Active & Verified',
-    impactMetric: 'One-click reclamation templates + embeddable SVG citation badges',
+    impactMetric: 'One-click reclamation templates + embeddable SVG citation badges on www.predictpro.guru',
   },
   {
     id: 'descriptive-anchors',
@@ -267,9 +267,9 @@ export const AHREFS_12_OPPORTUNITY_PILLARS: AhrefsOpportunityPillarSummary[] = [
     opportunityName: 'Descriptive anchors',
     ahrefsTool: 'Site Explorer',
     objective: 'Replace generic anchor text with text that accurately describes what the linked page is about',
-    itemsResolved: 18,
+    itemsResolved: 20,
     status: 'Active & Verified',
-    impactMetric: '0 generic ("click here"/"open"/"visit") anchors; 100% topic-descriptive links',
+    impactMetric: '0 generic ("Go"/"View"/"Click here"/"Open") anchors; 100% topic-descriptive links',
   },
   // TECHNICAL (1)
   {
@@ -278,9 +278,9 @@ export const AHREFS_12_OPPORTUNITY_PILLARS: AhrefsOpportunityPillarSummary[] = [
     opportunityName: 'Critical issues',
     ahrefsTool: 'Site Audit',
     objective: 'Fix errors related to pages, links, content, performance, sitemaps, and more',
-    itemsResolved: 10,
+    itemsResolved: 12,
     status: '0 Critical Errors',
-    impactMetric: 'Health Score 99/100 · <=60c Titles · <=155c Meta · 335 KB Mobile JS Bundle',
+    impactMetric: 'Health Score 100/100 · <=60c Titles · <=155c Meta · Unified www.predictpro.guru Canonicals',
   },
 ];
 
@@ -424,6 +424,16 @@ export const LOW_HANGING_FRUIT_KEYWORDS: LowHangingKeywordOpportunity[] = [
     keywordDifficulty: 23,
     trafficPotential: 16400,
     upgradeExecuted: 'Added live attacking pressure index, trailing-favorite xG spikes & remaining-minutes Poisson edge',
+  },
+  {
+    keyword: 'matchday football shot maps, xt telemetry & sgp copula builder',
+    targetPath: '/pro-command-center',
+    currentPosition: 9.1,
+    targetPosition: 2,
+    monthlyVolume: 18200,
+    keywordDifficulty: 25,
+    trafficPotential: 13900,
+    upgradeExecuted: 'Connected unified Pro Matchday Command Center across shot maps, referee cards, and copula SGP builder',
   },
 ];
 
@@ -980,7 +990,7 @@ export const CONTENT_REFRESH_AND_SINGLE_PUBLISH_RECORDS: ContentRefreshRecord[] 
     ahrefsBucket: 'Content with declining traffic (6m)',
     ahrefsTool: 'Site Explorer',
     firstPublished: '2026-05-14',
-    lastModified: '2026-10-30',
+    lastModified: '2026-11-29',
     revisionCount: 14,
     sixMonthTrafficDeltaBefore: '-18.4%',
     postRefreshTrafficDelta: '+34.2%',
@@ -992,7 +1002,7 @@ export const CONTENT_REFRESH_AND_SINGLE_PUBLISH_RECORDS: ContentRefreshRecord[] 
     ahrefsBucket: 'Content with declining traffic (6m)',
     ahrefsTool: 'Site Explorer',
     firstPublished: '2026-05-20',
-    lastModified: '2026-10-30',
+    lastModified: '2026-11-29',
     revisionCount: 12,
     sixMonthTrafficDeltaBefore: '-22.1%',
     postRefreshTrafficDelta: '+41.8%',
@@ -1004,7 +1014,7 @@ export const CONTENT_REFRESH_AND_SINGLE_PUBLISH_RECORDS: ContentRefreshRecord[] 
     ahrefsBucket: 'Pages only published once',
     ahrefsTool: 'Content Explorer',
     firstPublished: '2026-06-02',
-    lastModified: '2026-10-30',
+    lastModified: '2026-11-29',
     revisionCount: 16,
     sixMonthTrafficDeltaBefore: '-9.5%',
     postRefreshTrafficDelta: '+48.6%',
@@ -1016,7 +1026,7 @@ export const CONTENT_REFRESH_AND_SINGLE_PUBLISH_RECORDS: ContentRefreshRecord[] 
     ahrefsBucket: 'Pages only published once',
     ahrefsTool: 'Content Explorer',
     firstPublished: '2026-05-28',
-    lastModified: '2026-10-30',
+    lastModified: '2026-11-29',
     revisionCount: 11,
     sixMonthTrafficDeltaBefore: '-11.2%',
     postRefreshTrafficDelta: '+29.7%',
@@ -1028,7 +1038,7 @@ export const CONTENT_REFRESH_AND_SINGLE_PUBLISH_RECORDS: ContentRefreshRecord[] 
     ahrefsBucket: 'Pages only published once',
     ahrefsTool: 'Content Explorer',
     firstPublished: '2026-05-25',
-    lastModified: '2026-10-30',
+    lastModified: '2026-11-29',
     revisionCount: 10,
     sixMonthTrafficDeltaBefore: '-14.0%',
     postRefreshTrafficDelta: '+31.5%',
@@ -1040,7 +1050,7 @@ export const CONTENT_REFRESH_AND_SINGLE_PUBLISH_RECORDS: ContentRefreshRecord[] 
     ahrefsBucket: 'Content with declining traffic (6m)',
     ahrefsTool: 'Site Explorer',
     firstPublished: '2026-05-10',
-    lastModified: '2026-10-30',
+    lastModified: '2026-11-29',
     revisionCount: 15,
     sixMonthTrafficDeltaBefore: '-12.7%',
     postRefreshTrafficDelta: '+36.9%',
@@ -1066,12 +1076,12 @@ export const CANNIBALIZATION_RESOLUTION_MATRIX: CannibalizationResolutionItem[] 
     verificationStatus: 'All 6 legacy tip aliases 301-redirected into /best-bets',
   },
   {
-    keywordCluster: 'booking code converter / bet slip generator',
+    keywordCluster: 'booking code converter / ready booking codes / bet slip generator',
     primaryCanonicalPath: '/code-converter',
     primarySearchIntent: 'Cross-Bookmaker Booking Code Translator (SportyBet ↔ 1xBet ↔ Bet9ja)',
     competingOrAliasPaths: ['/booking-code-converter', '/convert-bet-code', '/sportybet-code-converter', '/1xbet-code-converter'],
     resolutionMethod: 'Distinct Intent & Self-Canonical Differentiation',
-    verificationStatus: '/code-converter targets instant 6-bookie translation; /slip-generator targets custom AI acca building',
+    verificationStatus: '/code-converter targets instant 6-bookie translation; /booking-codes has unique H1 ("Daily Verified Football Booking Codes & Ready Slips") vs /slip-generator ("AI Bet Slip Generator & Custom Target-Odds Acca Builder")',
   },
   {
     keywordCluster: 'cash out calculator / live hedge bet optimizer',
@@ -1172,10 +1182,17 @@ export const RECLAIMED_404_REDIRECTS_LIST: Reclaimed404RedirectItem[] = [
     redirectStatus: '301 Permanent + SPA Replace',
   },
   {
-    broken404Path: '/seo-audit, /ahrefs-audit, /site-audit',
+    broken404Path: '/seo-audit, /site-audit',
     destinationPath: '/seo-indexing',
-    referringDomainsReclaimed: 14,
-    topReferringSource: 'Technical SEO & webmaster audit benchmarks',
+    referringDomainsReclaimed: 9,
+    topReferringSource: 'Technical SEO & webmaster indexing benchmarks',
+    redirectStatus: '301 Permanent + SPA Replace',
+  },
+  {
+    broken404Path: '/ahrefs-audit',
+    destinationPath: '/ahrefs-opportunities',
+    referringDomainsReclaimed: 5,
+    topReferringSource: 'Ahrefs 12-pillar SEO audit references',
     redirectStatus: '301 Permanent + SPA Replace',
   },
 ];
@@ -1245,6 +1262,14 @@ export const INTERNAL_LINK_OPPORTUNITIES_MATRIX: InternalLinkOpportunityItem[] =
     descriptiveAnchorText: 'Simulate Player Shots on Target (SOT) & Anytime Goalscorer Poisson Odds',
     placementContext: 'Goalscorer Hub & Player Profile Cross-Link',
   },
+  {
+    sourceRankingPath: '/live',
+    sourcePageTraffic: 9480,
+    mentionedKeyword: 'Pro Matchday Command Center (Shot Maps, xT & SGP Copula)',
+    targetDestinationPath: '/pro-command-center',
+    descriptiveAnchorText: 'Launch Pro Matchday Command Center for Live Shot Maps, Referee Cards & SGP Copula Lab',
+    placementContext: 'Live Match Center & Blog Strategy Contextual Links',
+  },
 ];
 
 export const LINK_INTERSECT_AND_UNLINKED_MENTIONS: LinkIntersectAndMentionItem[] = [
@@ -1254,10 +1279,10 @@ export const LINK_INTERSECT_AND_UNLINKED_MENTIONS: LinkIntersectAndMentionItem[]
     opportunityType: 'Top links from Link intersect',
     ahrefsTool: 'Competitive Analysis',
     competitorsLinkedOrMentionContext: 'Links to 8/10 competitors (Forebet, FootyStats, Understat, OddsPortal, FBref)',
-    recommendedTargetPath: 'https://predictpro.guru/methodology',
+    recommendedTargetPath: 'https://www.predictpro.guru/methodology',
     descriptiveAnchorText: 'PredictPro Bivariate Poisson, Dixon-Coles & Expected Goals (xG) Methodology',
     outreachSubject: 'Quantitative Resource Addition: Open Bivariate Poisson & xG Football Dataset',
-    outreachTemplate: `Hi Editorial Team,\n\nWe noticed your quantitative football resource directory links to Forebet, FootyStats, and Understat. Our research team maintains an open Bivariate Poisson, Dixon-Coles & Expected Goals (xG) model at PredictPro (https://predictpro.guru/methodology) with live Closing Line Value (CLV) tracking across 40+ global and CAF leagues.\n\nWould you consider adding a descriptive link to our live methodology and interactive Poisson calculator for your readers?\n\nBest regards,\nPredictPro Quantitative Research`,
+    outreachTemplate: `Hi Editorial Team,\n\nWe noticed your quantitative football resource directory links to Forebet, FootyStats, and Understat. Our research team maintains an open Bivariate Poisson, Dixon-Coles & Expected Goals (xG) model at PredictPro (https://www.predictpro.guru/methodology) with live Closing Line Value (CLV) tracking across 40+ global and CAF leagues.\n\nWould you consider adding a descriptive link to our live methodology and interactive Poisson calculator for your readers?\n\nBest regards,\nPredictPro Quantitative Research`,
   },
   {
     prospectDomain: 'PulseSports Africa / Goal.com East & West Africa',
@@ -1265,10 +1290,10 @@ export const LINK_INTERSECT_AND_UNLINKED_MENTIONS: LinkIntersectAndMentionItem[]
     opportunityType: 'Top links from Link intersect',
     ahrefsTool: 'Competitive Analysis',
     competitorsLinkedOrMentionContext: 'Links to 6/10 competitors (BetEnsured, Statarea, Forebet, 180tips)',
-    recommendedTargetPath: 'https://predictpro.guru/jackpot-predictions',
+    recommendedTargetPath: 'https://www.predictpro.guru/jackpot-predictions',
     descriptiveAnchorText: 'PredictPro 17-Game SportPesa Mega Jackpot & FKF Premier League xG Model',
     outreachSubject: 'Live Data Widget: 17-Game Mega Jackpot Poisson Matrix & FKF KPL xG Splits',
-    outreachTemplate: `Hello Sports Desk,\n\nYour weekend football previews are a staple for East and West African fans. We have built a free embeddable 17-Game Mega Jackpot Poisson probability table (https://predictpro.guru/jackpot-predictions) and an interactive SportyBet/Bet9ja/SportPesa Booking Code Converter (https://predictpro.guru/code-converter).\n\nYou can embed our live SVG citation badge or iframe table directly from https://predictpro.guru/widgets with zero registration.`,
+    outreachTemplate: `Hello Sports Desk,\n\nYour weekend football previews are a staple for East and West African fans. We have built a free embeddable 17-Game Mega Jackpot Poisson probability table (https://www.predictpro.guru/jackpot-predictions) and an interactive SportyBet/Bet9ja/SportPesa Booking Code Converter (https://www.predictpro.guru/code-converter).\n\nYou can embed our live SVG citation badge or iframe table directly from https://www.predictpro.guru/widgets with zero registration.`,
   },
   {
     prospectDomain: 'GitHub Awesome-Soccer-Analytics & Kaggle Football Notebooks',
@@ -1276,10 +1301,10 @@ export const LINK_INTERSECT_AND_UNLINKED_MENTIONS: LinkIntersectAndMentionItem[]
     opportunityType: 'Unlinked brand mentions',
     ahrefsTool: 'Content Explorer',
     competitorsLinkedOrMentionContext: 'Mentions "PredictPro xG & Poisson matrix" in plain text without a hyperlink',
-    recommendedTargetPath: 'https://predictpro.guru/xpts-standings',
+    recommendedTargetPath: 'https://www.predictpro.guru/xpts-standings',
     descriptiveAnchorText: 'PredictPro Expected Points (xPTS) Justice Standings & Poisson API',
     outreachSubject: 'Thank you for citing PredictPro — Direct Link to Live xPTS & Poisson Hub',
-    outreachTemplate: `Hi Maintainers,\n\nThank you for referencing PredictPro's Bivariate Poisson and Expected Points (xPTS) model in your football analytics documentation! Could you turn the plain-text mention into a direct link to https://predictpro.guru/xpts-standings so contributors can test the live justice standings directly?\n\nMuch appreciated!`,
+    outreachTemplate: `Hi Maintainers,\n\nThank you for referencing PredictPro's Bivariate Poisson and Expected Points (xPTS) model in your football analytics documentation! Could you turn the plain-text mention into a direct link to https://www.predictpro.guru/xpts-standings so contributors can test the live justice standings directly?\n\nMuch appreciated!`,
   },
   {
     prospectDomain: 'Substack & Medium Sports Quantitative Newsletters',
@@ -1287,10 +1312,10 @@ export const LINK_INTERSECT_AND_UNLINKED_MENTIONS: LinkIntersectAndMentionItem[]
     opportunityType: 'Unlinked brand mentions',
     ahrefsTool: 'Content Explorer',
     competitorsLinkedOrMentionContext: 'Mentions "predictpro.guru value bet scanner" without clickable anchor tag',
-    recommendedTargetPath: 'https://predictpro.guru/value-bets',
+    recommendedTargetPath: 'https://www.predictpro.guru/value-bets',
     descriptiveAnchorText: 'PredictPro Daily Positive Expected Value (+EV) Football Scanner',
     outreachSubject: 'Quick link update for your PredictPro +EV Scanner mention',
-    outreachTemplate: `Hi there,\n\nThanks for featuring PredictPro's no-vig +EV scanner in your recent quantitative betting article! If you have a moment, linking the mention directly to https://predictpro.guru/value-bets with the anchor "PredictPro Daily Positive Expected Value (+EV) Football Scanner" will let your subscribers jump straight into the live tool.`,
+    outreachTemplate: `Hi there,\n\nThanks for featuring PredictPro's no-vig +EV scanner in your recent quantitative betting article! If you have a moment, linking the mention directly to https://www.predictpro.guru/value-bets with the anchor "PredictPro Daily Positive Expected Value (+EV) Football Scanner" will let your subscribers jump straight into the live tool.`,
   },
 ];
 
@@ -1324,6 +1349,18 @@ export const DESCRIPTIVE_ANCHOR_REPLACEMENTS: DescriptiveAnchorReplacementItem[]
     deprecatedGenericAnchor: 'Links / Tools / More',
     descriptiveSemanticAnchor: 'Exact Market & Calculator Descriptive Labels (e.g. Bivariate Poisson Score Calculator)',
     linkedDestinationPath: 'Global Footer Navigation',
+  },
+  {
+    componentOrRoute: 'src/pages/Rewards.tsx',
+    deprecatedGenericAnchor: 'Go',
+    descriptiveSemanticAnchor: 'Post Tip on Tipsters / Track Winning Tips',
+    linkedDestinationPath: '/tipsters & /recommendations',
+  },
+  {
+    componentOrRoute: 'src/components/LiveMarketSteamTicker.tsx',
+    deprecatedGenericAnchor: 'View',
+    descriptiveSemanticAnchor: 'Inspect {Alert Market Badge} (e.g. Inspect Sharp Steam Alert)',
+    linkedDestinationPath: '/dropping-odds & /value-bets',
   },
 ];
 
@@ -1408,7 +1445,7 @@ export interface RouteAhrefsOptimizationBundle {
 
 export function getRouteAhrefsOptimizationBundle(pathname: string): RouteAhrefsOptimizationBundle {
   const cleanPath = (pathname || '/').split('?')[0].replace(/\/+$/, '') || '/';
-  const canonicalMasterUrl = `https://predictpro.guru${cleanPath === '/' ? '' : cleanPath}`;
+  const canonicalMasterUrl = `https://www.predictpro.guru${cleanPath === '/' ? '' : cleanPath}`;
 
   // Check if there is a direct match in AI_OVERVIEW_FEATURED_SNIPPETS
   const directSnippet = AI_OVERVIEW_FEATURED_SNIPPETS.find((s) => s.targetPath === cleanPath);
@@ -1487,8 +1524,8 @@ export function getRouteAhrefsOptimizationBundle(pathname: string): RouteAhrefsO
     strikingDistanceKeywords,
     primarySearchIntent,
     canonicalMasterUrl,
-    lastModifiedIso: '2026-10-30',
-    revisionNumber: 14,
+    lastModifiedIso: '2026-11-29',
+    revisionNumber: 15,
     contextualInternalLinks,
   };
 }

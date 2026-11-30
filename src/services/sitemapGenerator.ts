@@ -11,30 +11,30 @@ export interface SitemapEntry {
   imageUrl?: string;
 }
 
-export const BASE_URL = 'https://predictpro.guru';
+export const BASE_URL = 'https://www.predictpro.guru';
 
 // Blog strategy articles (all 20 guides with fresh 2026-10-23 timestamps for Google Discover)
 export const BLOG_POSTS_METADATA = [
-  { slug: 'universal-bet-code-converter-sportybet-1xbet-bet9ja', title: 'Universal Football Booking Code Converter: Translate SportyBet, 1xBet, Bet9ja & Betway Slips', date: '2026-10-23' },
-  { slug: 'bivariate-poisson-dixon-coles-score-matrix-guide', title: 'Bivariate Poisson & Dixon-Coles 6×6 Score Matrix: Calculating True Football Probabilities', date: '2026-10-23' },
-  { slug: '2-score-correct-score-dutching-strategy', title: '2-Score Correct Score Dutching Strategy: Equal-Profit Staking for Football Scorelines', date: '2026-10-23' },
-  { slug: 'referee-cards-corners-prop-modeling', title: 'Referee Card Strictness & Wing Attack Width: Quantitative Modeling for Corners & Bookings', date: '2026-10-23' },
-  { slug: 'how-to-read-football-predictions', title: 'How to Read AI Football Predictions Like a Pro', date: '2026-10-23' },
-  { slug: 'expected-goals-xg-betting-model-explained', title: 'Expected Goals (xG) & xGA Football Betting Model Explained: How to Beat Bookmaker Lines', date: '2026-10-23' },
-  { slug: 'halftime-fulltime-ht-ft-predictions-strategy', title: 'Half-Time / Full-Time (HT/FT) Football Predictions: Mathematical Turnaround & Draw-Win Strategy', date: '2026-10-23' },
-  { slug: 'value-betting-explained', title: 'Value Betting in Football: A Complete +EV Guide', date: '2026-10-23' },
-  { slug: 'asian-handicap-betting-explained', title: 'Asian Handicap Betting Explained: -0.5, -0.75 & -1.5 Goal Lines', date: '2026-10-23' },
-  { slug: 'draw-no-bet-vs-double-chance-strategy', title: 'Draw No Bet (DNB) vs Double Chance (1X/X2): Mathematical ROI Guide', date: '2026-10-23' },
-  { slug: 'closing-line-value-clv-dropping-odds', title: 'Closing Line Value (CLV) & Dropping Odds: How to Beat Sharp Steam', date: '2026-10-23' },
-  { slug: 'bankroll-management-football', title: 'Bankroll Management & Kelly Criterion for Football Bettors', date: '2026-10-23' },
-  { slug: 'premier-league-prediction-guide-2026', title: 'Premier League 2026/27 AI Prediction & xG Guide', date: '2026-10-23' },
-  { slug: 'champions-league-group-stage-tips', title: 'Champions League 36-Team Swiss Phase: How to Bet Smart', date: '2026-10-23' },
-  { slug: 'btts-over-under-strategy', title: 'BTTS and Over/Under 2.5: The Poisson Stats Behind Goal Markets', date: '2026-10-23' },
-  { slug: 'kpl-betting-guide-kenya', title: 'Kenya Premier League (FKF) Betting Guide 2026/27', date: '2026-10-23' },
-  { slug: 'accumulator-building-strategy', title: 'How to Build a Winning Football Accumulator: The 5-Fold Formula', date: '2026-10-23' },
-  { slug: 'correct-score-prediction-tips', title: 'Correct Score Betting: How Poisson Matrices Predict Exact Scorelines', date: '2026-10-23' },
-  { slug: 'sportpesa-mega-jackpot-prediction-17-games', title: 'SportPesa Mega Jackpot Prediction: How to Win 17 Games Using AI', date: '2026-10-23' },
-  { slug: 'us-soccer-betting-guide-mls-odds', title: 'US Soccer & MLS Betting Guide: Moneyline, Spreads & AI Picks', date: '2026-10-23' },
+  { slug: 'universal-bet-code-converter-sportybet-1xbet-bet9ja', title: 'Universal Football Booking Code Converter: Translate SportyBet, 1xBet, Bet9ja & Betway Slips', date: '2026-11-29' },
+  { slug: 'bivariate-poisson-dixon-coles-score-matrix-guide', title: 'Bivariate Poisson & Dixon-Coles 6×6 Score Matrix: Calculating True Football Probabilities', date: '2026-11-29' },
+  { slug: '2-score-correct-score-dutching-strategy', title: '2-Score Correct Score Dutching Strategy: Equal-Profit Staking for Football Scorelines', date: '2026-11-29' },
+  { slug: 'referee-cards-corners-prop-modeling', title: 'Referee Card Strictness & Wing Attack Width: Quantitative Modeling for Corners & Bookings', date: '2026-11-29' },
+  { slug: 'how-to-read-football-predictions', title: 'How to Read AI Football Predictions Like a Pro', date: '2026-11-29' },
+  { slug: 'expected-goals-xg-betting-model-explained', title: 'Expected Goals (xG) & xGA Football Betting Model Explained: How to Beat Bookmaker Lines', date: '2026-11-29' },
+  { slug: 'halftime-fulltime-ht-ft-predictions-strategy', title: 'Half-Time / Full-Time (HT/FT) Football Predictions: Mathematical Turnaround & Draw-Win Strategy', date: '2026-11-29' },
+  { slug: 'value-betting-explained', title: 'Value Betting in Football: A Complete +EV Guide', date: '2026-11-29' },
+  { slug: 'asian-handicap-betting-explained', title: 'Asian Handicap Betting Explained: -0.5, -0.75 & -1.5 Goal Lines', date: '2026-11-29' },
+  { slug: 'draw-no-bet-vs-double-chance-strategy', title: 'Draw No Bet (DNB) vs Double Chance (1X/X2): Mathematical ROI Guide', date: '2026-11-29' },
+  { slug: 'closing-line-value-clv-dropping-odds', title: 'Closing Line Value (CLV) & Dropping Odds: How to Beat Sharp Steam', date: '2026-11-29' },
+  { slug: 'bankroll-management-football', title: 'Bankroll Management & Kelly Criterion for Football Bettors', date: '2026-11-29' },
+  { slug: 'premier-league-prediction-guide-2026', title: 'Premier League 2026/27 AI Prediction & xG Guide', date: '2026-11-29' },
+  { slug: 'champions-league-group-stage-tips', title: 'Champions League 36-Team Swiss Phase: How to Bet Smart', date: '2026-11-29' },
+  { slug: 'btts-over-under-strategy', title: 'BTTS and Over/Under 2.5: The Poisson Stats Behind Goal Markets', date: '2026-11-29' },
+  { slug: 'kpl-betting-guide-kenya', title: 'Kenya Premier League (FKF) Betting Guide 2026/27', date: '2026-11-29' },
+  { slug: 'accumulator-building-strategy', title: 'How to Build a Winning Football Accumulator: The 5-Fold Formula', date: '2026-11-29' },
+  { slug: 'correct-score-prediction-tips', title: 'Correct Score Betting: How Poisson Matrices Predict Exact Scorelines', date: '2026-11-29' },
+  { slug: 'sportpesa-mega-jackpot-prediction-17-games', title: 'SportPesa Mega Jackpot Prediction: How to Win 17 Games Using AI', date: '2026-11-29' },
+  { slug: 'us-soccer-betting-guide-mls-odds', title: 'US Soccer & MLS Betting Guide: Moneyline, Spreads & AI Picks', date: '2026-11-29' },
 ];
 
 export const CLUB_ANALYTICS_HUBS = [
@@ -274,8 +274,8 @@ export function getAllSitemapEntries(baseUrl: string = BASE_URL): SitemapEntry[]
     { path: '/sitemap', title: 'PredictPro HTML Sitemap, Google Discover Feeds & XML Route Directory', priority: 0.75, changeFreq: 'daily' },
     { path: '/performance', title: 'Real-Time AI Model Accuracy, League Strike Rates & Yield Telemetry', priority: 0.85, changeFreq: 'daily' },
     { path: '/rewards', title: 'Community Prediction Challenges, Badges & Free Member Milestones', priority: 0.80, changeFreq: 'weekly' },
-    { path: '/dashboard', title: 'Personalized AI Football Predictions & Custom Club Feed Dashboard', priority: 0.85, changeFreq: 'daily' },
     { path: '/live-multiview', title: 'Live 4-Match Multi-View Command Center & In-Play Scoreboard Grid', priority: 0.90, changeFreq: 'always' },
+    { path: '/pro-command-center', title: 'Pro Matchday Command Center: Shot Maps, Referee Cards & SGP Copula Lab', priority: 0.90, changeFreq: 'daily' },
     { path: '/closing-line-value', title: 'Closing Line Value (CLV) & Sharp Steam Scanner', priority: 0.95, changeFreq: 'hourly' },
     { path: '/sgp-builder', title: 'Correlated Same-Game Parlay (SGP) Gaussian Copula Builder', priority: 0.95, changeFreq: 'daily' },
     { path: '/pitch-telemetry', title: '2D Pitch Shot Map, Expected Threat (xT) & Passing Network Hub', priority: 0.90, changeFreq: 'daily' },

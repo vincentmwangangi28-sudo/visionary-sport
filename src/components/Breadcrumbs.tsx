@@ -30,7 +30,7 @@ export interface BreadcrumbsProps {
   hideOnHome?: boolean;
   /** Whether to inject Schema.org JSON-LD BreadcrumbList in <head> (default: true) */
   injectJsonLd?: boolean;
-  /** Base URL for canonical Schema.org item URLs (default: https://predictpro.guru) */
+  /** Base URL for canonical Schema.org item URLs (default: https://www.predictpro.guru) */
   baseUrl?: string;
   /** Whether to display a miniature Home icon (default: true) */
   showHomeIcon?: boolean;
@@ -45,7 +45,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
   className,
   hideOnHome = true,
   injectJsonLd = true,
-  baseUrl = 'https://predictpro.guru',
+  baseUrl = 'https://www.predictpro.guru',
   showHomeIcon = true,
   separator,
 }) => {
@@ -93,7 +93,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
             const position = idx + 1;
             const fullUrl = itemPath.startsWith('http')
               ? itemPath
-              : `${(baseUrl || 'https://predictpro.guru').replace(/\/+$/, '')}${
+              : `${(baseUrl || 'https://www.predictpro.guru').replace(/\/+$/, '')}${
                   itemPath.startsWith('/') ? itemPath : `/${itemPath}`
                 }`;
 

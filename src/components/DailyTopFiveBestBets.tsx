@@ -15,7 +15,6 @@ import {
   type DailyBestBetItem,
 } from '@/services/dailyTopFiveSelector';
 import type { Prediction } from '@/types/prediction';
-import { toast } from 'sonner';
 import { Check, Plus, Eye, Layers, RotateCcw } from 'lucide-react';
 
 export const DailyTopFiveBestBets: React.FC = () => {
@@ -54,9 +53,13 @@ export const DailyTopFiveBestBets: React.FC = () => {
       odds: item.marketOdds,
       confidence: item.poissonConfidence,
     });
-    toast.success(
-      `Added ${item.homeTeam} vs ${item.awayTeam} (${item.recommendedMarket} @${item.marketOdds.toFixed(2)})`
-    );
+    import('sonner')
+      .then(({ toast }) =>
+        toast.success(
+          `Added ${item.homeTeam} vs ${item.awayTeam} (${item.recommendedMarket} @${item.marketOdds.toFixed(2)})`
+        )
+      )
+      .catch(() => {});
   };
 
   const handleLoadAllFive = () => {
@@ -76,7 +79,11 @@ export const DailyTopFiveBestBets: React.FC = () => {
       });
     });
     setIsOpen(true);
-    toast.success(`Loaded Daily Top ${topFiveBets.length} Best Bets into your Bet Slip`);
+    import('sonner')
+      .then(({ toast }) =>
+        toast.success(`Loaded Daily Top ${topFiveBets.length} Best Bets into your Bet Slip`)
+      )
+      .catch(() => {});
   };
 
   const combinedAccaOdds = useMemo(
@@ -260,7 +267,7 @@ export const DailyTopFiveBestBets: React.FC = () => {
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
                         <span className="text-muted-foreground">Poisson Conf.</span>
-                        <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                        <span className="font-bold text-emerald-800 dark:text-emerald-300">
                           {item.poissonConfidence}%
                         </span>
                       </div>

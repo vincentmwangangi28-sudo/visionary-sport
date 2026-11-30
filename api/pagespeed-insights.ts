@@ -31,7 +31,7 @@ export default async function handler(request: Request) {
     const strategy: PageSpeedStrategy =
       strategyRaw === 'desktop' ? 'desktop' : 'mobile';
     const url = String(
-      reqUrl.searchParams.get('url') || body.url || 'https://predictpro.guru'
+      reqUrl.searchParams.get('url') || body.url || 'https://www.predictpro.guru'
     );
     const force =
       reqUrl.searchParams.get('force') === 'true' ||
