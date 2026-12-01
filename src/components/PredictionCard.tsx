@@ -317,6 +317,18 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                 {teamStats.awayXg} xG
               </span>
             </div>
+
+            {/* Subtle 3-Way Probability Balance Bar */}
+            <div className="flex items-center gap-2 pt-0.5" aria-hidden="true">
+              <div className="h-1 flex-1 rounded-full overflow-hidden flex bg-muted">
+                <div className="h-full bg-primary/80" style={{ width: `${winProbabilities.home}%` }} />
+                <div className="h-full bg-muted-foreground/35" style={{ width: `${winProbabilities.draw}%` }} />
+                <div className="h-full bg-sky-600/75 dark:bg-sky-400/75" style={{ width: `${winProbabilities.away}%` }} />
+              </div>
+              <span className="font-mono tabular-nums text-[10px] text-muted-foreground shrink-0">
+                {winProbabilities.home}% / {winProbabilities.draw}% / {winProbabilities.away}%
+              </span>
+            </div>
           </div>
 
           {/* Column 3: AI Pick, Confidence & Star Player Headshots */}
@@ -516,13 +528,20 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
         </CardHeader>
 
         <CardContent className="px-4 pb-4 space-y-3">
-          <div className="pt-2.5 border-t border-border/70 flex items-center justify-between gap-2 text-xs">
-            <span className="text-muted-foreground">
-              AI Pick: <strong className="text-foreground font-semibold">{displayOutcome}</strong>
-            </span>
-            <span className="font-mono tabular-nums font-semibold text-primary">
-              {confidence}% conf.
-            </span>
+          <div className="pt-2.5 border-t border-border/70 space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-muted-foreground">
+                Model Pick: <strong className="text-foreground font-semibold">{displayOutcome}</strong>
+              </span>
+              <span className="font-mono tabular-nums font-semibold text-primary">
+                {confidence}% conf.
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-muted" aria-hidden="true">
+              <div className="h-full bg-primary/85" style={{ width: `${winProbabilities.home}%` }} />
+              <div className="h-full bg-muted-foreground/35" style={{ width: `${winProbabilities.draw}%` }} />
+              <div className="h-full bg-sky-600/80 dark:bg-sky-400/80" style={{ width: `${winProbabilities.away}%` }} />
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-1.5 font-mono tabular-nums" onClick={(e) => e.stopPropagation()}>

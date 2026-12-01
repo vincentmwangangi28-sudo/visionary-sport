@@ -270,12 +270,31 @@ export const Navbar = () => {
                   aria-label="Betting Markets and Pro Tools"
                   className="absolute left-0 top-full mt-2 w-80 max-h-[75vh] overflow-y-auto rounded-xl border border-border bg-card shadow-lg p-2 z-50"
                 >
-                  <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
-                    <span>Betting Markets &amp; Pro Tools</span>
-                    <span className="font-mono text-[10px] text-primary">{BETTING_HUB_TOOLS.length} Hubs</span>
+                  <div className="px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground flex items-center justify-between">
+                    <span>Popular Starter Hubs</span>
+                    <span className="font-mono text-[10px] text-primary">{BETTING_HUB_TOOLS.length} Tools</span>
+                  </div>
+                  <div className="space-y-0.5 pb-2 mb-2 border-b border-border/70">
+                    {BETTING_HUB_TOOLS.slice(0, 4).map((tool) => (
+                      <Link
+                        key={`starter-${tool.to}-${tool.label}`}
+                        to={tool.to}
+                        role="menuitem"
+                        onClick={() => setToolsOpen(false)}
+                        className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:bg-muted transition-colors gap-2"
+                      >
+                        <span className="truncate">{tool.label}</span>
+                        <span className="text-[10px] font-mono text-primary font-semibold shrink-0">
+                          {tool.tag}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                    Analytics, Calculators &amp; Community
                   </div>
                   <div className="space-y-0.5">
-                    {BETTING_HUB_TOOLS.map((tool) => (
+                    {BETTING_HUB_TOOLS.slice(4).map((tool) => (
                       <Link
                         key={`${tool.to}-${tool.label}`}
                         to={tool.to}
@@ -284,7 +303,7 @@ export const Navbar = () => {
                         className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:bg-muted transition-colors gap-2"
                       >
                         <span className="truncate">{tool.label}</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold shrink-0">
+                        <span className="text-[10px] font-mono text-muted-foreground font-medium shrink-0">
                           {tool.tag}
                         </span>
                       </Link>

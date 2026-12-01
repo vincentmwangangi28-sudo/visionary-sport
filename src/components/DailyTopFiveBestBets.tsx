@@ -97,20 +97,23 @@ export const DailyTopFiveBestBets: React.FC = () => {
       aria-label="Daily Top 5 Best Bets"
       className="container mx-auto max-w-7xl px-4 sm:px-6 pt-5"
     >
-      <div className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4">
+      <div className="space-y-4">
         {/* Header & Interactive Filters */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-border">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-3.5 border-b border-border">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span className="font-semibold text-primary">Dixon-Coles Bivariate Poisson</span>
               <span aria-hidden="true">·</span>
               <span>6×6 Score Matrix</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">Top 5 Ranked by Model Confidence</span>
+              <span className="font-mono tabular-nums">Top 5 Ranked by Confidence</span>
             </div>
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+            <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-foreground">
               Daily Top 5 Best Bets
             </h2>
+            <p className="text-xs text-muted-foreground">
+              Click any card to inspect full xG telemetry or tap Add Pick to build your slip.
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -226,7 +229,7 @@ export const DailyTopFiveBestBets: React.FC = () => {
               return (
                 <article
                   key={item.prediction.id || `${item.rank}-${item.homeTeam}`}
-                  className="min-h-[222px] rounded-lg border border-border bg-background p-3.5 flex flex-col justify-between gap-3"
+                  className="min-h-[222px] rounded-xl border border-border bg-card p-3.5 flex flex-col justify-between gap-3 hover:border-primary/45 hover:shadow-xs transition-all"
                 >
                   <div className="space-y-2.5">
                     {/* Rank · Competition · Kickoff (Unboxed Metadata) */}

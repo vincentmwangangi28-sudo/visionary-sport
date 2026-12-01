@@ -20,12 +20,7 @@ import {
   Flame,
   Ticket,
   Trophy,
-  ArrowRightLeft,
-  Activity,
   LineChart,
-  Share2,
-  SlidersHorizontal,
-  Users,
   Gift,
   Download,
 } from 'lucide-react';
@@ -154,7 +149,7 @@ const Index = () => {
       <Hero />
 
       {/* Workspace Mode Tabs (Fixtures & Odds | In-Play & TV | Acca Builder | Lineups & News | Results | All Views) */}
-      <div className="border-b border-border bg-card/80 sticky top-16 z-30 backdrop-blur">
+      <div className="border-b border-border bg-card/90 md:sticky md:top-16 z-30 backdrop-blur">
         <HomeViewTabs
           activeMode={activeMode}
           onModeChange={(nextMode) => startTransition(() => setActiveMode(nextMode))}
@@ -162,83 +157,51 @@ const Index = () => {
       </div>
 
       <main id="main-content" className="flex-1 w-full">
-        {/* Quick Action Strip (Single-row horizontal scroll on mobile for zero CLS) */}
-        <section className="container mx-auto max-w-7xl px-4 sm:px-6 pt-5">
-          <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar lg:flex-wrap min-h-[36px]">
+        {/* Curated New-User Starter Paths & Locale Switcher */}
+        <section
+          aria-label="Popular Starter Hubs"
+          className="container mx-auto max-w-7xl px-4 sm:px-6 pt-5"
+        >
+          <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar lg:flex-wrap min-h-[38px]">
             <div className="flex items-center gap-2 shrink-0 lg:flex-wrap">
               <Link
                 to="/best-bets"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition-colors shadow-2xs shrink-0"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition-colors shadow-2xs shrink-0 whitespace-nowrap"
               >
                 <Flame className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>80%+ Banker Picks</span>
               </Link>
               <Link
-                to="/pro-command-center"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/40 bg-primary/10 hover:bg-primary/20 text-foreground text-xs font-bold transition-colors shrink-0"
+                to="/accumulator"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0 whitespace-nowrap"
               >
-                <Activity className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Pro Command Center</span>
+                <Ticket className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>Acca Builder</span>
               </Link>
               <Link
                 to="/bet-tracker"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0 whitespace-nowrap"
               >
                 <LineChart className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Bet Tracker &amp; ROI Ledger</span>
-              </Link>
-              <Link
-                to="/in-play-edge"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0"
-              >
-                <Activity className="h-3.5 w-3.5 text-rose-700 dark:text-rose-400" aria-hidden="true" />
-                <span>In-Play Late-Goal Radar</span>
-              </Link>
-              <Link
-                to="/social-card-studio"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0"
-              >
-                <Share2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Social Card Studio</span>
-              </Link>
-              <Link
-                to="/accumulator"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0"
-              >
-                <Ticket className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>AI Acca Builder</span>
-              </Link>
-              <Link
-                to="/booking-code-converter"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0"
-              >
-                <ArrowRightLeft className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Code Converter</span>
+                <span>Bet Tracker &amp; ROI</span>
               </Link>
               <Link
                 to="/jackpot-predictions"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0 whitespace-nowrap"
               >
                 <Trophy className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                 <span>Jackpot Hub</span>
               </Link>
               <Link
-                to="/h2h"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0"
+                to="/pick-em-challenge"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0 whitespace-nowrap"
               >
-                <Users className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Team H2H Hub</span>
-              </Link>
-              <Link
-                to="/arbitrage-finder"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
-                <span>Odds Line-Shopping</span>
+                <Trophy className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>Daily 5-Match Pick&apos;em</span>
               </Link>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0 lg:flex-wrap">
+            <div className="flex items-center gap-2 shrink-0">
               <div className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-border bg-card text-[11px] font-mono text-muted-foreground shrink-0">
                 <span className="font-semibold text-foreground">Locale:</span>
                 <Link to="/?lang=en" className="px-1.5 py-0.5 rounded hover:bg-muted text-foreground font-bold">EN</Link>
@@ -247,18 +210,11 @@ const Index = () => {
                 <Link to="/?lang=pt" className="px-1.5 py-0.5 rounded hover:bg-muted hover:text-foreground">PT</Link>
               </div>
               <Link
-                to="/pick-em-challenge"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-300 text-xs font-bold transition-colors shrink-0"
-              >
-                <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Daily 5-Match Pick&apos;em</span>
-              </Link>
-              <Link
                 to="/referrals"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-900 dark:text-emerald-200 text-xs font-bold transition-colors shrink-0"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 text-xs font-bold transition-colors shrink-0 whitespace-nowrap"
               >
                 <Gift className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Invite &amp; Earn Coins</span>
+                <span>Invite &amp; Earn</span>
               </Link>
               <button
                 type="button"
@@ -266,7 +222,7 @@ const Index = () => {
                 aria-haspopup="dialog"
                 aria-label="Download App — Install PredictPro"
                 data-testid="home-quickstrip-download-app-btn"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/40 bg-primary/15 hover:bg-primary/25 text-foreground text-xs font-bold transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 select-none shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/40 bg-primary/10 hover:bg-primary/20 text-foreground text-xs font-bold transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 select-none shrink-0 whitespace-nowrap cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>Download App</span>
