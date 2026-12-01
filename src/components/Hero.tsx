@@ -26,9 +26,9 @@ interface LiveStats {
   leagues: number;
 }
 
-function formatSlug(home: string, away: string): string {
-  const clean = (s: string) =>
-    s
+function formatSlug(home?: string, away?: string): string {
+  const clean = (s?: string) =>
+    String(s || "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
@@ -114,9 +114,15 @@ export const Hero = () => {
         : pick === "Draw"
         ? spotlightMatch.draw_odds ?? 3.3
         : spotlightMatch.home_odds ?? 1.78;
-    const homeProb = spotlightMatch.home_win_probability ?? (pick === "Home Win" ? conf : 38);
-    const drawProb = spotlightMatch.draw_probability ?? 24;
-    const awayProb = Math.max(8, 100 - homeProb - drawProb);
+    const rawHome = Number(spotlightMatch.home_win_probability ?? (pick === "Home Win" ? conf : 38));
+    const rawDraw = Number(spotlightMatch.draw_probability ?? 24);
+    const rawAway = Number(
+      spotlightMatch.away_win_probability ?? Math.max(8, 100 - rawHome - rawDraw)
+    );
+    const probTotal = Math.max(1, rawHome + rawDraw + rawAway);
+    const homeProb = Math.round((rawHome / probTotal) * 100);
+    const drawProb = Math.round((rawDraw / probTotal) * 100);
+    const awayProb = Math.max(0, 100 - homeProb - drawProb);
     const homeXg = Number(spotlightMatch.expected_home_goals ?? 1.85).toFixed(2);
     const awayXg = Number(spotlightMatch.expected_away_goals ?? 0.92).toFixed(2);
     const matchTitle = `${spotlightMatch.home_team} vs ${spotlightMatch.away_team}`;
@@ -350,6 +356,7 @@ export const Hero = () => {
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
+                        aria-pressed={spotlightMeta.inSlip}
                         onClick={() => {
                           addSelection({
                             matchId: spotlightMatch.id,
@@ -362,6 +369,13 @@ export const Hero = () => {
                             odds: spotlightMeta.odds,
                             confidence: spotlightMeta.conf,
                           });
+                          import("sonner")
+                            .then(({ toast }) =>
+                              toast.success(
+                                `Added ${spotlightMeta.matchTitle} (${spotlightMeta.pick} @${spotlightMeta.odds.toFixed(2)}) to Bet Slip`
+                              )
+                            )
+                            .catch(() => {});
                         }}
                         className={`h-8 px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
                           spotlightMeta.inSlip
