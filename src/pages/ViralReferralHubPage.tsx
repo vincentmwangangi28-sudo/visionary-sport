@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { buildCanonicalShareUrl, getOrCreateReferralCode } from '@/utils/referralLinks';
 import {
   Share2,
   Copy,
@@ -99,17 +100,7 @@ const CLAIMED_TIERS_STORAGE_KEY = 'predictpro_claimed_ref_tiers_v1';
 const CUSTOM_WATERMARK_KEY = 'predictpro_custom_watermark';
 
 export const ViralReferralHubPage: React.FC = () => {
-  const [refCode, setRefCode] = useState<string>(() => {
-    try {
-      const existing = localStorage.getItem(REF_CODE_STORAGE_KEY);
-      if (existing) return existing;
-      const generated = `PP-${Math.random().toString(36).substring(2, 6).toUpperCase()}${Math.floor(10 + Math.random() * 89)}`;
-      localStorage.setItem(REF_CODE_STORAGE_KEY, generated);
-      return generated;
-    } catch {
-      return 'PP-GURU99';
-    }
-  });
+  const [refCode, setRefCode] = useState<string>(() => getOrCreateReferralCode());
 
   const [verifiedInvites, setVerifiedInvites] = useState<number>(() => {
     try {
@@ -172,7 +163,7 @@ export const ViralReferralHubPage: React.FC = () => {
     }
   };
 
-  const referralUrl = `https://predictpro.guru/?ref=${encodeURIComponent(refCode)}`;
+  const referralUrl = buildCanonicalShareUrl('/', { ref: refCode }, true);
 
   const shareText = `Join me on PredictPro for free AI football predictions, live xG telemetry, and 1-click SportyBet/Betika/1xBet booking codes! Claim +50 free VIP coins via my link: ${referralUrl}`;
 

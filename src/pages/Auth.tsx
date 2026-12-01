@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { callEdgeFn } from '@/lib/callEdgeFunction';
+import { getStoredReferredBy } from '@/utils/referralLinks';
 
 type Mode = 'login' | 'register' | 'forgot';
 
@@ -173,7 +174,7 @@ export default function Auth() {
           return;
         }
 
-        const refCode = params.get('ref');
+        const refCode = (params.get('ref') || '').trim().toUpperCase() || getStoredReferredBy();
         const displayName = fullName.trim() || cleanEmail.split('@')[0];
 
         const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({

@@ -22,6 +22,7 @@ import {
   translateMarketForBookmaker,
   downloadSlipAsPngImage,
 } from '@/services/bookmakerBookingCodes';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 
 export interface ViralSlipItem {
   homeTeam?: string;
@@ -134,12 +135,11 @@ export const ViralSlipShareCard: React.FC<ViralSlipShareCardProps> = ({
 
   const shareUrl = useMemo(() => {
     const encoded = encodeSlipToParam(items);
-    const params = new URLSearchParams();
-    if (encoded) params.set('slip', encoded);
-    params.set('bookie', selectedBookie);
-    params.set('code', bookingCode);
-    const qs = params.toString();
-    return `https://predictpro.guru${canonicalPath}${qs ? `?${qs}` : ''}`;
+    return buildCanonicalShareUrl(canonicalPath, {
+      slip: encoded || undefined,
+      bookie: selectedBookie,
+      code: bookingCode,
+    });
   }, [items, canonicalPath, selectedBookie, bookingCode]);
 
   const dynamicOgCardUrl = useMemo(() => {

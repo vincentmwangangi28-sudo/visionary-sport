@@ -27,6 +27,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { getStoredReferredBy } from '@/utils/referralLinks';
 
 const getSupabase = () => import('@/integrations/supabase/client').then((m) => m.supabase);
 const invokeEdgeFn = (fnName: string, body: Record<string, unknown>) =>
@@ -326,11 +327,15 @@ export const FirstVisitSignupModal: React.FC = () => {
 
       if (mode === 'register') {
         const displayName = fullName.trim() || cleanEmail.split('@')[0];
+        const referredBy = getStoredReferredBy();
         const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
           email: cleanEmail,
           password: cleanPassword,
           options: {
-            data: { full_name: displayName },
+            data: {
+              full_name: displayName,
+              referral_code: referredBy,
+            },
             emailRedirectTo: `${redirectOrigin}/`,
           },
         });
@@ -365,9 +370,9 @@ export const FirstVisitSignupModal: React.FC = () => {
         const isExistingObfuscatedUser =
           Array.isArray(signUpData?.user?.identities) && signUpData.user.identities.length === 0;
 
-        if (signUpData?.user && !isExistingObfuscatedUser) {
+        if (referredBy && signUpData?.user && !isExistingObfuscatedUser) {
           invokeEdgeFn('apply-referral-on-signup', {
-            referral_code: undefined,
+            referral_code: referredBy,
             new_user_id: signUpData.user.id,
           }).catch(() => {});
         }

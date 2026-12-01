@@ -10,6 +10,7 @@ import {
   Plus,
   Check,
   ArrowUpRight,
+  Share2,
 } from "lucide-react";
 import { usePWAInstall, triggerPWAInstallFlow } from "@/hooks/usePWAInstall";
 import { usePredictions } from "@/hooks/usePredictions";
@@ -18,6 +19,7 @@ import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { TeamLogo } from "@/components/TeamLogo";
 import { getPrediction, getConfidence } from "@/types/prediction";
 import { isPlayedOrPastMatch } from "@/lib/dateFilterUtils";
+import { buildCanonicalShareUrl } from "@/utils/referralLinks";
 
 interface LiveStats {
   predictions: number;
@@ -394,6 +396,38 @@ export const Hero = () => {
                             <span>Add Pick</span>
                           </>
                         )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const shareUrl = buildCanonicalShareUrl(`/predict/${spotlightMeta.slug}`);
+                          const shareText = `⚽ ${spotlightMeta.matchTitle} (${spotlightMatch.league})\n👉 AI Pick: ${spotlightMeta.pick} @${spotlightMeta.odds.toFixed(2)} (${spotlightMeta.conf}% Conf.)\n${shareUrl}`;
+                          if (navigator.share) {
+                            try {
+                              await navigator.share({
+                                title: `${spotlightMeta.matchTitle} Prediction`,
+                                text: shareText,
+                                url: shareUrl,
+                              });
+                              return;
+                            } catch (err) {
+                              if (err instanceof Error && err.name === "AbortError") return;
+                            }
+                          }
+                          try {
+                            await navigator.clipboard.writeText(shareText);
+                            import("sonner")
+                              .then(({ toast }) => toast.success("Copied spotlight prediction & invite link!"))
+                              .catch(() => {});
+                          } catch {
+                            // ignore clipboard error
+                          }
+                        }}
+                        aria-label={`Share ${spotlightMeta.matchTitle} prediction`}
+                        title="Share spotlight pick"
+                        className="h-8 w-8 rounded-lg inline-flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                      >
+                        <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                       <Button
                         asChild

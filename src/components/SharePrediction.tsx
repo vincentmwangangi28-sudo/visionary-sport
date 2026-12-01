@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { Prediction } from '@/types/prediction';
 import { encodeSlipToParam } from '@/hooks/useBetSlip';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 
 export const SharePrediction = ({ prediction }: { prediction: Prediction }) => {
   const [shared, setShared] = useState(false);
@@ -30,7 +31,7 @@ export const SharePrediction = ({ prediction }: { prediction: Prediction }) => {
     },
   ]);
 
-  const deepLinkUrl = `https://predictpro.guru/?slip=${encodeURIComponent(encodedLeg)}`;
+  const deepLinkUrl = buildCanonicalShareUrl('/', { slip: encodedLeg || undefined });
   const shareText = `⚽ ${prediction.home_team} vs ${prediction.away_team} (${prediction.league})\n👉 AI Pick: ${outcome} @ ${odds.toFixed(2)} (${confidence}% Confidence)\n\n👇 Click to auto-load this pick into your Bet Slip:\n${deepLinkUrl}`;
 
   const handleShare = async () => {

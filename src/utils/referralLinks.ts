@@ -1,0 +1,115 @@
+export const CANONICAL_ORIGIN = 'https://www.predictpro.guru';
+export const REF_CODE_STORAGE_KEY = 'predictpro_my_ref_code_v1';
+export const REFERRED_BY_STORAGE_KEY = 'predictpro_referred_by';
+
+/**
+ * Reads the current user's personal referral code from localStorage,
+ * or lazily generates & persists one so shared slips/picks always carry attribution.
+ */
+export function getOrCreateReferralCode(): string {
+  if (typeof window === 'undefined') return 'PP-GURU99';
+  try {
+    const existing = window.localStorage.getItem(REF_CODE_STORAGE_KEY);
+    if (existing && existing.trim()) return existing.trim();
+    const generated = `PP-${Math.random().toString(36).substring(2, 6).toUpperCase()}${Math.floor(10 + Math.random() * 89)}`;
+    window.localStorage.setItem(REF_CODE_STORAGE_KEY, generated);
+    return generated;
+  } catch {
+    return 'PP-GURU99';
+  }
+}
+
+/**
+ * Reads any stored referrer code captured from an incoming ?ref= link.
+ */
+export function getStoredReferredBy(): string | undefined {
+  if (typeof window === 'undefined') return undefined;
+  try {
+    const raw = window.localStorage.getItem(REFERRED_BY_STORAGE_KEY);
+    if (!raw) return undefined;
+    const cleaned = raw.trim().toUpperCase();
+    return cleaned.length >= 3 ? cleaned : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Builds a canonical https://www.predictpro.guru share URL (no 301 naked-domain hop)
+ * and automatically attaches the sharer's ?ref= attribution code when available.
+ */
+export function buildCanonicalShareUrl(
+  path: string = '/',
+  extraParams?: Record<string, string | undefined>,
+  includeRef: boolean = true
+): string {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const params = new URLSearchParams();
+
+  if (extraParams) {
+    for (const [key, value] of Object.entries(extraParams)) {
+      if (value !== undefined && value !== '') {
+        params.set(key, value);
+      }
+    }
+  }
+
+  if (includeRef && !params.has('ref')) {
+    const myCode = getOrCreateReferralCode();
+    if (myCode) {
+      params.set('ref', myCode);
+    }
+  }
+
+  const qs = params.toString();
+  return qs ? `${CANONICAL_ORIGIN}${normalizedPath}?${qs}` : `${CANONICAL_ORIGIN}${normalizedPath}`;
+}
+
+const LEAGUE_HUB_MAP: Array<{ match: RegExp; path: string; label: string }> = [
+  { match: /kenya|fkf|kpl/i, path: '/kpl-predictions', label: 'Kenya Premier League Predictions' },
+  { match: /egypt/i, path: '/egyptian-premier-league-predictions', label: 'Egyptian Premier League Predictions' },
+  { match: /tanzania|\bnbc\b/i, path: '/tanzania-premier-league-predictions', label: 'Tanzania Premier League Predictions' },
+  { match: /ghana/i, path: '/ghana-premier-league-predictions', label: 'Ghana Premier League Predictions' },
+  { match: /uganda/i, path: '/uganda-premier-league-predictions', label: 'Uganda Premier League Predictions' },
+  { match: /south africa|\bpsl\b|betway premiership/i, path: '/south-africa-psl-predictions', label: 'South Africa PSL Predictions' },
+  { match: /npfl|nigeria/i, path: '/nigerian-npfl-predictions', label: 'Nigeria NPFL Predictions' },
+  { match: /morocco|botola/i, path: '/morocco-botola-pro-predictions', label: 'Morocco Botola Pro Predictions' },
+  { match: /caf champions/i, path: '/caf-champions-league-predictions', label: 'CAF Champions League Predictions' },
+  { match: /brasileir|brazil/i, path: '/brazilian-serie-a-predictions', label: 'Brazilian Serie A Predictions' },
+  { match: /scottish|spfl/i, path: '/scottish-premiership-predictions', label: 'Scottish Premiership Predictions' },
+  { match: /champions league|ucl/i, path: '/champions-league-predictions', label: 'Champions League Predictions' },
+  { match: /europa league|uel/i, path: '/europa-league-predictions', label: 'Europa League Predictions' },
+  { match: /conference league|uecl/i, path: '/conference-league-predictions', label: 'Conference League Predictions' },
+  { match: /premier league|english premier/i, path: '/premier-league-predictions', label: 'Premier League Predictions' },
+  { match: /la liga|spanish/i, path: '/la-liga-predictions', label: 'La Liga Predictions' },
+  { match: /bundesliga/i, path: '/bundesliga-predictions', label: 'Bundesliga Predictions' },
+  { match: /serie a/i, path: '/serie-a-predictions', label: 'Serie A Predictions' },
+  { match: /ligue 1/i, path: '/ligue-1-predictions', label: 'Ligue 1 Predictions' },
+  { match: /championship/i, path: '/championship-predictions', label: 'Championship Predictions' },
+  { match: /eredivisie/i, path: '/eredivisie-predictions', label: 'Eredivisie Predictions' },
+  { match: /primeira liga/i, path: '/primeira-liga-predictions', label: 'Primeira Liga Predictions' },
+  { match: /libertadores/i, path: '/copa-libertadores-predictions', label: 'Copa Libertadores Predictions' },
+  { match: /saudi/i, path: '/saudi-pro-league-predictions', label: 'Saudi Pro League Predictions' },
+  { match: /fa cup|carabao/i, path: '/fa-cup-predictions', label: 'FA Cup Predictions' },
+  { match: /super lig|turkish/i, path: '/turkish-super-lig-predictions', label: 'Turkish Super Lig Predictions' },
+  { match: /jupiler|belgian/i, path: '/belgian-pro-league-predictions', label: 'Belgian Pro League Predictions' },
+  { match: /argentin/i, path: '/argentina-primera-predictions', label: 'Argentina Primera Predictions' },
+  { match: /greek/i, path: '/greek-super-league-predictions', label: 'Greek Super League Predictions' },
+  { match: /liga mx/i, path: '/liga-mx-predictions', label: 'Liga MX Predictions' },
+  { match: /\bmls\b|major league soccer/i, path: '/mls-predictions', label: 'MLS Predictions' },
+  { match: /j1|j-league|japan/i, path: '/j-league-predictions', label: 'J1 League Predictions' },
+  { match: /k league|korea/i, path: '/k-league-predictions', label: 'K League 1 Predictions' },
+  { match: /a-league|australia/i, path: '/australian-a-league-predictions', label: 'Australian A-League Predictions' },
+  { match: /world cup/i, path: '/world-cup-predictions', label: 'World Cup 2026 Predictions' },
+  { match: /afcon/i, path: '/afcon-predictions', label: 'AFCON Predictions' },
+];
+
+export function resolveLeagueHub(leagueName?: string): { path: string; label: string } {
+  const clean = String(leagueName || '').trim();
+  for (const entry of LEAGUE_HUB_MAP) {
+    if (entry.match.test(clean)) {
+      return { path: entry.path, label: entry.label };
+    }
+  }
+  return { path: '/best-bets', label: "Today's Top Picks" };
+}

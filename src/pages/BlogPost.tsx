@@ -7,13 +7,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Clock, ChevronLeft, Zap, ArrowRight, BookOpen } from "lucide-react";
+import { Clock, ChevronLeft, Zap, ArrowRight, BookOpen, Share2 } from "lucide-react";
 import { AdBannerHorizontal } from '@/components/AdBanner';
 import { WhatsAppShare } from "@/components/WhatsAppShare";
 import { supabase } from "@/integrations/supabase/client";
 import { STRATEGY_POSTS, BlogPostItem } from "@/data/blogData";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { LeagueNavigationStrip } from "@/components/LeagueNavigationStrip";
+import { buildCanonicalShareUrl } from "@/utils/referralLinks";
+import { toast } from "sonner";
 
 const ARTICLES: Record<string, { title: string; description: string; keywords: string; category: string; readTime: string; date: string; content: string }> = {
   "how-to-read-football-predictions": {
@@ -1020,7 +1022,29 @@ export default function BlogPost() {
           <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" />{post.readTime} read</span>
           <span>Published {new Date(post.date).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
           <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">· Updated 29 Nov 2026 (2026/27 Season)</span>
-          <WhatsAppShare text={`${post.title} — https://www.predictpro.guru/blog/${slug}`} className="ml-auto" />
+          <div className="flex items-center gap-2 ml-auto">
+            <WhatsAppShare
+              text={`${post.title} — ${buildCanonicalShareUrl(`/blog/${slug || ''}`)}`}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                const shareUrl = buildCanonicalShareUrl(`/blog/${slug || ''}`);
+                try {
+                  await navigator.clipboard.writeText(`${post.title} — ${shareUrl}`);
+                  toast.success("Article share link copied!");
+                } catch {
+                  toast.info(shareUrl);
+                }
+              }}
+              className="gap-1.5 text-xs"
+              aria-label="Copy article referral share link"
+            >
+              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Copy Link</span>
+            </Button>
+          </div>
         </div>
 
         {/* AI Overview & Position-Zero Featured Snippet Summary Box */}

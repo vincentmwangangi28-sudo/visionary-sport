@@ -15,6 +15,7 @@ import { AdBannerHorizontal } from '@/components/AdBanner';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { 
   getSavedPrediction, 
+  getSavedPredictionsList,
   generateDeterministicPrediction, 
   savePrediction 
 } from '@/services/predictionStorage';
@@ -62,7 +63,11 @@ import { MatchDeepSummaryPanel } from '@/components/MatchDeepSummaryPanel';
 import { MatchProAnalyticsWidget } from '@/components/MatchProAnalyticsWidget';
 import { evaluateMarketOutcome } from '@/services/autoSettlementService';
 import { getMatchBroadcastInfo } from '@/services/liveBroadcastService';
-import { Tv, Play, Radio, CheckCircle2, XCircle } from 'lucide-react';
+import { Tv, Play, Radio, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
+import { SharePrediction } from '@/components/SharePrediction';
+import { formatMatchSlug } from '@/services/sitemapGenerator';
+import { resolveLeagueHub } from '@/utils/referralLinks';
+import { isPlayedOrPastMatch } from '@/lib/dateFilterUtils';
 
 // Slug format: home-team-vs-away-team-2026-08-22
 function parseSlug(slug: string) {
@@ -333,7 +338,7 @@ export default function MatchPrediction() {
       : Math.max(0, Math.round(parseFloat(awayXgVal)) - (confidence >= 72 ? 1 : 0));
   const closingOdds = Math.max(1.28, Number(((prediction.home_odds ?? 1.95) - 0.14).toFixed(2)));
   const clvEdgePct = (((prediction.home_odds ?? 1.95) / closingOdds - 1) * 100).toFixed(1);
-  const dynamicOgImageUrl = `https://predictpro.guru/api/og?home=${encodeURIComponent(prediction.home_team)}&away=${encodeURIComponent(prediction.away_team)}&league=${encodeURIComponent(prediction.league)}&tip=${encodeURIComponent(outcome)}&conf=${confidence}&xg=${encodeURIComponent(`${homeXgVal} - ${awayXgVal}`)}&score=${settledHomeGoals}-${settledAwayGoals}`;
+  const dynamicOgImageUrl = `https://www.predictpro.guru/api/og?home=${encodeURIComponent(prediction.home_team)}&away=${encodeURIComponent(prediction.away_team)}&league=${encodeURIComponent(prediction.league)}&tip=${encodeURIComponent(outcome)}&conf=${confidence}&xg=${encodeURIComponent(`${homeXgVal} - ${awayXgVal}`)}&score=${settledHomeGoals}-${settledAwayGoals}`;
 
   const espnEventIdMatch = String(prediction.id || prediction.match_id || '').match(/(\d{6,})/);
   const espnEventId = espnEventIdMatch ? espnEventIdMatch[1] : null;
@@ -550,7 +555,10 @@ export default function MatchPrediction() {
                 );
               })()}
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <div className="bg-slate-800/80 border border-slate-700 rounded-md px-1">
+                <SharePrediction prediction={prediction} />
+              </div>
               <Button
                 variant="outline"
                 size="sm"
@@ -968,21 +976,99 @@ export default function MatchPrediction() {
           </TabsContent>
         </Tabs>
 
-        {/* Footer Navigation */}
-        <div className="mt-8 flex flex-col sm:flex-row gap-3">
-          <Link to="/teams" className="flex-1">
-            <Button variant="default" className="w-full gap-2 text-xs font-bold">
-              <BarChart3 className="h-3.5 w-3.5" />
-              Club xG &amp; Team Analytics
-            </Button>
-          </Link>
-          <Link to="/standings" className="flex-1">
-            <Button variant="outline" className="w-full gap-2 text-xs font-bold">
-              <Trophy className="h-3.5 w-3.5 text-primary" />
-              League Standings &amp; xPTS
-            </Button>
-          </Link>
-        </div>
+        {/* Related League Fixtures & Internal SEO Cluster */}
+        {(() => {
+          const leagueHub = resolveLeagueHub(prediction.league);
+          const allActive = getSavedPredictionsList().filter(
+            (m) =>
+              !isPlayedOrPastMatch(m) &&
+              (m.home_team !== prediction.home_team || m.away_team !== prediction.away_team)
+          );
+          const sameLeague = allActive.filter(
+            (m) => m.league.toLowerCase() === prediction.league.toLowerCase()
+          );
+          const relatedMatches = (sameLeague.length >= 2 ? sameLeague : [...sameLeague, ...allActive])
+            .filter(
+              (m, idx, arr) =>
+                arr.findIndex(
+                  (x) => x.home_team === m.home_team && x.away_team === m.away_team
+                ) === idx
+            )
+            .slice(0, 4);
+
+          return (
+            <section
+              aria-label={`More ${prediction.league} Predictions`}
+              className="mt-8 pt-6 border-t border-border space-y-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-extrabold text-foreground">
+                    More {prediction.league} Predictions &amp; Previews
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    Explore upcoming xG forecasts and head-to-head picks across {prediction.league}.
+                  </p>
+                </div>
+                <Link
+                  to={leagueHub.path}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                >
+                  <span>{leagueHub.label}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              {relatedMatches.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {relatedMatches.map((m) => {
+                    const slug = formatMatchSlug(m.home_team, m.away_team, m.match_date);
+                    const pick = m.predicted_outcome || m.prediction || 'Home Win';
+                    const conf = m.confidence_score ?? m.confidence ?? 72;
+                    return (
+                      <Link
+                        key={`${m.home_team}-${m.away_team}`}
+                        to={`/predict/${slug}`}
+                        className="rounded-xl border border-border bg-card hover:border-primary/45 p-3.5 flex items-center justify-between gap-3 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-medium text-muted-foreground truncate">
+                            {m.league}
+                          </p>
+                          <p className="text-xs sm:text-sm font-bold text-foreground truncate">
+                            {m.home_team} vs {m.away_team}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="text-xs font-bold text-primary">{pick}</p>
+                          <p className="text-[11px] font-mono tabular-nums text-muted-foreground">
+                            {conf}% Conf.
+                          </p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Footer Navigation */}
+              <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                <Link to="/teams" className="flex-1">
+                  <Button variant="default" className="w-full gap-2 text-xs font-bold">
+                    <BarChart3 className="h-3.5 w-3.5" />
+                    Club xG &amp; Team Analytics
+                  </Button>
+                </Link>
+                <Link to="/standings" className="flex-1">
+                  <Button variant="outline" className="w-full gap-2 text-xs font-bold">
+                    <Trophy className="h-3.5 w-3.5 text-primary" />
+                    League Standings &amp; xPTS
+                  </Button>
+                </Link>
+              </div>
+            </section>
+          );
+        })()}
 
         <AdBannerHorizontal className="mt-8" />
       </main>

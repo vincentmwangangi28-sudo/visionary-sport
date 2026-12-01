@@ -211,7 +211,7 @@ const Index = () => {
               </div>
               <Link
                 to="/referrals"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 text-xs font-bold transition-colors shrink-0 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 text-xs font-bold transition-colors shrink-0 whitespace-nowrap"
               >
                 <Gift className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Invite &amp; Earn</span>

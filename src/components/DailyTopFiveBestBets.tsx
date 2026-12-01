@@ -1,10 +1,13 @@
 import React, { Suspense, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { usePredictions } from '@/hooks/usePredictions';
-import { useBetSlip } from '@/hooks/useBetSlip';
+import { useBetSlip, encodeSlipToParam } from '@/hooks/useBetSlip';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { TeamLogo } from '@/components/TeamLogo';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { hapticService } from '@/services/hapticService';
+import { formatMatchSlug } from '@/services/sitemapGenerator';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 
 const MatchAnalyticsModal = lazyWithRetry(() =>
   import('@/components/MatchAnalyticsModal').then((m) => ({ default: m.MatchAnalyticsModal }))
@@ -15,7 +18,7 @@ import {
   type DailyBestBetItem,
 } from '@/services/dailyTopFiveSelector';
 import type { Prediction } from '@/types/prediction';
-import { Check, Plus, Eye, Layers, RotateCcw } from 'lucide-react';
+import { Check, Plus, Eye, Layers, RotateCcw, Share2 } from 'lucide-react';
 
 export const DailyTopFiveBestBets: React.FC = () => {
   const { data, isLoading } = usePredictions(1);
@@ -25,6 +28,7 @@ export const DailyTopFiveBestBets: React.FC = () => {
   const [marketScope, setMarketScope] = useState<BestBetMarketScope>('all');
   const [minConfidence, setMinConfidence] = useState<number>(65);
   const [inspectedMatch, setInspectedMatch] = useState<Prediction | null>(null);
+  const [copiedTopFive, setCopiedTopFive] = useState(false);
 
   const sourcePool = useMemo(
     () => data?.allPredictions ?? data?.predictions ?? [],
@@ -90,6 +94,48 @@ export const DailyTopFiveBestBets: React.FC = () => {
     () => topFiveBets.reduce((acc, item) => acc * item.marketOdds, 1),
     [topFiveBets]
   );
+
+  const topFiveSharePayload = useMemo(() => {
+    if (topFiveBets.length === 0) return { url: 'https://www.predictpro.guru/', whatsappHref: '#', text: '' };
+    const encoded = encodeSlipToParam(
+      topFiveBets.map((item) => ({
+        homeTeam: item.homeTeam,
+        awayTeam: item.awayTeam,
+        league: item.league,
+        market: item.recommendedMarket,
+        odds: item.marketOdds,
+        confidence: item.poissonConfidence,
+      }))
+    );
+    const shareUrl = buildCanonicalShareUrl('/', { slip: encoded || undefined });
+    const lines = topFiveBets
+      .map(
+        (item, idx) =>
+          `${idx + 1}. ${item.homeTeam} vs ${item.awayTeam} — ${item.recommendedMarket} @${item.marketOdds.toFixed(2)} (${item.poissonConfidence}% AI)`
+      )
+      .join('\n');
+    const text = `⚽ PredictPro Daily Top ${topFiveBets.length} Best Bets (${combinedAccaOdds.toFixed(2)}x Combined Odds)\n\n${lines}\n\n👇 Tap to auto-load this slip:\n${shareUrl}`;
+    return {
+      url: shareUrl,
+      text,
+      whatsappHref: `https://wa.me/?text=${encodeURIComponent(text)}`,
+    };
+  }, [topFiveBets, combinedAccaOdds]);
+
+  const handleShareTopFive = async () => {
+    if (!topFiveSharePayload.text) return;
+    hapticService.selection();
+    try {
+      await navigator.clipboard.writeText(topFiveSharePayload.text);
+      setCopiedTopFive(true);
+      setTimeout(() => setCopiedTopFive(false), 2000);
+      import('sonner')
+        .then(({ toast }) => toast.success('Copied Top 5 Best Bets slip & referral link!'))
+        .catch(() => {});
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   return (
     <section
@@ -176,16 +222,43 @@ export const DailyTopFiveBestBets: React.FC = () => {
             </div>
 
             {topFiveBets.length > 0 && (
-              <button
-                type="button"
-                onClick={handleLoadAllFive}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold whitespace-nowrap shrink-0 hover:opacity-95 transition-opacity cursor-pointer"
-              >
-                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  Load Top {topFiveBets.length} ({combinedAccaOdds.toFixed(2)}x)
-                </span>
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleLoadAllFive}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold whitespace-nowrap shrink-0 hover:opacity-95 transition-opacity cursor-pointer"
+                >
+                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    Load Top {topFiveBets.length} ({combinedAccaOdds.toFixed(2)}x)
+                  </span>
+                </button>
+                <a
+                  href={topFiveSharePayload.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Share Daily Top 5 Best Bets on WhatsApp"
+                  title="Share Top 5 on WhatsApp"
+                  className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 transition-colors shrink-0"
+                >
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z" />
+                  </svg>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleShareTopFive}
+                  aria-label="Copy Daily Top 5 Best Bets slip link"
+                  title="Copy Top 5 slip link"
+                  className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0"
+                >
+                  {copiedTopFive ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  ) : (
+                    <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -244,17 +317,21 @@ export const DailyTopFiveBestBets: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* Teams */}
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                    {/* Teams (Direct SEO link to full match analysis) */}
+                    <Link
+                      to={`/predict/${formatMatchSlug(item.homeTeam, item.awayTeam, item.matchDate)}`}
+                      aria-label={`View ${item.homeTeam} vs ${item.awayTeam} full prediction and xG stats`}
+                      className="block space-y-1 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                    >
+                      <div className="flex items-center gap-2 text-xs font-bold text-foreground group-hover:text-primary transition-colors">
                         <TeamLogo team={item.homeTeam} logoUrl={item.prediction.home_logo} league={item.league} size="xs" />
                         <span className="truncate">{item.homeTeam}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                      <div className="flex items-center gap-2 text-xs font-bold text-foreground group-hover:text-primary transition-colors">
                         <TeamLogo team={item.awayTeam} logoUrl={item.prediction.away_logo} league={item.league} size="xs" />
                         <span className="truncate">{item.awayTeam}</span>
                       </div>
-                    </div>
+                    </Link>
 
                     {/* Selection & Odds */}
                     <div className="pt-2 border-t border-border flex items-baseline justify-between gap-2">

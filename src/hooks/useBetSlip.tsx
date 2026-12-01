@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { hapticService, HapticPattern } from '@/services/hapticService';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 
 const toast = {
   success: (msg: string) => import('sonner').then(({ toast: t }) => t.success(msg)).catch(() => {}),
@@ -546,12 +547,11 @@ export const BetSlipProvider: React.FC<{ children: React.ReactNode }> = ({ child
   ): string => {
     const targetItems = customItems && customItems.length > 0 ? customItems : selections;
     const encoded = encodeSlipToParam(targetItems);
-    const params = new URLSearchParams();
-    if (encoded) params.set('slip', encoded);
-    if (bookmaker) params.set('bookie', bookmaker);
-    if (bookingCode) params.set('code', bookingCode);
-    const qs = params.toString();
-    return qs ? `https://predictpro.guru/?${qs}` : 'https://predictpro.guru';
+    return buildCanonicalShareUrl('/', {
+      slip: encoded || undefined,
+      bookie: bookmaker || undefined,
+      code: bookingCode || undefined,
+    });
   };
 
   return (
