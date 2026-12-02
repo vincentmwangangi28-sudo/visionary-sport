@@ -22,6 +22,7 @@ import {
   DollarSign,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 
 export default function ValueBetCalculator() {
   const [decimalOdds, setDecimalOdds] = useState<number>(2.15);
@@ -72,7 +73,7 @@ export default function ValueBetCalculator() {
   }, [decimalOdds, winProb, stake]);
 
   const handleCopySummary = () => {
-    const text = `PredictPro +EV Bet Analysis:\n• Bookmaker Odds: ${stats.odds.toFixed(2)}\n• Estimated Win Probability: ${winProb}%\n• Fair Odds: ${stats.fairOdds.toFixed(2)}\n• Expected Value (+EV): ${stats.evPercent > 0 ? '+' : ''}${stats.evPercent.toFixed(2)}%\n• Expected Profit per $${stake}: $${stats.expectedReturn.toFixed(2)}\n• Half-Kelly Bet Sizing: ${stats.halfKelly.toFixed(2)}% of bankroll\nCalculated at https://predictpro.guru/value-bet-calculator`;
+    const text = `PredictPro +EV Bet Analysis:\n• Bookmaker Odds: ${stats.odds.toFixed(2)}\n• Estimated Win Probability: ${winProb}%\n• Fair Odds: ${stats.fairOdds.toFixed(2)}\n• Expected Value (+EV): ${stats.evPercent > 0 ? '+' : ''}${stats.evPercent.toFixed(2)}%\n• Expected Profit per $${stake}: $${stats.expectedReturn.toFixed(2)}\n• Half-Kelly Bet Sizing: ${stats.halfKelly.toFixed(2)}% of bankroll\nCalculated at ${buildCanonicalShareUrl('/value-bet-calculator')}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     toast.success('Copied +EV breakdown to clipboard!');

@@ -22,6 +22,7 @@ import {
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { usePredictions } from '@/hooks/usePredictions';
 import { toast } from 'sonner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 
 interface KnockoutTie {
   id: string;
@@ -534,7 +535,7 @@ export const BracketSimulatorPage: React.FC = () => {
       `✅ Quarter-Final Qualifiers: ${qfWinners.join(' · ')}`,
       `🔥 Grand Finalists: ${sfWinners[0]} vs ${sfWinners[1]}`,
       `👑 Simulated Champion: ${champion}`,
-      `🌐 Interactive Bracket Simulator: https://predictpro.guru/bracket-simulator`,
+      `🌐 Interactive Bracket Simulator: ${buildCanonicalShareUrl('/bracket-simulator')}`,
     ].join('\n');
 
     try {

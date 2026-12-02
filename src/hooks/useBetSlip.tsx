@@ -624,7 +624,7 @@ const defaultFallbackContext: BetSlipContextType = {
   legProgression: [],
   nextBonusTier: { legsNeeded: 3, nextBonusPct: 5 },
   generateBookingCode: () => '',
-  getShareableSlipUrl: () => 'https://predictpro.guru',
+  getShareableSlipUrl: () => 'https://www.predictpro.guru',
   triggerHaptic: () => false,
   isHapticSupported: false,
 };

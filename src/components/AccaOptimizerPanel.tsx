@@ -26,6 +26,7 @@ import { useBetSlip } from '@/hooks/useBetSlip';
 import { hapticService } from '@/services/hapticService';
 import { toast } from 'sonner';
 import type { Prediction } from '@/types/prediction';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 
 interface AccaOptimizerPanelProps {
   predictions: Prediction[];
@@ -98,7 +99,7 @@ export const AccaOptimizerPanel: React.FC<AccaOptimizerPanelProps> = ({
         )
         .join('\n') +
       (generatedBookieCode ? `\n\nBooking Code (${selectedBookmaker}): ${generatedBookieCode}` : '') +
-      `\nhttps://predictpro.guru/accumulator`;
+      `\n${buildCanonicalShareUrl('/accumulator')}`;
 
     navigator.clipboard.writeText(text);
     setCopiedSummary(true);

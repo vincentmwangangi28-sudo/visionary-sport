@@ -54,4 +54,20 @@ describe('Traffic Growth, Viral Referral Attribution & Canonical Share Links', (
     expect(resolveLeagueHub('Kenya Premier League').path).toBe('/kpl-predictions');
     expect(resolveLeagueHub('Unknown Friendly Cup').path).toBe('/best-bets');
   });
+
+  it('ensures viral share components do not hardcode non-canonical https://predictpro.guru URLs', () => {
+    const files = [
+      'src/components/SharePrediction.tsx',
+      'src/components/ViralSlipShareCard.tsx',
+      'src/components/ReferralCard.tsx',
+      'src/components/AccaOptimizerPanel.tsx',
+      'src/pages/ViralReferralHubPage.tsx',
+      'src/pages/BestBets.tsx',
+      'src/pages/MatchPrediction.tsx',
+    ];
+    for (const rel of files) {
+      const content = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf-8');
+      expect(content).not.toMatch(/https:\/\/predictpro\.guru\b/);
+    }
+  });
 });

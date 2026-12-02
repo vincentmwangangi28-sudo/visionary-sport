@@ -11,6 +11,7 @@ import { Flag, Sparkles, Share2, Copy, CheckCheck, DollarSign } from 'lucide-rea
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { usePredictions } from '@/hooks/usePredictions';
 import { toast } from 'sonner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 
 interface USFixture {
   id: string;
@@ -132,7 +133,7 @@ export default function USSoccerPredictions() {
     }
     const text = `🇺🇸 PredictPro US Soccer Picks & Moneyline Predictions\n\n` +
       usMatches.map((f, i) => `${i + 1}. ${f.homeTeam} vs ${f.awayTeam} (${f.competition})\n   ⏰ ${f.kickoffEST} · ${f.broadcastUS}\n   🎯 AI Pick: ${f.aiPick}\n   📊 Moneyline: ${f.homeTeam} (${f.moneylineHome}) | Draw (${f.moneylineDraw}) | ${f.awayTeam} (${f.moneylineAway})\n   📈 EV Edge: ${f.expectedValue} (AI Conf: ${f.confidence}%)`).join('\n\n') +
-      `\n\n🔗 Live Odds & Model: https://predictpro.guru/us-soccer-predictions`;
+      `\n\n🔗 Live Odds & Model: ${buildCanonicalShareUrl('/us-soccer-predictions')}`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -240,7 +241,7 @@ export default function USSoccerPredictions() {
                       (m) =>
                         `⚽ *${m.homeTeam} vs ${m.awayTeam}*\n👉 Pick: ${m.aiPick} (${m.moneylineHome})\n📺 ${m.broadcastUS} · ${m.kickoffEST}`
                     ).join('\n\n') +
-                    `\n\nFull picks: https://predictpro.guru/us-soccer-predictions`
+                    `\n\nFull picks: ${buildCanonicalShareUrl('/us-soccer-predictions')}`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

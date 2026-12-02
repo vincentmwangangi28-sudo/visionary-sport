@@ -116,7 +116,7 @@ export const GeminiTelegramAutomationHub = () => {
     setCustomText((prev) =>
       prev
         ? prev
-        : `🔥 <b>PREDICTPRO LIVE MATCHDAY ALERT</b> 🔥\n\n⚽ <b>${top.home_team} vs ${top.away_team}</b>\n🏆 <i>${top.league}</i>\n🎯 <b>Pick:</b> ${top.predicted_outcome || top.prediction || 'Home Win'}\n💰 <b>Odds:</b> ${Number(top.home_odds || 1.85).toFixed(2)}\n\n⚡ <i>Powered by PredictPro AI</i>\n🔗 https://predictpro.guru`
+        : `🔥 <b>PREDICTPRO LIVE MATCHDAY ALERT</b> 🔥\n\n⚽ <b>${top.home_team} vs ${top.away_team}</b>\n🏆 <i>${top.league}</i>\n🎯 <b>Pick:</b> ${top.predicted_outcome || top.prediction || 'Home Win'}\n💰 <b>Odds:</b> ${Number(top.home_odds || 1.85).toFixed(2)}\n\n⚡ <i>Powered by PredictPro AI</i>\n🔗 https://www.predictpro.guru`
     );
   }, [livePredictions]);
 

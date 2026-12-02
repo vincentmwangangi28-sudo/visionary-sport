@@ -63,7 +63,7 @@ export const ReferralCard = () => {
     );
   }
 
-  const link = code ? `https://predictpro.guru/auth?ref=${code}` : '';
+  const link = code ? `https://www.predictpro.guru/auth?ref=${encodeURIComponent(code)}` : '';
 
   const copy = () => {
     navigator.clipboard.writeText(link);

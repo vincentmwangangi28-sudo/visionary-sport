@@ -19,6 +19,7 @@ import { getPrediction, getConfidence } from '@/types/prediction';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { mergeAndPreservePredictions } from '@/services/predictionStorage';
 import { isPlayedOrPastMatch, sortMatchesByDatePriority } from '@/lib/dateFilterUtils';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 
 function sanitizeAndDeduplicate(list: Prediction[]): Prediction[] {
   const sortedByDate = sortMatchesByDatePriority(list.filter(p => !isPlayedOrPastMatch(p)));
@@ -133,7 +134,7 @@ export default function BestBets() {
 
   const shareText = bets.slice(0, 5).map(b =>
     `✅ ${b.home_team} vs ${b.away_team} — ${getPrediction(b)} (${getConfidence(b)}% conf)`
-  ).join('\n') + '\n\n🔮 predictpro.guru';
+  ).join('\n') + `\n\n🔮 ${buildCanonicalShareUrl('/best-bets')}`;
 
   return (
     <div className="min-h-screen bg-background">

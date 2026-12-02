@@ -23,6 +23,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 
 type KellyFraction = 'full' | 'half' | 'quarter';
 
@@ -77,7 +78,7 @@ export default function KellyCriterionCalculator() {
   }, [bankroll, odds, winProb, fraction]);
 
   const handleCopy = () => {
-    const text = `Kelly Criterion Staking Calculation:\n• Bankroll: $${bankroll}\n• Decimal Odds: ${odds.toFixed(2)}\n• Win Probability: ${winProb}%\n• Fraction: ${fraction.toUpperCase()} Kelly\n• Optimal Bet Size: $${stats.recommendedStake.toFixed(2)} (${stats.recommendedPercentage.toFixed(2)}% of bankroll)\n• Expected Value (+EV): ${stats.evPercent.toFixed(2)}%\nCalculated with PredictPro (https://predictpro.guru/kelly-criterion-calculator)`;
+    const text = `Kelly Criterion Staking Calculation:\n• Bankroll: $${bankroll}\n• Decimal Odds: ${odds.toFixed(2)}\n• Win Probability: ${winProb}%\n• Fraction: ${fraction.toUpperCase()} Kelly\n• Optimal Bet Size: $${stats.recommendedStake.toFixed(2)} (${stats.recommendedPercentage.toFixed(2)}% of bankroll)\n• Expected Value (+EV): ${stats.evPercent.toFixed(2)}%\nCalculated with PredictPro (${buildCanonicalShareUrl('/kelly-criterion-calculator')})`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     toast.success('Copied Kelly calculation to clipboard!');
