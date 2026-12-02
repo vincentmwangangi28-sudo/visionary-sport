@@ -265,16 +265,16 @@ export const DailyTopFiveBestBets: React.FC = () => {
 
         {/* Loading Skeleton */}
         {isLoading && topFiveBets.length === 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" aria-busy="true">
+          <div className="rounded-xl border border-border bg-card divide-y divide-border overflow-hidden" aria-busy="true">
             {[0, 1, 2, 3, 4].map((slot) => (
               <div
                 key={slot}
-                className="h-[222px] rounded-lg border border-border bg-muted/30 animate-pulse p-3"
+                className="h-[64px] bg-muted/20 animate-pulse px-4"
               />
             ))}
           </div>
         ) : topFiveBets.length === 0 ? (
-          <div className="py-8 px-4 text-center space-y-2 rounded-lg border border-border bg-muted/20">
+          <div className="py-8 px-4 text-center space-y-2 rounded-xl border border-border bg-card">
             <p className="text-sm font-semibold text-foreground">
               No active fixtures meet the {minConfidence}%+ Bivariate Poisson confidence threshold.
             </p>
@@ -294,82 +294,96 @@ export const DailyTopFiveBestBets: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="rounded-xl border border-border bg-card divide-y divide-border overflow-hidden shadow-2xs">
+            {/* Desktop Column Labels */}
+            <div className="hidden md:grid md:grid-cols-[56px_minmax(0,1.5fr)_minmax(0,1fr)_180px_140px] items-center gap-4 px-4 py-2 bg-muted/35 text-[11px] font-medium text-muted-foreground">
+              <span>Rank</span>
+              <span>Matchup &amp; Competition</span>
+              <span>Recommended Pick</span>
+              <span>Poisson &amp; xG</span>
+              <span className="text-right">Actions</span>
+            </div>
+
             {topFiveBets.map((item) => {
               const matchTitle = `${item.homeTeam} vs ${item.awayTeam}`;
               const alreadyAdded = isInSlip(matchTitle, item.recommendedMarket);
+              const kickoffText = formatKickoff(item.matchDate, {
+                includeWeekday: false,
+                includeDate: false,
+                includeTimezone: false,
+              });
 
               return (
                 <article
                   key={item.prediction.id || `${item.rank}-${item.homeTeam}`}
-                  className="min-h-[222px] rounded-xl border border-border bg-card p-3.5 flex flex-col justify-between gap-3 hover:border-primary/45 hover:shadow-xs transition-all"
+                  className="grid grid-cols-1 md:grid-cols-[56px_minmax(0,1.5fr)_minmax(0,1fr)_180px_140px] items-start md:items-center gap-3 md:gap-4 px-4 py-3 hover:bg-muted/25 transition-colors"
                 >
-                  <div className="space-y-2.5">
-                    {/* Rank · Competition · Kickoff (Unboxed Metadata) */}
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                      <span className="truncate">
-                        <strong className="font-mono text-foreground">#{String(item.rank).padStart(2, '0')}</strong>
-                        <span aria-hidden="true"> · </span>
-                        <span>{item.league}</span>
-                      </span>
-                      <span className="font-mono tabular-nums shrink-0">
-                        {formatKickoff(item.matchDate, { includeWeekday: false, includeDate: false, includeTimezone: false })}
-                      </span>
-                    </div>
+                  {/* Column 1: Rank & Kickoff */}
+                  <div className="flex md:flex-col items-center md:items-start justify-between gap-2 font-mono tabular-nums">
+                    <span className="text-xs font-extrabold text-primary">
+                      #{String(item.rank).padStart(2, '0')}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">{kickoffText}</span>
+                  </div>
 
-                    {/* Teams (Direct SEO link to full match analysis) */}
+                  {/* Column 2: Teams & League */}
+                  <div className="min-w-0 space-y-1">
+                    <div className="text-[11px] text-muted-foreground truncate">
+                      {item.league}
+                    </div>
                     <Link
                       to={`/predict/${formatMatchSlug(item.homeTeam, item.awayTeam, item.matchDate)}`}
                       aria-label={`View ${item.homeTeam} vs ${item.awayTeam} full prediction and xG stats`}
-                      className="block space-y-1 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                      className="flex flex-wrap items-center gap-x-2 gap-y-1 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                     >
-                      <div className="flex items-center gap-2 text-xs font-bold text-foreground group-hover:text-primary transition-colors">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-foreground group-hover:text-primary transition-colors">
                         <TeamLogo team={item.homeTeam} logoUrl={item.prediction.home_logo} league={item.league} size="xs" />
-                        <span className="truncate">{item.homeTeam}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-xs font-bold text-foreground group-hover:text-primary transition-colors">
-                        <TeamLogo team={item.awayTeam} logoUrl={item.prediction.away_logo} league={item.league} size="xs" />
-                        <span className="truncate">{item.awayTeam}</span>
-                      </div>
-                    </Link>
-
-                    {/* Selection & Odds */}
-                    <div className="pt-2 border-t border-border flex items-baseline justify-between gap-2">
-                      <span className="text-xs font-bold text-foreground truncate" title={item.recommendedMarket}>
-                        {item.recommendedMarket}
+                        <span>{item.homeTeam}</span>
                       </span>
-                      <span className="font-mono tabular-nums text-sm font-bold text-primary shrink-0">
-                        {formatOdds(item.marketOdds)}
+                      <span className="text-xs text-muted-foreground">vs</span>
+                      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-foreground group-hover:text-primary transition-colors">
+                        <TeamLogo team={item.awayTeam} logoUrl={item.prediction.away_logo} league={item.league} size="xs" />
+                        <span>{item.awayTeam}</span>
+                      </span>
+                    </Link>
+                  </div>
+
+                  {/* Column 3: Recommended Market & Price */}
+                  <div className="flex items-baseline md:flex-col justify-between gap-1.5 min-w-0">
+                    <span className="text-xs font-bold text-foreground truncate" title={item.recommendedMarket}>
+                      {item.recommendedMarket}
+                    </span>
+                    <span className="font-mono tabular-nums text-xs font-bold text-primary">
+                      @{formatOdds(item.marketOdds)}
+                    </span>
+                  </div>
+
+                  {/* Column 4: Poisson Confidence & xG Telemetry */}
+                  <div className="w-full space-y-1">
+                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
+                      <span className="text-muted-foreground font-sans">Poisson Conf.</span>
+                      <span className="font-bold text-emerald-800 dark:text-emerald-300">
+                        {item.poissonConfidence}%
                       </span>
                     </div>
-
-                    {/* Bivariate Poisson Confidence Rating & xG Telemetry */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
-                        <span className="text-muted-foreground">Poisson Conf.</span>
-                        <span className="font-bold text-emerald-800 dark:text-emerald-300">
-                          {item.poissonConfidence}%
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" aria-hidden="true">
-                        <div
-                          className="h-full bg-emerald-600 dark:bg-emerald-500 transition-all"
-                          style={{ width: `${item.poissonConfidence}%` }}
-                        />
-                      </div>
-                      <div className="flex items-center justify-between text-[10px] font-mono tabular-nums text-muted-foreground">
-                        <span>xG {item.homeXG.toFixed(2)}–{item.awayXG.toFixed(2)}</span>
-                        <span>Score {item.topScoreline}</span>
-                      </div>
+                    <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" aria-hidden="true">
+                      <div
+                        className="h-full bg-emerald-600 dark:bg-emerald-500 transition-all"
+                        style={{ width: `${item.poissonConfidence}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] font-mono tabular-nums text-muted-foreground">
+                      <span>xG {item.homeXG.toFixed(2)}–{item.awayXG.toFixed(2)}</span>
+                      <span>Score {item.topScoreline}</span>
                     </div>
                   </div>
 
-                  {/* Actions */}
-                  <div className="flex items-center gap-1.5 pt-1">
+                  {/* Column 5: Actions */}
+                  <div className="flex items-center justify-end gap-1.5 w-full md:w-auto">
                     <button
                       type="button"
                       onClick={() => handleAddSinglePick(item)}
-                      className={`flex-1 min-h-[32px] inline-flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-md border text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`flex-1 md:flex-initial min-h-[32px] inline-flex items-center justify-center gap-1 py-1.5 px-3 rounded-md border text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                         alreadyAdded
                           ? 'bg-primary text-primary-foreground border-primary'
                           : 'bg-card hover:bg-muted border-border text-foreground'

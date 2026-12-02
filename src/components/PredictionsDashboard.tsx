@@ -37,6 +37,7 @@ import { Link } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   RefreshCw,
   LayoutGrid,
   List,
@@ -44,7 +45,6 @@ import {
   Search,
   SlidersHorizontal,
   Ticket,
-  Sparkles,
 } from 'lucide-react';
 import { LEAGUE_HUBS } from '@/data/leagueHubs';
 
@@ -269,6 +269,8 @@ export const PredictionsDashboard = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [enableRegionalSort, setEnableRegionalSort] = useState(true);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [collapsedLeagues, setCollapsedLeagues] = useState<Record<string, boolean>>({});
+  const [secondaryTab, setSecondaryTab] = useState<'packs' | 'signals'>('packs');
   const [viewMode, setViewMode] = useState<'card' | 'compact' | 'condensed'>(() => {
     return (localStorage.getItem('predictpro_view_mode') as 'card' | 'compact' | 'condensed') || 'compact';
   });
@@ -633,159 +635,48 @@ export const PredictionsDashboard = ({
           MAIN MATCH CENTER (Wide, Tabular & Interactive Bet Slip Ready)
       ===================================================================== */}
       <div className="flex-1 min-w-0 w-full space-y-4">
-        {/* 1-Click Smart Banker Slip & Booking Code Bar */}
-        <div className="px-4 py-3 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 w-8 rounded-lg bg-emerald-800 text-white flex items-center justify-center shrink-0">
-              <Ticket className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-foreground truncate">
-                {selections.length > 0
-                  ? `Active Bet Slip: ${selections.length} ${selections.length === 1 ? 'Selection' : 'Selections'} (@${totalOdds.toFixed(2)} Combined Odds)`
-                  : '1-Click AI Banker Slip & Instant Booking Codes'}
-              </p>
-              <p className="text-[11px] text-muted-foreground truncate">
-                {selections.length > 0
-                  ? 'Generate SportyBet, Betika, SportPesa, Bet9ja or 1xBet booking codes instantly.'
-                  : 'Load our top 3 highest-confidence matchday picks into your slip with one click.'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                const top5 = [...filteredPredictions]
-                  .sort((a, b) => getConfidence(b) - getConfidence(a))
-                  .slice(0, 5);
-                if (top5.length === 0) {
-                  toast.info('No upcoming matches available in this filter right now.');
-                  return;
-                }
-                top5.forEach((m) => {
-                  const pick = getPrediction(m);
-                  const odds =
-                    pick === 'Away Win'
-                      ? m.away_odds ?? 2.40
-                      : pick === 'Draw'
-                      ? m.draw_odds ?? 3.25
-                      : m.home_odds ?? 1.75;
-                  addSelection({
-                    matchId: m.id,
-                    match: `${m.home_team} vs ${m.away_team}`,
-                    homeTeam: m.home_team,
-                    awayTeam: m.away_team,
-                    league: m.league,
-                    matchDate: m.match_date,
-                    market: pick,
-                    odds,
-                    confidence: getConfidence(m),
-                  });
-                });
-                setBetSlipOpen(true);
-                toast.success(`Loaded ${top5.length}-Game High-Chance Banker Pack into Bet Slip!`);
-              }}
-              className="h-8 text-xs font-bold gap-1.5 border-emerald-500/40 bg-background hover:bg-emerald-500/10 cursor-pointer"
+        {/* Unified Matchday Control Bar */}
+        <div className="p-3.5 rounded-xl border border-border bg-card space-y-2.5 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            {/* Tier 1 Left: Date Tabs */}
+            <div
+              className="flex items-center gap-1 bg-muted/60 p-1 rounded-lg overflow-x-auto no-scrollbar"
+              role="tablist"
+              aria-label="Filter fixtures by date"
             >
-              <Sparkles className="h-3.5 w-3.5 text-emerald-800 dark:text-emerald-300" aria-hidden="true" />
-              <span>Load 5-Game Pack</span>
-            </Button>
-
-            {selections.length > 0 && (
-              <Button
-                size="sm"
-                onClick={() => setBetSlipOpen(true)}
-                className="h-8 text-xs font-bold bg-emerald-800 hover:bg-emerald-900 text-white cursor-pointer"
-              >
-                Open Slip ({selections.length})
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Clean Matchday Control Bar */}
-        <div className="p-3.5 rounded-xl border border-border bg-card space-y-3 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Date Tabs + Model Filter */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <div
-                className="flex items-center gap-1 bg-muted/60 p-1 rounded-lg overflow-x-auto no-scrollbar"
-                role="tablist"
-                aria-label="Filter fixtures by date"
-              >
-                {(
-                  [
-                    { id: 'all', label: 'All Dates', count: dateCounts.all },
-                    { id: 'today', label: 'Today', count: dateCounts.today },
-                    { id: 'tomorrow', label: 'Tomorrow', count: dateCounts.tomorrow },
-                    { id: 'weekend', label: 'Weekend', count: dateCounts.weekend },
-                  ] as const
-                ).map((d) => (
-                  <button
-                    key={d.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={dateFilter === d.id}
-                    aria-label={`${d.label} ${d.count} matches`}
-                    onClick={() => {
-                      hapticService.selection();
-                      startTransition(() => {
-                        setDateFilter(d.id);
-                        setPage(1);
-                      });
-                    }}
-                    className={`px-3 py-1.5 rounded-md text-xs transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 select-none cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                      dateFilter === d.id
-                        ? 'bg-card text-foreground font-semibold shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground font-medium'
-                    }`}
-                  >
-                    <span>{d.label}</span>
-                    <span className="font-mono tabular-nums text-[10px] text-muted-foreground">
-                      {d.count}
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              <div
-                className="flex items-center gap-1 bg-muted/60 p-1 rounded-lg"
-                role="group"
-                aria-label="Filter fixtures by model confidence"
-              >
-                {(
-                  [
-                    { id: 'all', label: 'All Matches' },
-                    { id: 'recommended', label: 'Featured' },
-                    { id: 'high_confidence', label: '80%+ Bankers' },
-                    { id: 'value_bets', label: '+EV Value' },
-                    { id: 'pinned', label: 'Pinned ★' },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      hapticService.selection();
-                      startTransition(() => {
-                        setQuickFilter(tab.id);
-                        setPage(1);
-                      });
-                    }}
-                    aria-pressed={quickFilter === tab.id}
-                    className={`px-2.5 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      quickFilter === tab.id
-                        ? 'bg-primary text-primary-foreground font-semibold'
-                        : 'text-muted-foreground hover:text-foreground font-medium'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+              {(
+                [
+                  { id: 'all', label: 'All Dates', count: dateCounts.all },
+                  { id: 'today', label: 'Today', count: dateCounts.today },
+                  { id: 'tomorrow', label: 'Tomorrow', count: dateCounts.tomorrow },
+                  { id: 'weekend', label: 'Weekend', count: dateCounts.weekend },
+                ] as const
+              ).map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={dateFilter === d.id}
+                  aria-label={`${d.label} ${d.count} matches`}
+                  onClick={() => {
+                    hapticService.selection();
+                    startTransition(() => {
+                      setDateFilter(d.id);
+                      setPage(1);
+                    });
+                  }}
+                  className={`px-3 py-1.5 rounded-md text-xs transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 select-none cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    dateFilter === d.id
+                      ? 'bg-card text-foreground font-semibold shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground font-medium'
+                  }`}
+                >
+                  <span>{d.label}</span>
+                  <span className="font-mono tabular-nums text-[10px] text-muted-foreground">
+                    {d.count}
+                  </span>
+                </button>
+              ))}
             </div>
 
             {/* Right: Search + Density Controls */}
@@ -901,6 +792,97 @@ export const PredictionsDashboard = ({
                   <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
                 </Button>
               </div>
+            </div>
+          </div>
+
+          {/* Tier 2: Model Filter Chips + Integrated Slip Actions */}
+          <div className="pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-2">
+            <div
+              className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg overflow-x-auto no-scrollbar"
+              role="group"
+              aria-label="Filter fixtures by model confidence"
+            >
+              {(
+                [
+                  { id: 'all', label: 'All Matches' },
+                  { id: 'recommended', label: 'Featured' },
+                  { id: 'high_confidence', label: '80%+ Bankers' },
+                  { id: 'value_bets', label: '+EV Value' },
+                  { id: 'pinned', label: 'Pinned ★' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    hapticService.selection();
+                    startTransition(() => {
+                      setQuickFilter(tab.id);
+                      setPage(1);
+                    });
+                  }}
+                  aria-pressed={quickFilter === tab.id}
+                  className={`px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    quickFilter === tab.id
+                      ? 'bg-primary text-primary-foreground font-semibold'
+                      : 'text-muted-foreground hover:text-foreground font-medium'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const top5 = [...filteredPredictions]
+                    .sort((a, b) => getConfidence(b) - getConfidence(a))
+                    .slice(0, 5);
+                  if (top5.length === 0) {
+                    toast.info('No upcoming matches available in this filter right now.');
+                    return;
+                  }
+                  top5.forEach((m) => {
+                    const pick = getPrediction(m);
+                    const odds =
+                      pick === 'Away Win'
+                        ? m.away_odds ?? 2.40
+                        : pick === 'Draw'
+                        ? m.draw_odds ?? 3.25
+                        : m.home_odds ?? 1.75;
+                    addSelection({
+                      matchId: m.id,
+                      match: `${m.home_team} vs ${m.away_team}`,
+                      homeTeam: m.home_team,
+                      awayTeam: m.away_team,
+                      league: m.league,
+                      matchDate: m.match_date,
+                      market: pick,
+                      odds,
+                      confidence: getConfidence(m),
+                    });
+                  });
+                  setBetSlipOpen(true);
+                  toast.success(`Loaded ${top5.length}-Game High-Chance Banker Pack into Bet Slip!`);
+                }}
+                className="h-8 text-xs font-semibold gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <Ticket className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>Load 5-Game Pack</span>
+              </Button>
+
+              {selections.length > 0 && (
+                <Button
+                  size="sm"
+                  onClick={() => setBetSlipOpen(true)}
+                  className="h-8 text-xs font-bold bg-emerald-800 hover:bg-emerald-900 text-white cursor-pointer whitespace-nowrap font-mono tabular-nums"
+                >
+                  Slip ({selections.length} · @{totalOdds.toFixed(2)})
+                </Button>
+              )}
             </div>
           </div>
 
@@ -1028,23 +1010,41 @@ export const PredictionsDashboard = ({
           </div>
         ) : (
           <div className="space-y-4">
-            {competitionGroups.map((group) => (
+            {competitionGroups.map((group) => {
+              const isCollapsed = Boolean(collapsedLeagues[group.leagueName]);
+              return (
               <div
                 key={group.leagueName}
-                className="rounded-xl border border-border bg-card overflow-hidden shadow-sm"
+                className="rounded-xl border border-border bg-card overflow-hidden shadow-2xs"
               >
-                {/* Aligned Competition Header Bar */}
+                {/* Aligned Competition Header Bar with Collapse Toggle */}
                 <div className="px-4 py-2.5 bg-muted/35 border-b border-border grid grid-cols-1 sm:grid-cols-[64px_1fr_130px_168px] items-center gap-3">
                   <div className="sm:col-span-2 flex items-center justify-between gap-2 min-w-0">
                     <div className="flex items-center gap-2 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCollapsedLeagues((prev) => ({
+                            ...prev,
+                            [group.leagueName]: !prev[group.leagueName],
+                          }))
+                        }
+                        aria-expanded={!isCollapsed}
+                        aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${group.leagueName} fixtures`}
+                        className="p-0.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0"
+                      >
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform ${isCollapsed ? '-rotate-90' : ''}`}
+                          aria-hidden="true"
+                        />
+                      </button>
                       <h2 className="text-xs sm:text-[13px] font-bold text-foreground truncate">
                         {group.leagueName}
                       </h2>
-                      {group.country && (
-                        <span className="text-xs text-muted-foreground shrink-0">
-                          · {group.country}
-                        </span>
-                      )}
+                      <span className="text-xs text-muted-foreground shrink-0">
+                        {group.country ? `· ${group.country}` : ''} ·{' '}
+                        <span className="font-mono tabular-nums">{group.matches.length}</span>
+                      </span>
                       {group.hubUrl && (
                         <Link
                           to={group.hubUrl}
@@ -1054,24 +1054,30 @@ export const PredictionsDashboard = ({
                         </Link>
                       )}
                     </div>
-                    <span className="hidden sm:inline text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                      Proj. xG
-                    </span>
+                    {!isCollapsed && (
+                      <span className="hidden sm:inline text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                        Proj. xG
+                      </span>
+                    )}
                   </div>
 
-                  <div className="hidden sm:block text-right pr-2 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    Forecast
-                  </div>
+                  {!isCollapsed && (
+                    <>
+                      <div className="hidden sm:block text-right pr-2 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                        Forecast
+                      </div>
 
-                  <div className="hidden sm:grid grid-cols-3 gap-1.5 w-[168px] text-center text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    <span>Home (1)</span>
-                    <span>Draw (X)</span>
-                    <span>Away (2)</span>
-                  </div>
+                      <div className="hidden sm:grid grid-cols-3 gap-1.5 w-[168px] text-center text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                        <span>Home (1)</span>
+                        <span>Draw (X)</span>
+                        <span>Away (2)</span>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 {/* Match Rows */}
-                {viewMode === 'card' ? (
+                {!isCollapsed && (viewMode === 'card' ? (
                   <div className="p-4 grid gap-4 sm:grid-cols-2">
                     {group.matches.map((p) => (
                       <PredictionCard key={p.id} prediction={p} viewMode="card" />
@@ -1087,9 +1093,10 @@ export const PredictionsDashboard = ({
                       />
                     ))}
                   </div>
-                )}
+                ))}
               </div>
-            ))}
+              );
+            })}
 
             {/* Pagination */}
             {totalPages > 1 && (
@@ -1130,22 +1137,54 @@ export const PredictionsDashboard = ({
           </div>
         )}
 
-        {/* 5-Game Multi-Pack Predictions & Top Weekly Long Bet */}
+        {/* Tabbed Matchday Packs & Market Signals (replaces vertically stacked boxes) */}
         <DeferredFeedSection minHeightClass="min-h-[240px]">
-          <Suspense fallback={<div className="min-h-[240px]" aria-hidden="true" />}>
-            <FiveGamePacksAndWeeklyLongBet
-              predictions={filteredPredictions.length > 0 ? filteredPredictions : allUpcomingPool}
-            />
-          </Suspense>
-        </DeferredFeedSection>
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center justify-between gap-3 border-b border-border pb-2">
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-muted/60" role="tablist" aria-label="Matchday packs and signals">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={secondaryTab === 'packs'}
+                  onClick={() => setSecondaryTab('packs')}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    secondaryTab === 'packs'
+                      ? 'bg-card text-foreground shadow-2xs'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  5-Game Multi-Packs &amp; Weekly Pick
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={secondaryTab === 'signals'}
+                  onClick={() => setSecondaryTab('signals')}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    secondaryTab === 'signals'
+                      ? 'bg-card text-foreground shadow-2xs'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  Odds Drops, Streaks &amp; Polls
+                </button>
+              </div>
+            </div>
 
-        {/* Top-Site Matchday Command Bar (+EV Value Drops, SofaScore Streaks, FotMob Fan Poll & Flashscore Odds Switcher) */}
-        <DeferredFeedSection minHeightClass="min-h-[180px]">
-          <Suspense fallback={<div className="min-h-[180px]" aria-hidden="true" />}>
-            <TopSiteMatchdayCommandBar
-              predictions={filteredPredictions.length > 0 ? filteredPredictions : allUpcomingPool}
-            />
-          </Suspense>
+            {secondaryTab === 'packs' ? (
+              <Suspense fallback={<div className="min-h-[240px]" aria-hidden="true" />}>
+                <FiveGamePacksAndWeeklyLongBet
+                  predictions={filteredPredictions.length > 0 ? filteredPredictions : allUpcomingPool}
+                />
+              </Suspense>
+            ) : (
+              <Suspense fallback={<div className="min-h-[180px]" aria-hidden="true" />}>
+                <TopSiteMatchdayCommandBar
+                  predictions={filteredPredictions.length > 0 ? filteredPredictions : allUpcomingPool}
+                />
+              </Suspense>
+            )}
+          </div>
         </DeferredFeedSection>
       </div>
     </div>

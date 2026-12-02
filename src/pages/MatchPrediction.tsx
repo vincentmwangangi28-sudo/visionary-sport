@@ -416,7 +416,9 @@ export default function MatchPrediction() {
             </div>
 
             <div className="flex flex-col items-center justify-center flex-shrink-0 px-2">
-              <Badge className="text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 mb-2">{prediction.league}</Badge>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 mb-2">
+                {prediction.league}
+              </span>
               {(isRealLive || isRealFinished) &&
               typeof prediction.home_score === 'number' &&
               typeof prediction.away_score === 'number' ? (
@@ -483,8 +485,8 @@ export default function MatchPrediction() {
             const homeId = resolveTeamIdentity(prediction.home_team, prediction.league, prediction.home_logo);
             const awayId = resolveTeamIdentity(prediction.away_team, prediction.league, prediction.away_logo);
             return (
-              <div className="mt-4 pt-3.5 border-t border-slate-800/90 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
-                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800">
+              <div className="mt-4 pt-3 border-t border-slate-800/90 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-800 text-left">
+                <div className="flex items-center justify-between py-2 sm:pr-4">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <PlayerAvatar
                       name={homeId.starPlayer.name}
@@ -509,7 +511,7 @@ export default function MatchPrediction() {
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800">
+                <div className="flex items-center justify-between py-2 sm:pl-4">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <PlayerAvatar
                       name={awayId.starPlayer.name}
@@ -537,7 +539,7 @@ export default function MatchPrediction() {
             );
           })()}
 
-          <div className="text-center text-xs text-slate-300 mt-5 pt-3.5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="text-center text-xs text-slate-300 mt-4 pt-3.5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
             <span className="flex flex-wrap items-center gap-2">
               <span>{formatKickoff(prediction.match_date, { includeWeekday: true, includeDate: true, includeTimezone: true })}</span>
               <span className="text-[11px] font-medium text-slate-300">
@@ -560,9 +562,7 @@ export default function MatchPrediction() {
               })()}
             </span>
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <div className="bg-slate-800/80 border border-slate-700 rounded-md px-1">
-                <SharePrediction prediction={prediction} />
-              </div>
+              <SharePrediction prediction={prediction} />
               <Button
                 variant="outline"
                 size="sm"
@@ -689,8 +689,8 @@ export default function MatchPrediction() {
                   />
                 </div>
 
-                {/* 1X2 Model Distribution with 1-Click Add to Bet Slip */}
-                <div className="grid grid-cols-3 gap-3 pt-2 font-mono tabular-nums">
+                {/* 1X2 Model Distribution with 1-Click Add to Bet Slip (Hairline-divided strip) */}
+                <div className="rounded-xl border border-border bg-muted/20 overflow-hidden grid grid-cols-3 divide-x divide-border font-mono tabular-nums">
                   <button
                     type="button"
                     onClick={() => {
@@ -707,7 +707,7 @@ export default function MatchPrediction() {
                       setIsOpen(true);
                       toast.success(`Added ${prediction.home_team} Win to Bet Slip!`);
                     }}
-                    className="rounded-xl border border-border bg-muted/30 hover:border-emerald-500/60 hover:bg-emerald-500/10 p-3 flex flex-col items-center justify-center transition-colors cursor-pointer"
+                    className="hover:bg-emerald-500/10 p-3 flex flex-col items-center justify-center transition-colors cursor-pointer"
                   >
                     <span className="text-[11px] text-muted-foreground truncate max-w-full font-sans font-medium">
                       1 ({prediction.home_team})
@@ -715,7 +715,7 @@ export default function MatchPrediction() {
                     <strong className="text-sm font-bold text-foreground mt-0.5">
                       {formatOdds(prediction.home_odds || 1.95)}
                     </strong>
-                    <span className="text-[10px] font-sans text-emerald-500 font-semibold mt-0.5">+ Add Slip</span>
+                    <span className="text-[10px] font-sans text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">+ Add Slip</span>
                   </button>
 
                   <button
@@ -734,7 +734,7 @@ export default function MatchPrediction() {
                       setIsOpen(true);
                       toast.success(`Added Draw (${prediction.home_team} vs ${prediction.away_team}) to Bet Slip!`);
                     }}
-                    className="rounded-xl border border-border bg-muted/30 hover:border-emerald-500/60 hover:bg-emerald-500/10 p-3 flex flex-col items-center justify-center transition-colors cursor-pointer"
+                    className="hover:bg-emerald-500/10 p-3 flex flex-col items-center justify-center transition-colors cursor-pointer"
                   >
                     <span className="text-[11px] text-muted-foreground font-sans font-medium">
                       X (Draw)
@@ -742,7 +742,7 @@ export default function MatchPrediction() {
                     <strong className="text-sm font-bold text-foreground mt-0.5">
                       {formatOdds(prediction.draw_odds || 3.35)}
                     </strong>
-                    <span className="text-[10px] font-sans text-emerald-500 font-semibold mt-0.5">+ Add Slip</span>
+                    <span className="text-[10px] font-sans text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">+ Add Slip</span>
                   </button>
 
                   <button
@@ -761,7 +761,7 @@ export default function MatchPrediction() {
                       setIsOpen(true);
                       toast.success(`Added ${prediction.away_team} Win to Bet Slip!`);
                     }}
-                    className="rounded-xl border border-border bg-muted/30 hover:border-emerald-500/60 hover:bg-emerald-500/10 p-3 flex flex-col items-center justify-center transition-colors cursor-pointer"
+                    className="hover:bg-emerald-500/10 p-3 flex flex-col items-center justify-center transition-colors cursor-pointer"
                   >
                     <span className="text-[11px] text-muted-foreground truncate max-w-full font-sans font-medium">
                       2 ({prediction.away_team})
@@ -769,12 +769,12 @@ export default function MatchPrediction() {
                     <strong className="text-sm font-bold text-foreground mt-0.5">
                       {formatOdds(prediction.away_odds || 2.75)}
                     </strong>
-                    <span className="text-[10px] font-sans text-emerald-500 font-semibold mt-0.5">+ Add Slip</span>
+                    <span className="text-[10px] font-sans text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">+ Add Slip</span>
                   </button>
                 </div>
 
                 {prediction.analysis && (
-                  <p className="text-xs text-muted-foreground bg-muted/40 p-4 rounded-xl text-left leading-relaxed border border-border/60">
+                  <p className="text-xs sm:text-sm text-muted-foreground pt-2 border-t border-border/60 text-left leading-relaxed">
                     {prediction.analysis}
                   </p>
                 )}
@@ -785,120 +785,118 @@ export default function MatchPrediction() {
             <MatchProAnalyticsWidget prediction={prediction} />
 
             {/* Secondary Statistical Goal Expectancy Matrix */}
-            <Card className="border-border">
-              <CardContent className="p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Target className="h-4 w-4 text-primary" />
-                    <h3 className="font-bold text-sm">Goal Expectancy &amp; Bivariate Poisson Markets</h3>
-                  </div>
-                  <Badge variant="outline" className="text-[11px] font-mono">
-                    {homeXgVal} vs {awayXgVal} xG
-                  </Badge>
+            <Card className="border-border overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-border flex items-center justify-between gap-2 bg-muted/15">
+                <div className="flex items-center gap-2">
+                  <Target className="h-4 w-4 text-primary" />
+                  <h3 className="font-bold text-sm">Goal Expectancy &amp; Bivariate Poisson Markets</h3>
                 </div>
+                <span className="text-xs font-mono tabular-nums text-muted-foreground font-semibold">
+                  {homeXgVal} vs {awayXgVal} xG
+                </span>
+              </div>
 
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      addSelection({
-                        id: `${prediction.id}-btts`,
-                        matchId: prediction.id,
-                        homeTeam: prediction.home_team,
-                        awayTeam: prediction.away_team,
-                        league: prediction.league,
-                        market: 'BTTS: Yes',
-                        odds: 1.78,
-                        confidence: bttsProb,
-                      });
-                      setIsOpen(true);
-                      toast.success('Added BTTS: Yes to Bet Slip!');
-                    }}
-                    className="p-3 bg-muted/30 hover:bg-emerald-500/10 hover:border-emerald-500/50 rounded-xl border border-border/60 space-y-1 text-left transition-colors"
-                  >
-                    <span className="text-xs text-muted-foreground font-medium">Both Teams Scoring</span>
-                    <p className="text-sm font-bold text-foreground font-mono tabular-nums">
-                      BTTS Yes · {bttsProb}%
-                    </p>
-                    <span className="text-[10px] text-emerald-500 font-bold block">+ Add (@1.78)</span>
-                  </button>
+              <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-border">
+                <button
+                  type="button"
+                  onClick={() => {
+                    addSelection({
+                      id: `${prediction.id}-btts`,
+                      matchId: prediction.id,
+                      homeTeam: prediction.home_team,
+                      awayTeam: prediction.away_team,
+                      league: prediction.league,
+                      market: 'BTTS: Yes',
+                      odds: 1.78,
+                      confidence: bttsProb,
+                    });
+                    setIsOpen(true);
+                    toast.success('Added BTTS: Yes to Bet Slip!');
+                  }}
+                  className="p-3.5 hover:bg-emerald-500/10 space-y-1 text-left transition-colors cursor-pointer"
+                >
+                  <span className="text-xs text-muted-foreground font-medium block">Both Teams Scoring</span>
+                  <p className="text-sm font-bold text-foreground font-mono tabular-nums">
+                    BTTS Yes · {bttsProb}%
+                  </p>
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold block">+ Add (@1.78)</span>
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      addSelection({
-                        id: `${prediction.id}-o25`,
-                        matchId: prediction.id,
-                        homeTeam: prediction.home_team,
-                        awayTeam: prediction.away_team,
-                        league: prediction.league,
-                        market: 'Over 2.5 Goals',
-                        odds: 1.85,
-                        confidence: over25Prob,
-                      });
-                      setIsOpen(true);
-                      toast.success('Added Over 2.5 Goals to Bet Slip!');
-                    }}
-                    className="p-3 bg-muted/30 hover:bg-emerald-500/10 hover:border-emerald-500/50 rounded-xl border border-border/60 space-y-1 text-left transition-colors"
-                  >
-                    <span className="text-xs text-muted-foreground font-medium">2.5+ Goals Probability</span>
-                    <p className="text-sm font-bold text-foreground font-mono tabular-nums">
-                      Over 2.5 · {over25Prob}%
-                    </p>
-                    <span className="text-[10px] text-emerald-500 font-bold block">+ Add (@1.85)</span>
-                  </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    addSelection({
+                      id: `${prediction.id}-o25`,
+                      matchId: prediction.id,
+                      homeTeam: prediction.home_team,
+                      awayTeam: prediction.away_team,
+                      league: prediction.league,
+                      market: 'Over 2.5 Goals',
+                      odds: 1.85,
+                      confidence: over25Prob,
+                    });
+                    setIsOpen(true);
+                    toast.success('Added Over 2.5 Goals to Bet Slip!');
+                  }}
+                  className="p-3.5 hover:bg-emerald-500/10 space-y-1 text-left transition-colors cursor-pointer"
+                >
+                  <span className="text-xs text-muted-foreground font-medium block">2.5+ Goals Probability</span>
+                  <p className="text-sm font-bold text-foreground font-mono tabular-nums">
+                    Over 2.5 · {over25Prob}%
+                  </p>
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold block">+ Add (@1.85)</span>
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      addSelection({
-                        id: `${prediction.id}-o15`,
-                        matchId: prediction.id,
-                        homeTeam: prediction.home_team,
-                        awayTeam: prediction.away_team,
-                        league: prediction.league,
-                        market: 'Over 1.5 Goals',
-                        odds: 1.32,
-                        confidence: over15Prob,
-                      });
-                      setIsOpen(true);
-                      toast.success('Added Over 1.5 Goals to Bet Slip!');
-                    }}
-                    className="p-3 bg-muted/30 hover:bg-emerald-500/10 hover:border-emerald-500/50 rounded-xl border border-border/60 space-y-1 text-left transition-colors"
-                  >
-                    <span className="text-xs text-muted-foreground font-medium">1.5+ Goals Probability</span>
-                    <p className="text-sm font-bold text-foreground font-mono tabular-nums">
-                      Over 1.5 · {over15Prob}%
-                    </p>
-                    <span className="text-[10px] text-emerald-500 font-bold block">+ Add (@1.32)</span>
-                  </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    addSelection({
+                      id: `${prediction.id}-o15`,
+                      matchId: prediction.id,
+                      homeTeam: prediction.home_team,
+                      awayTeam: prediction.away_team,
+                      league: prediction.league,
+                      market: 'Over 1.5 Goals',
+                      odds: 1.32,
+                      confidence: over15Prob,
+                    });
+                    setIsOpen(true);
+                    toast.success('Added Over 1.5 Goals to Bet Slip!');
+                  }}
+                  className="p-3.5 hover:bg-emerald-500/10 space-y-1 text-left transition-colors cursor-pointer"
+                >
+                  <span className="text-xs text-muted-foreground font-medium block">1.5+ Goals Probability</span>
+                  <p className="text-sm font-bold text-foreground font-mono tabular-nums">
+                    Over 1.5 · {over15Prob}%
+                  </p>
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold block">+ Add (@1.32)</span>
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      addSelection({
-                        id: `${prediction.id}-u35`,
-                        matchId: prediction.id,
-                        homeTeam: prediction.home_team,
-                        awayTeam: prediction.away_team,
-                        league: prediction.league,
-                        market: 'Under 3.5 Goals',
-                        odds: 1.42,
-                        confidence: under35Prob,
-                      });
-                      setIsOpen(true);
-                      toast.success('Added Under 3.5 Goals to Bet Slip!');
-                    }}
-                    className="p-3 bg-muted/30 hover:bg-emerald-500/10 hover:border-emerald-500/50 rounded-xl border border-border/60 space-y-1 text-left transition-colors"
-                  >
-                    <span className="text-xs text-muted-foreground font-medium">Under 3.5 Goals</span>
-                    <p className="text-sm font-bold text-foreground font-mono tabular-nums">
-                      Under 3.5 · {under35Prob}%
-                    </p>
-                    <span className="text-[10px] text-emerald-500 font-bold block">+ Add (@1.42)</span>
-                  </button>
-                </div>
-              </CardContent>
+                <button
+                  type="button"
+                  onClick={() => {
+                    addSelection({
+                      id: `${prediction.id}-u35`,
+                      matchId: prediction.id,
+                      homeTeam: prediction.home_team,
+                      awayTeam: prediction.away_team,
+                      league: prediction.league,
+                      market: 'Under 3.5 Goals',
+                      odds: 1.42,
+                      confidence: under35Prob,
+                    });
+                    setIsOpen(true);
+                    toast.success('Added Under 3.5 Goals to Bet Slip!');
+                  }}
+                  className="p-3.5 hover:bg-emerald-500/10 space-y-1 text-left transition-colors cursor-pointer"
+                >
+                  <span className="text-xs text-muted-foreground font-medium block">Under 3.5 Goals</span>
+                  <p className="text-sm font-bold text-foreground font-mono tabular-nums">
+                    Under 3.5 · {under35Prob}%
+                  </p>
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold block">+ Add (@1.42)</span>
+                </button>
+              </div>
             </Card>
 
             {/* Bookmaker Odds Comparison & Viral Booking Code Generator */}
@@ -1048,7 +1046,7 @@ export default function MatchPrediction() {
               </div>
 
               {relatedMatches.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="rounded-xl border border-border bg-border grid grid-cols-1 sm:grid-cols-2 gap-px overflow-hidden">
                   {relatedMatches.map((m) => {
                     const slug = formatMatchSlug(m.home_team, m.away_team, m.match_date);
                     const pick = m.predicted_outcome || m.prediction || 'Home Win';
@@ -1057,7 +1055,7 @@ export default function MatchPrediction() {
                       <Link
                         key={`${m.home_team}-${m.away_team}`}
                         to={`/predict/${slug}`}
-                        className="rounded-xl border border-border bg-card hover:border-primary/45 p-3.5 flex items-center justify-between gap-3 transition-colors"
+                        className="bg-card hover:bg-muted/30 p-3.5 flex items-center justify-between gap-3 transition-colors"
                       >
                         <div className="min-w-0">
                           <p className="text-[11px] font-medium text-muted-foreground truncate">

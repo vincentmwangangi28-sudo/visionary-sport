@@ -5,14 +5,12 @@ import {
   ChevronRight,
   Tv,
   SlidersHorizontal,
-  Download,
   Flame,
   Plus,
   Check,
   ArrowUpRight,
   Share2,
 } from "lucide-react";
-import { usePWAInstall, triggerPWAInstallFlow } from "@/hooks/usePWAInstall";
 import { usePredictions } from "@/hooks/usePredictions";
 import { useBetSlip } from "@/hooks/useBetSlip";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
@@ -38,7 +36,6 @@ function formatSlug(home?: string, away?: string): string {
 }
 
 export const Hero = () => {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const { predictions, data } = usePredictions(1);
   const { addSelection, isInSlip } = useBetSlip();
   const { formatOdds } = useUserPreferences();
@@ -49,19 +46,6 @@ export const Hero = () => {
     users: 12000,
     leagues: 40,
   });
-
-  const handleHeroDownloadApp = async () => {
-    if (isInstallable) {
-      const accepted = await install();
-      if (accepted) {
-        import("sonner")
-          .then(({ toast }) => toast.success("PredictPro App added to your Home Screen!"))
-          .catch(() => {});
-        return;
-      }
-    }
-    triggerPWAInstallFlow();
-  };
 
   useEffect(() => {
     if (
@@ -161,11 +145,11 @@ export const Hero = () => {
         <rect x="1046" y="105" width="130" height="210" stroke="currentColor" strokeWidth="1.2" />
       </svg>
 
-      <div className="relative container mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-9">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-          {/* Left Column: Primary Value Prop, Focused CTAs & 3-Step New User Guide */}
-          <div className="lg:col-span-7 flex flex-col justify-between gap-5">
-            <div className="space-y-3">
+      <div className="relative container mx-auto max-w-7xl px-4 sm:px-6 py-5 sm:py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+          {/* Left Column: Primary Value Prop & Focused CTAs */}
+          <div className="lg:col-span-7 flex flex-col justify-center gap-4">
+            <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
                 <span className="text-primary font-bold">Quantitative Football Intelligence</span>
                 <span aria-hidden="true">·</span>
@@ -173,10 +157,10 @@ export const Hero = () => {
                 <span aria-hidden="true">·</span>
                 <span className="font-mono tabular-nums">{stats.leagues}+ Global Leagues</span>
                 <span aria-hidden="true">·</span>
-                <span>100% Free Open Access</span>
+                <span>Free Open Access</span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl lg:text-[2.35rem] font-extrabold tracking-tight text-foreground leading-[1.15] text-balance max-w-2xl">
+              <h1 className="text-2xl sm:text-3xl lg:text-[2.25rem] font-extrabold tracking-tight text-foreground leading-[1.15] text-balance max-w-2xl">
                 PredictPro — Football Match Statistics, Live Scores &amp; xG
               </h1>
 
@@ -193,7 +177,7 @@ export const Hero = () => {
                 >
                   <Link to="/best-bets">
                     <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Explore Today&apos;s Top Picks</span>
+                    <span>Today&apos;s Top Picks</span>
                   </Link>
                 </Button>
                 <Button
@@ -219,49 +203,14 @@ export const Hero = () => {
                     <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                   </Link>
                 </Button>
-                {!isInstalled && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="default"
-                    onClick={handleHeroDownloadApp}
-                    aria-haspopup="dialog"
-                    aria-label={isIOS ? "Add to Home Screen — PredictPro App" : "Download App — PredictPro"}
-                    data-testid="hero-download-app-btn"
-                    className="h-10 px-3.5 text-xs font-bold gap-1.5 whitespace-nowrap shrink-0 border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 cursor-pointer"
-                  >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{isIOS ? "Add to Home Screen" : "Get App"}</span>
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {/* 3-Step Onboarding Flow for First-Time Visitors (Clean Hairline Dividers, No Nested Cards) */}
-            <div className="pt-4 border-t border-border/80 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
-              <div>
-                <p className="text-xs font-bold text-foreground">
-                  <span className="font-mono text-primary mr-1.5">01.</span>Compare xG &amp; Odds
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
-                  Scan today&apos;s fixtures grouped by competition with projected goal expectancy.
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-bold text-foreground">
-                  <span className="font-mono text-primary mr-1.5">02.</span>Verify Model Edge
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
-                  Tap any fixture for 6×6 exact score distributions, lineups, and H2H form.
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-bold text-foreground">
-                  <span className="font-mono text-primary mr-1.5">03.</span>Build &amp; Export Slip
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
-                  Click any 1 · X · 2 market price to load your Bet Slip and convert booking codes.
-                </p>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="default"
+                  className="h-10 px-3 text-xs font-semibold text-muted-foreground hover:text-foreground whitespace-nowrap shrink-0"
+                >
+                  <Link to="/accumulator">Acca Builder</Link>
+                </Button>
               </div>
             </div>
           </div>

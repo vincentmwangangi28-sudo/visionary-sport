@@ -322,34 +322,33 @@ export const HomeProToolsGrid: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="rounded-xl border border-border bg-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden">
         {visibleTools.map((tool) => {
           const Icon = tool.icon;
           return (
             <Link
               key={`${tool.to}-${tool.title}`}
               to={tool.to}
-              className="group rounded-xl border border-border bg-card p-4 hover:border-primary/50 hover:shadow-xs transition-all flex flex-col justify-between space-y-3"
+              className="group bg-card p-3.5 hover:bg-muted/35 transition-colors flex flex-col justify-between gap-2.5"
             >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Icon className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+                    <h3 className="text-[13px] font-bold text-foreground group-hover:text-primary transition-colors truncate">
+                      {tool.title}
+                    </h3>
                   </div>
-                  <span className="font-mono text-[11px] font-medium text-muted-foreground">
-                    {tool.tag}
-                  </span>
                 </div>
-                <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
-                  {tool.title}
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
                   {tool.desc}
                 </p>
               </div>
-              <div className="text-xs font-semibold text-primary inline-flex items-center gap-1 pt-1">
-                <span>Open Tool</span>
-                <span aria-hidden="true">→</span>
+              <div className="flex items-center justify-between text-[11px] pt-0.5">
+                <span className="font-mono text-muted-foreground">{tool.tag}</span>
+                <span className="font-semibold text-primary inline-flex items-center gap-1">
+                  Open <span aria-hidden="true">→</span>
+                </span>
               </div>
             </Link>
           );

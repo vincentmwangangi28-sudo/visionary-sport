@@ -301,12 +301,12 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
 
       {/* Panel 1: Oddspedia / Action Network +EV Value & Steam Drops */}
       {activeTab === 'ev_steam' && (
-        <div className="p-3.5 space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
             {topValueFixtures.map(({ match, pro, slug }) => (
               <div
                 key={match.id}
-                className="p-3 rounded-lg border border-border/80 bg-muted/15 hover:border-primary/40 transition-colors flex flex-col justify-between gap-2.5"
+                className="p-3.5 hover:bg-muted/20 transition-colors flex flex-col justify-between gap-2.5"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
@@ -375,7 +375,7 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
             ))}
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 border-t border-border bg-muted/15 text-xs">
             <span className="text-muted-foreground">
               Mathematical edge &amp; opening-to-current steam drops verified across 10,000 Bivariate Poisson simulations.
             </span>
@@ -411,110 +411,108 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
 
       {/* Panel 2: Live In-Play Momentum & 75'+ Goal Alert Center */}
       {activeTab === 'momentum_alerts' && (
-        <div className="p-3.5 space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {momentumFixtures.map(({ match, pro, slug, matchKey }) => {
-              const isSubscribed = subscribedAlerts.includes(matchKey);
-              return (
-                <div
-                  key={match.id}
-                  className="p-3 rounded-lg border border-border/80 bg-muted/15 flex flex-col justify-between gap-2.5"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
-                      <span className="font-sans font-semibold text-primary">
-                        APm Pressure: {pro.attackPressureIndex}/100
-                      </span>
-                      <span className="text-foreground font-bold">
-                        76&apos;–90+&apos; Goal: {pro.lateGoalProb76Plus}%
-                      </span>
-                    </div>
-                    <Link
-                      to={`/predict/${slug}`}
-                      className="flex items-center justify-between gap-2 group"
-                    >
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <TeamLogo team={match.home_team} size="xs" badgeOnly />
-                        <span className="text-xs font-bold text-foreground truncate group-hover:text-primary transition-colors">
-                          {match.home_team} vs {match.away_team}
-                        </span>
-                      </div>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary shrink-0" />
-                    </Link>
-                    <div className="h-1.5 w-full rounded bg-muted overflow-hidden flex">
-                      <div
-                        className="bg-emerald-600"
-                        style={{ width: `${pro.attackPressureIndex}%` }}
-                      />
-                    </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
+          {momentumFixtures.map(({ match, pro, slug, matchKey }) => {
+            const isSubscribed = subscribedAlerts.includes(matchKey);
+            return (
+              <div
+                key={match.id}
+                className="p-3.5 hover:bg-muted/20 transition-colors flex flex-col justify-between gap-2.5"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
+                    <span className="font-sans font-semibold text-primary">
+                      APm Pressure: {pro.attackPressureIndex}/100
+                    </span>
+                    <span className="text-foreground font-bold">
+                      76&apos;–90+&apos; Goal: {pro.lateGoalProb76Plus}%
+                    </span>
                   </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/50">
-                    <button
-                      type="button"
-                      aria-pressed={isSubscribed}
-                      onClick={() =>
-                        handleToggleAlert(matchKey, `${match.home_team} vs ${match.away_team}`)
-                      }
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[11px] font-semibold transition-colors cursor-pointer ${
-                        isSubscribed
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-border bg-background hover:border-primary/60 text-foreground'
-                      }`}
-                    >
-                      {isSubscribed ? (
-                        <>
-                          <BellRing className="h-3 w-3" aria-hidden="true" />
-                          <span>Alert On</span>
-                        </>
-                      ) : (
-                        <>
-                          <Bell className="h-3 w-3" aria-hidden="true" />
-                          <span>75&apos;+ Alert</span>
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        addSelection({
-                          id: `${match.id}-2h-goal`,
-                          matchId: match.id,
-                          match: `${match.home_team} vs ${match.away_team}`,
-                          homeTeam: match.home_team,
-                          awayTeam: match.away_team,
-                          league: match.league,
-                          matchDate: match.match_date,
-                          market: '2nd Half Over 0.5 Goals',
-                          odds: 1.48,
-                          confidence: pro.lateGoalProb76Plus,
-                        });
-                        setIsOpen(true);
-                        toast.success(
-                          `Added 2nd Half Over 0.5 (${match.home_team} vs ${match.away_team}) to Bet Slip!`
-                        );
-                      }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border bg-background hover:border-primary/60 hover:text-primary text-[11px] font-semibold transition-colors cursor-pointer"
-                    >
-                      <Plus className="h-3 w-3" aria-hidden="true" />
-                      <span>2H O0.5 ({formatOdds(1.48)})</span>
-                    </button>
+                  <Link
+                    to={`/predict/${slug}`}
+                    className="flex items-center justify-between gap-2 group"
+                  >
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <TeamLogo team={match.home_team} size="xs" badgeOnly />
+                      <span className="text-xs font-bold text-foreground truncate group-hover:text-primary transition-colors">
+                        {match.home_team} vs {match.away_team}
+                      </span>
+                    </div>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary shrink-0" />
+                  </Link>
+                  <div className="h-1.5 w-full rounded bg-muted overflow-hidden flex">
+                    <div
+                      className="bg-emerald-600"
+                      style={{ width: `${pro.attackPressureIndex}%` }}
+                    />
                   </div>
                 </div>
-              );
-            })}
-          </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/50">
+                  <button
+                    type="button"
+                    aria-pressed={isSubscribed}
+                    onClick={() =>
+                      handleToggleAlert(matchKey, `${match.home_team} vs ${match.away_team}`)
+                    }
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[11px] font-semibold transition-colors cursor-pointer ${
+                      isSubscribed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-background hover:border-primary/60 text-foreground'
+                    }`}
+                  >
+                    {isSubscribed ? (
+                      <>
+                        <BellRing className="h-3 w-3" aria-hidden="true" />
+                        <span>Alert On</span>
+                      </>
+                    ) : (
+                      <>
+                        <Bell className="h-3 w-3" aria-hidden="true" />
+                        <span>75&apos;+ Alert</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addSelection({
+                        id: `${match.id}-2h-goal`,
+                        matchId: match.id,
+                        match: `${match.home_team} vs ${match.away_team}`,
+                        homeTeam: match.home_team,
+                        awayTeam: match.away_team,
+                        league: match.league,
+                        matchDate: match.match_date,
+                        market: '2nd Half Over 0.5 Goals',
+                        odds: 1.48,
+                        confidence: pro.lateGoalProb76Plus,
+                      });
+                      setIsOpen(true);
+                      toast.success(
+                        `Added 2nd Half Over 0.5 (${match.home_team} vs ${match.away_team}) to Bet Slip!`
+                      );
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border bg-background hover:border-primary/60 hover:text-primary text-[11px] font-semibold transition-colors cursor-pointer"
+                  >
+                    <Plus className="h-3 w-3" aria-hidden="true" />
+                    <span>2H O0.5 ({formatOdds(1.48)})</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
       {/* Panel 3: SofaScore Starting XI Ratings & Key Player Impact */}
       {activeTab === 'xi_spotlight' && (
-        <div className="p-3.5 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
           {xiSpotlightFixtures.map(({ match, pro, slug, homeAvg, awayAvg, topStar }) => (
             <div
               key={match.id}
-              className="p-3 rounded-lg border border-border/80 bg-muted/15 flex flex-col justify-between gap-2.5"
+              className="p-3.5 hover:bg-muted/20 transition-colors flex flex-col justify-between gap-2.5"
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-muted-foreground">
@@ -586,11 +584,11 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
 
       {/* Panel 4: Strict Referee Card Matrix & Same-Game Parlay (SGP) Scanner */}
       {activeTab === 'referee_sgp' && (
-        <div className="p-3.5 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
           {refereeAndSgpFixtures.map(({ match, pro, slug, sgpLegs, sgpQuote }) => (
             <div
               key={match.id}
-              className="p-3 rounded-lg border border-border/80 bg-muted/15 flex flex-col justify-between gap-2.5"
+              className="p-3.5 hover:bg-muted/20 transition-colors flex flex-col justify-between gap-2.5"
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
@@ -681,8 +679,8 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
 
       {/* Panel 5: Flashscore-Style Live Goal Audio Chimes & Active Slip Leg Tracker */}
       {activeTab === 'live_audio_slip' && (
-        <div className="p-3.5 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg border border-border/80 bg-muted/15">
+        <div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 border-b border-border bg-muted/15">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2 text-xs font-bold text-foreground">
                 <span>Live Scoreboard Goal Audio &amp; 75&apos;+ Surge Synthesizer</span>
@@ -737,7 +735,7 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
           </div>
 
           {/* Active Bet Slip Live Leg Progress */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
             {(selections.length > 0 ? selections.slice(0, 3) : topValueFixtures.map((f) => ({
               id: f.match.id,
               homeTeam: f.match.home_team,
@@ -748,7 +746,7 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
             }))).map((leg, idx) => (
               <div
                 key={leg.id}
-                className="p-2.5 rounded-lg border border-border/70 bg-background/80 flex items-center justify-between gap-2 text-xs"
+                className="p-3.5 flex items-center justify-between gap-2 text-xs"
               >
                 <div className="min-w-0">
                   <span className="font-bold text-foreground block truncate">
@@ -770,8 +768,8 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
 
       {/* Panel 6: Multi-Bookmaker 1-Click Bet Slip & Compound Rollover Planner */}
       {activeTab === 'rollover_planner' && (
-        <div className="p-3.5 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 border-b border-border bg-muted/15">
             <div className="space-y-0.5">
               <span className="text-xs font-bold text-foreground block">
                 Safe Compound Rollover &amp; Profit-Skim Ladder (@1.95 Daily Target)
@@ -828,11 +826,11 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 sm:grid-cols-7 gap-2 font-mono tabular-nums text-xs">
+          <div className="grid grid-cols-3 sm:grid-cols-7 divide-x divide-y sm:divide-y-0 divide-border font-mono tabular-nums text-xs border-b border-border">
             {rolloverSchedule.rows.map((r) => (
               <div
                 key={r.day}
-                className="p-2.5 rounded-lg border border-border/70 bg-muted/15 space-y-1"
+                className="p-3 space-y-1"
               >
                 <span className="text-[10px] font-sans font-bold text-primary block">
                   Day {r.day}
@@ -847,7 +845,7 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
             ))}
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 text-xs bg-muted/10">
             <span className="font-mono tabular-nums text-muted-foreground">
               Start: <strong className="text-foreground">{rolloverSchedule.baseStake.toLocaleString()}</strong> ·
               Protected Vault:{' '}
@@ -891,8 +889,8 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
 
       {/* Panel 7: FotMob Featured Match Fan Poll */}
       {activeTab === 'fan_poll' && featuredPollMatch && featuredPollAnalytics && (
-        <div className="p-3.5 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 border-b border-border bg-muted/15">
             <div className="flex items-center gap-2">
               <TeamLogo team={featuredPollMatch.home_team} size="xs" badgeOnly />
               <span className="text-xs sm:text-sm font-bold text-foreground">
@@ -909,7 +907,7 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
             {(
               [
                 {
@@ -942,10 +940,10 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
                     toast.success(`Voted for ${opt.label}!`);
                   }}
                   aria-pressed={selected}
-                  className={`p-3 rounded-lg border text-left transition-all cursor-pointer space-y-1.5 ${
+                  className={`p-3.5 text-left transition-colors cursor-pointer space-y-1.5 ${
                     selected
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border/80 bg-muted/15 hover:border-primary/40'
+                      ? 'bg-primary/[0.08]'
+                      : 'hover:bg-muted/20'
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs">

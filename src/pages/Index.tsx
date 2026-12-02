@@ -1,5 +1,4 @@
 import { Suspense, startTransition, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { GlobalMatchdayCommandRibbon } from '@/components/GlobalMatchdayCommandRibbon';
 import { Hero } from '@/components/Hero';
@@ -7,8 +6,6 @@ import { HomeViewTabs, HomeViewMode } from '@/components/HomeViewTabs';
 import { PredictionsDashboard } from '@/components/PredictionsDashboard';
 import { SEO } from '@/components/SEO';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
-import { HomeDownloadAppBanner } from '@/components/PWAInstallButton';
-import { triggerPWAInstallFlow } from '@/hooks/usePWAInstall';
 
 const Footer = lazyWithRetry(() =>
   import('@/components/Footer').then((m) => ({ default: m.Footer }))
@@ -16,14 +13,6 @@ const Footer = lazyWithRetry(() =>
 const DailyTopFiveBestBets = lazyWithRetry(() =>
   import('@/components/DailyTopFiveBestBets').then((m) => ({ default: m.DailyTopFiveBestBets }))
 );
-import {
-  Flame,
-  Ticket,
-  Trophy,
-  LineChart,
-  Gift,
-  Download,
-} from 'lucide-react';
 
 const FooterFAQ = lazyWithRetry(() =>
   import('@/components/FooterFAQ').then((m) => ({ default: m.FooterFAQ }))
@@ -157,87 +146,10 @@ const Index = () => {
       </div>
 
       <main id="main-content" className="flex-1 w-full">
-        {/* Curated New-User Starter Paths & Locale Switcher */}
-        <section
-          aria-label="Popular Starter Hubs"
-          className="container mx-auto max-w-7xl px-4 sm:px-6 pt-5"
-        >
-          <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar lg:flex-wrap min-h-[38px]">
-            <div className="flex items-center gap-2 shrink-0 lg:flex-wrap">
-              <Link
-                to="/best-bets"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition-colors shadow-2xs shrink-0 whitespace-nowrap"
-              >
-                <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>80%+ Banker Picks</span>
-              </Link>
-              <Link
-                to="/accumulator"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0 whitespace-nowrap"
-              >
-                <Ticket className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Acca Builder</span>
-              </Link>
-              <Link
-                to="/bet-tracker"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0 whitespace-nowrap"
-              >
-                <LineChart className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Bet Tracker &amp; ROI</span>
-              </Link>
-              <Link
-                to="/jackpot-predictions"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0 whitespace-nowrap"
-              >
-                <Trophy className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-                <span>Jackpot Hub</span>
-              </Link>
-              <Link
-                to="/pick-em-challenge"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shrink-0 whitespace-nowrap"
-              >
-                <Trophy className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Daily 5-Match Pick&apos;em</span>
-              </Link>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-border bg-card text-[11px] font-mono text-muted-foreground shrink-0">
-                <span className="font-semibold text-foreground">Locale:</span>
-                <Link to="/?lang=en" className="px-1.5 py-0.5 rounded hover:bg-muted text-foreground font-bold">EN</Link>
-                <Link to="/?lang=sw" className="px-1.5 py-0.5 rounded hover:bg-muted hover:text-foreground">SW</Link>
-                <Link to="/?lang=fr" className="px-1.5 py-0.5 rounded hover:bg-muted hover:text-foreground">FR</Link>
-                <Link to="/?lang=pt" className="px-1.5 py-0.5 rounded hover:bg-muted hover:text-foreground">PT</Link>
-              </div>
-              <Link
-                to="/referrals"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 text-xs font-bold transition-colors shrink-0 whitespace-nowrap"
-              >
-                <Gift className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Invite &amp; Earn</span>
-              </Link>
-              <button
-                type="button"
-                onClick={triggerPWAInstallFlow}
-                aria-haspopup="dialog"
-                aria-label="Download App — Install PredictPro"
-                data-testid="home-quickstrip-download-app-btn"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/40 bg-primary/10 hover:bg-primary/20 text-foreground text-xs font-bold transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 select-none shrink-0 whitespace-nowrap cursor-pointer"
-              >
-                <Download className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Download App</span>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Home Screen Download App Banner */}
-        <HomeDownloadAppBanner />
-
         {/* Daily Top 5 Best Bets (Bivariate Poisson High-Probability Filter) */}
         {(activeMode === 'predictions' || activeMode === 'all') && (
-          <DeferredSection minHeightClass="min-h-[280px]">
-            <Suspense fallback={<div className="min-h-[280px]" aria-hidden="true" />}>
+          <DeferredSection minHeightClass="min-h-[240px]">
+            <Suspense fallback={<div className="min-h-[240px]" aria-hidden="true" />}>
               <DailyTopFiveBestBets />
             </Suspense>
           </DeferredSection>
@@ -254,12 +166,12 @@ const Index = () => {
           </section>
         )}
 
-        {/* Complete 8-Feature Live API Intelligence Suite (Scorers/Props, Extended Markets, Injuries, Win-Prob Momentum, Referee Cards, Club Schedule, Knockout Brackets, Live News) */}
-        {(activeMode === 'predictions' || activeMode === 'api_suite' || activeMode === 'all') && (
+        {/* Complete 8-Feature Live API Intelligence Suite (dedicated tab or All Views) */}
+        {(activeMode === 'api_suite' || activeMode === 'all') && (
           <section
             id="section-api-intelligence"
             aria-label="Live API Football Intelligence, Player Props and Extended Markets"
-            className="container mx-auto max-w-7xl px-4 sm:px-6 py-4"
+            className="container mx-auto max-w-7xl px-4 sm:px-6 py-6"
           >
             <DeferredSection minHeightClass="min-h-[320px]">
               <Suspense fallback={<div className="min-h-[320px]" aria-hidden="true" />}>

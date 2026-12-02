@@ -11,7 +11,6 @@ import {
   Layers,
   Plus,
   ShieldCheck,
-  Sparkles,
   Ticket,
   TrendingUp,
   Trophy,
@@ -503,9 +502,9 @@ export const FiveGamePacksAndWeeklyLongBet: React.FC<FiveGamePacksAndWeeklyLongB
           VIEW 1: SEVERAL 5-GAME PREDICTION PACKS (4 INDEPENDENT 5-GAME TICKETS)
       ===================================================================== */}
       {activeMode === 'five-game-packs' && (
-        <div className="p-4 sm:p-5 space-y-5">
-          {/* 4 Pack Selector Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          {/* Unified Hairline-Divided 4 Pack Selector Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border border-b border-border">
             {fiveGamePacks.map((pack, idx) => {
               const isSelected = idx === selectedPackIndex;
               const combinedOdds = calculatePackCombinedOdds(pack);
@@ -517,29 +516,23 @@ export const FiveGamePacksAndWeeklyLongBet: React.FC<FiveGamePacksAndWeeklyLongB
               );
 
               return (
-                <div
+                <button
                   key={pack.id}
+                  type="button"
                   onClick={() => {
                     hapticService.selection();
                     setSelectedPackIndex(idx);
                   }}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedPackIndex(idx);
-                    }
-                  }}
-                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+                  aria-pressed={isSelected}
+                  className={`p-3.5 sm:p-4 text-left transition-colors cursor-pointer flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${
                     isSelected
-                      ? 'border-primary bg-primary/[0.06] shadow-xs'
-                      : 'border-border bg-background/60 hover:border-primary/40'
+                      ? 'bg-primary/[0.06] border-t-2 border-t-primary'
+                      : 'bg-card hover:bg-muted/30 border-t-2 border-t-transparent'
                   }`}
                 >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                      <span className="font-semibold text-primary">5 Games · {packCode}</span>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                      <span className="font-semibold text-primary font-mono">{packCode}</span>
                       <span className="font-mono tabular-nums font-bold text-emerald-800 dark:text-emerald-400">
                         {pack.estimatedWinChancePct}% Hit Rate
                       </span>
@@ -548,7 +541,7 @@ export const FiveGamePacksAndWeeklyLongBet: React.FC<FiveGamePacksAndWeeklyLongB
                     <p className="text-[11px] text-muted-foreground line-clamp-2">{pack.subtitle}</p>
                   </div>
 
-                  <div className="pt-2.5 border-t border-border/60 flex items-center justify-between gap-2">
+                  <div className="pt-2 border-t border-border/50 flex items-center justify-between gap-2 w-full">
                     <div>
                       <span className="text-[10px] text-muted-foreground block">5-Game Odds</span>
                       <span className="font-mono tabular-nums text-sm font-extrabold text-foreground">
@@ -564,16 +557,16 @@ export const FiveGamePacksAndWeeklyLongBet: React.FC<FiveGamePacksAndWeeklyLongB
                       </span>
                     </div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
 
-          {/* Active 5-Game Pack Detailed Table */}
-          <div className="rounded-xl border border-border bg-background/40 overflow-hidden">
+          {/* Active 5-Game Pack Detailed Table (Flush inside card) */}
+          <div className="bg-background/40">
             <div className="p-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <span className="font-semibold text-foreground">{activePack.title}</span>
                   <span aria-hidden="true">·</span>
                   <span>{activePack.strategyLabel}</span>
@@ -688,24 +681,24 @@ export const FiveGamePacksAndWeeklyLongBet: React.FC<FiveGamePacksAndWeeklyLongB
               </table>
             </div>
 
-            {/* Split-Ticket Profit Guarantee Bar */}
+            {/* Split-Ticket Summary Bar */}
             <div className="p-3.5 border-t border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <span>
-                  <strong className="text-foreground">Why 4 × 5-Game Packs Win More:</strong> Staking{' '}
+                  <strong className="text-foreground">4 × 5-Game Split Strategy:</strong> Staking{' '}
                   <span className="font-mono tabular-nums font-semibold text-foreground">
                     ${stakePerTicket}
                   </span>{' '}
-                  on each of the 4 packs (Total{' '}
+                  per pack (Total{' '}
                   <span className="font-mono tabular-nums font-semibold text-foreground">
                     ${stakePerTicket * 4}
                   </span>
-                  ) means landing <strong>just 1 of the 4 packs</strong> already returns{' '}
+                  ) means <strong>1 winning pack</strong> returns{' '}
                   <span className="font-mono tabular-nums font-bold text-emerald-800 dark:text-emerald-400">
                     ${(stakePerTicket * activePackOdds).toFixed(0)}+
-                  </span>{' '}
-                  in profit.
+                  </span>
+                  .
                 </span>
               </div>
 
@@ -746,9 +739,9 @@ export const FiveGamePacksAndWeeklyLongBet: React.FC<FiveGamePacksAndWeeklyLongB
           VIEW 2: TOP WEEKLY LONG BET (10, 12 OR 15 TOP WEEKLY PREDICTIONS)
       ===================================================================== */}
       {activeMode === 'weekly-long-bet' && (
-        <div className="p-4 sm:p-5 space-y-5">
+        <div>
           {/* Weekly Long Bet Summary & Length Selector */}
-          <div className="p-4 rounded-xl border border-border bg-muted/20 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="p-4 sm:p-5 border-b border-border bg-muted/15 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span className="font-semibold text-primary">Mega Weekly Accumulator</span>
@@ -761,14 +754,14 @@ export const FiveGamePacksAndWeeklyLongBet: React.FC<FiveGamePacksAndWeeklyLongB
                 Top Weekly Long Bet ({weeklyLongBetLegs.length}-Game High-Confidence Accumulator)
               </h3>
               <p className="text-xs text-muted-foreground max-w-2xl">
-                Combines the highest-rated fixtures across the entire week into one high-multiplier long ticket. Toggle <strong>Safety Cushion Mode</strong> above to convert risky legs into Double Chance (1X/X2) and Over 1.5 Goals.
+                Combines the highest-rated fixtures across the week. Use <strong>Safety Cushion</strong> above to switch legs to Double Chance (1X/X2) and Over 1.5 Goals.
               </p>
             </div>
 
-            {/* Length Selector + Payout KPI */}
+            {/* Length Selector + Hairline-Divided Payout KPI */}
             <div className="flex flex-wrap items-center gap-4 shrink-0">
               <div className="space-y-1">
-                <span className="text-[11px] text-muted-foreground block">Weekly Long-Bet Size</span>
+                <span className="text-[11px] text-muted-foreground block">Long-Bet Size</span>
                 <div className="inline-flex rounded-lg border border-border bg-background p-0.5">
                   {([10, 12, 15] as const).map((len) => (
                     <button
@@ -791,28 +784,29 @@ export const FiveGamePacksAndWeeklyLongBet: React.FC<FiveGamePacksAndWeeklyLongB
                 </div>
               </div>
 
-              <div className="px-3.5 py-2 rounded-lg border border-border bg-background text-right">
-                <span className="text-[10px] text-muted-foreground block">
-                  Combined Weekly Odds ({weeklyLongBetLegs.length} Legs)
-                </span>
-                <span className="font-mono tabular-nums text-lg font-extrabold text-primary">
-                  {weeklyLongBetOdds.toFixed(2)}x
-                </span>
-              </div>
-
-              <div className="px-3.5 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/[0.06] text-right">
-                <span className="text-[10px] text-muted-foreground block">
-                  Est. Payout (+{selectedBookmaker.longBetBonusPct}% Bonus)
-                </span>
-                <span className="font-mono tabular-nums text-lg font-extrabold text-emerald-800 dark:text-emerald-400">
-                  ${weeklyLongBetPayout.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                </span>
+              <div className="flex items-center divide-x divide-border rounded-lg border border-border bg-background overflow-hidden">
+                <div className="px-3.5 py-2 text-right">
+                  <span className="text-[10px] text-muted-foreground block">
+                    Combined Odds
+                  </span>
+                  <span className="font-mono tabular-nums text-base sm:text-lg font-extrabold text-primary">
+                    {weeklyLongBetOdds.toFixed(2)}x
+                  </span>
+                </div>
+                <div className="px-3.5 py-2 text-right bg-emerald-500/[0.04]">
+                  <span className="text-[10px] text-muted-foreground block">
+                    Est. Payout (+{selectedBookmaker.longBetBonusPct}%)
+                  </span>
+                  <span className="font-mono tabular-nums text-base sm:text-lg font-extrabold text-emerald-800 dark:text-emerald-400">
+                    ${weeklyLongBetPayout.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Weekly Long Bet Fixtures Table */}
-          <div className="rounded-xl border border-border bg-background/40 overflow-hidden">
+          <div className="bg-background/40">
             <div className="p-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <TrendingUp className="h-4 w-4 text-primary" />
@@ -850,7 +844,7 @@ export const FiveGamePacksAndWeeklyLongBet: React.FC<FiveGamePacksAndWeeklyLongB
                   onClick={handleLoadWeeklyLongBetToSlip}
                   className="h-8 text-xs font-bold gap-1.5 cursor-pointer"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <Ticket className="h-3.5 w-3.5" />
                   <span>
                     Load {weeklyLongBetLegs.length}-Game Weekly Long Bet (@{weeklyLongBetOdds.toFixed(2)}x)
                   </span>
