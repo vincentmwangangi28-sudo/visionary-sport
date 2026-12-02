@@ -35,6 +35,21 @@ function matchesLeagueFilter(predLeague: string | undefined, targetLeague: strin
   if (tL === 'champions league' || tL === 'ucl' || tL === 'uefa champions league') {
     return pL === 'champions league' || pL === 'uefa champions league' || pL === 'ucl';
   }
+  if (tL.includes('afc champions')) {
+    return pL.includes('afc champions') || pL.includes('asian champions');
+  }
+  if (tL === 'league one' || tL === 'efl league one' || tL === 'english league one') {
+    return (pL.includes('league one') && !pL.includes('ligue')) || pL === 'eng.3';
+  }
+  if (tL === 'laliga 2' || tL === 'la liga 2' || tL.includes('segunda')) {
+    return pL.includes('laliga 2') || pL.includes('la liga 2') || pL.includes('segunda') || pL === 'esp.2';
+  }
+  if (tL === 'la liga' || tL === 'laliga') {
+    return (pL === 'la liga' || pL === 'laliga' || pL.includes('spanish la liga')) && !pL.includes('2') && !pL.includes('segunda');
+  }
+  if (tL.includes('copa del rey')) return pL.includes('copa del rey');
+  if (tL.includes('dfb')) return pL.includes('dfb');
+  if (tL.includes('coppa italia')) return pL.includes('coppa italia');
   if (tL === 'afcon' || tL === 'caf') {
     return pL.includes('afcon') || pL.includes('caf') || pL.includes('kenya') || pL.includes('fkf') || pL.includes('psl') || pL.includes('npfl') || pL.includes('egypt');
   }

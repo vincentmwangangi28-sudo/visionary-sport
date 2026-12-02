@@ -1398,6 +1398,146 @@ const ROUTE_SEO_REGISTRY: Record<string, RouteSEOConfig> = {
     keywords: 'pro matchday command center, 2d pitch shot map, same game parlay builder',
     canonicalPath: '/pro-command-center',
   },
+  '/btts-no-predictions': {
+    title: 'BTTS No (NG) Predictions & Clean Sheet Picks | PredictPro',
+    description:
+      'Daily Both Teams Not to Score (BTTS No / NG) football predictions powered by Poisson clean sheet probabilities and defensive xGA rankings.',
+    keywords: 'btts no predictions today, ng football tips, both teams not to score, clean sheet predictions',
+    canonicalPath: '/btts-no-predictions',
+  },
+  '/multigoals-predictions': {
+    title: 'Multigoals Predictions (1-3, 2-4 & 2-5) | PredictPro',
+    description:
+      'Daily Multigoals 1-3, 2-4, and 2-5 football predictions summing exact Bivariate Poisson goal bands across 40+ domestic and continental leagues.',
+    keywords: 'multigoals predictions today, 1-3 multigoals tips, 2-4 goals predictions, poisson goal bands',
+    canonicalPath: '/multigoals-predictions',
+  },
+  '/under-3-5-goals-predictions': {
+    title: 'Under 3.5 Goals Predictions & Safe Acca Picks | PredictPro',
+    description:
+      'High-probability Under 3.5 goals football predictions isolating low-tempo fixtures under 2.45 combined Expected Goals (xG) for multi-match slips.',
+    keywords: 'under 3.5 goals predictions today, under 3.5 tips, safe goal ceiling accumulator picks',
+    canonicalPath: '/under-3-5-goals-predictions',
+  },
+  '/home-win-predictions': {
+    title: 'Home Win (1) Predictions & Fortress Picks | PredictPro',
+    description:
+      'Daily Home Win (1) football predictions identifying strong home advantage favorites backed by rolling npxG differentials and Elo ratings.',
+    keywords: 'home win predictions today, home team to win tips, 1x2 home banker predictions',
+    canonicalPath: '/home-win-predictions',
+  },
+  '/away-win-predictions': {
+    title: 'Away Win (2) Predictions & Road Value Picks | PredictPro',
+    description:
+      'Daily Away Win (2) football predictions isolating superior road favorites and mispriced +EV away odds across 40+ leagues.',
+    keywords: 'away win predictions today, away team to win tips, road favorite predictions, +ev away odds',
+    canonicalPath: '/away-win-predictions',
+  },
+  '/win-and-over-1-5-predictions': {
+    title: 'Win & Over 1.5 Goals Combo Predictions | PredictPro',
+    description:
+      'Daily Home or Away Win & Over 1.5 Goals football combo predictions calculated by excluding narrow 1-0 scorelines in the Poisson matrix.',
+    keywords: 'win and over 1.5 goals predictions, home win over 1.5 tips, away win over 1.5 combo picks',
+    canonicalPath: '/win-and-over-1-5-predictions',
+  },
+  '/laliga-2-predictions': {
+    title: 'Spanish LaLiga 2 Predictions & Segunda xG | PredictPro',
+    description:
+      'Daily Spanish LaLiga 2 (Segunda División) predictions, Under 2.5 defensive models, and 1X2 value odds filtered strictly by competition ID.',
+    keywords: 'laliga 2 predictions, spanish segunda division tips, laliga 2 under 2.5 predictions',
+    canonicalPath: '/laliga-2-predictions',
+  },
+  '/efl-league-one-predictions': {
+    title: 'EFL League One Predictions & English Tips | PredictPro',
+    description:
+      'Daily English EFL League One predictions, home fortress xG projections, and BTTS tips across all 24 League One clubs.',
+    keywords: 'efl league one predictions, english league 1 tips, league one accumulator picks today',
+    canonicalPath: '/efl-league-one-predictions',
+  },
+  '/afc-champions-league-predictions': {
+    title: 'AFC Champions League Elite AI Predictions | PredictPro',
+    description:
+      'AFC Champions League Elite predictions with Asian club xG models, travel modifiers, and knockout odds for Al Hilal, Al Nassr & Yokohama.',
+    keywords: 'afc champions league predictions, asian champions league tips, acl elite odds today',
+    canonicalPath: '/afc-champions-league-predictions',
+  },
+  '/copa-del-rey-predictions': {
+    title: 'Copa del Rey Predictions & Spanish Cup Odds | PredictPro',
+    description:
+      'Spanish Copa del Rey match predictions factoring squad rotation xG, upset risk alerts, and knockout qualification probabilities.',
+    keywords: 'copa del rey predictions, spanish cup betting tips, copa del rey knockout odds',
+    canonicalPath: '/copa-del-rey-predictions',
+  },
+  '/dfb-pokal-predictions': {
+    title: 'DFB-Pokal Predictions & German Cup AI Tips | PredictPro',
+    description:
+      'German DFB-Pokal knockout predictions combining Bundesliga vs 2. Bundesliga xG mismatches, Over 2.5 goal trends, and cup upset angles.',
+    keywords: 'dfb pokal predictions, german cup betting tips, dfb pokal over 2.5 goals picks',
+    canonicalPath: '/dfb-pokal-predictions',
+  },
+  '/coppa-italia-predictions': {
+    title: 'Coppa Italia Predictions & Italian Cup Tips | PredictPro',
+    description:
+      'Italian Coppa Italia football predictions analyzing defensive xGA, tactical low blocks, and 90-minute vs extra-time progression probabilities.',
+    keywords: 'coppa italia predictions, italian cup betting tips, coppa italia knockout odds',
+    canonicalPath: '/coppa-italia-predictions',
+  },
+  '/uefa-nations-league-predictions': {
+    title: 'UEFA Nations League Predictions & xG Tips | PredictPro',
+    description:
+      'Daily UEFA Nations League international match predictions, tactical Elo ratings, xG models, and Poisson goal distributions across Leagues A–D.',
+    keywords: 'uefa nations league predictions, nations league betting tips, international football xg picks',
+    canonicalPath: '/uefa-nations-league-predictions',
+  },
+  '/2-bundesliga-predictions': {
+    title: '2. Bundesliga Predictions, Standings & xG | PredictPro',
+    description:
+      'German 2. Bundesliga football predictions, high-scoring Over 2.5 trends, promotion race xPTS standings, and Poisson BTTS probabilities.',
+    keywords: '2 bundesliga predictions, german bundesliga 2 tips, 2 bundesliga over 2.5 btts picks',
+    canonicalPath: '/2-bundesliga-predictions',
+  },
+  '/serie-b-predictions': {
+    title: 'Italian Serie B Predictions, Tables & xG | PredictPro',
+    description:
+      'Italian Serie B football predictions, tight Under 2.5 defensive profiles, promotion playoff xPTS models, and 1X2 value odds.',
+    keywords: 'serie b predictions, italian serie b betting tips, serie b under 2.5 goals picks',
+    canonicalPath: '/serie-b-predictions',
+  },
+  '/ligue-2-predictions': {
+    title: 'French Ligue 2 Predictions & Under 2.5 xG | PredictPro',
+    description:
+      'French Ligue 2 football predictions, defensive clean-sheet models, Under 2.5 goal expectancy ratings, and 1X2 statistical picks.',
+    keywords: 'ligue 2 predictions, french ligue 2 tips, ligue 2 under 2.5 goals predictions',
+    canonicalPath: '/ligue-2-predictions',
+  },
+  '/efl-league-two-predictions': {
+    title: 'EFL League Two Predictions & English Tips | PredictPro',
+    description:
+      'English EFL League Two predictions across all 24 clubs, home fortress xG models, set-piece ratings, and weekend accumulator tips.',
+    keywords: 'efl league two predictions, english league 2 tips, league two accumulator picks',
+    canonicalPath: '/efl-league-two-predictions',
+  },
+  '/over-0-5-goals-predictions': {
+    title: 'Over 0.5 Goals Predictions & Acca Anchors | PredictPro',
+    description:
+      'High-probability Over 0.5 Goals football predictions ranked by 6x6 Bivariate Poisson scoreline probabilities and non-0-0 shot metrics.',
+    keywords: 'over 0.5 goals predictions, over 0.5 goals tips today, rollover over 0.5 football picks',
+    canonicalPath: '/over-0-5-goals-predictions',
+  },
+  '/double-chance-and-under-3-5-predictions': {
+    title: 'Double Chance & Under 3.5 Goals Picks | PredictPro',
+    description:
+      'Quantitative 1X & Under 3.5 and X2 & Under 3.5 combo predictions computed from bivariate Poisson score matrices for balanced odds.',
+    keywords: 'double chance and under 3.5 predictions, 1x and under 3.5 tips, x2 and under 3.5 picks',
+    canonicalPath: '/double-chance-and-under-3-5-predictions',
+  },
+  '/home-over-1-5-goals-predictions': {
+    title: 'Home Team Over 1.5 Goals Predictions & xG | PredictPro',
+    description:
+      'Daily Home Over 1.5 Goals team total predictions backed by attacking home xG, opponent away xGA, and 6x6 Poisson scoring curves.',
+    keywords: 'home team over 1.5 goals predictions, home over 1.5 tips, team goals football picks',
+    canonicalPath: '/home-over-1-5-goals-predictions',
+  },
 };
 
 
@@ -1520,6 +1660,8 @@ const BLOG_SEO_TITLE_MAP: Record<string, string> = {
   'correct-score-prediction-tips': 'Correct Score Betting: Poisson Matrix Strategy Guide',
   'sportpesa-mega-jackpot-prediction-17-games': 'SportPesa Mega Jackpot 17-Game AI Strategy Guide',
   'us-soccer-betting-guide-mls-odds': 'US Soccer & MLS Betting Guide: Moneyline & Spreads',
+  'european-second-division-xg-under-2-5-strategy': 'European 2nd Division xG & Under 2.5 Strategy | PredictPro',
+  'double-chance-and-under-3-5-combo-betting-guide': 'Double Chance & Under 3.5 Combo Betting Guide | PredictPro',
 };
 
 /**

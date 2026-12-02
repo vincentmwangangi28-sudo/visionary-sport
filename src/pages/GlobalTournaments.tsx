@@ -49,6 +49,15 @@ const DOMESTIC_LEAGUES = [
   { name: 'Saudi Pro League', country: 'Saudi Arabia', code: 'KSA', to: '/saudi-pro-league-predictions', matches: 306 },
   { name: 'South Africa PSL', country: 'South Africa', code: 'RSA', to: '/south-africa-psl-predictions', matches: 240 },
   { name: 'EFL Championship', country: 'England', code: 'EFL', to: '/championship-predictions', matches: 552 },
+  { name: 'LaLiga 2', country: 'Spain', code: 'ESP2', to: '/laliga-2-predictions', matches: 462 },
+  { name: '2. Bundesliga', country: 'Germany', code: 'GER2', to: '/2-bundesliga-predictions', matches: 306 },
+  { name: 'Italian Serie B', country: 'Italy', code: 'ITA2', to: '/serie-b-predictions', matches: 380 },
+  { name: 'French Ligue 2', country: 'France', code: 'FRA2', to: '/ligue-2-predictions', matches: 306 },
+  { name: 'EFL League One', country: 'England', code: 'EL1', to: '/efl-league-one-predictions', matches: 552 },
+  { name: 'EFL League Two', country: 'England', code: 'EL2', to: '/efl-league-two-predictions', matches: 552 },
+  { name: 'Copa del Rey', country: 'Spain Cup', code: 'CDR', to: '/copa-del-rey-predictions', matches: 115 },
+  { name: 'DFB-Pokal', country: 'Germany Cup', code: 'DFB', to: '/dfb-pokal-predictions', matches: 63 },
+  { name: 'Coppa Italia', country: 'Italy Cup', code: 'CIT', to: '/coppa-italia-predictions', matches: 44 },
 ];
 
 const GLOBAL_TOURNAMENTS: TournamentData[] = [
@@ -173,10 +182,31 @@ const GLOBAL_TOURNAMENTS: TournamentData[] = [
       { team: 'Yokohama F. Marinos', prob: 16, code: 'JPN' },
       { team: 'Ulsan HD', prob: 12, code: 'KOR' },
     ],
-    routePath: '/saudi-pro-league-predictions',
+    routePath: '/afc-champions-league-predictions',
     keyDates: 'Asia Continental Elite',
     totalTeams: 24,
     matchKeywords: ['afc', 'saudi', 'j-league', 'k-league'],
+  },
+  {
+    id: 'nations_league',
+    name: 'UEFA Nations League',
+    shortName: 'Nations League',
+    confederation: 'UEFA',
+    region: 'Europe',
+    season: '2026/2027',
+    status: 'In Progress',
+    defendingChampion: 'Spain',
+    topFavorite: { team: 'Spain', probability: 25, odds: 3.9 },
+    contenders: [
+      { team: 'Spain', prob: 25, code: 'ESP' },
+      { team: 'France', prob: 22, code: 'FRA' },
+      { team: 'Germany', prob: 19, code: 'GER' },
+      { team: 'England', prob: 17, code: 'ENG' },
+    ],
+    routePath: '/uefa-nations-league-predictions',
+    keyDates: 'UEFA International Matchdays',
+    totalTeams: 54,
+    matchKeywords: ['nations league', 'uefa nations'],
   },
 ];
 
@@ -229,7 +259,8 @@ export default function GlobalTournaments() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <SEO
         title="Global Football Tournaments & Cup Predictions | PredictPro"
-        description="Browse Premier League, UEFA Champions League, LaLiga, Serie A, Bundesliga, AFCON, Copa Libertadores, and FIFA World Cup match previews and standings."
+        description="Browse Premier League, UEFA Champions League, LaLiga, Serie A, Bundesliga, AFCON, AFC Elite, Copa del Rey & FIFA World Cup hubs."
+        canonical="/tournaments"
       />
       <Navbar />
 
@@ -237,8 +268,8 @@ export default function GlobalTournaments() {
         {/* Broadcast Header Banner */}
         <div className="bg-slate-900 text-white p-6 rounded-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">
-              Competitions Directory · 40+ Leagues &amp; Cups
+            <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-400 mb-1">
+              Competitions Directory · 50+ Leagues &amp; Cups
             </p>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Leagues, Cups &amp; International Tournaments

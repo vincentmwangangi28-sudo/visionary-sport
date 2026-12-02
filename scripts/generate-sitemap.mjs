@@ -101,6 +101,12 @@ const CORE_PAGES = [
   { path: '/hedge-bet-calculator', priority: 0.90, freq: 'weekly', title: 'Hedge Bet Calculator: Lock In Profit vs Bookmaker Cash-Out Tool' },
   { path: '/margin-calculator', priority: 0.90, freq: 'weekly', title: 'Bookmaker Margin & No-Vig Fair Odds Calculator (Overround Tool)' },
   { path: '/under-2-5-goals-predictions', priority: 0.90, freq: 'daily', title: 'Under 2.5 Goals Predictions Today: Low-Scoring AI Tips' },
+  { path: '/under-3-5-goals-predictions', priority: 0.90, freq: 'daily', title: 'Under 3.5 Goals Predictions Today: Low-Variance 88%+ Safety Picks' },
+  { path: '/multigoals-predictions', priority: 0.90, freq: 'daily', title: 'Multigoals Predictions Today: 1-3, 2-4 & 2-5 Goal Band Tips' },
+  { path: '/btts-no-predictions', priority: 0.90, freq: 'daily', title: 'BTTS No (NG) Predictions Today: Clean Sheet Defensive xGA Locks' },
+  { path: '/win-and-over-1-5-predictions', priority: 0.90, freq: 'daily', title: 'Win & Over 1.5 Goals Combo Predictions Today: 1X2 + 2+ Goals' },
+  { path: '/home-win-predictions', priority: 0.90, freq: 'daily', title: 'Home Win (1) Predictions Today: High-xG Home Advantage Picks' },
+  { path: '/away-win-predictions', priority: 0.90, freq: 'daily', title: 'Away Win (2) Predictions Today: Road Favorite xG Value Picks' },
   { path: '/second-half-goals-predictions', priority: 0.90, freq: 'daily', title: 'Second Half Goals Predictions Today: 2H Over 1.5 & Late xG Tips' },
   { path: '/handicap-1x2-predictions', priority: 0.90, freq: 'daily', title: 'European Handicap (-1) Predictions Today: 3-Way Goal Margin Tips' },
   { path: '/rollover-bets-predictions', priority: 0.95, freq: 'daily', title: 'Rollover Bets Predictions Today: 7-Day 1.50 & 2.00 Odds Challenge' },
@@ -152,6 +158,9 @@ const CORE_PAGES = [
   { path: '/alert-center', priority: 0.85, freq: 'daily', title: 'Telegram, Browser Push & Custom Match Alert Center' },
   { path: '/referrals', priority: 0.80, freq: 'weekly', title: 'Viral Referral Hub & VIP Coin Rewards | PredictPro' },
   { path: '/ahrefs-opportunities', priority: 0.85, freq: 'daily', title: 'Ahrefs 12-Pillar Organic Search & Technical SEO Hub' },
+  { path: '/over-0-5-goals-predictions', priority: 0.90, freq: 'daily', title: 'Over 0.5 Goals Predictions Today: High-Probability Rollover Anchors' },
+  { path: '/double-chance-and-under-3-5-predictions', priority: 0.90, freq: 'daily', title: 'Double Chance & Under 3.5 Goals Combo Predictions Today (1X / X2)' },
+  { path: '/home-over-1-5-goals-predictions', priority: 0.90, freq: 'daily', title: 'Home Team Over 1.5 Goals Predictions & Host Attacking xG Picks' },
 ];
 
 const LEAGUE_PAGES = [
@@ -165,6 +174,12 @@ const LEAGUE_PAGES = [
   { path: '/serie-a-predictions', priority: 0.95, freq: 'daily', title: 'Serie A Predictions & Tactical Insights' },
   { path: '/ligue-1-predictions', priority: 0.95, freq: 'daily', title: 'French Ligue 1 AI Predictions: PSG, Marseille & xG Odds' },
   { path: '/championship-predictions', priority: 0.95, freq: 'daily', title: 'English Championship Predictions & AI Betting Tips 2026/27' },
+  { path: '/efl-league-one-predictions', priority: 0.90, freq: 'daily', title: 'EFL League One AI Predictions & Expected Goals Tips Today' },
+  { path: '/laliga-2-predictions', priority: 0.90, freq: 'daily', title: 'Spanish LaLiga 2 Predictions Today: Segunda División xG & 1X2' },
+  { path: '/copa-del-rey-predictions', priority: 0.90, freq: 'daily', title: 'Spanish Copa del Rey AI Predictions & Knockout Cup Odds' },
+  { path: '/dfb-pokal-predictions', priority: 0.90, freq: 'daily', title: 'German DFB-Pokal Predictions Today: Knockout Cup Over 2.5 & BTTS' },
+  { path: '/coppa-italia-predictions', priority: 0.90, freq: 'daily', title: 'Italian Coppa Italia Predictions Today: Knockout Tie xG & DNB' },
+  { path: '/afc-champions-league-predictions', priority: 0.90, freq: 'daily', title: 'AFC Champions League Elite Predictions: Al-Hilal, Al-Nassr & Asia xG' },
   { path: '/eredivisie-predictions', priority: 0.95, freq: 'daily', title: 'Dutch Eredivisie AI Predictions: Ajax, PSV, Feyenoord & xG Tips' },
   { path: '/primeira-liga-predictions', priority: 0.95, freq: 'daily', title: 'Portuguese Primeira Liga Predictions: Benfica, Sporting CP & Porto' },
   { path: '/belgian-pro-league-predictions', priority: 0.90, freq: 'daily', title: 'Belgian Pro League Predictions Today: Jupiler League AI Tips' },
@@ -194,6 +209,11 @@ const LEAGUE_PAGES = [
   { path: '/jackpot-predictions', priority: 0.95, freq: 'daily', title: 'SportPesa Mega Jackpot & Betika Grand AI Predictions (17 Games)' },
   { path: '/midweek-jackpot-predictions', priority: 0.95, freq: 'daily', title: 'Midweek Jackpot Predictions Today: 13 & 15 Games AI Banker Tips' },
   { path: '/us-soccer-predictions', priority: 0.90, freq: 'daily', title: 'US Soccer Picks, MLS Moneyline & Champions League Odds' },
+  { path: '/uefa-nations-league-predictions', priority: 0.90, freq: 'daily', title: 'UEFA Nations League Predictions & International xG Models' },
+  { path: '/2-bundesliga-predictions', priority: 0.90, freq: 'daily', title: 'German 2. Bundesliga Predictions, Standings & Over 2.5 Tips' },
+  { path: '/serie-b-predictions', priority: 0.90, freq: 'daily', title: 'Italian Serie B Predictions, Defensive xGA & Under 2.5 Tips' },
+  { path: '/ligue-2-predictions', priority: 0.90, freq: 'daily', title: 'French Ligue 2 Predictions, Clean Sheet & Under 2.5 xG Tips' },
+  { path: '/efl-league-two-predictions', priority: 0.90, freq: 'daily', title: 'EFL League Two AI Predictions & English Weekend Acca Picks' },
 ];
 
 const BLOG_POSTS = [
@@ -217,6 +237,12 @@ const BLOG_POSTS = [
   { slug: 'bivariate-poisson-dixon-coles-score-matrix-guide', title: 'Bivariate Poisson & Dixon-Coles Score Matrix: How PredictPro Calculates Exact Scorelines', priority: 0.90 },
   { slug: '2-score-correct-score-dutching-strategy', title: '2-Score Correct Score Dutching Strategy: Mathematical Stake Sizing for High-Odds Value', priority: 0.85 },
   { slug: 'referee-cards-corners-prop-modeling', title: 'Referee Discipline & Corner Prop Modeling: Predicting Cards and Corners with xG Tempo', priority: 0.85 },
+  { slug: 'multigoals-betting-strategy-1-3-2-4-goals', title: 'Multigoals Betting Strategy (1–3 & 2–4 Goals): Poisson Goal-Band Probability Guide', priority: 0.85 },
+  { slug: 'btts-no-ng-clean-sheet-predictions-guide', title: 'BTTS No (NG) & Clean Sheet Predictions: Modeling Defensive xGA Suppression', priority: 0.85 },
+  { slug: 'under-3-5-and-over-1-5-safe-accumulator-guide', title: 'Under 3.5 vs Over 1.5 Goals: Low-Variance Accumulator Construction Guide', priority: 0.85 },
+  { slug: 'xpts-expected-points-regression-betting-guide', title: 'Expected Points (xPTS) Regression Guide: Spotting Unlucky Football Value Bets', priority: 0.85 },
+  { slug: 'european-second-division-xg-under-2-5-strategy', title: 'European 2nd Division xG & Under 2.5 Strategy: 2. Bundesliga, Serie B & Ligue 2', priority: 0.85 },
+  { slug: 'double-chance-and-under-3-5-combo-betting-guide', title: 'Double Chance & Under 3.5 Goals Combo Betting Guide: Modeling 1X/X2 + U3.5', priority: 0.85 },
 ];
 
 const CLUB_ANALYTICS_SLUGS = [
@@ -239,13 +265,28 @@ const CLUB_ANALYTICS_SLUGS = [
   'juventus',
   'napoli',
   'psg',
+  'benfica',
+  'sporting-cp',
+  'fc-porto',
+  'ajax',
+  'psv-eindhoven',
+  'feyenoord',
+  'galatasaray',
+  'fenerbahce',
+  'celtic',
+  'rangers',
+  'al-hilal',
+  'al-nassr',
+  'inter-miami',
   'al-ahly',
   'mamelodi-sundowns',
+  'orlando-pirates',
   'gor-mahia',
   'kaizer-chiefs',
-  'orlando-pirates',
   'young-africans',
   'simba-sc',
+  'raja-casablanca',
+  'enyimba',
 ];
 
 // Canonical redirect map synchronized with public/_redirects so no 301-source slug is ever emitted

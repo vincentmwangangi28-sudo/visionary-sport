@@ -138,9 +138,9 @@ export default function BTTS() {
     <div className="min-h-screen bg-background">
       <SEO
         title="BTTS AI Prediction Today: Both Teams Score | PredictPro"
-        description="Verified BTTS AI predictions today with 79% win rate. Daily Both Teams to Score and Over 2.5 goals tips with SportyBet, Betika & 1xBet booking codes."
+        description="Verified BTTS AI prediction today with Bivariate Poisson goal expectancy, Over 2.5 correlation matrices, and non-penalty xG splits across 40+ leagues."
         canonical="/btts"
-        keywords="btts ai prediction today, btts ai prediction, both teams to score tips, over 2.5 goals predictions, free btts booking codes today, sure btts picks"
+        keywords="btts ai prediction today, both teams to score predictions today, btts no predictions, gg predictions today, over 2.5 goals predictions, sportybet btts codes"
         breadcrumbs={[
           { name: 'Home', item: '/' },
           { name: 'BTTS AI Prediction Today', item: '/btts' }

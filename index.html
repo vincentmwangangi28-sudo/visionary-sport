@@ -81,6 +81,86 @@
             '/news': {
               t: 'Breaking Football Injury News & Lineup Impact | PredictPro',
               d: 'Real-time football injury updates, confirmed starting lineups, suspension alerts, and quantified win-probability shifts for upcoming fixtures.'
+            },
+            '/btts-no-predictions': {
+              t: 'BTTS No Predictions Today & Clean Sheet Stats | PredictPro',
+              d: 'Daily BTTS No (NG) football predictions, clean sheet percentages, opponent xGA shutout ratings, and Bivariate Poisson probabilities.'
+            },
+            '/multigoals-predictions': {
+              t: 'Multigoals 1-3 & 2-4 Predictions & Strategy | PredictPro',
+              d: 'Data-backed Multigoals 1-3, 2-4, and 2-5 football predictions calculated via 6x6 Bivariate Poisson scoreline probability matrices.'
+            },
+            '/under-3-5-goals-predictions': {
+              t: 'Under 3.5 Goals Predictions & Safe Acca Picks | PredictPro',
+              d: 'Low-variance Under 3.5 Goals football predictions using team Expected Goals (xG), tempo suppression, and clean-sheet probabilities.'
+            },
+            '/home-win-predictions': {
+              t: 'Home Win (1) Predictions & Fortress Metrics | PredictPro',
+              d: 'Today’s strongest Home Win (1) football predictions backed by home xG differentials, venue Elo boost, and clean sheet ratings.'
+            },
+            '/away-win-predictions': {
+              t: 'Away Win (2) Predictions & Road Value Edges | PredictPro',
+              d: 'High-value Away Win (2) football predictions driven by road Expected Goals (npxG), counter-attacking xT, and market closing value.'
+            },
+            '/win-and-over-1-5-predictions': {
+              t: 'Win & Over 1.5 Goals Combo Predictions Today | PredictPro',
+              d: 'Daily 1 & Over 1.5 and 2 & Over 1.5 combo predictions modeled from bivariate Poisson winning scorelines (2-0, 2-1, 3-0, 3-1).'
+            },
+            '/laliga-2-predictions': {
+              t: 'LaLiga 2 Predictions, Standings & xG Stats | PredictPro',
+              d: 'Spanish LaLiga Hypermotion (Segunda Division) match predictions, promotion race xPTS standings, and tight Under 2.5 goal projections.'
+            },
+            '/efl-league-one-predictions': {
+              t: 'EFL League One Predictions, Tables & xG | PredictPro',
+              d: 'English EFL League One football predictions, live standings, physical set-piece xG profiles, and weekend accumulator picks.'
+            },
+            '/afc-champions-league-predictions': {
+              t: 'AFC Champions League Elite Predictions & xG | PredictPro',
+              d: 'AFC Champions League Elite match predictions across West and East Asia clubs with travel fatigue adjustments and Poisson score matrices.'
+            },
+            '/copa-del-rey-predictions': {
+              t: 'Copa del Rey Predictions, Knockouts & xG | PredictPro',
+              d: 'Spanish Copa del Rey knockout round predictions, squad rotation xG adjustments, extra-time probabilities, and live bracket projections.'
+            },
+            '/dfb-pokal-predictions': {
+              t: 'DFB-Pokal Predictions, German Cup Picks & xG | PredictPro',
+              d: 'German DFB-Pokal cup predictions featuring Bundesliga vs 2. Bundesliga upset probabilities, pressing intensity (PPDA), and BTTS models.'
+            },
+            '/coppa-italia-predictions': {
+              t: 'Coppa Italia Predictions, Cup Picks & xG | PredictPro',
+              d: 'Italian Coppa Italia knockout football predictions, tactical clean-sheet models, Under 2.5 trends, and exact scoreline probabilities.'
+            },
+            '/uefa-nations-league-predictions': {
+              t: 'UEFA Nations League Predictions & xG Tips | PredictPro',
+              d: 'Daily UEFA Nations League international match predictions, tactical Elo ratings, xG models, and Poisson goal distributions across Leagues A–D.'
+            },
+            '/2-bundesliga-predictions': {
+              t: '2. Bundesliga Predictions, Standings & xG | PredictPro',
+              d: 'German 2. Bundesliga football predictions, high-scoring Over 2.5 trends, promotion race xPTS standings, and Poisson BTTS probabilities.'
+            },
+            '/serie-b-predictions': {
+              t: 'Italian Serie B Predictions, Tables & xG | PredictPro',
+              d: 'Italian Serie B football predictions, tight Under 2.5 defensive profiles, promotion playoff xPTS models, and 1X2 value odds.'
+            },
+            '/ligue-2-predictions': {
+              t: 'French Ligue 2 Predictions & Under 2.5 xG | PredictPro',
+              d: 'French Ligue 2 football predictions, defensive clean-sheet models, Under 2.5 goal expectancy ratings, and 1X2 statistical picks.'
+            },
+            '/efl-league-two-predictions': {
+              t: 'EFL League Two Predictions & English Tips | PredictPro',
+              d: 'English EFL League Two predictions across all 24 clubs, home fortress xG models, set-piece ratings, and weekend accumulator tips.'
+            },
+            '/over-0-5-goals-predictions': {
+              t: 'Over 0.5 Goals Predictions & Acca Anchors | PredictPro',
+              d: 'High-probability Over 0.5 Goals football predictions ranked by 6x6 Bivariate Poisson scoreline probabilities and non-0-0 shot metrics.'
+            },
+            '/double-chance-and-under-3-5-predictions': {
+              t: 'Double Chance & Under 3.5 Goals Picks | PredictPro',
+              d: 'Quantitative 1X & Under 3.5 and X2 & Under 3.5 combo predictions computed from bivariate Poisson score matrices for balanced odds.'
+            },
+            '/home-over-1-5-goals-predictions': {
+              t: 'Home Team Over 1.5 Goals Predictions & xG | PredictPro',
+              d: 'Daily Home Over 1.5 Goals team total predictions backed by attacking home xG, opponent away xGA, and 6x6 Poisson scoring curves.'
             }
           };
           if (cleanPath !== '/') {
@@ -262,11 +342,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 
-    <!-- Performance: Preconnect & DNS-prefetch origins -->
+    <!-- Performance: Preconnect (max 4 critical origins) & DNS-prefetch -->
     <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
-    <link rel="dns-prefetch" href="https://site.api.espn.com" />
-    <link rel="dns-prefetch" href="https://a.espncdn.com" />
-    <link rel="dns-prefetch" href="https://bhgjlhgevyggkhyytulv.supabase.co" />
+    <link rel="preconnect" href="https://site.api.espn.com" crossorigin />
+    <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+    <link rel="preconnect" href="https://bhgjlhgevyggkhyytulv.supabase.co" crossorigin />
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
     <!-- Third-party GA4 analytics deferred strictly until user interaction -->
@@ -580,7 +660,7 @@
               PredictPro — Football Match Statistics, Live Scores &amp; xG
             </h1>
             <p data-speakable="true" style="font-size: 15px; max-width: 720px; margin: 0 auto;">
-              PredictPro publishes daily statistical match previews, Expected Goals (xG) and Expected Goals Conceded (xGA) club profiles, Bivariate Poisson scoreline distributions, and live in-play pressure metrics across more than 40 domestic and international football competitions.
+              PredictPro publishes daily statistical match previews, Expected Goals (xG) and Expected Goals Conceded (xGA) club profiles, Bivariate Poisson scoreline distributions, and live in-play pressure metrics across more than 50 domestic and international football competitions.
             </p>
           </header>
 
@@ -633,7 +713,7 @@
               <li><a href="/afcon-predictions">Africa Cup of Nations (AFCON) Analytics</a></li>
               <li><a href="/mls-predictions">Major League Soccer (MLS) Match Models</a></li>
               <li><a href="/world-cup-predictions">FIFA World Cup Statistical Projections</a></li>
-              <li><a href="/teams">24-Club Expected Goals (xG) &amp; FDR Database</a></li>
+              <li><a href="/teams">41-Club Expected Goals (xG) &amp; FDR Database</a></li>
               <li><a href="/players">Player 10.0 Form Ratings &amp; 5-Axis Radars</a></li>
               <li><a href="/h2h">Interactive Head-to-Head (H2H) Club Simulator</a></li>
               <li><a href="/poisson-calculator">6&times;6 Bivariate Poisson &amp; Dixon-Coles Calculator</a></li>
@@ -641,12 +721,12 @@
               <li><a href="/referee-stats-scanner">Referee Discipline &amp; Booking Points Matrix</a></li>
               <li><a href="/corner-stats-scanner">Corner Kick Tempo &amp; Set-Piece xG Scanner</a></li>
               <li><a href="/tournament-simulator">10,000-Run Monte Carlo Tournament Simulator</a></li>
-              <li><a href="/blog">20 Long-Form Football Analytics Strategy Guides</a></li>
+              <li><a href="/blog">26 Long-Form Football Analytics Strategy Guides</a></li>
               <li><a href="/methodology">Statistical Methodology &amp; Dixon-Coles Science</a></li>
               <li><a href="/track-record">Audited Model Calibration &amp; Historical Archive</a></li>
               <li><a href="/about">About PredictPro Editorial &amp; Data Science Desk</a></li>
               <li><a href="/contact">Contact Editorial Desk &amp; Research Inquiries</a></li>
-              <li><a href="/sitemap">Complete HTML Sitemap &amp; All 242 Indexed Pages</a></li>
+              <li><a href="/sitemap">Complete HTML Sitemap &amp; All Indexed Pages</a></li>
             </ul>
           </section>
 
@@ -671,7 +751,7 @@
     <noscript>
       <main style="padding: 24px 16px; max-width: 880px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif; line-height: 1.6;">
         <p style="font-size: 20px; font-weight: 800; margin: 0 0 12px 0;">PredictPro — Independent Football Statistics, Expected Goals (xG) &amp; Poisson Match Analytics</p>
-        <p>PredictPro publishes quantitative football match previews, Bivariate Poisson scoreline distributions, Expected Goals (xG) club statistics, and live scores across 40+ global leagues.</p>
+        <p>PredictPro publishes quantitative football match previews, Bivariate Poisson scoreline distributions, Expected Goals (xG) club statistics, and live scores across 50+ global leagues.</p>
         <p>
           <a href="/">Home</a> ·
           <a href="/live">Live Scores</a> ·

@@ -536,10 +536,10 @@ export default function JackpotPredictions() {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <SEO
-        title="17-Game SportPesa Mega Jackpot & Betika AI Predictions"
-        description="Algorithmic 17-game SportPesa Mega Jackpot selections and Betika Midweek combinations. Balance high-probability bankers with strategic Double Chance hedges."
+        title="SportPesa Mega Jackpot 17 Games Predictions | PredictPro"
+        description="SportPesa Mega Jackpot 17 games predictions and Betika Grand Jackpot combinations using Bivariate Poisson bankers and Double Chance hedging."
         canonical="/jackpot-predictions"
-        keywords="sportpesa mega jackpot prediction 17 games, sportpesa mega jackpot prediction this weekend, betika grand jackpot prediction 17 games, betika midweek jackpot 15 games, mozzart daily jackpot tips, mega jackpot sure banker predictions, double chance jackpot permutations"
+        keywords="sportpesa mega jackpot prediction 17 games, sportpesa mega jackpot prediction this weekend, betika grand jackpot prediction 17 games, betika midweek jackpot 15 games, mozzart daily jackpot tips, double chance jackpot permutations"
         structuredData={faqJsonLd}
       />
       <Navbar />

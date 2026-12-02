@@ -342,4 +342,69 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
     expect(auditIssues.issues).toHaveLength(16);
     expect(auditIssues.issues.every((i) => i.urls_date === 0)).toBe(true);
   });
+
+  it('validates all 20 market/league routes, 6 blog guides, expanded club hubs, and zero _redirects collisions', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+
+    const newCanonicalRoutes = [
+      '/btts-no-predictions',
+      '/multigoals-predictions',
+      '/under-3-5-goals-predictions',
+      '/home-win-predictions',
+      '/away-win-predictions',
+      '/win-and-over-1-5-predictions',
+      '/laliga-2-predictions',
+      '/efl-league-one-predictions',
+      '/afc-champions-league-predictions',
+      '/copa-del-rey-predictions',
+      '/dfb-pokal-predictions',
+      '/coppa-italia-predictions',
+      '/uefa-nations-league-predictions',
+      '/2-bundesliga-predictions',
+      '/serie-b-predictions',
+      '/ligue-2-predictions',
+      '/efl-league-two-predictions',
+      '/over-0-5-goals-predictions',
+      '/double-chance-and-under-3-5-predictions',
+      '/home-over-1-5-goals-predictions',
+    ];
+
+    const newBlogAndTeamRoutes = [
+      '/blog/multigoals-betting-strategy-1-3-2-4-goals',
+      '/blog/btts-no-ng-clean-sheet-predictions-guide',
+      '/blog/under-3-5-and-over-1-5-safe-accumulator-guide',
+      '/blog/xpts-expected-points-regression-betting-guide',
+      '/blog/european-second-division-xg-under-2-5-strategy',
+      '/blog/double-chance-and-under-3-5-combo-betting-guide',
+      '/teams/chelsea',
+      '/teams/al-hilal',
+      '/teams/enyimba',
+    ];
+
+    for (const route of [...newCanonicalRoutes, ...newBlogAndTeamRoutes]) {
+      const payload = await resolveRouteSeoPayload(route, 'https://www.predictpro.guru');
+      expect(payload.title.length).toBeGreaterThanOrEqual(20);
+      expect(payload.title.length).toBeLessThanOrEqual(60);
+      expect(payload.description.length).toBeGreaterThanOrEqual(90);
+      expect(payload.description.length).toBeLessThanOrEqual(155);
+      expect(payload.canonicalUrl).toBe(`https://www.predictpro.guru${route}`);
+      expect(payload.jsonLdSchemas.length).toBeGreaterThanOrEqual(2);
+    }
+
+    const redirectsPath = path.resolve(process.cwd(), 'public/_redirects');
+    const redirectsRaw = fs.readFileSync(redirectsPath, 'utf-8');
+    const redirectSources = new Set(
+      redirectsRaw
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith('#'))
+        .map((line) => line.split(/\s+/)[0])
+    );
+
+    for (const route of newCanonicalRoutes) {
+      expect(redirectSources.has(route)).toBe(false);
+    }
+  });
 });
+

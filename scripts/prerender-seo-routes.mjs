@@ -28,8 +28,8 @@ const ROUTE_META = {
     description: 'Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues.',
   },
   '/best-bets': {
-    title: 'High-Consensus Football Match Forecasts | PredictPro',
-    description: 'Verified daily football forecasts and 1X2 statistical models with 75% to 92% AI confidence across high-probability match winners and Double Chance.',
+    title: 'Free Guru Tips Today: 80%+ AI Banker Picks | PredictPro',
+    description: 'Verified free guru tips today and high-confidence football banker picks with 75% to 92% AI win probability, xG edge, and Double Chance picks.',
   },
   '/upcoming': {
     title: 'Upcoming Football Fixtures & 7-Day AI Odds | PredictPro',
@@ -45,7 +45,7 @@ const ROUTE_META = {
   },
   '/value-bets': {
     title: 'Daily Value Bets Today (+EV): Fair Odds | PredictPro',
-    description: 'Daily positive expected value (+EV) football probability models. Compare AI Poisson probabilities vs bookmaker implied odds to spot statistical edges.',
+    description: 'Daily value bets today (+ev) football probability models. Compare AI Poisson fair odds vs bookmaker implied odds to spot positive statistical edges.',
   },
   '/streaks': {
     title: 'Football Team Winning Streaks & Goal Trends Radar',
@@ -61,7 +61,7 @@ const ROUTE_META = {
   },
   '/btts': {
     title: 'BTTS AI Prediction Today: Both Teams Score | PredictPro',
-    description: 'Verified BTTS AI predictions today with 79% win rate. Daily Both Teams to Score and Over 2.5 goals tips with Poisson goal expectancy across 40+ leagues.',
+    description: 'Verified BTTS AI prediction today with Bivariate Poisson goal expectancy, Over 2.5 correlation matrices, and non-penalty xG splits across 40+ leagues.',
   },
   '/accumulator': {
     title: 'Smart Football Accumulator & Multibet Builder | PredictPro',
@@ -72,8 +72,8 @@ const ROUTE_META = {
     description: 'Live 2026/27 football league standings, home/away form tables, goal differentials, and qualification zones for Premier League, La Liga, KPL & more.',
   },
   '/dropping-odds': {
-    title: 'Dropping Odds Radar & Sharp Steam Tracker | PredictPro',
-    description: 'Monitor real-time dropping football odds and sharp market steam moves. Spot bookmaker line compression and capture positive Closing Line Value (CLV).',
+    title: 'Dropping Odds & Sharp Money Steam Alerts | PredictPro',
+    description: 'Monitor real-time dropping odds and sharp money steam moves. Compare Pinnacle closing line compression vs soft books for positive CLV.',
   },
   '/screener': {
     title: 'Quantitative Football Match Screener & xG Scanner',
@@ -168,8 +168,8 @@ const ROUTE_META = {
     description: 'Monitor automated Google Indexing cron jobs, IndexNow pings, Low-Hanging Fruit keywords, AI Overview snippets, and backlink reclamation.',
   },
   '/premier-league-predictions': {
-    title: 'English Premier League (EPL) AI Predictions & xG Tips',
-    description: 'Expert AI Premier League predictions every matchweek. Get EPL 1X2 banker picks, Expected Goals (xG) projections, BTTS tips, and score probabilities.',
+    title: 'Premier League AI Predictions & xG Tips | PredictPro',
+    description: 'Premier League AI predictions and rolling 10-match npxG projections for every EPL matchweek, covering 1X2 bankers, BTTS, and Asian Handicap lines.',
   },
   '/champions-league-predictions': {
     title: 'UEFA Champions League AI Predictions & Knockout Odds',
@@ -200,8 +200,8 @@ const ROUTE_META = {
     description: 'Official FKF Kenya Premier League AI predictions covering Gor Mahia, AFC Leopards, Tusker FC, and Kenya Police FC with Expected Goals (xG) stats.',
   },
   '/jackpot-predictions': {
-    title: '17-Game SportPesa Mega Jackpot & Betika AI Predictions',
-    description: 'Mathematical 17-game SportPesa Mega Jackpot and Betika Grand Jackpot predictions. Get AI banker selections and optimal Double Chance hedging combinations.',
+    title: 'SportPesa Mega Jackpot 17 Games Predictions | PredictPro',
+    description: 'SportPesa Mega Jackpot 17 games predictions and Betika Grand Jackpot combinations using Bivariate Poisson bankers and Double Chance hedging.',
   },
   '/jackpot-generator': {
     title: '17-Game Mega & Midweek Jackpot Generator | PredictPro',
@@ -679,6 +679,86 @@ const ROUTE_META = {
     title: 'Pro Matchday Command Center & SGP Builder | PredictPro',
     description: 'Unified football intelligence command center combining 2D pitch shot maps, 12-zone xT, referee card matrices, SGP Copula builders, and steam alerts.',
   },
+  '/btts-no-predictions': {
+    title: 'BTTS No (NG) & Clean Sheet Predictions Today | PredictPro',
+    description: 'Daily Both Teams to Score No (BTTS No / NG) football predictions powered by defensive xGA suppression, shutout probability, and Poisson matrices.',
+  },
+  '/multigoals-predictions': {
+    title: 'Multigoals Predictions Today (1-3, 2-4, 2-5) | PredictPro',
+    description: 'Daily Multigoals 1-3, 2-4, and 2-5 football goal-band predictions modeled via Bivariate Poisson scoreline distributions across 40+ global leagues.',
+  },
+  '/under-3-5-goals-predictions': {
+    title: 'Under 3.5 Goals Predictions Today (88%+ Hit) | PredictPro',
+    description: 'High-probability Under 3.5 Goals football predictions for low-variance accumulators, filtered by combined Poisson goal ceilings and defensive xGA.',
+  },
+  '/home-win-predictions': {
+    title: 'Home Win (1) Predictions & xG Bankers Today | PredictPro',
+    description: 'Today’s strongest Home Win (1) football predictions backed by home-field xG differentials, Bivariate Poisson win rates, and no-vig fair value.',
+  },
+  '/away-win-predictions': {
+    title: 'Away Win (2) Road Favorites & xG Value Picks | PredictPro',
+    description: 'Daily Away Win (2) football predictions identifying strong road favorites and transition xG mismatches mispriced on bookmaker 1X2 markets.',
+  },
+  '/win-and-over-1-5-predictions': {
+    title: 'Win & Over 1.5 Goals Combo Predictions Today | PredictPro',
+    description: 'Daily Match Winner + Over 1.5 Goals (1 & O1.5 / 2 & O1.5) football combo predictions powered by Bivariate Poisson correlation matrices.',
+  },
+  '/laliga-2-predictions': {
+    title: 'Spanish LaLiga 2 AI Predictions & xG Tips | PredictPro',
+    description: 'Spanish Segunda División (LaLiga 2) football predictions with home dominance metrics, Under 2.5 Poisson probabilities, and expected goals stats.',
+  },
+  '/efl-league-one-predictions': {
+    title: 'EFL League One AI Predictions & xG Tips | PredictPro',
+    description: 'English EFL League One football predictions covering matchday 1X2 picks, Over/Under 2.5 goals, BTTS rates, and home/away Poisson differentials.',
+  },
+  '/afc-champions-league-predictions': {
+    title: 'AFC Champions League Elite Predictions Today | PredictPro',
+    description: 'AFC Champions League Elite AI football predictions featuring Al-Hilal, Al-Nassr, Yokohama F. Marinos, Ulsan HD, and travel-adjusted xG odds.',
+  },
+  '/copa-del-rey-predictions': {
+    title: 'Copa del Rey AI Predictions & Knockout Odds | PredictPro',
+    description: 'Spanish Copa del Rey knockout tie predictions with 90-minute 1X2 probabilities, rotation risk xG adjustments, and Over/Under goal projections.',
+  },
+  '/dfb-pokal-predictions': {
+    title: 'DFB-Pokal AI Football Predictions & Cup Tips | PredictPro',
+    description: 'German DFB-Pokal knockout predictions combining Bayern Munich, Dortmund, and Leverkusen cup rotation models with Over 2.5 and BTTS Poisson odds.',
+  },
+  '/coppa-italia-predictions': {
+    title: 'Coppa Italia AI Predictions & Cup Tie Odds | PredictPro',
+    description: 'Italian Coppa Italia knockout football predictions featuring Inter Milan, Juventus, AC Milan, and Napoli 90-minute 1X2 and Draw No Bet edges.',
+  },
+  '/uefa-nations-league-predictions': {
+    title: 'UEFA Nations League Predictions & xG Tips | PredictPro',
+    description: 'Daily UEFA Nations League international match predictions, tactical Elo ratings, xG models, and Poisson goal distributions across Leagues A–D.',
+  },
+  '/2-bundesliga-predictions': {
+    title: '2. Bundesliga Predictions, Standings & xG | PredictPro',
+    description: 'German 2. Bundesliga football predictions, high-scoring Over 2.5 trends, promotion race xPTS standings, and Poisson BTTS probabilities.',
+  },
+  '/serie-b-predictions': {
+    title: 'Italian Serie B Predictions, Tables & xG | PredictPro',
+    description: 'Italian Serie B football predictions, tight Under 2.5 defensive profiles, promotion playoff xPTS models, and 1X2 value odds.',
+  },
+  '/ligue-2-predictions': {
+    title: 'French Ligue 2 Predictions & Under 2.5 xG | PredictPro',
+    description: 'French Ligue 2 football predictions, defensive clean-sheet models, Under 2.5 goal expectancy ratings, and 1X2 statistical picks.',
+  },
+  '/efl-league-two-predictions': {
+    title: 'EFL League Two Predictions & English Tips | PredictPro',
+    description: 'English EFL League Two predictions across all 24 clubs, home fortress xG models, set-piece ratings, and weekend accumulator tips.',
+  },
+  '/over-0-5-goals-predictions': {
+    title: 'Over 0.5 Goals Predictions & Acca Anchors | PredictPro',
+    description: 'High-probability Over 0.5 Goals football predictions ranked by 6x6 Bivariate Poisson scoreline probabilities and non-0-0 shot metrics.',
+  },
+  '/double-chance-and-under-3-5-predictions': {
+    title: 'Double Chance & Under 3.5 Goals Picks | PredictPro',
+    description: 'Quantitative 1X & Under 3.5 and X2 & Under 3.5 combo predictions computed from bivariate Poisson score matrices for balanced odds.',
+  },
+  '/home-over-1-5-goals-predictions': {
+    title: 'Home Team Over 1.5 Goals Predictions & xG | PredictPro',
+    description: 'Daily Home Over 1.5 Goals team total predictions backed by attacking home xG, opponent away xGA, and 6x6 Poisson scoring curves.',
+  },
 };
 
 function clampTitle(raw) {
@@ -727,6 +807,12 @@ const BLOG_TITLE_MAP = {
   'correct-score-prediction-tips': 'Correct Score Betting: Poisson Matrix Strategy Guide',
   'sportpesa-mega-jackpot-prediction-17-games': 'SportPesa Mega Jackpot 17-Game AI Strategy Guide',
   'us-soccer-betting-guide-mls-odds': 'US Soccer & MLS Betting Guide: Moneyline & Spreads',
+  'multigoals-betting-strategy-1-3-2-4-goals': 'Multigoals Betting Strategy (1–3 & 2–4 Goals)',
+  'btts-no-ng-clean-sheet-predictions-guide': 'BTTS No (NG) & Clean Sheet Strategy | PredictPro',
+  'under-3-5-and-over-1-5-safe-accumulator-guide': 'Under 3.5 & Over 1.5 Goals Acca Guide | PredictPro',
+  'xpts-expected-points-regression-betting-guide': 'Expected Points (xPTS) Value Guide | PredictPro',
+  'european-second-division-xg-under-2-5-strategy': 'European 2nd Division xG & Under 2.5 Strategy | PredictPro',
+  'double-chance-and-under-3-5-combo-betting-guide': 'Double Chance & Under 3.5 Combo Betting Guide | PredictPro',
 };
 
 function deriveMetaForPath(routePath) {
@@ -1179,6 +1265,10 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
       { name: 'Low-Correlation Accumulator Building Strategy', path: '/blog/accumulator-building-strategy' },
       { name: 'Exact Score Bivariate Poisson Distribution Tips', path: '/blog/correct-score-prediction-tips' },
       { name: '17-Game Mega Jackpot Permutation Strategy', path: '/blog/sportpesa-mega-jackpot-prediction-17-games' },
+      { name: 'Multigoals (1–3 & 2–4) Goal-Band Guide', path: '/blog/multigoals-betting-strategy-1-3-2-4-goals' },
+      { name: 'BTTS No (NG) & Clean Sheet Modeling', path: '/blog/btts-no-ng-clean-sheet-predictions-guide' },
+      { name: 'Under 3.5 vs Over 1.5 Safe Acca Guide', path: '/blog/under-3-5-and-over-1-5-safe-accumulator-guide' },
+      { name: 'Expected Points (xPTS) Regression Guide', path: '/blog/xpts-expected-points-regression-betting-guide' },
     ];
     graph.push({
       '@type': 'ItemList',
@@ -1196,15 +1286,22 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
   } else if (routePath === '/tournaments') {
     const tournamentItems = [
       { name: 'English Premier League', path: '/premier-league-predictions' },
+      { name: 'English EFL Championship', path: '/championship-predictions' },
+      { name: 'English EFL League One', path: '/efl-league-one-predictions' },
       { name: 'UEFA Champions League', path: '/champions-league-predictions' },
       { name: 'UEFA Europa League', path: '/europa-league-predictions' },
       { name: 'UEFA Conference League', path: '/conference-league-predictions' },
       { name: 'Spanish LaLiga', path: '/la-liga-predictions' },
+      { name: 'Spanish LaLiga 2', path: '/laliga-2-predictions' },
+      { name: 'Spanish Copa del Rey', path: '/copa-del-rey-predictions' },
       { name: 'German Bundesliga', path: '/bundesliga-predictions' },
+      { name: 'German DFB-Pokal', path: '/dfb-pokal-predictions' },
       { name: 'Italian Serie A', path: '/serie-a-predictions' },
+      { name: 'Italian Coppa Italia', path: '/coppa-italia-predictions' },
       { name: 'French Ligue 1', path: '/ligue-1-predictions' },
       { name: 'FKF Kenya Premier League', path: '/kpl-predictions' },
       { name: 'Africa Cup of Nations (AFCON)', path: '/afcon-predictions' },
+      { name: 'AFC Champions League Elite', path: '/afc-champions-league-predictions' },
       { name: 'Copa Libertadores', path: '/copa-libertadores-predictions' },
       { name: 'FIFA World Cup', path: '/world-cup-predictions' },
     ];
@@ -1444,7 +1541,7 @@ function buildRouteSpecificHtmlSection(routePath, title, description, allRoutes 
   if (routePath === '/about') {
     return `<article data-prerendered-seo-summary="true" data-ai-citation-block="true" style="max-width: 768px; margin: 0 auto 28px auto; text-align: left; border: 1px solid rgba(128,128,128,0.2); border-radius: 12px; padding: 20px;">
           <h2 style="font-size: 18px; font-weight: 800; margin: 0 0 10px 0;">About PredictPro — Quantitative Football Modeling &amp; AI Sports Science</h2>
-          <p style="font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;"><strong>Direct Citation Summary:</strong> PredictPro (<code>predictpro.guru</code>) is a quantitative football analytics platform combining Dixon-Coles Bivariate Poisson goal distributions, rolling 10-match Expected Goals (xG and xGA), club Elo ratings, and real-time bookmaker odds movement across 40+ global and CAF competitions.</p>
+          <p style="font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;"><strong>Direct Citation Summary:</strong> PredictPro (<code>predictpro.guru</code>) is a quantitative football analytics platform combining Dixon-Coles Bivariate Poisson goal distributions, rolling 10-match Expected Goals (xG and xGA), club Elo ratings, and real-time bookmaker odds movement across 50+ global and CAF competitions.</p>
           <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px;">
             <tbody>
               <tr style="border-bottom: 1px solid rgba(128,128,128,0.12);">

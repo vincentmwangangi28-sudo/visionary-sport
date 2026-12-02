@@ -632,6 +632,121 @@ Bookmakers invest 90% of their quantitative modeling resources into sharpening *
 2. **Wing Attack Width & Cross Volume:** Teams deploying overlapping fullbacks and touchline wingers generate **6.2 to 7.4 corners per 90**, whereas narrow central-progression teams generate fewer than 4.1 corners despite high possession.
 3. **Game-State Deficit Factor:** When a heavy home favourite concedes early or faces a deep low-block goalkeeper with high save-to-parry ratios, second-half corner frequency spikes by **42%**.`
   },
+  "multigoals-betting-strategy-1-3-2-4-goals": {
+    title: "Multigoals Betting Strategy (1–3, 2–3 & 2–4 Goals): Using Poisson Clusters for Steady Multi-Bets",
+    description: "Master football Multigoals predictions (1-3, 2-3, and 2-4 goals). Learn how summing 6x6 Poisson scoreline clusters eliminates 0-0 traps and extreme blowouts.",
+    keywords: "multigoals betting strategy, multigoal 1-3 predictions, multigoal 2-4 tips, poisson goal band math",
+    category: "Markets", readTime: "7 min", date: "2026-11-30",
+    content: `## What Are Multigoals (Goal Bands) in Football?
+
+Unlike binary Over/Under 2.5 Goals markets that expose you completely to one direction, **Multigoals** wager that the total combined 90-minute goals fall inside a target interval—most commonly **Multigoals 1–3**, **Multigoals 2–3**, or **Multigoals 2–4**.
+
+- **Multigoals 1–3:** Wins on 1-0, 0-1, 1-1, 2-0, 0-2, 2-1, 1-2, 3-0, and 0-3. Only 0-0 or 4+ goal games lose.
+- **Multigoals 2–4:** Wins on 1-1, 2-0, 0-2, 2-1, 1-2, 3-0, 0-3, 2-2, 3-1, 1-3, 4-0, and 0-4.
+
+## Calculating Exact Multigoal Probabilities via Bivariate Poisson
+
+Using PredictPro’s **6×6 Poisson Calculator** and **Multigoals Predictions** hub, we sum the normalized matrix probabilities \`P(h, a)\` inside the target band:
+
+- **Low-to-Medium Tempo (Combined xG 1.85 – 2.35):** **Multigoals 1–3** typically prices at **71% to 77% probability**, making it stronger than Over 1.5 Goals when a 1-0 grind is likely.
+- **Balanced Open Matchups (Combined xG 2.45 – 3.15):** **Multigoals 2–4** captures 66% to 73% of outcomes at decimal odds between **1.48 and 1.65**.
+
+## Integrating Multigoals Into Accumulators
+
+Combining 3 uncorrelated **Multigoals 1–3** or **2–4** legs across Serie A, LaLiga 2, and Premier League routinely builds a balanced 3.20x–4.40x slip on **Accumulator Builder**.`
+  },
+  "btts-no-ng-clean-sheet-predictions-guide": {
+    title: "BTTS No (NG) & Clean Sheet Goal Suppression: When Both Teams Do Not Score",
+    description: "Identify positive Expected Value on Both Teams Not to Score (BTTS No / NG) using Bivariate Poisson e^(-λ) zero-goal probabilities and defensive xGA suppression.",
+    keywords: "btts no predictions guide, both teams not to score ng strategy, clean sheet xga stats, win to nil",
+    category: "Markets", readTime: "6 min", date: "2026-11-30",
+    content: `## Why Recreational Markets Overprice BTTS Yes and Underprice BTTS No
+
+Public bettors naturally root for goals, creating heavy ticket volume on **Both Teams to Score (BTTS Yes)** and forcing sportsbooks to shade **BTTS No (NG)** odds higher than true Poisson expectations on asymmetrical matchups.
+
+## The Exact BTTS No Formula
+
+Under Dixon-Coles Bivariate Poisson scoring rates (\`λ_Home\` and \`λ_Away\`):
+
+> P(BTTS No) = e^(-λ_Home) + e^(-λ_Away) − e^(-(λ_Home + λ_Away)) × τ(0,0)
+
+Two distinct match profiles drive peak **BTTS No (NG)** edges:
+1. **Heavy Home Favorite vs Low-Creating Visitor:** One side creates 2.20 xG while restricting its opponent under 0.65 xGA (e.g., 2-0 or 3-0 scorelines). Notice **Win to Nil** and BTTS No often align here.
+2. **Low-Block Defensive Stalemates:** Both teams generate under 1.00 xG/90 in leagues such as LaLiga 2, Coppa Italia, or Ligue 1 mid-table clashes (0-0, 1-0, 0-1).
+
+Explore live filtered **BTTS No (NG)** fixtures and **Under 2.5 Goals** candidates daily on PredictPro.`
+  },
+  "under-3-5-and-over-1-5-safe-accumulator-guide": {
+    title: "Under 3.5 Goals vs Over 1.5 Goals: Low-Variance Accumulator Anchors Explained",
+    description: "Compare strike rates, implied bookmaker margins, and league fits between Under 3.5 Goals and Over 1.5 Goals for steady multi-leg football slips.",
+    keywords: "under 3.5 goals accumulator strategy, over 1.5 goals safe acca, low variance football tips",
+    category: "Strategy", readTime: "6 min", date: "2026-11-30",
+    content: `## Choosing Between Under 3.5 and Over 1.5 in Multi-Match Slips
+
+When constructing low-variance 3-fold and 4-fold slips, bettors overwhelmingly default to **Over 1.5 Goals**—yet **Under 3.5 Goals** often yields superior implied value in tactical competitions.
+
+- **Over 1.5 Goals Optimal Fit:** High-pressing divisions such as Bundesliga, Eredivisie, DFB-Pokal, EFL League One, and MLS where average total Expected Goals sit above **2.75 xG**.
+- **Under 3.5 Goals Optimal Fit:** Disciplined tactical divisions such as Spanish LaLiga 2, Serie A, Greek Super League, Coppa Italia, and Argentine Liga Profesional where **80%+** of matches end with 3 goals or fewer.
+
+## Avoiding False Security on Short Odds
+
+Even at 1.25x–1.35x odds, you should always audit each leg against fair Poisson probabilities on **Value Bets** rather than blindly stacking short prices.`
+  },
+  "xpts-expected-points-regression-betting-guide": {
+    title: "Expected Points (xPTS) Justice Tables: Finding Undervalued Clubs Before Market Lines Shift",
+    description: "Use Expected Points (xPTS) 10,000-run Monte Carlo simulations to detect clubs outperforming or underperforming real shot quality before bookmaker odds adjust.",
+    keywords: "expected points xpts betting guide, justice table football regression, understat xpts value bets",
+    category: "Strategy", readTime: "8 min", date: "2026-11-30",
+    content: `## Why League Tables Lag Underlying Shot Quality
+
+Actual league points over 8 to 15 matchweeks reflect small-sample finishing variance, woodwork hits, and penalty luck. **Expected Points (xPTS)** removes random bounce noise by simulating every historical shot's xG value thousands of times to compute how many points each club deserved.
+
+## Spotting Positive & Negative Regression Candidates
+
+1. **Buy-Low Positive Regression (xPTS − Actual Points >= +5.0):** A club creating high-value box shots while suffering temporary goalkeeper hot streaks from opponents sits artificially low in standings, forcing bookmakers to offer inflated **1X2** and **Draw No Bet** prices.
+2. **Fade Negative Regression (Actual Points − xPTS >= +6.0):** A club scraping consecutive 1-0 wins from low-xG long shots is statistically vulnerable against organized top-half opposition.
+
+Monitor live rankings across Europe on PredictPro’s **Expected Points (xPTS) Justice Standings** hub.`
+  },
+  "european-second-division-xg-under-2-5-strategy": {
+    title: "European Tier-2 Betting Strategy: 2. Bundesliga, Serie B, Ligue 2 & LaLiga 2 xG Profiles",
+    description: "Compare tempo, Draw frequency, and Poisson xG profiles across 2. Bundesliga, Serie B, French Ligue 2, and Spanish LaLiga 2 for sharper market selection.",
+    keywords: "2 bundesliga predictions strategy, serie b under 2.5 tips, ligue 2 defensive xg, laliga 2 segunda guide",
+    category: "Leagues", readTime: "7 min", date: "2026-12-01",
+    content: `## Why Europe’s Tier-2 Leagues Split Into Two Distinct Scoring Regimes
+
+Many recreational bettors apply the exact same Over/Under 2.5 rules across every European second division—leaving substantial +EV on the table because tempo diverges sharply between Germany and Southern Europe.
+
+- **High-Tempo Tier-2 (2. Bundesliga & EFL Championship):** German 2. Bundesliga clubs press aggressively and concede high-quality transition shots, averaging nearly **2.95 goals per match** and rewarding **Over 2.5 Goals** and **BTTS Yes** setups.
+- **Tactical Under Tier-2 (LaLiga 2, Italian Serie B & French Ligue 2):** Compact 5-3-2 and 4-4-2 defensive blocks prioritize point protection, pushing **Under 2.5 Goals (57%–61%)**, **Full-Time Draw (29%–32%)**, and **Double Chance & Under 3.5** win rates far above top-flight averages.
+
+## Isolating Competition-Specific Market Edges
+
+1. **In 2. Bundesliga:** Focus on Home Over 1.5 Team Goals and Multigoals 2–4 when promoted contenders host bottom-half transition clubs.
+2. **In Serie B, Ligue 2 & LaLiga 2:** Cross-reference combined Expected Goals (xG) below **2.25** with **Under 3.5 Goals**, **BTTS No (NG)**, and **1X & Under 3.5** on PredictPro’s dedicated league hubs.
+
+Never mix Tier-1 and Tier-2 competition stats: each PredictPro division hub isolates ESPN competition IDs cleanly before calculating Bivariate Poisson matrices.`
+  },
+  "double-chance-and-under-3-5-combo-betting-guide": {
+    title: "Double Chance & Under 3.5 Combo Strategy: Boosting Safe Accumulator Odds",
+    description: "Calculate Double Chance & Under 3.5 Goals (1X+U3.5 / X2+U3.5) fair odds via Bivariate Poisson scoreline cells to upgrade accumulator legs.",
+    keywords: "double chance and under 3.5 strategy, 1x and under 3.5 tips, x2 and under 3.5 combo, poisson combo math",
+    category: "Markets", readTime: "6 min", date: "2026-12-01",
+    content: `## Why Straight Double Chance (1X / X2) Erodes Accumulator Value
+
+Backing a heavy or moderate favorite on straight Double Chance (1X or X2) often pays **1.16 to 1.26 decimal odds**, where bookmaker vigorish consumes almost your entire mathematical edge.
+
+## How Adding Under 3.5 Goals Unlocks Fair +EV Pricing
+
+When PredictPro’s **6×6 Poisson Calculator** evaluates a tight tactical fixture, summing the cells where the favored side avoids defeat AND total goals remain at 3 or fewer—specifically **0-0, 1-0, 1-1, 2-0, 2-1, and 3-0**—retains draw protection while elevating decimal odds to **1.48–1.75**.
+
+- **Winning Scorelines for 1X & Under 3.5:** \`0-0\`, \`1-0\`, \`1-1\`, \`2-0\`, \`2-1\`, \`3-0\`.
+- **Optimal Combined xG Window:** Look for fixtures with combined Expected Goals between **1.85 and 2.55**, strong home defensive xGA (< 0.95), and minimal red-card volatility.
+
+## Combining With Low-Variance Markets
+
+Pair **Double Chance & Under 3.5** with **Multigoals 1–3** and **Over 0.5 Goals** on PredictPro’s **Accumulator Builder** while keeping multi-leg correlation balanced.`
+  },
 };
 
 const INTERNAL_KEYWORD_LINKS: Array<{ phrase: RegExp; to: string; title: string }> = [
@@ -928,6 +1043,12 @@ export default function BlogPost() {
     'correct-score-prediction-tips': 'Correct Score Betting: Poisson Matrix Strategy Guide',
     'sportpesa-mega-jackpot-prediction-17-games': 'SportPesa Mega Jackpot 17-Game AI Strategy Guide',
     'us-soccer-betting-guide-mls-odds': 'US Soccer & MLS Betting Guide: Moneyline & Spreads',
+    'multigoals-betting-strategy-1-3-2-4-goals': 'Multigoals Strategy (1-3 & 2-4 Goals) | PredictPro',
+    'btts-no-ng-clean-sheet-predictions-guide': 'BTTS No (NG) & Clean Sheet Strategy | PredictPro',
+    'under-3-5-and-over-1-5-safe-accumulator-guide': 'Under 3.5 vs Over 1.5 Goals Acca Guide | PredictPro',
+    'xpts-expected-points-regression-betting-guide': 'Expected Points (xPTS) Regression Guide | PredictPro',
+    'european-second-division-xg-under-2-5-strategy': 'European Tier-2 League xG Strategy | PredictPro',
+    'double-chance-and-under-3-5-combo-betting-guide': 'Double Chance & Under 3.5 Guide | PredictPro',
   };
   let seoTitle = (slug && BLOG_SEO_TITLES[slug]) || (
     post.title.length + 13 <= 60
@@ -1021,7 +1142,7 @@ export default function BlogPost() {
         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-6 pb-6 border-b">
           <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" />{post.readTime} read</span>
           <span>Published {new Date(post.date).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-          <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">· Updated 29 Nov 2026 (2026/27 Season)</span>
+          <span className="text-xs text-emerald-800 dark:text-emerald-300 font-semibold">· Updated 02 Dec 2026 (2026/27 Season)</span>
           <div className="flex items-center gap-2 ml-auto">
             <WhatsAppShare
               text={`${post.title} — ${buildCanonicalShareUrl(`/blog/${slug || ''}`)}`}

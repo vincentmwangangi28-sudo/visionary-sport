@@ -58,7 +58,7 @@ export const Footer = () => {
               </span>
             </Link>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-xs">
-              Independent football statistics, live scores, Expected Goals (xG) telemetry, bivariate Poisson match models, and league standings across 40+ global competitions.
+              Independent football statistics, live scores, Expected Goals (xG) telemetry, bivariate Poisson match models, and league standings across 50+ global competitions.
             </p>
             <div className="pt-1">
               <button
@@ -104,6 +104,13 @@ export const Footer = () => {
                 <li><Link to="/parlay-calculator" className="hover:text-foreground transition-colors">Parlay &amp; Acca Odds Calculator</Link></li>
                 <li><Link to="/hedge-bet-calculator" className="hover:text-foreground transition-colors">Hedge Stake Equity Calculator</Link></li>
                 <li><Link to="/daily-2-odds-predictions" className="hover:text-foreground transition-colors">Daily 2.00x–5.00x Odds Combos</Link></li>
+                <li><Link to="/multigoals-predictions" className="hover:text-foreground transition-colors">Multigoals 1-3 &amp; 2-4 Matrix</Link></li>
+                <li><Link to="/btts-no-predictions" className="hover:text-foreground transition-colors">BTTS No &amp; Clean Sheets</Link></li>
+                <li><Link to="/win-and-over-1-5-predictions" className="hover:text-foreground transition-colors">Win &amp; Over 1.5 Combos</Link></li>
+                <li><Link to="/double-chance-and-under-3-5-predictions" className="hover:text-foreground transition-colors">Double Chance &amp; Under 3.5</Link></li>
+                <li><Link to="/home-over-1-5-goals-predictions" className="hover:text-foreground transition-colors">Home Team Over 1.5 Goals</Link></li>
+                <li><Link to="/over-0-5-goals-predictions" className="hover:text-foreground transition-colors">Over 0.5 Goals Anchors</Link></li>
+                <li><Link to="/under-3-5-goals-predictions" className="hover:text-foreground transition-colors">Under 3.5 Safe Acca Hub</Link></li>
                 <li><Link to="/referrals" className="hover:text-foreground transition-colors">Invite &amp; Earn VIP Coins</Link></li>
               </ul>
             </div>
@@ -115,17 +122,24 @@ export const Footer = () => {
               <ul className="space-y-2 text-muted-foreground">
                 <li><Link to="/premier-league-predictions" className="hover:text-foreground transition-colors">Premier League (EPL)</Link></li>
                 <li><Link to="/champions-league-predictions" className="hover:text-foreground transition-colors">UEFA Champions League</Link></li>
+                <li><Link to="/uefa-nations-league-predictions" className="hover:text-foreground transition-colors">UEFA Nations League</Link></li>
                 <li><Link to="/la-liga-predictions" className="hover:text-foreground transition-colors">Spanish LaLiga</Link></li>
                 <li><Link to="/serie-a-predictions" className="hover:text-foreground transition-colors">Italian Serie A</Link></li>
                 <li><Link to="/bundesliga-predictions" className="hover:text-foreground transition-colors">German Bundesliga</Link></li>
+                <li><Link to="/2-bundesliga-predictions" className="hover:text-foreground transition-colors">German 2. Bundesliga</Link></li>
+                <li><Link to="/serie-b-predictions" className="hover:text-foreground transition-colors">Italian Serie B</Link></li>
+                <li><Link to="/ligue-2-predictions" className="hover:text-foreground transition-colors">French Ligue 2</Link></li>
+                <li><Link to="/efl-league-two-predictions" className="hover:text-foreground transition-colors">EFL League Two</Link></li>
                 <li><Link to="/kpl-predictions" className="hover:text-foreground transition-colors">FKF Premier League</Link></li>
                 <li><Link to="/south-africa-psl-predictions" className="hover:text-foreground transition-colors">South Africa Betway PSL</Link></li>
                 <li><Link to="/nigerian-npfl-predictions" className="hover:text-foreground transition-colors">Nigeria NPFL Predictions</Link></li>
                 <li><Link to="/egyptian-premier-league-predictions" className="hover:text-foreground transition-colors">Egyptian Premier League</Link></li>
+                <li><Link to="/afc-champions-league-predictions" className="hover:text-foreground transition-colors">AFC Champions League Elite</Link></li>
+                <li><Link to="/laliga-2-predictions" className="hover:text-foreground transition-colors">Spanish LaLiga 2</Link></li>
                 <li><Link to="/btts" className="hover:text-foreground transition-colors">BTTS &amp; Over 2.5 Goals</Link></li>
                 <li><Link to="/correct-score" className="hover:text-foreground transition-colors">Exact Correct Score 6×6</Link></li>
                 <li><Link to="/jackpot-predictions" className="hover:text-foreground transition-colors">17-Game Mega Jackpot</Link></li>
-                <li><Link to="/tournaments" className="hover:text-foreground transition-colors font-semibold text-primary">All 40+ Competitions →</Link></li>
+                <li><Link to="/tournaments" className="hover:text-foreground transition-colors font-semibold text-primary">All 50+ Competitions →</Link></li>
               </ul>
             </div>
 
@@ -163,8 +177,8 @@ export const Footer = () => {
                 <li><Link to="/methodology" className="hover:text-foreground transition-colors">Statistical Methodology</Link></li>
                 <li><Link to="/track-record" className="hover:text-foreground transition-colors">Audited Track Record</Link></li>
                 <li><Link to="/archive" className="hover:text-foreground transition-colors">Verified Results Archive</Link></li>
-                <li><Link to="/blog" className="hover:text-foreground transition-colors">20 Strategy Guides</Link></li>
-                <li><Link to="/teams" className="hover:text-foreground transition-colors">24-Club xG &amp; FDR Hub</Link></li>
+                <li><Link to="/blog" className="hover:text-foreground transition-colors">26 Strategy Guides</Link></li>
+                <li><Link to="/teams" className="hover:text-foreground transition-colors">41-Club xG &amp; FDR Hub</Link></li>
                 <li><Link to="/players" className="hover:text-foreground transition-colors">Player 10.0 Ratings</Link></li>
                 <li><Link to="/responsible-gaming" className="hover:text-foreground transition-colors">Responsible Gaming (18+)</Link></li>
                 <li><Link to="/contact" className="hover:text-foreground transition-colors">Contact Us</Link></li>

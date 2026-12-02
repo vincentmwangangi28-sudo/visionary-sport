@@ -66,6 +66,17 @@ export function buildCanonicalShareUrl(
 }
 
 const LEAGUE_HUB_MAP: Array<{ match: RegExp; path: string; label: string }> = [
+  { match: /uefa nations|nations league/i, path: '/uefa-nations-league-predictions', label: 'UEFA Nations League Predictions' },
+  { match: /2\.?\s*bundesliga|bundesliga 2|german 2/i, path: '/2-bundesliga-predictions', label: '2. Bundesliga Predictions' },
+  { match: /serie b|italian serie b/i, path: '/serie-b-predictions', label: 'Serie B Predictions' },
+  { match: /ligue 2|french ligue 2/i, path: '/ligue-2-predictions', label: 'Ligue 2 Predictions' },
+  { match: /efl league two|league two|eng\.4/i, path: '/efl-league-two-predictions', label: 'EFL League Two Predictions' },
+  { match: /laliga 2|la liga 2|segunda divisi/i, path: '/laliga-2-predictions', label: 'LaLiga 2 Predictions' },
+  { match: /efl league one|league one|eng\.3/i, path: '/efl-league-one-predictions', label: 'EFL League One Predictions' },
+  { match: /afc champions/i, path: '/afc-champions-league-predictions', label: 'AFC Champions League Predictions' },
+  { match: /copa del rey/i, path: '/copa-del-rey-predictions', label: 'Copa del Rey Predictions' },
+  { match: /dfb[- ]?pokal/i, path: '/dfb-pokal-predictions', label: 'DFB-Pokal Predictions' },
+  { match: /coppa italia/i, path: '/coppa-italia-predictions', label: 'Coppa Italia Predictions' },
   { match: /kenya|fkf|kpl/i, path: '/kpl-predictions', label: 'Kenya Premier League Predictions' },
   { match: /egypt/i, path: '/egyptian-premier-league-predictions', label: 'Egyptian Premier League Predictions' },
   { match: /tanzania|\bnbc\b/i, path: '/tanzania-premier-league-predictions', label: 'Tanzania Premier League Predictions' },

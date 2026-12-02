@@ -627,22 +627,22 @@ export async function resolveRouteSeoPayload(
       ? 'PredictPro — Football Match Statistics, Live Scores & xG'
       : matchedEntry
       ? `${matchedEntry.title} | PredictPro`
-      : `${routeIntegration.currentHub.label} — AI Football & xG | PredictPro`;
+      : `${routeIntegration.currentPage?.label || formatTitleCaseFromSlug(cleanPath.slice(1) || 'Football')} — AI Football & xG | PredictPro`;
   const routeTitle = clampSeoTitle(rawRouteTitle);
 
   const rawRouteDescription =
     cleanPath === '/'
-      ? 'Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues.'
+      ? 'Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 50+ global leagues.'
       : cleanPath.includes('jackpot')
       ? 'Mathematical 17-game Mega & 13/15-game Midweek Jackpot generator for SportPesa, Betika, Mozzart & SportyBet with Bivariate Poisson & Banker locks.'
       : cleanPath.includes('corners') || cleanPath.includes('cards') || cleanPath.includes('set-piece')
       ? 'Quantitative football prop analytics: wing attack corner totals, referee card strictness models, penalty takers & aerial set-piece threat ratings.'
-      : 'Free daily AI football predictions, Expected Goals (xG), 6×6 Dixon-Coles Poisson matrices, H2H stats & 17-game Jackpot models across 40+ leagues.';
+      : 'Free daily AI football predictions, Expected Goals (xG), 6×6 Dixon-Coles Poisson matrices, H2H stats & 17-game Jackpot models across 50+ leagues.';
   const routeDescription = clampSeoDescription(rawRouteDescription);
 
   const ogParams = new URLSearchParams({
     title: routeTitle.replace(/\s*\|\s*PredictPro.*$/, '').slice(0, 44),
-    subtitle: 'PredictPro Quantitative Football Intelligence · 40+ Global & African Leagues',
+    subtitle: 'PredictPro Quantitative Football Intelligence · 50+ Global & African Leagues',
     tip: cleanPath === '/' ? 'Daily Verified xG & +EV Forecasts' : formatTitleCaseFromSlug(cleanPath.slice(1) || 'AI Match Predictions'),
     conf: '87',
   });

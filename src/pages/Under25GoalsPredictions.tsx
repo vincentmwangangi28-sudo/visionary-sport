@@ -53,37 +53,29 @@ export default function Under25GoalsPredictions() {
     return (underPicks[0].odds * underPicks[1].odds * underPicks[2].odds).toFixed(2);
   }, [underPicks]);
 
-  const schemas = useMemo(
+  const datasetSchema = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'Dataset',
+      name: 'Under 2.5 Goals Football Predictions Today (Low-xG AI Model)',
+      description:
+        'Daily Under 2.5 goals football predictions powered by Zero-Inflated Bivariate Poisson models, low-block xGA metrics, and pace-of-play analytics.',
+      url: 'https://www.predictpro.guru/under-2-5-goals-predictions',
+    }),
+    []
+  );
+
+  const faqItems = useMemo(
     () => [
       {
-        '@context': 'https://schema.org',
-        '@type': 'Dataset',
-        name: 'Under 2.5 Goals Football Predictions Today (Low-xG AI Model)',
-        description:
-          'Daily Under 2.5 goals football predictions powered by Zero-Inflated Bivariate Poisson models, low-block xGA metrics, and pace-of-play analytics.',
-        url: 'https://predictpro.guru/under-2-5-goals-predictions',
+        question: 'What does Under 2.5 Goals mean in football betting?',
+        answer:
+          'Under 2.5 Goals means the match must end with 0, 1, or 2 total combined goals in regular 90-minute play (valid scorelines: 0-0, 1-0, 0-1, 2-0, 0-2, or 1-1). If 3 or more goals are scored, the bet loses.',
       },
       {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: 'What does Under 2.5 Goals mean in football betting?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Under 2.5 Goals means the match must end with 0, 1, or 2 total combined goals in regular 90-minute play (valid scorelines: 0-0, 1-0, 0-1, 2-0, 0-2, or 1-1). If 3 or more goals are scored, the bet loses.',
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'Which football leagues have the highest Under 2.5 Goals percentage?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Argentina Primera División, Spanish Segunda División, Italian Serie A mid-table clashes, Greek Super League, and French Ligue 1 consistently produce the highest rate of Under 2.5 goal outcomes.',
-            },
-          },
-        ],
+        question: 'Which football leagues have the highest Under 2.5 Goals percentage?',
+        answer:
+          'Argentina Primera División, Spanish Segunda División (LaLiga 2), Italian Serie A mid-table clashes, Greek Super League, and French Ligue 1 consistently produce the highest rate of Under 2.5 goal outcomes.',
       },
     ],
     []
@@ -92,11 +84,12 @@ export default function Under25GoalsPredictions() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <SEO
-        title="Under 2.5 Goals Predictions Today: Low-Scoring AI"
-        description="Free Under 2.5 goals football predictions today. Backed by Zero-Inflated Poisson models, combined xG under 2.10 filters, and elite defensive xGA stats."
-        keywords="under 2.5 goals predictions today, under 2.5 tips, low scoring football predictions, under 2.5 goals stats, defensive football betting tips"
-        canonicalPath="/under-2-5-goals-predictions"
-        schema={schemas}
+        title="Under 2.5 Goals Predictions & Low xGA Picks | PredictPro"
+        description="Daily Under 2.5 goals predictions using Zero-Inflated Poisson models, combined xG under 2.10 filters, and defensive xGA stats across 40+ leagues."
+        keywords="under 2.5 goals predictions today, under 2.5 tips, low scoring football predictions, under 2.5 goals stats, defensive xga predictions"
+        canonical="/under-2-5-goals-predictions"
+        structuredData={datasetSchema}
+        faq={faqItems}
       />
       <Navbar />
       <LeagueNavigationStrip />

@@ -12,6 +12,68 @@ export interface BlogPostItem {
 
 export const STRATEGY_POSTS: BlogPostItem[] = [
   {
+    slug: "european-second-division-xg-under-2-5-strategy",
+    title: "European Tier-2 Betting Strategy: 2. Bundesliga, Serie B, Ligue 2 & LaLiga 2 xG Profiles",
+    excerpt: "Compare goal rates, Draw variance, and Expected Goals (xG) mismatches across Europe’s sharpest Tier-2 divisions to isolate Over 2.5 vs Under 2.5 edges.",
+    category: "Leagues",
+    readTime: "7 min",
+    date: "2026-12-01",
+    lastUpdated: "2026-12-02",
+    featured: true,
+    keywords: "2 bundesliga predictions strategy, serie b under 2.5 tips, ligue 2 defensive xg, laliga 2 segunda betting guide"
+  },
+  {
+    slug: "double-chance-and-under-3-5-combo-betting-guide",
+    title: "Double Chance & Under 3.5 Combo Strategy: Boosting Safe Accumulator Odds",
+    excerpt: "Learn why combining 1X or X2 Double Chance with Under 3.5 Goals beats straight 1.22x Double Chance prices across tight Poisson matchups.",
+    category: "Markets",
+    readTime: "6 min",
+    date: "2026-12-01",
+    lastUpdated: "2026-12-02",
+    keywords: "double chance and under 3.5 strategy, 1x and under 3.5 tips, x2 and under 3.5 football combos, poisson combo math"
+  },
+  {
+    slug: "multigoals-betting-strategy-1-3-2-4-goals",
+    title: "Multigoals Betting Strategy (1–3, 2–3 & 2–4 Goals): Using Poisson Clusters for Steady Multi-Bets",
+    excerpt: "Discover how European quantitative bettors use banded Multigoals 1-3 and 2-4 predictions to eliminate 0-0 draws and high-scoring outliers while boosting accumulator stability.",
+    category: "Markets",
+    readTime: "7 min",
+    date: "2026-11-30",
+    lastUpdated: "2026-12-01",
+    featured: true,
+    keywords: "multigoals betting strategy, multigoal 1-3 predictions, multigoal 2-4 tips, poisson goal band math, multigoals football"
+  },
+  {
+    slug: "btts-no-ng-clean-sheet-predictions-guide",
+    title: "BTTS No (NG) & Clean Sheet Goal Suppression: When Both Teams Do Not Score",
+    excerpt: "How to isolate profitable Both Teams Not to Score (BTTS No / NG) selections using Bivariate Poisson e^(-λ) clean-sheet probabilities and defensive xGA mismatches.",
+    category: "Markets",
+    readTime: "6 min",
+    date: "2026-11-30",
+    lastUpdated: "2026-12-01",
+    keywords: "btts no predictions guide, both teams not to score ng strategy, clean sheet xga stats, win to nil football tips"
+  },
+  {
+    slug: "under-3-5-and-over-1-5-safe-accumulator-guide",
+    title: "Under 3.5 Goals vs Over 1.5 Goals: Low-Variance Accumulator Anchors Explained",
+    excerpt: "Compare strike rates, implied margins, and league tendencies between Under 3.5 Goals and Over 1.5 Goals when assembling low-variance 3-fold and 4-fold slips.",
+    category: "Strategy",
+    readTime: "6 min",
+    date: "2026-11-30",
+    lastUpdated: "2026-12-01",
+    keywords: "under 3.5 goals accumulator strategy, over 1.5 goals safe acca, low variance football tips, poisson goal thresholds"
+  },
+  {
+    slug: "xpts-expected-points-regression-betting-guide",
+    title: "Expected Points (xPTS) Justice Tables: Finding Undervalued Clubs Before Market Lines Shift",
+    excerpt: "Learn how Expected Points (xPTS) simulation tables expose clubs running hot or cold relative to actual league points so you can capture +EV opening odds.",
+    category: "Strategy",
+    readTime: "8 min",
+    date: "2026-11-30",
+    lastUpdated: "2026-12-01",
+    keywords: "expected points xpts betting guide, justice table football regression, understat xpts value bets, npxgd betting model"
+  },
+  {
     slug: "universal-bet-code-converter-sportybet-1xbet-bet9ja",
     title: "Universal Football Booking Code Converter: Translate SportyBet, 1xBet, Bet9ja & Betway Slips",
     excerpt: "Learn how cross-bookmaker market taxonomy mapping converts accumulator booking codes across SportyBet, 1xBet, Bet9ja, Betway, SportPesa, and Betika without losing +EV edge.",

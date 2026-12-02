@@ -72,6 +72,30 @@ const KNOWN_BLOG_POSTS: Record<string, { title: string; category: string }> = {
     title: 'US Soccer & MLS Betting Guide: Moneyline, Spreads & AI Picks',
     category: 'US Soccer',
   },
+  'multigoals-betting-strategy-1-3-2-4-goals': {
+    title: 'Multigoals Strategy: Mastering 1-3, 2-4 & 2-5 Goal Bands',
+    category: 'Markets',
+  },
+  'btts-no-ng-clean-sheet-predictions-guide': {
+    title: 'BTTS No (NG) Strategy: Clean Sheet Poisson & xGA Guide',
+    category: 'Markets',
+  },
+  'under-3-5-and-over-1-5-safe-accumulator-guide': {
+    title: 'Under 3.5 & Over 1.5 Goals: Building Safe Multi-Match Slips',
+    category: 'Strategy',
+  },
+  'xpts-expected-points-regression-betting-guide': {
+    title: 'Expected Points (xPTS) Justice Tables & Mean Reversion Guide',
+    category: 'Strategy',
+  },
+  'european-second-division-xg-under-2-5-strategy': {
+    title: 'European 2nd Division xG & Under 2.5 Betting Strategy',
+    category: 'Leagues',
+  },
+  'double-chance-and-under-3-5-combo-betting-guide': {
+    title: 'Double Chance & Under 3.5 Goals Combo Betting Guide',
+    category: 'Markets',
+  },
 };
 
 /**
@@ -210,6 +234,17 @@ export function getBreadcrumbsForPath(
     '/us-soccer-predictions': 'US Soccer & MLS',
     '/world-cup-predictions': 'World Cup',
     '/afcon-predictions': 'AFCON',
+    '/laliga-2-predictions': 'LaLiga 2',
+    '/efl-league-one-predictions': 'EFL League One',
+    '/afc-champions-league-predictions': 'AFC Champions League',
+    '/copa-del-rey-predictions': 'Copa del Rey',
+    '/dfb-pokal-predictions': 'DFB-Pokal',
+    '/coppa-italia-predictions': 'Coppa Italia',
+    '/uefa-nations-league-predictions': 'UEFA Nations League',
+    '/2-bundesliga-predictions': '2. Bundesliga',
+    '/serie-b-predictions': 'Serie B',
+    '/ligue-2-predictions': 'Ligue 2',
+    '/efl-league-two-predictions': 'EFL League Two',
   };
 
   if (leagueMappings[cleanPath]) {
@@ -261,6 +296,15 @@ export function getBreadcrumbsForPath(
     '/upcoming': 'Upcoming Fixtures',
     '/recommendations': 'AI Recommendations',
     '/h2h': 'H2H Comparison',
+    '/btts-no-predictions': 'BTTS No (NG)',
+    '/multigoals-predictions': 'Multigoals (1-3 / 2-4)',
+    '/under-3-5-goals-predictions': 'Under 3.5 Goals',
+    '/home-win-predictions': 'Home Win (1)',
+    '/away-win-predictions': 'Away Win (2)',
+    '/win-and-over-1-5-predictions': 'Win & Over 1.5',
+    '/over-0-5-goals-predictions': 'Over 0.5 Goals',
+    '/double-chance-and-under-3-5-predictions': 'Double Chance & Under 3.5',
+    '/home-over-1-5-goals-predictions': 'Home Over 1.5 Goals',
   };
 
   if (predictionFeatureMappings[cleanPath]) {

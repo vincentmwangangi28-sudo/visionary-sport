@@ -139,10 +139,10 @@ export default function BestBets() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="High-Consensus Football Match Forecasts | PredictPro"
-        description="Verified daily football high-consensus predictions and 1X2 statistical forecasts today with 75%+ AI confidence, Double Chance (1X), and Draw No Bet models."
+        title="Free Guru Tips Today: 80%+ AI Banker Picks | PredictPro"
+        description="Verified free guru tips today and high-confidence football banker picks with 75% to 92% AI win probability, xG edge, and Double Chance picks."
         canonical="/best-bets"
-        keywords="free guru tips today football prediction, guru predictions for today, best football forecasts today, high confidence football predictions, 1x2 consensus tips"
+        keywords="free guru tips today football prediction, guru predictions for today, sure banker bets today, high confidence football predictions, 1x2 consensus tips, win and over 1.5 predictions"
         breadcrumbs={[
           { name: 'Home', item: '/' },
           { name: 'Top Consensus Football Forecasts Today', item: '/best-bets' }

@@ -44,7 +44,7 @@ export const Hero = () => {
     predictions: 500,
     accuracy: 87,
     users: 12000,
-    leagues: 40,
+    leagues: 50,
   });
 
   useEffect(() => {
@@ -69,7 +69,7 @@ export const Hero = () => {
           predictions: Math.max(saved.length, 500),
           accuracy,
           users: 12000,
-          leagues: 40,
+          leagues: 50,
         });
       } catch {
         // retain verified baseline stats
@@ -398,7 +398,7 @@ export const Hero = () => {
                     <span className="font-semibold text-emerald-400">
                       Dixon-Coles Quantitative Engine
                     </span>
-                    <span className="font-mono tabular-nums">6×6 Matrix · 40+ Leagues</span>
+                    <span className="font-mono tabular-nums">6×6 Matrix · 50+ Leagues</span>
                   </div>
 
                   <div className="space-y-2 py-1">

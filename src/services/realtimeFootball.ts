@@ -103,7 +103,11 @@ export const LEAGUES_LIST: LeagueDefinition[] = [
   { name: 'Argentine Liga Profesional', espnCode: 'arg.1', apiFootballId: 128, country: 'Argentina' },
   { name: 'Championship', espnCode: 'eng.2', apiFootballId: 40, country: 'England' },
   { name: 'League One', espnCode: 'eng.3', apiFootballId: 41, country: 'England' },
+  { name: 'League Two', espnCode: 'eng.4', apiFootballId: 42, country: 'England' },
   { name: 'LaLiga 2', espnCode: 'esp.2', apiFootballId: 141, country: 'Spain' },
+  { name: '2. Bundesliga', espnCode: 'ger.2', apiFootballId: 79, country: 'Germany' },
+  { name: 'Serie B', espnCode: 'ita.2', apiFootballId: 136, country: 'Italy' },
+  { name: 'Ligue 2', espnCode: 'fra.2', apiFootballId: 62, country: 'France' },
   { name: 'Scottish Premiership', espnCode: 'sco.1', apiFootballId: 179, country: 'Scotland' },
   { name: 'Liga MX', espnCode: 'mex.1', apiFootballId: 262, country: 'Mexico' },
   { name: 'International Friendly', espnCode: 'fifa.friendly', apiFootballId: 10, country: 'World' },
@@ -190,6 +194,71 @@ export function matchesLeagueFilter(itemLeague?: string, filterLeague?: string):
   if (tL === 'champions league' || tL === 'ucl' || tL === 'uefa champions league') {
     return pL === 'champions league' || pL === 'uefa champions league' || pL === 'ucl';
   }
+
+  // UEFA Nations League strict disambiguation
+  if (tL.includes('nations league') || tL === 'uefa.nations') {
+    return pL.includes('nations league') || pL === 'uefa.nations';
+  }
+
+  // AFC Champions League strict disambiguation (never collide with UEFA or CAF)
+  if (tL.includes('afc champions')) {
+    return pL.includes('afc champions') || pL.includes('asian champions');
+  }
+
+  // English EFL League One strict disambiguation (never collide with Ligue 1)
+  if (tL === 'league one' || tL === 'efl league one' || tL === 'english league one') {
+    return (pL.includes('league one') && !pL.includes('ligue')) || pL === 'eng.3';
+  }
+
+  // English EFL League Two strict disambiguation (never collide with Ligue 2)
+  if (tL === 'league two' || tL === 'efl league two' || tL === 'english league two' || tL === 'eng.4') {
+    return ((pL.includes('league two') || pL.includes('league 2')) && !pL.includes('ligue')) || pL === 'eng.4';
+  }
+
+  // German 2. Bundesliga strict disambiguation BEFORE Bundesliga Tier 1
+  if (tL === '2. bundesliga' || tL === '2 bundesliga' || tL === 'bundesliga 2' || tL === 'ger.2') {
+    return pL.includes('2. bundesliga') || pL.includes('2 bundesliga') || pL.includes('bundesliga 2') || pL === 'ger.2';
+  }
+
+  // German Bundesliga Tier 1 strict disambiguation
+  if (tL === 'bundesliga' || tL === 'german bundesliga' || tL === 'ger.1') {
+    return (pL === 'bundesliga' || pL === 'german bundesliga' || pL === 'ger.1') && !pL.includes('2');
+  }
+
+  // Italian Serie B strict disambiguation BEFORE Serie A
+  if (tL === 'serie b' || tL === 'italian serie b' || tL === 'ita.2') {
+    return pL.includes('serie b') || pL === 'ita.2';
+  }
+
+  // Italian Serie A Tier 1 strict disambiguation
+  if (tL === 'serie a' || tL === 'italian serie a' || tL === 'ita.1') {
+    return (pL === 'serie a' || pL === 'italian serie a' || pL === 'ita.1') && !pL.includes('brazil') && !pL.includes('serie b');
+  }
+
+  // French Ligue 2 strict disambiguation BEFORE Ligue 1
+  if (tL === 'ligue 2' || tL === 'french ligue 2' || tL === 'fra.2') {
+    return pL.includes('ligue 2') || pL === 'fra.2';
+  }
+
+  // French Ligue 1 Tier 1 strict disambiguation
+  if (tL === 'ligue 1' || tL === 'french ligue 1' || tL === 'fra.1') {
+    return (pL === 'ligue 1' || pL === 'french ligue 1' || pL === 'fra.1') && !pL.includes('2');
+  }
+
+  // Spanish LaLiga 2 / Segunda División strict disambiguation (never collide with La Liga Tier 1)
+  if (tL === 'laliga 2' || tL === 'la liga 2' || tL.includes('segunda')) {
+    return pL.includes('laliga 2') || pL.includes('la liga 2') || pL.includes('segunda') || pL === 'esp.2';
+  }
+
+  // Spanish La Liga Tier 1 strict disambiguation
+  if (tL === 'la liga' || tL === 'laliga' || tL === 'primera division') {
+    return (pL === 'la liga' || pL === 'laliga' || pL.includes('spanish la liga')) && !pL.includes('2') && !pL.includes('segunda');
+  }
+
+  // Domestic Cups
+  if (tL.includes('copa del rey')) return pL.includes('copa del rey');
+  if (tL.includes('dfb')) return pL.includes('dfb');
+  if (tL.includes('coppa italia')) return pL.includes('coppa italia');
 
   // AFCON / CAF continental umbrella
   if (tL === 'afcon' || tL === 'caf') {

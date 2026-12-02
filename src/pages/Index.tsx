@@ -130,7 +130,7 @@ const Index = () => {
         description="Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues."
         keywords="football predictions today, sure banker tips today, sportybet booking codes, betika jackpot predictions, expected goals xG, bet tracker, in-play momentum radar"
         canonical="/"
-        schema={HOME_SCHEMA}
+        structuredData={HOME_SCHEMA[0]}
       />
 
       <Navbar />

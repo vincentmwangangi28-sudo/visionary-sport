@@ -8,9 +8,10 @@ export default function DroppingOddsPage() {
   return (
     <div className="min-h-screen bg-background flex flex-col justify-between">
       <SEO
-        title="Dropping Odds Radar & Sharp Steam Tracker | PredictPro"
-        description="Monitor sudden bookmaker odds drops, sharp betting syndicate movements, and market volume surges in real time across football fixtures."
-        keywords="dropping odds, sharp betting money, market line movement, smart money football, odds movement radar, bookmaker odds drop"
+        title="Dropping Odds & Sharp Money Steam Alerts | PredictPro"
+        description="Monitor real-time dropping odds and sharp money steam moves. Compare Pinnacle closing line compression vs soft books for positive CLV."
+        canonical="/dropping-odds"
+        keywords="dropping odds sharp money steam moves, sharp betting money, closing line value alerts, smart money football, odds movement radar"
       />
       <Navbar />
 

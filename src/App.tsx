@@ -217,6 +217,26 @@ const RefereeDisciplineMatrixPage = lazyWithRetry(() => import("./pages/RefereeD
 const PlayerPropsLabPage         = lazyWithRetry(() => import("./pages/PlayerPropsLabPage"));
 const SystemBetPermutationPage   = lazyWithRetry(() => import("./pages/SystemBetPermutationPage"));
 const ProCommandCenterPage       = lazyWithRetry(() => import("./pages/ProCommandCenterPage"));
+const BttsNoPredictions          = lazyWithRetry(() => import("./pages/BttsNoPredictions"));
+const MultigoalsPredictions      = lazyWithRetry(() => import("./pages/MultigoalsPredictions"));
+const Under35GoalsPredictions    = lazyWithRetry(() => import("./pages/Under35GoalsPredictions"));
+const HomeWinPredictions         = lazyWithRetry(() => import("./pages/HomeWinPredictions"));
+const AwayWinPredictions         = lazyWithRetry(() => import("./pages/AwayWinPredictions"));
+const WinAndOver15Predictions    = lazyWithRetry(() => import("./pages/WinAndOver15Predictions"));
+const LaLiga2Predictions         = lazyWithRetry(() => import("./pages/LaLiga2Predictions"));
+const EflLeagueOnePredictions    = lazyWithRetry(() => import("./pages/EflLeagueOnePredictions"));
+const AfcChampionsLeaguePredictions = lazyWithRetry(() => import("./pages/AfcChampionsLeaguePredictions"));
+const CopaDelReyPredictions      = lazyWithRetry(() => import("./pages/CopaDelReyPredictions"));
+const DfbPokalPredictions        = lazyWithRetry(() => import("./pages/DfbPokalPredictions"));
+const CoppaItaliaPredictions     = lazyWithRetry(() => import("./pages/CoppaItaliaPredictions"));
+const UefaNationsLeaguePredictions = lazyWithRetry(() => import("./pages/UefaNationsLeaguePredictions"));
+const Bundesliga2Predictions     = lazyWithRetry(() => import("./pages/Bundesliga2Predictions"));
+const SerieBPredictions          = lazyWithRetry(() => import("./pages/SerieBPredictions"));
+const Ligue2Predictions          = lazyWithRetry(() => import("./pages/Ligue2Predictions"));
+const EflLeagueTwoPredictions    = lazyWithRetry(() => import("./pages/EflLeagueTwoPredictions"));
+const Over05GoalsPredictions     = lazyWithRetry(() => import("./pages/Over05GoalsPredictions"));
+const DoubleChanceUnder35Predictions = lazyWithRetry(() => import("./pages/DoubleChanceUnder35Predictions"));
+const HomeOver15GoalsPredictions = lazyWithRetry(() => import("./pages/HomeOver15GoalsPredictions"));
 
 interface RouteLoadingFallbackProps {
   routePath?: string;
@@ -778,6 +798,26 @@ const App = () => (
                             <Route path="/telegram-alerts"              element={<Navigate to="/alert-center" replace />} />
                             <Route path="/cashout-calculator"           element={<RouteBoundary component={CashOutHedgeCalculatorPage} />} />
                             <Route path="/arbitrage-finder"             element={<RouteBoundary component={ArbitrageSurebetMatrixPage} />} />
+                            <Route path="/btts-no-predictions"          element={<RouteBoundary component={BttsNoPredictions} />} />
+                            <Route path="/multigoals-predictions"       element={<RouteBoundary component={MultigoalsPredictions} />} />
+                            <Route path="/under-3-5-goals-predictions"  element={<RouteBoundary component={Under35GoalsPredictions} />} />
+                            <Route path="/home-win-predictions"         element={<RouteBoundary component={HomeWinPredictions} />} />
+                            <Route path="/away-win-predictions"         element={<RouteBoundary component={AwayWinPredictions} />} />
+                            <Route path="/win-and-over-1-5-predictions" element={<RouteBoundary component={WinAndOver15Predictions} />} />
+                            <Route path="/laliga-2-predictions"         element={<RouteBoundary component={LaLiga2Predictions} />} />
+                            <Route path="/efl-league-one-predictions"   element={<RouteBoundary component={EflLeagueOnePredictions} />} />
+                            <Route path="/afc-champions-league-predictions" element={<RouteBoundary component={AfcChampionsLeaguePredictions} />} />
+                            <Route path="/copa-del-rey-predictions"     element={<RouteBoundary component={CopaDelReyPredictions} />} />
+                            <Route path="/dfb-pokal-predictions"        element={<RouteBoundary component={DfbPokalPredictions} />} />
+                            <Route path="/coppa-italia-predictions"     element={<RouteBoundary component={CoppaItaliaPredictions} />} />
+                            <Route path="/uefa-nations-league-predictions" element={<RouteBoundary component={UefaNationsLeaguePredictions} />} />
+                            <Route path="/2-bundesliga-predictions"     element={<RouteBoundary component={Bundesliga2Predictions} />} />
+                            <Route path="/serie-b-predictions"          element={<RouteBoundary component={SerieBPredictions} />} />
+                            <Route path="/ligue-2-predictions"          element={<RouteBoundary component={Ligue2Predictions} />} />
+                            <Route path="/efl-league-two-predictions"   element={<RouteBoundary component={EflLeagueTwoPredictions} />} />
+                            <Route path="/over-0-5-goals-predictions"   element={<RouteBoundary component={Over05GoalsPredictions} />} />
+                            <Route path="/double-chance-and-under-3-5-predictions" element={<RouteBoundary component={DoubleChanceUnder35Predictions} />} />
+                            <Route path="/home-over-1-5-goals-predictions" element={<RouteBoundary component={HomeOver15GoalsPredictions} />} />
                             <Route path="/odds-comparison"              element={<Navigate to="/arbitrage-finder" replace />} />
                             <Route path="/bookmaker-odds"               element={<Navigate to="/arbitrage-finder" replace />} />
                             <Route path="/surebet-finder"               element={<Navigate to="/arbitrage-finder" replace />} />

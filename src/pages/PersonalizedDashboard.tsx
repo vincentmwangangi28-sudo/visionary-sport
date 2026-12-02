@@ -99,7 +99,7 @@ export default function PersonalizedDashboard() {
                 {isAuthenticated ? (
                   <Badge
                     variant="outline"
-                    className="text-xs gap-1 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/5"
+                    className="text-xs gap-1 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 bg-emerald-500/5"
                   >
                     <UserCheck className="h-3.5 w-3.5" />
                     Cloud Synced ({user?.email})

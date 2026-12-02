@@ -186,7 +186,7 @@ export default function Sitemap() {
               <Badge variant="secondary" className="text-xs font-bold font-mono tabular-nums">
                 {allEntries.length} Indexed Canonical Routes
               </Badge>
-              <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold">
+              <Badge className="bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold">
                 In Discovery Range · max-image-preview:large
               </Badge>
             </div>
@@ -194,7 +194,7 @@ export default function Sitemap() {
               Dynamic Sitemap &amp; Discovery Range Index
             </h1>
             <p className="text-muted-foreground mt-1 max-w-2xl text-sm sm:text-base">
-              Real-time crawl directory of all 40+ league hubs, 24 club xG hubs, universal booking code converters, 6×6 Poisson calculators, match previews, and strategy guides optimized for Google Search, Google Discover, Bing IndexNow, and AI engines.
+              Real-time crawl directory of all 50+ league hubs, 41 club xG hubs, universal booking code converters, 6×6 Poisson calculators, match previews, and strategy guides optimized for Google Search, Google Discover, Bing IndexNow, and AI engines.
             </p>
           </div>
 
@@ -230,7 +230,7 @@ export default function Sitemap() {
               variant="outline"
               size="sm"
               onClick={() => downloadMatchesSitemapXml(undefined, crawledMatchEntries)}
-              className="gap-1.5 text-xs font-semibold border-emerald-500/40 text-emerald-600 dark:text-emerald-400"
+              className="gap-1.5 text-xs font-semibold border-emerald-500/40 text-emerald-800 dark:text-emerald-300"
             >
               <Download className="h-3.5 w-3.5" /> sitemap-matches.xml
             </Button>

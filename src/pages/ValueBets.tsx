@@ -130,9 +130,9 @@ export default function ValueBets() {
     <div className="min-h-screen bg-background">
       <SEO
         title="Daily Value Bets Today (+EV): Fair Odds | PredictPro"
-        description="Daily positive expected value (+EV) football bets today. Compare AI Poisson probability vs bookmaker odds to detect market mispricings and lock in edges."
+        description="Daily value bets today (+ev) football probability models. Compare AI Poisson fair odds vs bookmaker implied odds to spot positive statistical edges."
         canonical="/value-bets"
-        keywords="daily value bets today (+ev), value bets today, positive expected value football, beating bookmakers, football betting edge, ai odds discrepancies, aiprotips value"
+        keywords="daily value bets today (+ev), positive expected value football, beating bookmakers with poisson, no-vig fair odds scanner, closing line value bets"
         breadcrumbs={[
           { name: 'Home', item: '/' },
           { name: 'Daily Value Bets (+EV)', item: '/value-bets' }

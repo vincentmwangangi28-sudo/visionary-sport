@@ -325,7 +325,7 @@ export default function Highlights() {
                           regionId: region.id,
                         });
                         return (
-                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="font-semibold text-emerald-800 dark:text-emerald-300">
                             · TV/Stream: {bInfo.primaryBroadcaster.name}
                           </span>
                         );
@@ -550,7 +550,7 @@ export default function Highlights() {
                         e.stopPropagation();
                         setStreamHubMatch(h);
                       }}
-                      className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                      className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:underline flex items-center gap-1"
                     >
                       <Tv className="h-3 w-3" />
                       <span>TV &amp; Streams</span>

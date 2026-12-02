@@ -81,6 +81,54 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/championship-predictions" />
   </url>
   <url>
+    <loc>https://www.predictpro.guru/efl-league-one-predictions</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/efl-league-one-predictions" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/efl-league-one-predictions" />
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/laliga-2-predictions</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/laliga-2-predictions" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/laliga-2-predictions" />
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/copa-del-rey-predictions</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/copa-del-rey-predictions" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/copa-del-rey-predictions" />
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/dfb-pokal-predictions</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/dfb-pokal-predictions" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/dfb-pokal-predictions" />
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/coppa-italia-predictions</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/coppa-italia-predictions" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/coppa-italia-predictions" />
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/afc-champions-league-predictions</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/afc-champions-league-predictions" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/afc-champions-league-predictions" />
+  </url>
+  <url>
     <loc>https://www.predictpro.guru/eredivisie-predictions</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>daily</changefreq>
@@ -311,5 +359,45 @@
     <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/us-soccer-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/us-soccer-predictions" />
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/uefa-nations-league-predictions</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/uefa-nations-league-predictions" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/uefa-nations-league-predictions" />
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/2-bundesliga-predictions</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/2-bundesliga-predictions" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/2-bundesliga-predictions" />
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/serie-b-predictions</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/serie-b-predictions" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/serie-b-predictions" />
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/ligue-2-predictions</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/ligue-2-predictions" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/ligue-2-predictions" />
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/efl-league-two-predictions</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/efl-league-two-predictions" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/efl-league-two-predictions" />
   </url>
 </urlset>

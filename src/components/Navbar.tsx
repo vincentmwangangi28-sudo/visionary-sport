@@ -32,6 +32,7 @@ const MAJOR_COMPETITIONS = [
   { to: '/kpl-predictions', label: 'FKF Premier League', country: 'Kenya' },
   { to: '/mls-predictions', label: 'Major League Soccer', country: 'USA' },
   { to: '/afcon-predictions', label: 'AFCON & CAF', country: 'Africa' },
+  { to: '/afc-champions-league-predictions', label: 'AFC Champions League', country: 'Asia' },
 ];
 
 const BETTING_HUB_TOOLS = [
@@ -64,6 +65,9 @@ const BETTING_HUB_TOOLS = [
   { to: '/sharp-money-splits', label: 'Sharp Money & Public Betting Splits', tag: 'RLM Scanner' },
   { to: '/pick-em-challenge', label: "Daily 5-Match Pick'em", tag: '+50 Coins' },
   { to: '/alert-center', label: 'Telegram & Push Alert Hub', tag: 'Live Alerts' },
+  { to: '/multigoals-predictions', label: 'Multigoals 1-3 & 2-4 Matrix', tag: 'Multigoals' },
+  { to: '/btts-no-predictions', label: 'BTTS No & Clean Sheet Edges', tag: 'BTTS No' },
+  { to: '/win-and-over-1-5-predictions', label: 'Win & Over 1.5 Combo Picks', tag: 'Combo' },
   { to: '/referrals', label: 'Invite Friends & Earn Coins', tag: 'VIP Perks' },
 ];
 
@@ -231,7 +235,7 @@ export const Navbar = () => {
                       onClick={() => setLeaguesOpen(false)}
                       className="text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:underline"
                     >
-                      All 40+ Leagues →
+                      All 45+ Leagues →
                     </Link>
                     <Link
                       to="/blog"
@@ -315,7 +319,7 @@ export const Navbar = () => {
                       onClick={() => setToolsOpen(false)}
                       className="text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:underline"
                     >
-                      All 153 Integrated Hubs →
+                      All 159+ Integrated Hubs →
                     </Link>
                     <Link
                       to="/booking-codes"

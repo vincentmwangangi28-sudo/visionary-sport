@@ -30,10 +30,10 @@ export default function PremierLeaguePredictions() {
   return (
     <div className="min-h-screen bg-background flex flex-col justify-between">
       <SEO
-        title="English Premier League (EPL) AI Predictions & xG Tips"
-        description="Free Premier League predictions for today's matches. Expected goals (xG), H2H stats, and value bets for Arsenal, Man City, Liverpool, and Chelsea."
+        title="Premier League AI Predictions & xG Tips | PredictPro"
+        description="Premier League AI predictions and rolling 10-match npxG projections for every EPL matchweek, covering 1X2 bankers, BTTS, and Asian Handicap lines."
         canonical="/premier-league-predictions"
-        keywords="barclays premier league score predictor, Premier League predictions today, EPL score predictor, Premier League tips today, Arsenal predictions, Man City tips, Liverpool predictions, Chelsea prediction"
+        keywords="premier league ai predictions xg tips, epl score predictor, premier league predictions today, arsenal predictions, man city tips, liverpool predictions, chelsea prediction"
         structuredData={{
           "@type": "FAQPage",
           mainEntity: FAQ.map((f) => ({

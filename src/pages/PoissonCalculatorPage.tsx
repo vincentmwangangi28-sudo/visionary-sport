@@ -222,10 +222,10 @@ Powered by PredictPro AI Poisson Calculator: https://predictpro.guru/poisson-cal
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between">
       <SEO
-        title="Poisson Football Calculator & xG Score Simulator"
-        description="Interactive Dixon-Coles bivariate Poisson football calculator. Simulate 6x6 exact score matrices, adjust Home/Away xG sliders, and add fair-odds picks directly to your Bet Slip."
+        title="Poisson Football Calculator & 6x6 Score Matrix"
+        description="Interactive Dixon-Coles bivariate Poisson football calculator. Simulate 6x6 exact score matrices, adjust Home/Away xG sliders, and price fair decimal odds."
         canonical="/poisson-calculator"
-        keywords="poisson football calculator, exact score matrix simulator, expected goals calculator, dixon coles football model, fair odds calculator football"
+        keywords="poisson football calculator, bivariate poisson 6x6 exact score matrix, dixon coles rho calculator, expected goals calculator, fair odds calculator football"
       />
       <Navbar />
 

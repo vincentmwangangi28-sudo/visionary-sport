@@ -16,20 +16,20 @@ import { toast } from '@/hooks/use-toast';
 import {
   CheckCircle2,
   XCircle,
-  Clock,
-  TrendingUp,
   Filter,
   Search,
   Download,
   Share2,
   Calendar,
-  Sparkles,
-  Flame,
   ShieldCheck,
   Zap,
   RotateCcw,
-  Star
+  Star,
+  ChevronDown,
+  ChevronUp,
+  Compass,
 } from 'lucide-react';
+import { PostMatchGeminiSummary } from '@/components/PostMatchGeminiSummary';
 import {
   getVerifiedWinProofs,
   getUserWatchlist,
@@ -50,6 +50,8 @@ export interface ArchivedPrediction {
   pick: string;
   odds: number;
   confidence: number;
+  home_score: number;
+  away_score: number;
   final_score: string;
   result: 'won' | 'lost' | 'void' | 'pending';
   profit_units: number; // based on 1.0 unit stake
@@ -63,6 +65,7 @@ export default function Archive() {
   const [marketFilter, setMarketFilter] = useState('all');
   const [resultFilter, setResultFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('all');
+  const [expandedSummaryId, setExpandedSummaryId] = useState<string | null>(null);
   const [verifiedProofs] = useState<VerifiedWinProof[]>(() => getVerifiedWinProofs());
   const [watchlist, setWatchlist] = useState<WatchlistFixtureItem[]>(() => getUserWatchlist());
 
@@ -110,6 +113,8 @@ export default function Archive() {
                     : 'Draw',
                 odds: Number(oddsVal.toFixed(2)),
                 confidence: m.confidence || 78,
+                home_score: hScore,
+                away_score: aScore,
                 final_score: `${hScore} - ${aScore}`,
                 result: isWon ? 'won' : 'lost',
                 profit_units: isWon ? Number((oddsVal - 1).toFixed(2)) : -1,
@@ -249,7 +254,7 @@ export default function Archive() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <SEO
         title="Settled Football Prediction Archive & Verified Results"
-        description="Browse our immutable prediction archive with opening odds, timestamped selections, and audited win/loss outcomes across 40+ global leagues."
+        description="Browse our immutable prediction archive with opening odds, timestamped selections, and audited win/loss outcomes across 50+ global leagues."
         canonical="/archive"
       />
       <Navbar />
@@ -298,7 +303,7 @@ export default function Archive() {
           <Card className="border-border/60 bg-muted/20">
             <CardContent className="p-4">
               <div className="text-xs font-semibold text-muted-foreground uppercase">Win Rate (Hit Rate)</div>
-              <div className="text-2xl sm:text-3xl font-black text-green-600 dark:text-green-400 mt-1 flex items-baseline gap-1">
+              <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-emerald-800 dark:text-emerald-300 mt-1 flex items-baseline gap-1">
                 {stats.winRate}%
                 <span className="text-xs text-muted-foreground font-normal">({stats.won}/{stats.total})</span>
               </div>
@@ -308,7 +313,7 @@ export default function Archive() {
           <Card className="border-border/60 bg-muted/20">
             <CardContent className="p-4">
               <div className="text-xs font-semibold text-muted-foreground uppercase">Net Profit (Units)</div>
-              <div className="text-2xl sm:text-3xl font-black text-primary mt-1">
+              <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-primary mt-1">
                 {Number(stats.totalProfit) >= 0 ? `+${stats.totalProfit}` : stats.totalProfit}u
               </div>
             </CardContent>
@@ -317,7 +322,7 @@ export default function Archive() {
           <Card className="border-border/60 bg-muted/20">
             <CardContent className="p-4">
               <div className="text-xs font-semibold text-muted-foreground uppercase">Yield / ROI %</div>
-              <div className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
+              <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-emerald-800 dark:text-emerald-300 mt-1">
                 +{stats.roi}%
               </div>
             </CardContent>
@@ -617,6 +622,7 @@ export default function Archive() {
             <div className="grid gap-3">
               {filtered.map((item) => {
                 const isWon = item.result === 'won';
+                const isExpanded = expandedSummaryId === item.id;
                 return (
                   <Card
                     key={item.id}
@@ -649,7 +655,7 @@ export default function Archive() {
                         </div>
 
                         {/* Prediction & Odds Box */}
-                        <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap">
+                        <div className="flex items-center gap-3 flex-wrap sm:flex-nowrap">
                           <div className="bg-background border rounded-lg px-3 py-1.5 text-center min-w-[120px]">
                             <div className="text-[10px] text-muted-foreground uppercase font-bold">Pick</div>
                             <div className="font-bold text-sm text-foreground">{item.pick}</div>
@@ -657,18 +663,18 @@ export default function Archive() {
 
                           <div className="bg-background border rounded-lg px-3 py-1.5 text-center min-w-[70px]">
                             <div className="text-[10px] text-muted-foreground uppercase font-bold">Odds</div>
-                            <div className="font-bold text-sm text-primary">{item.odds.toFixed(2)}</div>
+                            <div className="font-bold text-sm font-mono tabular-nums text-primary">{item.odds.toFixed(2)}</div>
                           </div>
 
                           <div className="bg-background border rounded-lg px-3 py-1.5 text-center min-w-[80px]">
                             <div className="text-[10px] text-muted-foreground uppercase font-bold">Score</div>
-                            <div className="font-black text-sm text-foreground">{item.final_score}</div>
+                            <div className="font-black text-sm font-mono tabular-nums text-foreground">{item.final_score}</div>
                           </div>
 
                           {/* Outcome Status Badge */}
-                          <div className="min-w-[90px] text-right sm:text-center">
+                          <div className="min-w-[82px] text-right sm:text-center">
                             {isWon ? (
-                              <Badge className="bg-green-600 hover:bg-green-700 text-white font-bold gap-1 px-2.5 py-1">
+                              <Badge className="bg-green-700 hover:bg-green-800 text-white font-bold gap-1 px-2.5 py-1">
                                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                                 WON
                               </Badge>
@@ -679,8 +685,39 @@ export default function Archive() {
                               </Badge>
                             )}
                           </div>
+
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setExpandedSummaryId(isExpanded ? null : item.id)}
+                            aria-expanded={isExpanded}
+                            className="h-8 px-2.5 text-xs font-semibold gap-1 whitespace-nowrap shrink-0"
+                          >
+                            <Compass className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                            <span>{isExpanded ? 'Hide xG Recap' : 'AI xG Recap'}</span>
+                            {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                          </Button>
                         </div>
                       </div>
+
+                      {isExpanded && (
+                        <div className="pt-4 mt-4 border-t border-border">
+                          <PostMatchGeminiSummary
+                            matchId={item.id}
+                            homeTeam={item.home_team}
+                            awayTeam={item.away_team}
+                            league={item.league}
+                            status="finished"
+                            homeScore={item.home_score}
+                            awayScore={item.away_score}
+                            matchDate={item.match_date}
+                            preMatchPrediction={item.pick}
+                            confidence={item.confidence}
+                            autoGenerate={true}
+                          />
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 );
