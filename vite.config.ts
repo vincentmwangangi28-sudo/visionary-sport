@@ -30,35 +30,80 @@ function getCachedPublicFile(relPath: string, contentType: string): { body: stri
 }
 
 function geminiTasksPlugin(): Plugin {
+  const registerGeminiRoutes = (middlewares: any) => {
+    middlewares.use("/api/post-match-summary", async (req: any, res: any) => {
+      if (req.method === "OPTIONS") {
+        res.statusCode = 204;
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        res.end();
+        return;
+      }
+
+      if (req.method !== "POST") {
+        res.setHeader("Content-Type", "application/json");
+        res.statusCode = 405;
+        res.end(JSON.stringify({ error: "Method not allowed" }));
+        return;
+      }
+
+      let body = "";
+      req.on("data", (chunk: any) => {
+        body += chunk;
+      });
+      req.on("end", async () => {
+        try {
+          const { handlePostMatchSummary } = await import("./src/server/postMatchSummaryHandler.ts");
+          const parsed = JSON.parse(body || "{}");
+          const { status, body: responseBody } = await handlePostMatchSummary(parsed);
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          res.statusCode = status;
+          res.end(JSON.stringify(responseBody));
+        } catch (err: any) {
+          res.setHeader("Content-Type", "application/json");
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err?.message || "Failed to process post-match summary request" }));
+        }
+      });
+    });
+
+    middlewares.use("/api/gemini-tasks", async (req: any, res: any) => {
+      if (req.method === "POST") {
+        let body = "";
+        req.on("data", (chunk: any) => {
+          body += chunk;
+        });
+        req.on("end", async () => {
+          try {
+            const { handleGeminiTask } = await import("./src/server/geminiHandler.ts");
+            const parsed = JSON.parse(body || "{}");
+            const result = await handleGeminiTask(parsed.task || "match_analysis", parsed.payload || {});
+            res.setHeader("Content-Type", "application/json");
+            res.statusCode = 200;
+            res.end(JSON.stringify(result));
+          } catch (err: any) {
+            res.setHeader("Content-Type", "application/json");
+            res.statusCode = 500;
+            res.end(JSON.stringify({ error: err?.message || "Internal server error" }));
+          }
+        });
+      } else {
+        res.setHeader("Content-Type", "application/json");
+        res.statusCode = 200;
+        res.end(JSON.stringify({ status: "ok" }));
+      }
+    });
+  };
+
   return {
     name: "gemini-tasks-api",
     configureServer(server) {
-      server.middlewares.use("/api/gemini-tasks", async (req, res) => {
-        if (req.method === "POST") {
-          let body = "";
-          req.on("data", (chunk: any) => {
-            body += chunk;
-          });
-          req.on("end", async () => {
-            try {
-              const { handleGeminiTask } = await import("./src/server/geminiHandler.ts");
-              const parsed = JSON.parse(body || "{}");
-              const result = await handleGeminiTask(parsed.task || "match_analysis", parsed.payload || {});
-              res.setHeader("Content-Type", "application/json");
-              res.statusCode = 200;
-              res.end(JSON.stringify(result));
-            } catch (err: any) {
-              res.setHeader("Content-Type", "application/json");
-              res.statusCode = 500;
-              res.end(JSON.stringify({ error: err?.message || "Internal server error" }));
-            }
-          });
-        } else {
-          res.setHeader("Content-Type", "application/json");
-          res.statusCode = 200;
-          res.end(JSON.stringify({ status: "ok" }));
-        }
-      });
+      registerGeminiRoutes(server.middlewares);
+    },
+    configurePreviewServer(server) {
+      registerGeminiRoutes(server.middlewares);
     },
   };
 }

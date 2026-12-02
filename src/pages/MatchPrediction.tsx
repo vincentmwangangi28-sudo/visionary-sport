@@ -60,6 +60,10 @@ import { ConfidenceMeter } from '@/components/ConfidenceMeter';
 import { QuickInsightCard } from '@/components/QuickInsightCard';
 import { LiveStreamHubModal } from '@/components/LiveStreamHubModal';
 import { MatchDeepSummaryPanel } from '@/components/MatchDeepSummaryPanel';
+import {
+  PostMatchGeminiSummary,
+  isConcludedMatchStatus,
+} from '@/components/PostMatchGeminiSummary';
 import { MatchProAnalyticsWidget } from '@/components/MatchProAnalyticsWidget';
 import { evaluateMarketOutcome } from '@/services/autoSettlementService';
 import { getMatchBroadcastInfo } from '@/services/liveBroadcastService';
@@ -588,6 +592,30 @@ export default function MatchPrediction() {
             </div>
           </div>
         </div>
+
+        {/* Automated Gemini 3-Paragraph Post-Match Summary after match concludes */}
+        {isConcludedMatchStatus(prediction.status) &&
+          typeof prediction.home_score === 'number' &&
+          typeof prediction.away_score === 'number' && (
+            <div className="mb-6">
+              <PostMatchGeminiSummary
+                matchId={String(prediction.id || prediction.match_id || '')}
+                homeTeam={prediction.home_team}
+                awayTeam={prediction.away_team}
+                league={prediction.league}
+                status={prediction.status}
+                homeScore={prediction.home_score}
+                awayScore={prediction.away_score}
+                matchDate={prediction.match_date}
+                homeXg={homeXgVal}
+                awayXg={awayXgVal}
+                stats={prediction.match_stats}
+                keyEvents={prediction.match_events}
+                preMatchPrediction={outcome}
+                confidence={confidence}
+              />
+            </div>
+          )}
 
         {/* Key Injuries & H2H Tactical Trends */}
         <div className="mb-6">

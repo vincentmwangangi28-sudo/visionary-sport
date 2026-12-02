@@ -5,6 +5,7 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { LivePitchVisualizer } from '@/components/LivePitchVisualizer';
 import { MatchDeepSummaryPanel } from '@/components/MatchDeepSummaryPanel';
+import { PostMatchGeminiSummary } from '@/components/PostMatchGeminiSummary';
 import { fetchDeepMatchSummary } from '@/services/autoSettlementService';
 import { RealMatchSummary, RealTeamRoster } from '@/types/prediction';
 import { Badge } from '@/components/ui/badge';
@@ -1063,6 +1064,36 @@ export const LiveMatchCenterInspector: React.FC<LiveMatchCenterInspectorProps> =
                 </div>
               )}
             </div>
+
+            {isFinished &&
+              typeof match.home_score === 'number' &&
+              typeof match.away_score === 'number' && (
+                <PostMatchGeminiSummary
+                  matchId={String(match.id)}
+                  homeTeam={match.home_team}
+                  awayTeam={match.away_team}
+                  league={match.league}
+                  status={match.status}
+                  homeScore={match.home_score}
+                  awayScore={match.away_score}
+                  matchDate={match.match_date}
+                  homeXg={stats.homeXG}
+                  awayXg={stats.awayXG}
+                  stats={{
+                    homePossession: stats.homePossession,
+                    awayPossession: stats.awayPossession,
+                    homeShots: stats.homeShots,
+                    awayShots: stats.awayShots,
+                    homeOnTarget: stats.homeOnTarget,
+                    awayOnTarget: stats.awayOnTarget,
+                    homeCorners: stats.homeCorners,
+                    awayCorners: stats.awayCorners,
+                  }}
+                  keyEvents={stats.events}
+                  preMatchPrediction={match.prediction}
+                  confidence={match.confidence}
+                />
+              )}
           </div>
         )}
 
