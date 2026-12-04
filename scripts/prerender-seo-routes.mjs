@@ -875,6 +875,70 @@ const ROUTE_META = {
     title: 'Asian Goal Lines 2.25 & 2.75 Predictions | PredictPro',
     description: 'Quarter-ball Asian Goal Line (Over 2.25 & Under 2.75) football predictions with exact 50/50 half-win, push, and half-loss Poisson EV edges.',
   },
+  '/uefa-world-cup-qualifiers-predictions': {
+    title: 'UEFA World Cup Qualifiers Predictions | PredictPro',
+    description: 'European FIFA World Cup Qualifiers AI predictions with Elo gaps, clean sheet probabilities, and Bivariate Poisson xG match forecasts.',
+  },
+  '/conmebol-world-cup-qualifiers-predictions': {
+    title: 'CONMEBOL World Cup Qualifiers & xG | PredictPro',
+    description: 'South American World Cup Qualifiers AI predictions modeling La Paz and Quito altitude factors, travel fatigue, and Under 2.5 xG edges.',
+  },
+  '/caf-world-cup-qualifiers-predictions': {
+    title: 'CAF World Cup Qualifiers Predictions & xG | PredictPro',
+    description: 'African CAF World Cup Qualifiers predictions with home-fortress xG adjustments, clean sheet ratings, and Double Chance picks.',
+  },
+  '/nwsl-predictions': {
+    title: 'NWSL Predictions & US Women xG Odds | PredictPro',
+    description: 'National Women’s Soccer League (NWSL) AI predictions covering Kansas City Current, Orlando Pride, Gotham FC, and Over 2.5 Poisson picks.',
+  },
+  '/frauen-bundesliga-predictions': {
+    title: 'Frauen-Bundesliga Predictions & xG | PredictPro',
+    description: 'German Frauen-Bundesliga predictions covering Bayern Munich Women, VfL Wolfsburg, and Eintracht Frankfurt with Over 2.5 and BTTS xG odds.',
+  },
+  '/liga-f-predictions': {
+    title: 'Spanish Liga F Predictions & Margin xG | PredictPro',
+    description: 'Spanish Liga F predictions for Barcelona Femení, Real Madrid Femenino, and Atlético Madrid with Winning Margin 2+ and Over 2.5 models.',
+  },
+  '/eerste-divisie-predictions': {
+    title: 'Dutch Eerste Divisie Over 2.5 & xG | PredictPro',
+    description: 'Dutch Keuken Kampioen Divisie (Eerste Divisie) predictions engineered for Over 2.5 Goals, BTTS Yes, and First Half Over 0.5/1.5 edges.',
+  },
+  '/turkish-1-lig-predictions': {
+    title: 'Turkish 1. Lig Predictions & Form xG | PredictPro',
+    description: 'Turkish TFF 1. Lig predictions modeling strong host advantage, promotion race xPTS, Double Chance 1X, and BTTS Poisson probabilities.',
+  },
+  '/scottish-championship-predictions': {
+    title: 'Scottish Championship Predictions & xG | PredictPro',
+    description: 'Scottish Championship football predictions targeting high-tempo BTTS Yes, Over 2.5 goals, and home advantage Poisson differentials.',
+  },
+  '/romanian-liga-1-predictions': {
+    title: 'Romanian Liga 1 Predictions & Clean Sheets | PredictPro',
+    description: 'Romanian SuperLiga (Liga 1) predictions for FCSB, CFR Cluj, and Rapid București featuring Under 2.5 and Clean Sheet defensive xGA models.',
+  },
+  '/first-half-over-0-5-predictions': {
+    title: 'First Half Over 0.5 Goals Predictions | PredictPro',
+    description: 'Daily First Half Over 0.5 Goals predictions modeled from 42% first-half Poisson lambda distributions for accumulator anchor legs.',
+  },
+  '/first-half-over-1-5-predictions': {
+    title: 'First Half Over 1.5 Goals Predictions | PredictPro',
+    description: 'High-odds First Half Over 1.5 Goals predictions isolating fast-starting attacking clubs with elevated opening 45-minute xG tempo.',
+  },
+  '/second-half-over-1-5-predictions': {
+    title: 'Second Half Over 1.5 Goals Predictions | PredictPro',
+    description: 'Second Half Over 1.5 Goals predictions capitalizing on the 58% post-halftime goal share, tactical fatigue, and late transition xG.',
+  },
+  '/team-over-0-5-goals-predictions': {
+    title: 'Team Over 0.5 Goals Predictions Today | PredictPro',
+    description: 'High-hit-rate Team Over 0.5 Goals predictions highlighting 82%+ scoring probabilities backed by non-penalty xG and opponent xGA.',
+  },
+  '/exact-2-3-goals-predictions': {
+    title: 'Exact 2–3 Goals Band Predictions Today | PredictPro',
+    description: 'Exact 2 to 3 Total Match Goals predictions ranked by Bivariate Poisson scoreline cluster mass (1-1, 2-0, 2-1, 3-0) across top leagues.',
+  },
+  '/win-either-half-predictions': {
+    title: 'Win Either Half Predictions & Half Splits | PredictPro',
+    description: 'Favorite Win Either Half predictions computed from independent 1H and 2H Poisson win matrices to insure against late conceding variance.',
+  },
 };
 
 function clampTitle(raw) {
@@ -938,6 +1002,11 @@ const BLOG_TITLE_MAP = {
   'asian-goal-lines-2-25-and-2-75-variance-math': 'Asian Goal Lines 2.25 & 2.75 Math Guide | PredictPro',
   'womens-football-and-eastern-europe-xg-edges': 'WSL & Eastern Europe xG Market Edges | PredictPro',
   'score-draw-and-winning-margin-portfolio-guide': 'Score Draw & Winning Margin 2+ Guide | PredictPro',
+  'world-cup-qualifiers-home-advantage-travel-decay': 'World Cup Qualifiers Travel & Altitude Guide | PredictPro',
+  'womens-football-nwsl-liga-f-frauen-bundesliga-xg': 'NWSL, Liga F & Frauen-Bundesliga xG Edges | PredictPro',
+  'first-half-second-half-split-poisson-goals-guide': '1H vs 2H Split Poisson Goals Strategy | PredictPro',
+  'eliminating-correlated-legs-multi-bet-accumulators': 'Eliminating Correlated Legs in Accumulators | PredictPro',
+  'player-prop-xg-per-90-goalscorer-valuation-guide': 'Player Prop xG/90 Goalscorer Valuation Guide',
 };
 
 function deriveMetaForPath(routePath) {
@@ -993,6 +1062,23 @@ function deriveMetaForPath(routePath) {
       title: clampTitle(candidate),
       description: clampDescription(
         `${matchup} AI football prediction, bivariate Poisson exact score matrix, Expected Goals (xG) telemetry, head-to-head form, and +EV betting odds.`
+      ),
+    };
+  }
+
+  if (routePath.startsWith('/players/') && routePath !== '/players') {
+    const slug = routePath.replace('/players/', '').replace(/\/+$/, '');
+    const playerName = slug
+      .split('-')
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(' ');
+    const withBrand = `${playerName} xG/90 & Prop Odds | PredictPro`;
+    const candidate = withBrand.length <= 60 ? withBrand : `${playerName} xG/90 & Props`;
+    return {
+      title: clampTitle(candidate),
+      description: clampDescription(
+        `${playerName} quantitative football profile: Expected Goals per 90 (xG/90), Expected Assists (xA/90), Anytime Goalscorer Poisson odds, and 5-axis radar.`
       ),
     };
   }
@@ -1318,6 +1404,19 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
         name: title.replace(/\s*\|\s*Strategy Guide.*$/i, ''),
         item: canonicalUrl,
       });
+    } else if (routePath.startsWith('/players/') && routePath !== '/players') {
+      breadcrumbItems.push({
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Player Analytics',
+        item: `${BASE_URL}/players`,
+      });
+      breadcrumbItems.push({
+        '@type': 'ListItem',
+        position: 3,
+        name: title.replace(/\s*\|\s*PredictPro.*$/i, ''),
+        item: canonicalUrl,
+      });
     } else {
       breadcrumbItems.push({
         '@type': 'ListItem',
@@ -1419,6 +1518,11 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
       { name: 'Asian Goal Lines 2.25 & 2.75 Split Math', path: '/blog/asian-goal-lines-2-25-and-2-75-variance-math' },
       { name: "Women's Super League & Eastern Europe xG Edges", path: '/blog/womens-football-and-eastern-europe-xg-edges' },
       { name: 'Score Draw & Winning Margin 2+ Portfolio Guide', path: '/blog/score-draw-and-winning-margin-portfolio-guide' },
+      { name: 'World Cup Qualifiers Home Advantage & Travel Decay', path: '/blog/world-cup-qualifiers-home-advantage-travel-decay' },
+      { name: "Women's Football NWSL, Liga F & Frauen-Bundesliga xG", path: '/blog/womens-football-nwsl-liga-f-frauen-bundesliga-xg' },
+      { name: 'First-Half vs Second-Half Split Poisson Goals Guide', path: '/blog/first-half-second-half-split-poisson-goals-guide' },
+      { name: 'Eliminating Correlated Legs in Multi-Bet Accumulators', path: '/blog/eliminating-correlated-legs-multi-bet-accumulators' },
+      { name: 'Player Prop xG/90 & Anytime Goalscorer Valuation', path: '/blog/player-prop-xg-per-90-goalscorer-valuation-guide' },
     ];
     graph.push({
       '@type': 'ItemList',
@@ -1462,6 +1566,9 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
       { name: 'Copa Libertadores', path: '/copa-libertadores-predictions' },
       { name: 'Copa Sudamericana', path: '/copa-sudamericana-predictions' },
       { name: 'FIFA World Cup', path: '/world-cup-predictions' },
+      { name: 'UEFA World Cup Qualifiers', path: '/uefa-world-cup-qualifiers-predictions' },
+      { name: 'CONMEBOL World Cup Qualifiers', path: '/conmebol-world-cup-qualifiers-predictions' },
+      { name: 'CAF World Cup Qualifiers', path: '/caf-world-cup-qualifiers-predictions' },
       { name: 'Polish Ekstraklasa', path: '/ekstraklasa-predictions' },
       { name: 'Czech First League', path: '/czech-first-league-predictions' },
       { name: 'Croatian HNL', path: '/croatian-hnl-predictions' },
@@ -1471,6 +1578,13 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
       { name: 'Indian Super League', path: '/indian-super-league-predictions' },
       { name: "Women's Super League", path: '/womens-super-league-predictions' },
       { name: "UEFA Women's Champions League", path: '/womens-champions-league-predictions' },
+      { name: 'NWSL (US Women)', path: '/nwsl-predictions' },
+      { name: 'Frauen-Bundesliga', path: '/frauen-bundesliga-predictions' },
+      { name: 'Spanish Liga F', path: '/liga-f-predictions' },
+      { name: 'Dutch Eerste Divisie', path: '/eerste-divisie-predictions' },
+      { name: 'Turkish TFF 1. Lig', path: '/turkish-1-lig-predictions' },
+      { name: 'Scottish Championship', path: '/scottish-championship-predictions' },
+      { name: 'Romanian Liga 1', path: '/romanian-liga-1-predictions' },
       { name: 'FIFA Club World Cup', path: '/club-world-cup-predictions' },
       { name: 'CONCACAF Champions Cup', path: '/concacaf-champions-cup-predictions' },
     ];
@@ -1595,6 +1709,11 @@ function deriveAnchorLabel(routePath) {
     const club = slug.split('-').map((w) => (/^(fc|sc|ac|as|cf|psg)$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
     return `${club} xG & FDR Profile`;
   }
+  if (routePath.startsWith('/players/') && routePath !== '/players') {
+    const slug = routePath.replace('/players/', '');
+    const player = slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    return `${player} xG/90 & Props`;
+  }
   if (routePath.startsWith('/blog/') && routePath !== '/blog') {
     const slug = routePath.replace('/blog/', '');
     return slug.split('-').map((w) => (/^(xg|xga|btts|ht|ft|clv|ev|ai|epl|ucl|kpl|mls)$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
@@ -1608,8 +1727,9 @@ function deriveAnchorLabel(routePath) {
 function classifyPrerenderRoute(routePath) {
   if (routePath.startsWith('/predict/') && routePath !== '/predict') return 'matches';
   if (routePath.startsWith('/teams/') && routePath !== '/teams') return 'teams';
+  if (routePath.startsWith('/players/') && routePath !== '/players') return 'players';
   if (routePath.startsWith('/blog/') && routePath !== '/blog') return 'blog';
-  if (routePath.includes('-predictions') && !/(best-bets|today|tomorrow|weekend|over-|under-|btts|double-chance|draw|halftime|sure-win|corners|cards|asian-handicap|asian-goal-lines|win-to-nil|clean-sheet|first-half|second-half|handicap|both-teams|anytime|rollover|daily-2-odds|2-odds|5-odds|bet-builder|both-halves|midweek-jackpot|jackpot|referee-stats|in-play|shots-on-target|score-draw|winning-margin|home-win|away-win|win-and-over|home-over|away-over|multigoals)/.test(routePath)) {
+  if (routePath.includes('-predictions') && !/(best-bets|today|tomorrow|weekend|over-|under-|btts|double-chance|draw|halftime|sure-win|corners|cards|asian-handicap|asian-goal-lines|win-to-nil|clean-sheet|first-half|second-half|team-over|exact-2-3|win-either-half|handicap|both-teams|anytime|rollover|daily-2-odds|2-odds|5-odds|bet-builder|both-halves|midweek-jackpot|jackpot|referee-stats|in-play|shots-on-target|score-draw|winning-margin|home-win|away-win|win-and-over|home-over|away-over|multigoals)/.test(routePath)) {
     return 'leagues';
   }
   if (/calculator|converter|scanner|simulator|builder|studio|tracker|finder|multiview|telemetry|matrix|challenge|pools|widgets|screener/.test(routePath)) {
@@ -1644,6 +1764,7 @@ function buildFullSitemapDirectoryHtml(allRoutes) {
     tools: { title: 'Quantitative Calculators & Pro Analytics Tools', items: [] },
     leagues: { title: 'Global Leagues & Continental Competitions', items: [] },
     teams: { title: 'Club Expected Goals (xG) & FDR Profiles', items: [] },
+    players: { title: 'Player xG/90 & Prop Profiles', items: [] },
     blog: { title: 'Editorial Research & Strategy Guides', items: [] },
     matches: { title: 'Match Previews & Head-to-Head AI Forecasts', items: [] },
   };
@@ -1689,6 +1810,7 @@ function buildRouteSpecificHtmlSection(routePath, title, description, allRoutes 
   const escDesc = escapeHtml(description);
   const leagueRoutes = allRoutes.filter((r) => classifyPrerenderRoute(r) === 'leagues');
   const teamRoutes = allRoutes.filter((r) => classifyPrerenderRoute(r) === 'teams');
+  const playerRoutes = allRoutes.filter((r) => classifyPrerenderRoute(r) === 'players');
   const blogRoutes = allRoutes.filter((r) => classifyPrerenderRoute(r) === 'blog');
   const matchRoutes = allRoutes.filter((r) => classifyPrerenderRoute(r) === 'matches');
   const toolRoutes = allRoutes.filter((r) => classifyPrerenderRoute(r) === 'tools');
@@ -1697,7 +1819,9 @@ function buildRouteSpecificHtmlSection(routePath, title, description, allRoutes 
   let semanticHubNav = '';
   if (['/tournaments', '/standings', '/upcoming', '/world-cup-predictions'].includes(routePath)) {
     semanticHubNav = buildCategoryHubLinksNav('Global Football League Prediction Hubs', leagueRoutes);
-  } else if (['/teams', '/players', '/statistics', '/h2h'].includes(routePath)) {
+  } else if (routePath === '/players' || routePath === '/player-props' || routePath === '/player-props-lab') {
+    semanticHubNav = `${buildCategoryHubLinksNav('Indexed Player xG/90 & Goalscorer Profiles', playerRoutes)}${buildCategoryHubLinksNav('Club Expected Goals (xG) & FDR Directory', teamRoutes.slice(0, 24))}`;
+  } else if (['/teams', '/statistics', '/h2h'].includes(routePath)) {
     semanticHubNav = buildCategoryHubLinksNav('Club Expected Goals (xG) & FDR Directory', teamRoutes);
   } else if (['/blog', '/methodology'].includes(routePath)) {
     semanticHubNav = buildCategoryHubLinksNav('Football Analytics Strategy & Research Guides', [...blogRoutes, '/archive', '/track-record']);

@@ -64,6 +64,7 @@ import {
 } from '@/services/goalHornAudioService';
 import { Prediction } from '@/types/prediction';
 import { addTrackedBetEntry } from '@/services/phase11AnalyticsService';
+import { BetSlipAuditorCard } from '@/components/BetSlipAuditorCard';
 import { toast } from 'sonner';
 
 interface SavedBetSlipRecord {
@@ -1281,6 +1282,13 @@ export const BetSlipDrawer = () => {
                     </div>
                   </div>
                 )}
+
+                <BetSlipAuditorCard
+                  selections={selections}
+                  stake={stake}
+                  currency={currency}
+                  onRemoveLeg={removeSelection}
+                />
 
                 {/* 1-Click Booking Codes Across Global Bookmakers */}
                 <div className="mt-4 pt-3 border-t space-y-2">

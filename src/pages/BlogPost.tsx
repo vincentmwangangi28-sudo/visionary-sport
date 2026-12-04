@@ -918,6 +918,102 @@ Standard Draw odds bundle ` + "`" + `0-0` + "`" + ` gridlocks together with ` + 
 - **Winning Margin by Exactly 1 Goal:** Thrives in competitive home ties where the favorite averages **1.55–1.85 xG** against organized road blocks averaging **0.80–1.05 xG** (` + "`" + `1-0` + "`" + `, ` + "`" + `2-1` + "`" + ` core cluster).
 - **Winning Margin 2+ Goals:** Delivers superior ROI over short -1.5 Asian lines whenever favorite **xG exceeds underdog xG by >= +1.25 goals**, especially in **UEFA Women's Champions League**, **Bundesliga**, and **Chinese Super League** mismatches.`
   },
+  "world-cup-qualifiers-home-advantage-travel-decay": {
+    title: "World Cup Qualifiers xG Model: Home Advantage & Travel Decay (UEFA, CONMEBOL, CAF)",
+    description: "Model CONMEBOL altitude, CAF travel decay, and UEFA tactical compression across World Cup Qualifiers using Bivariate Poisson projections.",
+    keywords: "world cup qualifiers predictions, uefa wcq xg, conmebol altitude betting, caf world cup qualifiers tips",
+    category: "Leagues", readTime: "7 min", date: "2026-12-03",
+    content: `## Why International World Cup Qualifiers Break Club Football Priors
+
+Club football algorithms rely on 38-match continuous domestic telemetry with fixed home stadiums and stable tactical partnerships. International **FIFA World Cup Qualifiers** across UEFA, CONMEBOL, and CAF compress preparation into 4-to-7 day windows, introduce asymmetric flight distances, and produce sharper **Home Advantage** differentials than domestic league play.
+
+## Confederation-Specific Modeling Adjustments
+
+- **CONMEBOL Altitude & Sea-Level Swings:** Fixtures in Quito (2,850m) or Bogotá (2,640m) inflate second-half defensive fatigue for visiting squads, widening **Second Half Over 1.5 Goals** and home **Team Over 0.5 Goals** conversion rates after minute 60.
+- **CAF Travel Fatigue & Neutral-Venue Splits:** Multi-leg international windows across West, North, and Southern Africa reward compact home organization and increase first-half caution—making **First Half Over 0.5 Goals** selective and lifting **Under 2.5 Goals** frequency among evenly matched groups.
+- **UEFA Group Tie-Breakers:** Goal-difference rules incentivize top seeds to attack high-margin victories against Tier-4 opponents (` + "`" + `Home Over 1.5 Goals` + "`" + ` and ` + "`" + `Win Either Half` + "`" + `).
+
+## Live Tracking Across Qualifier Windows
+
+Follow real-time ESPN standings and confederation xG differentials inside our **UEFA World Cup Qualifiers**, **CONMEBOL World Cup Qualifiers**, and **CAF World Cup Qualifiers** hubs.`
+  },
+  "womens-football-nwsl-liga-f-frauen-bundesliga-xg": {
+    title: "Women's Football xG Pricing: NWSL, Frauen-Bundesliga & Spanish Liga F Edges",
+    description: "Compare NWSL parity pricing with Frauen-Bundesliga and Spanish Liga F xG imbalances using quantitative Poisson goal projections.",
+    keywords: "nwsl predictions guide, frauen bundesliga betting tips, spanish liga f xg model, womens football analytics",
+    category: "Leagues", readTime: "7 min", date: "2026-12-03",
+    content: `## Structural Differences Across Global Women's Divisions
+
+Women's professional football offers wide tactical variety between balanced North American parity and concentrated European talent distribution. Treating all women's competitions with one generic goal prior distorts both match odds and total-goals lines.
+
+## League-by-League xG Calibration
+
+1. **NWSL (USA):** Salary-cap parity compresses ELO spreads across all clubs, raising **Exact 2–3 Goals** and **Both Teams to Score** consistency where mid-table road teams regularly post ` + "`" + `1.15+ xG` + "`" + `.
+2. **German Frauen-Bundesliga:** Top contenders like **Bayern Munich** and **Wolfsburg** control territory aggressively from kickoff, strengthening **First Half Over 0.5 Goals** and **Win Either Half** probabilities.
+3. **Spanish Liga F:** Elite technical possession clubs (**Barcelona Femení**, **Real Madrid**) sustain elevated **Team Over 0.5** and **Over 2.5 Goals** rates against low defensive blocks that tire in the final 30 minutes.
+
+## Cross-Referencing Club Hubs & Player Form
+
+Pair matchday Poisson grids with our **Player 10.0 Ratings** hub to track high-xG/90 attackers across WSL, NWSL, Liga F, and Frauen-Bundesliga.`
+  },
+  "first-half-second-half-split-poisson-goals-guide": {
+    title: "Half-Split Poisson Goals Strategy: First Half Over 0.5 & Second Half Over 1.5",
+    description: "Split 90-minute xG into 44% first-half and 56% second-half scoring intensity curves to price 1H Over 0.5, 2H Over 1.5, and Win Either Half.",
+    keywords: "first half over 0.5 goals tips, first half over 1.5 goals math, second half over 1.5 goals, win either half strategy",
+    category: "Markets", readTime: "6 min", date: "2026-12-03",
+    content: `## Why Half-Split Goals Follow Asymmetric Time Curves
+
+Goals do not occur uniformly across 90 minutes. Across top European, South American, and domestic Tier-2 competitions, roughly **44% of Expected Goals materialize before the halftime whistle**, while **56% occur in the second half** as tactical discipline drops, red cards accumulate, and trailing managers introduce fresh attacking substitutes.
+
+## Core Half-Split Poisson Formulas
+
+- **First Half Over 0.5 Goals:** Computed as ` + "`" + `1 - exp(-0.44 * (λ_H + λ_A))` + "`" + `. Fixtures with combined match ` + "`" + `xG >= 2.55` + "`" + ` routinely eclipse a **70%+** probability of seeing at least one goal before minute 45.
+- **First Half Over 1.5 Goals:** Best targeted only when aggressive early pressers push combined match expected goals past ` + "`" + `3.15+` + "`" + `, avoiding heavily juiced low-tempo fixtures.
+- **Second Half Over 1.5 Goals:** Derived from ` + "`" + `0.56 * (λ_H + λ_A)` + "`" + `, creating asymmetric value in open leagues like the **Dutch Eerste Divisie**, **NWSL**, and **Bundesliga**.
+- **Win Either Half & Exact 2–3 Goals:** Multi-band markets smooth 90-minute draw volatility when a clear technical edge exists.
+
+## Screening Half-Split Edges Before Kickoff
+
+Scan all daily fixtures inside PredictPro's **Market Quick Strip**, checking **Value Bets** against fair Poisson half-split odds.`
+  },
+  "eliminating-correlated-legs-multi-bet-accumulators": {
+    title: "Eliminating Correlated Legs & Portfolio Variance in Multi-Bet Accumulators",
+    description: "Learn how conflicting same-match picks, league clustering, and EV drag distort accumulator odds—and how AI correlation auditing protects your ROI.",
+    keywords: "bet slip correlation checker, accumulator variance math, kelly criterion parlay sizing, avoid correlated legs",
+    category: "Strategy", readTime: "7 min", date: "2026-12-03",
+    content: `## Why Naive Parlay Odds Mislead Multi-Bet Portfolios
+
+Bookmakers multiply decimal odds across legs under an implicit assumption that every leg is **statistically independent**. When a bettor loads two legs from the same fixture—or packs five matches from the same wet-weather matchday schedule—the true joint hit probability diverges sharply from the naive product displayed on the slip.
+
+## Three Slip Pitfalls Caught by Quantitative Auditing
+
+1. **Mutually Exclusive Conflicts:** Combining ` + "`" + `Home Win` + "`" + ` and ` + "`" + `X2 Double Chance` + "`" + `, or ` + "`" + `BTTS Yes` + "`" + ` alongside ` + "`" + `Under 1.5 Goals` + "`" + ` on the same fixture yields **0% joint settlement probability** despite positive-looking leg prices.
+2. **Hidden Vig Compounding:** Even one negative-EV favorite (` + "`" + `-6%` + "`" + ` fair edge) inside a 4-fold accumulator drags down the combined expected value of three strong positive-EV selections.
+3. **League Concentration Variance:** Over-indexing on one domestic division exposes the entire ticket to league-wide refereeing strictness or weather disruptions.
+
+## Using PredictPro's AI Bet Slip Auditor & Kelly Sizing
+
+Run the **AI Correlation & EV Auditor** directly inside your **Accumulator Builder** or active Bet Slip drawer before staking—remove the weakest EV drag leg and keep exposure calibrated with quarter-Kelly unit discipline in your **Bankroll Manager**.`
+  },
+  "player-prop-xg-per-90-goalscorer-valuation-guide": {
+    title: "Player Prop xG/90 & Shots on Target Valuation: Pricing Anytime Goalscorers",
+    description: "Convert non-penalty xG/90, xA creation, and Shots on Target metrics into fair Anytime Goalscorer and Goal/Assist odds with the Player Comparator.",
+    keywords: "player prop xg per 90, anytime goalscorer odds calculator, shots on target prop math, player comparator football",
+    category: "Markets", readTime: "6 min", date: "2026-12-03",
+    content: `## Translating Player Per-90 Rates Into Anytime Goalscorer Odds
+
+Bookmakers frequently price **Anytime Goalscorer** and **Player Shots on Target (SoT)** markets using brand-name reputation rather than rolling per-90 underlying shot quality. A striker averaging ` + "`" + `0.78 npxG/90` + "`" + ` who also holds primary penalty duties carries a realistic scoring probability near ` + "`" + `1 - exp(-λ_player)` + "`" + ` (` + "`" + `~54%` + "`" + `, fair odds ` + "`" + `1.85` + "`" + `) even before accounting for opponent defensive fragility.
+
+## Key Metrics Inside the Player Prop Comparator
+
+- **xG/90 & xA/90 Composite:** Separates poachers reliant on central box cutbacks from dual-threat creators who qualify strongly for **1+ Goal or Assist** props.
+- **Shots on Target Efficiency:** Players registering ` + "`" + `1.4+ SoT/90` + "`" + ` anchor low-variance **1+ SoT** parlay legs without requiring the ball to cross the goal line.
+- **Discipline & Card Risk Index:** Weighing tackles-per-90 alongside referee strictness highlights players exposed to suspension accumulation or tactical yellow cards.
+
+## Comparing 85+ Stars Side-by-Side
+
+Launch the interactive **Player Prop Comparator** inside the **Player 10.0 Ratings** directory to benchmark any two attackers across Men's Top-5 leagues, CAF/KPL, and Women's Elite competitions.`
+  },
 };
 
 const INTERNAL_KEYWORD_LINKS: Array<{ phrase: RegExp; to: string; title: string }> = [
@@ -1224,6 +1320,11 @@ export default function BlogPost() {
     'win-and-over-2-5-goals-combo-expected-value-math': 'Win & Over 2.5 Goals Combo Strategy | PredictPro',
     'away-team-over-1-5-goals-transition-xg-strategy': 'Away Team Over 1.5 Goals Strategy | PredictPro',
     'pre-match-vs-post-match-xg-variance-calibration': 'Pre-Match vs Post-Match xG Calibration Guide',
+    'world-cup-qualifiers-home-advantage-travel-decay': 'World Cup Qualifiers xG & Travel Decay Guide',
+    'womens-football-nwsl-liga-f-frauen-bundesliga-xg': 'NWSL, Frauen-Bundesliga & Liga F xG Betting Guide',
+    'first-half-second-half-split-poisson-goals-guide': 'First Half & Second Half Split Poisson Goals Guide',
+    'eliminating-correlated-legs-multi-bet-accumulators': 'Eliminating Correlated Legs in Football Accumulators',
+    'player-prop-xg-per-90-goalscorer-valuation-guide': 'Player Prop xG/90 & Goalscorer Valuation Guide',
   };
   let seoTitle = (slug && BLOG_SEO_TITLES[slug]) || (
     post.title.length + 13 <= 60

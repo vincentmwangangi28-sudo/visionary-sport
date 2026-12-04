@@ -10,6 +10,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { callEdgeFn } from '@/lib/callEdgeFunction';
 import { TeamLogo } from '@/components/TeamLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
+import { PlayerPropComparator } from '@/components/PlayerPropComparator';
+import {
+  ELITE_PLAYER_DATABASE,
+  type PlayerProfile,
+  type PlayerRadarMetrics,
+} from '@/data/elitePlayers';
+export { ELITE_PLAYER_DATABASE, type PlayerProfile, type PlayerRadarMetrics };
 import { Prediction } from '@/types/prediction';
 import {
   Search,
@@ -26,393 +33,6 @@ import {
   Flame,
 } from 'lucide-react';
 
-export interface PlayerRadarMetrics {
-  finishingXg: number; // 0-99 percentile
-  creativityXa: number; // 0-99 percentile
-  progression: number; // 0-99 percentile
-  pressingDefense: number; // 0-99 percentile
-  duelsAerial: number; // 0-99 percentile
-}
-
-export interface PlayerProfile {
-  id: number;
-  name: string;
-  nationality: string;
-  position: 'Attacker' | 'Midfielder' | 'Defender' | 'Goalkeeper';
-  roleTag: string;
-  age: number;
-  team: string;
-  league: string;
-  photo?: string;
-  jerseyNumber?: number;
-  rating: number;
-  goals: number;
-  assists: number;
-  xgPer90: number;
-  xaPer90: number;
-  shotConversionPct: number;
-  progressiveCarriesPer90: number;
-  last5Ratings: number[];
-  radar: PlayerRadarMetrics;
-  isCafStar?: boolean;
-}
-
-export const ELITE_PLAYER_DATABASE: PlayerProfile[] = [
-  {
-    id: 1100,
-    name: 'Erling Haaland',
-    nationality: 'Norway',
-    position: 'Attacker',
-    roleTag: 'Poacher / Target #9',
-    age: 26,
-    team: 'Manchester City',
-    league: 'Premier League',
-    photo: 'https://media.api-sports.io/football/players/1100.png',
-    jerseyNumber: 9,
-    rating: 9.1,
-    goals: 27,
-    assists: 5,
-    xgPer90: 0.94,
-    xaPer90: 0.16,
-    shotConversionPct: 28.4,
-    progressiveCarriesPer90: 2.4,
-    last5Ratings: [9.4, 8.8, 9.1, 8.6, 9.5],
-    radar: {
-      finishingXg: 99,
-      creativityXa: 68,
-      progression: 72,
-      pressingDefense: 61,
-      duelsAerial: 96,
-    },
-  },
-  {
-    id: 278,
-    name: 'Kylian Mbappé',
-    nationality: 'France',
-    position: 'Attacker',
-    roleTag: 'Inside Forward / Striker',
-    age: 27,
-    team: 'Real Madrid',
-    league: 'La Liga',
-    photo: 'https://media.api-sports.io/football/players/278.png',
-    jerseyNumber: 9,
-    rating: 9.0,
-    goals: 25,
-    assists: 8,
-    xgPer90: 0.86,
-    xaPer90: 0.34,
-    shotConversionPct: 24.8,
-    progressiveCarriesPer90: 6.8,
-    last5Ratings: [9.2, 8.9, 8.7, 9.3, 8.9],
-    radar: {
-      finishingXg: 97,
-      creativityXa: 89,
-      progression: 99,
-      pressingDefense: 54,
-      duelsAerial: 74,
-    },
-  },
-  {
-    id: 306,
-    name: 'Mohamed Salah',
-    nationality: 'Egypt',
-    position: 'Attacker',
-    roleTag: 'Inverted Winger (RW)',
-    age: 34,
-    team: 'Liverpool',
-    league: 'Premier League',
-    photo: 'https://media.api-sports.io/football/players/306.png',
-    jerseyNumber: 11,
-    rating: 8.9,
-    goals: 21,
-    assists: 13,
-    xgPer90: 0.72,
-    xaPer90: 0.48,
-    shotConversionPct: 23.5,
-    progressiveCarriesPer90: 5.1,
-    last5Ratings: [8.9, 9.1, 8.5, 8.8, 9.0],
-    isCafStar: true,
-    radar: {
-      finishingXg: 94,
-      creativityXa: 96,
-      progression: 91,
-      pressingDefense: 72,
-      duelsAerial: 76,
-    },
-  },
-  {
-    id: 1460,
-    name: 'Bukayo Saka',
-    nationality: 'England',
-    position: 'Attacker',
-    roleTag: 'Wide Playmaker (RW)',
-    age: 24,
-    team: 'Arsenal',
-    league: 'Premier League',
-    photo: 'https://media.api-sports.io/football/players/1460.png',
-    jerseyNumber: 7,
-    rating: 8.8,
-    goals: 16,
-    assists: 14,
-    xgPer90: 0.58,
-    xaPer90: 0.52,
-    shotConversionPct: 21.2,
-    progressiveCarriesPer90: 6.4,
-    last5Ratings: [8.8, 8.6, 9.0, 8.7, 8.9],
-    radar: {
-      finishingXg: 88,
-      creativityXa: 97,
-      progression: 95,
-      pressingDefense: 84,
-      duelsAerial: 81,
-    },
-  },
-  {
-    id: 184,
-    name: 'Harry Kane',
-    nationality: 'England',
-    position: 'Attacker',
-    roleTag: 'Complete Deep-Lying #9',
-    age: 32,
-    team: 'Bayern Munich',
-    league: 'Bundesliga',
-    photo: 'https://media.api-sports.io/football/players/184.png',
-    jerseyNumber: 9,
-    rating: 9.2,
-    goals: 29,
-    assists: 9,
-    xgPer90: 0.89,
-    xaPer90: 0.31,
-    shotConversionPct: 29.1,
-    progressiveCarriesPer90: 2.9,
-    last5Ratings: [9.5, 9.0, 8.9, 9.3, 9.2],
-    radar: {
-      finishingXg: 99,
-      creativityXa: 88,
-      progression: 78,
-      pressingDefense: 68,
-      duelsAerial: 92,
-    },
-  },
-  {
-    id: 129718,
-    name: 'Jude Bellingham',
-    nationality: 'England',
-    position: 'Midfielder',
-    roleTag: 'Box-to-Box #10 (CAM)',
-    age: 23,
-    team: 'Real Madrid',
-    league: 'La Liga',
-    photo: 'https://media.api-sports.io/football/players/129718.png',
-    jerseyNumber: 5,
-    rating: 8.7,
-    goals: 14,
-    assists: 11,
-    xgPer90: 0.46,
-    xaPer90: 0.38,
-    shotConversionPct: 22.4,
-    progressiveCarriesPer90: 4.8,
-    last5Ratings: [8.6, 8.9, 8.4, 8.8, 8.7],
-    radar: {
-      finishingXg: 86,
-      creativityXa: 88,
-      progression: 92,
-      pressingDefense: 90,
-      duelsAerial: 91,
-    },
-  },
-  {
-    id: 386828,
-    name: 'Lamine Yamal',
-    nationality: 'Spain',
-    position: 'Attacker',
-    roleTag: 'Creative Dribbler (RW)',
-    age: 19,
-    team: 'Barcelona',
-    league: 'La Liga',
-    photo: 'https://media.api-sports.io/football/players/386828.png',
-    jerseyNumber: 19,
-    rating: 8.7,
-    goals: 11,
-    assists: 15,
-    xgPer90: 0.42,
-    xaPer90: 0.56,
-    shotConversionPct: 18.9,
-    progressiveCarriesPer90: 7.4,
-    last5Ratings: [8.8, 8.5, 9.1, 8.6, 8.7],
-    radar: {
-      finishingXg: 81,
-      creativityXa: 98,
-      progression: 99,
-      pressingDefense: 74,
-      duelsAerial: 72,
-    },
-  },
-  {
-    id: 44,
-    name: 'Rodri',
-    nationality: 'Spain',
-    position: 'Midfielder',
-    roleTag: 'Deep-Lying Anchor (CDM)',
-    age: 30,
-    team: 'Manchester City',
-    league: 'Premier League',
-    photo: 'https://media.api-sports.io/football/players/44.png',
-    jerseyNumber: 16,
-    rating: 8.8,
-    goals: 7,
-    assists: 9,
-    xgPer90: 0.21,
-    xaPer90: 0.29,
-    shotConversionPct: 19.5,
-    progressiveCarriesPer90: 3.9,
-    last5Ratings: [8.7, 8.9, 8.8, 8.6, 9.0],
-    radar: {
-      finishingXg: 74,
-      creativityXa: 86,
-      progression: 96,
-      pressingDefense: 99,
-      duelsAerial: 95,
-    },
-  },
-  {
-    id: 152982,
-    name: 'Cole Palmer',
-    nationality: 'England',
-    position: 'Midfielder',
-    roleTag: 'Half-Space Playmaker (#10)',
-    age: 24,
-    team: 'Chelsea',
-    league: 'Premier League',
-    photo: 'https://media.api-sports.io/football/players/152982.png',
-    jerseyNumber: 20,
-    rating: 8.7,
-    goals: 18,
-    assists: 12,
-    xgPer90: 0.62,
-    xaPer90: 0.49,
-    shotConversionPct: 22.8,
-    progressiveCarriesPer90: 5.3,
-    last5Ratings: [8.9, 8.5, 8.8, 8.7, 8.6],
-    radar: {
-      finishingXg: 91,
-      creativityXa: 96,
-      progression: 90,
-      pressingDefense: 67,
-      duelsAerial: 74,
-    },
-  },
-  {
-    id: 762,
-    name: 'Vinícius Júnior',
-    nationality: 'Brazil',
-    position: 'Attacker',
-    roleTag: 'Touchline Dribbler (LW)',
-    age: 26,
-    team: 'Real Madrid',
-    league: 'La Liga',
-    photo: 'https://media.api-sports.io/football/players/762.png',
-    jerseyNumber: 7,
-    rating: 8.9,
-    goals: 19,
-    assists: 11,
-    xgPer90: 0.69,
-    xaPer90: 0.47,
-    shotConversionPct: 23.1,
-    progressiveCarriesPer90: 7.8,
-    last5Ratings: [9.1, 8.7, 8.9, 9.0, 8.8],
-    radar: {
-      finishingXg: 92,
-      creativityXa: 94,
-      progression: 99,
-      pressingDefense: 64,
-      duelsAerial: 70,
-    },
-  },
-  {
-    id: 2780,
-    name: 'Victor Osimhen',
-    nationality: 'Nigeria',
-    position: 'Attacker',
-    roleTag: 'Aerial Channel #9',
-    age: 27,
-    team: 'Galatasaray',
-    league: 'Süper Lig / Europa',
-    photo: 'https://media.api-sports.io/football/players/2780.png',
-    jerseyNumber: 45,
-    rating: 8.6,
-    goals: 20,
-    assists: 5,
-    xgPer90: 0.81,
-    xaPer90: 0.19,
-    shotConversionPct: 24.2,
-    progressiveCarriesPer90: 3.5,
-    last5Ratings: [8.7, 8.4, 8.9, 8.5, 8.6],
-    isCafStar: true,
-    radar: {
-      finishingXg: 93,
-      creativityXa: 70,
-      progression: 80,
-      pressingDefense: 79,
-      duelsAerial: 97,
-    },
-  },
-  {
-    id: 18766,
-    name: 'Ademola Lookman',
-    nationality: 'Nigeria',
-    position: 'Attacker',
-    roleTag: 'Second Striker / Inside Forward',
-    age: 28,
-    team: 'Atalanta',
-    league: 'Serie A',
-    photo: 'https://media.api-sports.io/football/players/18766.png',
-    jerseyNumber: 11,
-    rating: 8.6,
-    goals: 15,
-    assists: 10,
-    xgPer90: 0.59,
-    xaPer90: 0.42,
-    shotConversionPct: 23.6,
-    progressiveCarriesPer90: 5.9,
-    last5Ratings: [8.8, 8.5, 8.6, 8.4, 8.7],
-    isCafStar: true,
-    radar: {
-      finishingXg: 90,
-      creativityXa: 91,
-      progression: 92,
-      pressingDefense: 78,
-      duelsAerial: 75,
-    },
-  },
-  {
-    id: 9012,
-    name: 'Austin Odhiambo',
-    nationality: 'Kenya',
-    position: 'Midfielder',
-    roleTag: 'Advanced Playmaker (#10)',
-    age: 25,
-    team: 'Gor Mahia',
-    league: 'FKF Premier League',
-    jerseyNumber: 10,
-    rating: 8.4,
-    goals: 12,
-    assists: 11,
-    xgPer90: 0.44,
-    xaPer90: 0.46,
-    shotConversionPct: 21.8,
-    progressiveCarriesPer90: 4.9,
-    last5Ratings: [8.5, 8.2, 8.6, 8.4, 8.4],
-    isCafStar: true,
-    radar: {
-      finishingXg: 83,
-      creativityXa: 91,
-      progression: 88,
-      pressingDefense: 76,
-      duelsAerial: 78,
-    },
-  },
-];
 
 const POPULAR = [
   'Erling Haaland',
@@ -606,7 +226,7 @@ export default function PlayerSearch() {
   const [players, setPlayers] = useState<PlayerProfile[]>(ELITE_PLAYER_DATABASE);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
-  const [positionFilter, setPositionFilter] = useState<'all' | 'Attacker' | 'Midfielder' | 'caf'>('all');
+  const [positionFilter, setPositionFilter] = useState<'all' | 'Attacker' | 'Midfielder' | 'caf' | 'womens'>('all');
   const [compareIds, setCompareIds] = useState<number[]>([1100, 278]);
   const [showCompareDrawer, setShowCompareDrawer] = useState(false);
   const [matchdayScorers, setMatchdayScorers] = useState<MatchdayScorerItem[]>([]);
@@ -765,6 +385,7 @@ export default function PlayerSearch() {
       if (positionFilter === 'Attacker') return p.position === 'Attacker';
       if (positionFilter === 'Midfielder') return p.position === 'Midfielder';
       if (positionFilter === 'caf') return Boolean(p.isCafStar);
+      if (positionFilter === 'womens') return Boolean(p.isWomensStar);
       return true;
     });
   }, [players, positionFilter]);
@@ -1044,10 +665,11 @@ export default function PlayerSearch() {
           >
             {(
               [
-                { id: 'all', label: 'All Stars' },
+                { id: 'all', label: `All Stars (${ELITE_PLAYER_DATABASE.length})` },
                 { id: 'Attacker', label: 'Forwards' },
                 { id: 'Midfielder', label: 'Midfielders' },
-                { id: 'caf', label: 'Africa / KPL Stars' },
+                { id: 'caf', label: 'Africa / KPL' },
+                { id: 'womens', label: "Women's Elite" },
               ] as const
             ).map((tab) => (
               <button
@@ -1065,6 +687,11 @@ export default function PlayerSearch() {
             ))}
           </div>
         </div>
+
+        <PlayerPropComparator
+          initialPlayerIdA={comparedPlayers[0]?.id || 1100}
+          initialPlayerIdB={comparedPlayers[1]?.id || 278}
+        />
 
         {/* Popular Quick Search Buttons */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs">

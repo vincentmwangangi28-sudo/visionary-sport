@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { TeamLogo } from '@/components/TeamLogo';
 import { ELITE_PLAYER_DATABASE, PlayerProfile } from '@/pages/PlayerSearch';
+import { PlayerPropComparator } from '@/components/PlayerPropComparator';
 import { Prediction } from '@/types/prediction';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import {
@@ -873,6 +874,12 @@ export default function PlayerProfilePage() {
             </Card>
           </div>
         </div>
+
+        <PlayerPropComparator
+          initialPlayerIdA={player.id}
+          initialPlayerIdB={player.id === 1100 ? 278 : 1100}
+          title={`Compare ${player.name} Against Any Indexed Star`}
+        />
       </main>
 
       <Footer />

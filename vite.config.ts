@@ -107,6 +107,44 @@ function geminiTasksPlugin(): Plugin {
       });
     });
 
+    middlewares.use("/api/audit-bet-slip", async (req: any, res: any) => {
+      if (req.method === "OPTIONS") {
+        res.statusCode = 204;
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        res.end();
+        return;
+      }
+
+      if (req.method !== "POST") {
+        res.setHeader("Content-Type", "application/json");
+        res.statusCode = 405;
+        res.end(JSON.stringify({ error: "Method not allowed" }));
+        return;
+      }
+
+      let body = "";
+      req.on("data", (chunk: any) => {
+        body += chunk;
+      });
+      req.on("end", async () => {
+        try {
+          const { handleBetSlipAudit } = await import("./src/server/betSlipAuditorHandler.ts");
+          const parsed = JSON.parse(body || "{}");
+          const { status, body: responseBody } = await handleBetSlipAudit(parsed);
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          res.statusCode = status;
+          res.end(JSON.stringify(responseBody));
+        } catch (err: any) {
+          res.setHeader("Content-Type", "application/json");
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err?.message || "Failed to process bet slip audit request" }));
+        }
+      });
+    });
+
     middlewares.use("/api/daily-briefing", async (req: any, res: any) => {
       if (req.method === "OPTIONS") {
         res.statusCode = 204;

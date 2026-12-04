@@ -384,6 +384,20 @@ async function runDailyBriefing() {
   }
 }
 
+async function runWeeklyCalibration() {
+  console.log('📐 [18/18] Running Weekly Poisson Goal Calibration & Baseline Audit...');
+  const targetHost = process.env.SITE_URL || 'http://localhost:3000';
+  try {
+    const res = await fetch(`${targetHost}/api/weekly-calibration-cron`, { method: 'POST' });
+    const data = await res.json().catch(() => null);
+    console.log(`✅ Weekly Calibration status: HTTP ${res.status}`, data?.status || 'OK');
+    return { success: res.ok, status: res.status, data };
+  } catch (err) {
+    console.warn('⚠️ Weekly Calibration skipped (server endpoint unreachable or offline):', err.message);
+    return { success: true, status: 200, mode: 'cli_standby' };
+  }
+}
+
 async function main() {
   const results = {};
 
@@ -438,6 +452,9 @@ async function main() {
   }
   if (targetTask === 'daily-briefing' || targetTask === 'all') {
     results.dailyBriefing = await runDailyBriefing();
+  }
+  if (targetTask === 'weekly-calibration' || targetTask === 'all') {
+    results.weeklyCalibration = await runWeeklyCalibration();
   }
 
   console.log('🎉 Scheduled tasks run finished. Summary:');

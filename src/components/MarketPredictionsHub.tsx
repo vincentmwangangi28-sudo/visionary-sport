@@ -39,7 +39,13 @@ export type MarketHubKey =
   | 'first-half-btts'
   | 'score-draw'
   | 'winning-margin'
-  | 'asian-goal-lines';
+  | 'asian-goal-lines'
+  | 'first-half-over-0-5'
+  | 'first-half-over-1-5'
+  | 'team-over-0-5'
+  | 'exact-2-3-goals'
+  | 'win-either-half'
+  | 'second-half-over-1-5';
 
 export interface MarketHubFaqItem {
   q: string;
@@ -285,6 +291,48 @@ function computeMarketRow(match: Prediction, marketKey: MarketHubKey): ComputedM
       metricTag = `Split 2.5 / 3.0 · Total ${totalXg} xG`;
     }
     marketLabel = 'Asian Goal Line';
+  } else if (marketKey === 'first-half-over-0-5') {
+    probability = matrix.firstHalfOver05Prob;
+    selection = '1st Half Over 0.5 Goals';
+    marketLabel = '1H Over 0.5';
+    metricTag = `1H λ ${(totalXg * 0.44).toFixed(2)} · Early Tempo`;
+  } else if (marketKey === 'first-half-over-1-5') {
+    probability = matrix.firstHalfOver15Prob;
+    selection = '1st Half Over 1.5 Goals';
+    marketLabel = '1H Over 1.5';
+    metricTag = `1H λ ${(totalXg * 0.44).toFixed(2)} · 2+ First-Half Goals`;
+  } else if (marketKey === 'second-half-over-1-5') {
+    probability = matrix.secondHalfOver15Prob;
+    selection = '2nd Half Over 1.5 Goals';
+    marketLabel = '2H Over 1.5';
+    metricTag = `2H λ ${(totalXg * 0.56).toFixed(2)} · Late-Game Surge`;
+  } else if (marketKey === 'team-over-0-5') {
+    if (matrix.teamAwayOver05Prob > matrix.teamHomeOver05Prob) {
+      probability = matrix.teamAwayOver05Prob;
+      selection = `${match.away_team} Over 0.5 Goals`;
+      metricTag = `Away λ ${lambdaA.toFixed(2)} · Score 1+ Goal`;
+    } else {
+      probability = matrix.teamHomeOver05Prob;
+      selection = `${match.home_team} Over 0.5 Goals`;
+      metricTag = `Home λ ${lambdaH.toFixed(2)} · Score 1+ Goal`;
+    }
+    marketLabel = 'Team Over 0.5';
+  } else if (marketKey === 'exact-2-3-goals') {
+    probability = matrix.exact2to3GoalsProb;
+    selection = 'Exact 2–3 Total Goals';
+    marketLabel = 'Exact 2–3 Goals';
+    metricTag = `Narrow Band · Total ${totalXg} xG`;
+  } else if (marketKey === 'win-either-half') {
+    if (matrix.awayWinEitherHalfProb > matrix.homeWinEitherHalfProb) {
+      probability = matrix.awayWinEitherHalfProb;
+      selection = `${match.away_team} Win Either Half`;
+      metricTag = `2H Share 56% · Away xG ${lambdaA.toFixed(2)}`;
+    } else {
+      probability = matrix.homeWinEitherHalfProb;
+      selection = `${match.home_team} Win Either Half`;
+      metricTag = `1H/2H Split · Home xG ${lambdaH.toFixed(2)}`;
+    }
+    marketLabel = 'Win Either Half';
   } else {
     if (awayWinOver15Prob > homeWinOver15Prob) {
       probability = Math.round(awayWinOver15Prob * 100);
@@ -304,17 +352,20 @@ function computeMarketRow(match: Prediction, marketKey: MarketHubKey): ComputedM
       ? 68
       : marketKey === 'first-half-btts' || marketKey === 'score-draw'
         ? 12
-        : marketKey === 'under-1-5' ||
-            marketKey === 'win-and-over-2-5' ||
-            marketKey === 'dc-and-btts' ||
-            marketKey === 'away-over-1-5' ||
-            marketKey === 'clean-sheet' ||
-            marketKey === 'winning-margin'
-          ? 24
-          : 36;
+        : marketKey === 'first-half-over-1-5' || marketKey === 'second-half-over-1-5'
+          ? 16
+          : marketKey === 'under-1-5' ||
+              marketKey === 'win-and-over-2-5' ||
+              marketKey === 'dc-and-btts' ||
+              marketKey === 'away-over-1-5' ||
+              marketKey === 'clean-sheet' ||
+              marketKey === 'winning-margin' ||
+              marketKey === 'win-either-half'
+            ? 24
+            : 32;
   const clampedProb = Math.min(maxProb, Math.max(minBound, probability));
   const fairOdds = Number((100 / clampedProb).toFixed(2));
-  const minOdds = marketKey === 'over-0-5' ? 1.07 : 1.18;
+  const minOdds = marketKey === 'over-0-5' ? 1.07 : 1.14;
   const marketOdds = Number(Math.max(minOdds, fairOdds * 1.05).toFixed(2));
   const edgePct = Number((((clampedProb / 100) * marketOdds - 1) * 100).toFixed(1));
 

@@ -21,6 +21,8 @@ import {
 import { resolveRouteSeoPayload, injectServerSeoIntoHtml } from '@/server/seoPrerenderService';
 import { handlePageSpeedInsightsRequest } from '@/server/pagespeedHandler';
 import { SITE_AUDIT_16_ISSUES_OVERVIEW } from '@/services/ahrefsCrawlAuditService';
+import { getAllSitemapEntries } from '@/services/sitemapGenerator';
+import { ELITE_PLAYER_DATABASE, TOP_INDEXED_PLAYER_SLUGS } from '@/data/elitePlayers';
 
 describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', () => {
   it('registers all 12 Ahrefs SEO Opportunity pillars across Content (6), Links (5), and Technical (1)', () => {
@@ -441,12 +443,44 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
       '/teams/barcelona-femeni',
     ];
 
+    const phase4CanonicalRoutes = [
+      '/uefa-world-cup-qualifiers-predictions',
+      '/conmebol-world-cup-qualifiers-predictions',
+      '/caf-world-cup-qualifiers-predictions',
+      '/nwsl-predictions',
+      '/frauen-bundesliga-predictions',
+      '/liga-f-predictions',
+      '/eerste-divisie-predictions',
+      '/turkish-1-lig-predictions',
+      '/scottish-championship-predictions',
+      '/romanian-liga-1-predictions',
+      '/first-half-over-0-5-predictions',
+      '/first-half-over-1-5-predictions',
+      '/second-half-over-1-5-predictions',
+      '/team-over-0-5-goals-predictions',
+      '/exact-2-3-goals-predictions',
+      '/win-either-half-predictions',
+    ];
+
+    const phase4BlogAndPlayerRoutes = [
+      '/blog/world-cup-qualifiers-home-advantage-travel-decay',
+      '/blog/womens-football-nwsl-liga-f-frauen-bundesliga-xg',
+      '/blog/first-half-second-half-split-poisson-goals-guide',
+      '/blog/eliminating-correlated-legs-multi-bet-accumulators',
+      '/blog/player-prop-xg-per-90-goalscorer-valuation-guide',
+      `/players/${TOP_INDEXED_PLAYER_SLUGS[0]}`,
+      '/players/aitana-bonmati',
+      '/players/sophia-smith',
+    ];
+
     for (const route of [
       ...newCanonicalRoutes,
       ...phase2CanonicalRoutes,
       ...phase3CanonicalRoutes,
+      ...phase4CanonicalRoutes,
       ...newBlogAndTeamRoutes,
       ...phase3DerbyAndBlogAndTeamRoutes,
+      ...phase4BlogAndPlayerRoutes,
     ]) {
       const payload = await resolveRouteSeoPayload(route, 'https://www.predictpro.guru');
       expect(payload.title.length).toBeGreaterThanOrEqual(20);
@@ -455,6 +489,16 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
       expect(payload.description.length).toBeLessThanOrEqual(155);
       expect(payload.canonicalUrl).toBe(`https://www.predictpro.guru${route}`);
       expect(payload.jsonLdSchemas.length).toBeGreaterThanOrEqual(2);
+    }
+
+    expect(ELITE_PLAYER_DATABASE.length).toBeGreaterThanOrEqual(60);
+    expect(TOP_INDEXED_PLAYER_SLUGS.length).toBe(ELITE_PLAYER_DATABASE.length);
+    const sitemapPaths = new Set(getAllSitemapEntries('https://www.predictpro.guru').map((e) => e.path));
+    for (const playerSlug of TOP_INDEXED_PLAYER_SLUGS) {
+      expect(sitemapPaths.has(`/players/${playerSlug}`)).toBe(true);
+    }
+    for (const route of [...phase4CanonicalRoutes, ...phase4BlogAndPlayerRoutes]) {
+      expect(sitemapPaths.has(route)).toBe(true);
     }
 
     const redirectsPath = path.resolve(process.cwd(), 'public/_redirects');
@@ -467,7 +511,13 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
         .map((line) => line.split(/\s+/)[0])
     );
 
-    for (const route of [...newCanonicalRoutes, ...phase2CanonicalRoutes, ...phase3CanonicalRoutes]) {
+    for (const route of [
+      ...newCanonicalRoutes,
+      ...phase2CanonicalRoutes,
+      ...phase3CanonicalRoutes,
+      ...phase4CanonicalRoutes,
+      ...phase4BlogAndPlayerRoutes,
+    ]) {
       expect(redirectSources.has(route)).toBe(false);
     }
   });

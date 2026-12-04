@@ -231,6 +231,16 @@ const JOB_DEFINITIONS: ScheduledJobConfig[] = [
     enabled: true,
   },
   {
+    id: 'weekly-calibration',
+    name: 'Weekly Poisson Goal Calibration & Baseline Audit',
+    category: 'Predictions',
+    intervalMs: 7 * 24 * 60 * 60 * 1000, // weekly Sundays
+    targetUtcHour: 4,
+    targetUtcMinute: 0,
+    scheduleDisplay: '0 4 * * 0 (Sundays at 04:00 UTC)',
+    enabled: true,
+  },
+  {
     id: 'keepalive',
     name: '24/7 Site Activity & Supabase Anti-Idle Sentinel',
     category: 'System',

@@ -21,6 +21,7 @@ import { AccaOptimizerPanel } from '@/components/AccaOptimizerPanel';
 import { curateAccaWithGemini } from '@/services/geminiTasksService';
 import { hapticService } from '@/services/hapticService';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
+import { BetSlipAuditorCard } from '@/components/BetSlipAuditorCard';
 import { triggerGuestAccountInvite } from '@/components/GuestAccountPrompt';
 import {
   buildTargetOddsAccaLegs,
@@ -747,6 +748,13 @@ export default function AccumulatorBuilder() {
                           </p>
                         )}
                       </div>
+
+                      <BetSlipAuditorCard
+                        selections={selections}
+                        stake={stake}
+                        currency={currency}
+                        onRemoveLeg={removeSelection}
+                      />
 
                       {/* Booking Code Exporter */}
                       <div className="pt-2 border-t border-border space-y-2">

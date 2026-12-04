@@ -66,6 +66,16 @@ export function buildCanonicalShareUrl(
 }
 
 const LEAGUE_HUB_MAP: Array<{ match: RegExp; path: string; label: string }> = [
+  { match: /uefa world cup qualif|fifa\.worldq\.uefa/i, path: '/uefa-world-cup-qualifiers-predictions', label: 'UEFA World Cup Qualifiers Predictions' },
+  { match: /conmebol world cup qualif|fifa\.worldq\.conmebol/i, path: '/conmebol-world-cup-qualifiers-predictions', label: 'CONMEBOL World Cup Qualifiers Predictions' },
+  { match: /caf world cup qualif|fifa\.worldq\.caf/i, path: '/caf-world-cup-qualifiers-predictions', label: 'CAF World Cup Qualifiers Predictions' },
+  { match: /\bnwsl\b|usa\.nwsl/i, path: '/nwsl-predictions', label: 'NWSL Predictions' },
+  { match: /frauen[- ]?bundesliga|ger\.w\.1/i, path: '/frauen-bundesliga-predictions', label: 'Frauen-Bundesliga Predictions' },
+  { match: /liga f|spanish liga f|esp\.w\.1/i, path: '/liga-f-predictions', label: 'Spanish Liga F Predictions' },
+  { match: /eerste divisie|keuken kampioen|ned\.2/i, path: '/eerste-divisie-predictions', label: 'Dutch Eerste Divisie Predictions' },
+  { match: /1\.?\s*lig|tff 1|trendyol 1|tur\.2/i, path: '/turkish-1-lig-predictions', label: 'Turkish 1. Lig Predictions' },
+  { match: /scottish championship|sco\.2/i, path: '/scottish-championship-predictions', label: 'Scottish Championship Predictions' },
+  { match: /romanian|superliga rom|rou\.1/i, path: '/romanian-liga-1-predictions', label: 'Romanian Liga 1 Predictions' },
   { match: /women'?s champions|uwcl|uefa\.wchampions/i, path: '/womens-champions-league-predictions', label: "Women's Champions League Predictions" },
   { match: /women'?s super league|\bwsl\b|eng\.w\.1/i, path: '/womens-super-league-predictions', label: "Women's Super League Predictions" },
   { match: /concacaf/i, path: '/concacaf-champions-cup-predictions', label: 'CONCACAF Champions Cup Predictions' },

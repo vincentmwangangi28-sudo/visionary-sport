@@ -266,6 +266,22 @@ const FirstHalfBttsPredictions   = lazyWithRetry(() => import("./pages/FirstHalf
 const ScoreDrawPredictions       = lazyWithRetry(() => import("./pages/ScoreDrawPredictions"));
 const WinningMarginPredictions   = lazyWithRetry(() => import("./pages/WinningMarginPredictions"));
 const AsianGoalLinesPredictions  = lazyWithRetry(() => import("./pages/AsianGoalLinesPredictions"));
+const UefaWorldCupQualifiersPredictions = lazyWithRetry(() => import("./pages/UefaWorldCupQualifiersPredictions"));
+const ConmebolWorldCupQualifiersPredictions = lazyWithRetry(() => import("./pages/ConmebolWorldCupQualifiersPredictions"));
+const CafWorldCupQualifiersPredictions = lazyWithRetry(() => import("./pages/CafWorldCupQualifiersPredictions"));
+const NwslPredictions              = lazyWithRetry(() => import("./pages/NwslPredictions"));
+const FrauenBundesligaPredictions  = lazyWithRetry(() => import("./pages/FrauenBundesligaPredictions"));
+const LigaFPredictions             = lazyWithRetry(() => import("./pages/LigaFPredictions"));
+const EersteDivisiePredictions     = lazyWithRetry(() => import("./pages/EersteDivisiePredictions"));
+const Turkish1LigPredictions       = lazyWithRetry(() => import("./pages/Turkish1LigPredictions"));
+const ScottishChampionshipPredictions = lazyWithRetry(() => import("./pages/ScottishChampionshipPredictions"));
+const RomanianLiga1Predictions     = lazyWithRetry(() => import("./pages/RomanianLiga1Predictions"));
+const FirstHalfOver05Predictions   = lazyWithRetry(() => import("./pages/FirstHalfOver05Predictions"));
+const FirstHalfOver15Predictions   = lazyWithRetry(() => import("./pages/FirstHalfOver15Predictions"));
+const TeamOver05GoalsPredictions   = lazyWithRetry(() => import("./pages/TeamOver05GoalsPredictions"));
+const Exact23GoalsPredictions      = lazyWithRetry(() => import("./pages/Exact23GoalsPredictions"));
+const WinEitherHalfPredictions     = lazyWithRetry(() => import("./pages/WinEitherHalfPredictions"));
+const SecondHalfOver15Predictions  = lazyWithRetry(() => import("./pages/SecondHalfOver15Predictions"));
 
 interface RouteLoadingFallbackProps {
   routePath?: string;
@@ -877,6 +893,22 @@ const App = () => (
                             <Route path="/score-draw-predictions"      element={<RouteBoundary component={ScoreDrawPredictions} />} />
                             <Route path="/winning-margin-predictions"  element={<RouteBoundary component={WinningMarginPredictions} />} />
                             <Route path="/asian-goal-lines-predictions" element={<RouteBoundary component={AsianGoalLinesPredictions} />} />
+                            <Route path="/uefa-world-cup-qualifiers-predictions" element={<RouteBoundary component={UefaWorldCupQualifiersPredictions} />} />
+                            <Route path="/conmebol-world-cup-qualifiers-predictions" element={<RouteBoundary component={ConmebolWorldCupQualifiersPredictions} />} />
+                            <Route path="/caf-world-cup-qualifiers-predictions" element={<RouteBoundary component={CafWorldCupQualifiersPredictions} />} />
+                            <Route path="/nwsl-predictions"             element={<RouteBoundary component={NwslPredictions} />} />
+                            <Route path="/frauen-bundesliga-predictions" element={<RouteBoundary component={FrauenBundesligaPredictions} />} />
+                            <Route path="/liga-f-predictions"           element={<RouteBoundary component={LigaFPredictions} />} />
+                            <Route path="/eerste-divisie-predictions"  element={<RouteBoundary component={EersteDivisiePredictions} />} />
+                            <Route path="/turkish-1-lig-predictions"    element={<RouteBoundary component={Turkish1LigPredictions} />} />
+                            <Route path="/scottish-championship-predictions" element={<RouteBoundary component={ScottishChampionshipPredictions} />} />
+                            <Route path="/romanian-liga-1-predictions"  element={<RouteBoundary component={RomanianLiga1Predictions} />} />
+                            <Route path="/first-half-over-0-5-predictions" element={<RouteBoundary component={FirstHalfOver05Predictions} />} />
+                            <Route path="/first-half-over-1-5-predictions" element={<RouteBoundary component={FirstHalfOver15Predictions} />} />
+                            <Route path="/team-over-0-5-goals-predictions" element={<RouteBoundary component={TeamOver05GoalsPredictions} />} />
+                            <Route path="/exact-2-3-goals-predictions"  element={<RouteBoundary component={Exact23GoalsPredictions} />} />
+                            <Route path="/win-either-half-predictions"  element={<RouteBoundary component={WinEitherHalfPredictions} />} />
+                            <Route path="/second-half-over-1-5-predictions" element={<RouteBoundary component={SecondHalfOver15Predictions} />} />
                             <Route path="/odds-comparison"              element={<Navigate to="/arbitrage-finder" replace />} />
                             <Route path="/bookmaker-odds"               element={<Navigate to="/arbitrage-finder" replace />} />
                             <Route path="/surebet-finder"               element={<Navigate to="/arbitrage-finder" replace />} />

@@ -59,6 +59,16 @@ export const LEAGUES: LeagueConfig[] = [
   { id: 169, name: 'Chinese Super League', flag: '🇨🇳', season: '2026', matchdayLabel: 'Live Chinese Super League Table', totalMatchdays: 30, currentMatchday: 24 },
   { id: 323, name: 'Indian Super League', flag: '🇮🇳', season: '2026/2027', matchdayLabel: 'Live Indian Super League Table', totalMatchdays: 24, currentMatchday: 8 },
   { id: 44, name: "Women's Super League", flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', season: '2026/2027', matchdayLabel: 'Live Barclays WSL Standings', totalMatchdays: 22, currentMatchday: 7 },
+  { id: 32, name: 'UEFA World Cup Qualifiers', flag: '🇪🇺', season: '2026', matchdayLabel: 'UEFA Road to World Cup Standings', totalMatchdays: 10, currentMatchday: 6 },
+  { id: 34, name: 'CONMEBOL World Cup Qualifiers', flag: '🌎', season: '2026', matchdayLabel: 'CONMEBOL Qualification Table', totalMatchdays: 18, currentMatchday: 13 },
+  { id: 29, name: 'CAF World Cup Qualifiers', flag: '🌍', season: '2026', matchdayLabel: 'CAF African Qualifier Groups', totalMatchdays: 10, currentMatchday: 6 },
+  { id: 254, name: 'NWSL', flag: '🇺🇸', season: '2026', matchdayLabel: 'Live NWSL Regular Season Table', totalMatchdays: 26, currentMatchday: 18 },
+  { id: 82, name: 'Frauen-Bundesliga', flag: '🇩🇪', season: '2026/2027', matchdayLabel: 'Live Google Pixel Frauen-Bundesliga', totalMatchdays: 22, currentMatchday: 7 },
+  { id: 142, name: 'Spanish Liga F', flag: '🇪🇸', season: '2026/2027', matchdayLabel: 'Live Liga F Standings', totalMatchdays: 30, currentMatchday: 7 },
+  { id: 89, name: 'Dutch Eerste Divisie', flag: '🇳🇱', season: '2026/2027', matchdayLabel: 'Live Keuken Kampioen Divisie Table', totalMatchdays: 38, currentMatchday: 10 },
+  { id: 204, name: 'Turkish 1. Lig', flag: '🇹🇷', season: '2026/2027', matchdayLabel: 'Live Trendyol 1. Lig Standings', totalMatchdays: 38, currentMatchday: 9 },
+  { id: 180, name: 'Scottish Championship', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', season: '2026/2027', matchdayLabel: 'Live William Hill Championship Table', totalMatchdays: 36, currentMatchday: 10 },
+  { id: 283, name: 'Romanian Liga 1', flag: '🇷🇴', season: '2026/2027', matchdayLabel: 'Live SuperLiga România Table', totalMatchdays: 30, currentMatchday: 12 },
 ];
 
 // 2026/2027 Active Season Standings (Synced with Official ESPN Live Tables)

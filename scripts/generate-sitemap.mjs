@@ -44,16 +44,6 @@ const CORE_PAGES = [
   { path: '/highlights', priority: 0.80, freq: 'daily', title: 'Football Video Highlights & Match Replays' },
   { path: '/players', priority: 0.90, freq: 'daily', title: 'Player Profiles, Form Ratings & Goalscorer Stats' },
   { path: '/player-props', priority: 0.90, freq: 'daily', title: 'Interactive Football Player Prop Simulator: Anytime Goalscorer & Shots on Target' },
-  { path: '/players/erling-haaland', priority: 0.85, freq: 'daily', title: 'Erling Haaland Player Rating, 2D Heatmap & Goalscorer Prop Simulator' },
-  { path: '/players/kylian-mbappe', priority: 0.85, freq: 'daily', title: 'Kylian Mbappé Player Rating, 2D Heatmap & Goalscorer Prop Simulator' },
-  { path: '/players/mohamed-salah', priority: 0.85, freq: 'daily', title: 'Mohamed Salah Player Rating, 2D Heatmap & Goalscorer Prop Simulator' },
-  { path: '/players/bukayo-saka', priority: 0.85, freq: 'daily', title: 'Bukayo Saka Player Rating, 2D Heatmap & Goalscorer Prop Simulator' },
-  { path: '/players/harry-kane', priority: 0.85, freq: 'daily', title: 'Harry Kane Player Rating, 2D Heatmap & Goalscorer Prop Simulator' },
-  { path: '/players/jude-bellingham', priority: 0.85, freq: 'daily', title: 'Jude Bellingham Player Rating, 2D Heatmap & Goalscorer Prop Simulator' },
-  { path: '/players/lamine-yamal', priority: 0.85, freq: 'daily', title: 'Lamine Yamal Player Rating, 2D Heatmap & Goalscorer Prop Simulator' },
-  { path: '/players/cole-palmer', priority: 0.85, freq: 'daily', title: 'Cole Palmer Player Rating, 2D Heatmap & Goalscorer Prop Simulator' },
-  { path: '/players/victor-osimhen', priority: 0.85, freq: 'daily', title: 'Victor Osimhen Player Rating, 2D Heatmap & Goalscorer Prop Simulator' },
-  { path: '/players/austin-odhiambo', priority: 0.85, freq: 'daily', title: 'Austin Odhiambo (Gor Mahia) Player Rating, 2D Heatmap & Prop Simulator' },
   { path: '/teams', priority: 0.90, freq: 'daily', title: 'Club Expected Goals (xG) Analytics & Fixture Difficulty Rating (FDR) Hub' },
   { path: '/insights', priority: 0.80, freq: 'daily', title: 'Tactical Match Insights & Statistical Previews' },
   { path: '/news', priority: 0.80, freq: 'hourly', title: 'Football News, Transfer Intel & Team News' },
@@ -171,6 +161,12 @@ const CORE_PAGES = [
   { path: '/score-draw-predictions', priority: 0.90, freq: 'daily', title: 'Score Draw Predictions Today (1-1 / 2-2): BTTS + Draw Picks' },
   { path: '/winning-margin-predictions', priority: 0.90, freq: 'daily', title: 'Winning Margin (2+ Goals) Predictions: Margin Spread Splits' },
   { path: '/asian-goal-lines-predictions', priority: 0.90, freq: 'daily', title: 'Asian Goal Lines (2.25 / 2.75) Predictions: Quarter-Ball Edges' },
+  { path: '/first-half-over-0-5-predictions', priority: 0.90, freq: 'daily', title: 'First Half Over 0.5 Goals Predictions: 42% 1H Poisson Lambda Picks' },
+  { path: '/first-half-over-1-5-predictions', priority: 0.90, freq: 'daily', title: 'First Half Over 1.5 Goals Predictions: Fast-Start High-Tempo Picks' },
+  { path: '/second-half-over-1-5-predictions', priority: 0.90, freq: 'daily', title: 'Second Half Over 1.5 Goals Predictions: 58% Late-Goal Variance Edge' },
+  { path: '/team-over-0-5-goals-predictions', priority: 0.90, freq: 'daily', title: 'Team Over 0.5 Goals Predictions: 82%+ Acca & Rollover Scorers' },
+  { path: '/exact-2-3-goals-predictions', priority: 0.90, freq: 'daily', title: 'Exact 2–3 Goals Band Predictions: Poisson Total Goal Clusters' },
+  { path: '/win-either-half-predictions', priority: 0.90, freq: 'daily', title: 'Win Either Half Predictions Today: Favorite Half-Split Insurance' },
   { path: '/h2h/north-london-derby-arsenal-vs-tottenham', priority: 0.85, freq: 'daily', title: 'North London Derby: Arsenal vs Tottenham H2H & xG Stats' },
   { path: '/h2h/el-clasico-real-madrid-vs-barcelona', priority: 0.85, freq: 'daily', title: 'El Clásico: Real Madrid vs Barcelona H2H & xG Stats' },
   { path: '/h2h/manchester-derby-man-city-vs-man-united', priority: 0.85, freq: 'daily', title: 'Manchester Derby: Man City vs Man United H2H & xG' },
@@ -256,6 +252,16 @@ const LEAGUE_PAGES = [
   { path: '/womens-champions-league-predictions', priority: 0.90, freq: 'daily', title: "UEFA Women's Champions League (UWCL) Predictions & xG Odds" },
   { path: '/club-world-cup-predictions', priority: 0.90, freq: 'daily', title: 'FIFA Club World Cup Predictions Today: Knockout xG & Spreads' },
   { path: '/concacaf-champions-cup-predictions', priority: 0.90, freq: 'daily', title: 'CONCACAF Champions Cup Predictions: Liga MX vs MLS xG' },
+  { path: '/uefa-world-cup-qualifiers-predictions', priority: 0.90, freq: 'daily', title: 'UEFA World Cup Qualifiers Predictions: European Groups xG & Elo' },
+  { path: '/conmebol-world-cup-qualifiers-predictions', priority: 0.90, freq: 'daily', title: 'CONMEBOL World Cup Qualifiers Predictions: Altitude & xG Models' },
+  { path: '/caf-world-cup-qualifiers-predictions', priority: 0.90, freq: 'daily', title: 'CAF World Cup Qualifiers Predictions: African Group Stage xG' },
+  { path: '/nwsl-predictions', priority: 0.90, freq: 'daily', title: 'NWSL Predictions Today: US Women’s Soccer Parity & xG Models' },
+  { path: '/frauen-bundesliga-predictions', priority: 0.90, freq: 'daily', title: 'Frauen-Bundesliga Predictions: Bayern, Wolfsburg & Over 2.5 xG' },
+  { path: '/liga-f-predictions', priority: 0.90, freq: 'daily', title: 'Spanish Liga F Predictions: Barcelona Femení, Real Madrid & Margins' },
+  { path: '/eerste-divisie-predictions', priority: 0.90, freq: 'daily', title: 'Dutch Eerste Divisie Predictions: High-Scoring Over 2.5 & BTTS xG' },
+  { path: '/turkish-1-lig-predictions', priority: 0.90, freq: 'daily', title: 'Turkish TFF 1. Lig Predictions: Home Edge & Promotion Race xG' },
+  { path: '/scottish-championship-predictions', priority: 0.90, freq: 'daily', title: 'Scottish Championship Predictions: Physical Tempo & BTTS xG Picks' },
+  { path: '/romanian-liga-1-predictions', priority: 0.90, freq: 'daily', title: 'Romanian Liga 1 (SuperLiga) Predictions: Under 2.5 & Clean Sheets' },
 ];
 
 const BLOG_POSTS = [
@@ -294,6 +300,11 @@ const BLOG_POSTS = [
   { slug: 'asian-goal-lines-2-25-and-2-75-variance-math', title: 'Asian Goal Lines 2.25 & 2.75 Split-Staking Math Guide', priority: 0.85 },
   { slug: 'womens-football-and-eastern-europe-xg-edges', title: "Women's Super League & Eastern Europe xG Market Edges", priority: 0.85 },
   { slug: 'score-draw-and-winning-margin-portfolio-guide', title: 'Score Draw & Winning Margin 2+ Poisson Strategy Guide', priority: 0.85 },
+  { slug: 'world-cup-qualifiers-home-advantage-travel-decay', title: 'World Cup Qualifiers Home Advantage, Altitude & Travel Decay xG Guide', priority: 0.85 },
+  { slug: 'womens-football-nwsl-liga-f-frauen-bundesliga-xg', title: "Women's Football xG Analytics: NWSL, Liga F & Frauen-Bundesliga Edges", priority: 0.85 },
+  { slug: 'first-half-second-half-split-poisson-goals-guide', title: 'First-Half vs Second-Half Split Poisson Goals Strategy (42/58 Rule)', priority: 0.85 },
+  { slug: 'eliminating-correlated-legs-multi-bet-accumulators', title: 'Eliminating Hidden Correlated Legs in Multi-Bet Accumulator Slips', priority: 0.85 },
+  { slug: 'player-prop-xg-per-90-goalscorer-valuation-guide', title: 'Player Prop xG/90 & Anytime Goalscorer Valuation Guide', priority: 0.85 },
 ];
 
 const CLUB_ANALYTICS_SLUGS = [
@@ -501,6 +512,47 @@ function extractLocalActiveMatchSlugs() {
   return discovered;
 }
 
+function formatPlayerProfileSlug(name) {
+  return String(name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+function extractIndexedPlayerProfiles() {
+  const players = [];
+  const seenSlugs = new Set();
+  try {
+    const elitePlayersPath = path.join(ROOT_DIR, 'src', 'data', 'elitePlayers.ts');
+    if (fs.existsSync(elitePlayersPath)) {
+      const content = fs.readFileSync(elitePlayersPath, 'utf8');
+      const blockRegex = /id:\s*\d+[\s\S]*?name:\s*(['"])((?:(?!\1).)+)\1[\s\S]*?team:\s*(['"])((?:(?!\3).)+)\3/g;
+      let match;
+      while ((match = blockRegex.exec(content)) !== null) {
+        const name = match[2].trim();
+        const team = match[4].trim();
+        const slug = formatPlayerProfileSlug(name);
+        if (slug && !seenSlugs.has(slug)) {
+          seenSlugs.add(slug);
+          players.push({
+            path: `/players/${slug}`,
+            priority: 0.85,
+            freq: 'daily',
+            title: `${name} (${team}) xG/90 & Goalscorer Prop Simulator`,
+          });
+        }
+      }
+    }
+  } catch {
+    // ignore read error
+  }
+  return players;
+}
+
+const PLAYER_PROFILE_PAGES = extractIndexedPlayerProfiles();
+
 export async function crawlActiveMatchSlugsFromSupabase() {
   const supabaseUrl =
     process.env.VITE_SUPABASE_URL ||
@@ -646,8 +698,8 @@ export function buildSitemapXml(crawledMatches = null) {
         };
       });
 
-  // Core pages
-  for (const page of CORE_PAGES) {
+  // Core & indexed player profile pages
+  for (const page of [...CORE_PAGES, ...PLAYER_PROFILE_PAGES]) {
     urlEntries.push({
       loc: `${BASE_URL}${page.path}`,
       lastmod: TODAY,
@@ -928,7 +980,7 @@ async function runSitemapGenerator() {
   fs.writeFileSync(path.join(ROOT_DIR, 'public', 'sitemap-matches.xml'), matchesXml, 'utf8');
 
   // Write category sub-sitemaps & sitemap-index.xml
-  const coreEntries = CORE_PAGES.map(page => ({
+  const coreEntries = [...CORE_PAGES, ...PLAYER_PROFILE_PAGES].map(page => ({
     loc: `${BASE_URL}${page.path}`,
     lastmod: TODAY,
     changefreq: page.freq,

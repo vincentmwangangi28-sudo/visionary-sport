@@ -23,6 +23,14 @@ export interface MultiMarketMatrixRow {
   winMargin2PlusProb: number;
   asianOver225Prob: number;
   asianUnder275Prob: number;
+  firstHalfOver05Prob: number;
+  firstHalfOver15Prob: number;
+  secondHalfOver15Prob: number;
+  teamHomeOver05Prob: number;
+  teamAwayOver05Prob: number;
+  exact2to3GoalsProb: number;
+  homeWinEitherHalfProb: number;
+  awayWinEitherHalfProb: number;
   expectedHomeSot: number;
   expectedAwaySot: number;
   totalExpectedSot: number;
@@ -145,10 +153,42 @@ export function computeFixtureMultiMarketMatrix(match: Prediction): MultiMarketM
   const cleanSheetHomeProb = Math.min(78, Math.max(14, Math.round(cleanSheetHome * 100)));
   const cleanSheetAwayProb = Math.min(72, Math.max(10, Math.round(cleanSheetAway * 100)));
 
-  // First-half scoring rate scales ~44% of full-match expected goals
-  const pHome1H = 1 - Math.exp(-(lambdaH * 0.44));
-  const pAway1H = 1 - Math.exp(-(lambdaA * 0.44));
+  // First-half (44% xG share) & second-half (56% xG share) scoring distributions
+  const lambdaH1 = lambdaH * 0.44;
+  const lambdaA1 = lambdaA * 0.44;
+  const lambda1H = lambdaH1 + lambdaA1;
+  const lambdaH2 = lambdaH * 0.56;
+  const lambdaA2 = lambdaA * 0.56;
+  const lambda2H = lambdaH2 + lambdaA2;
+
+  const pHome1H = 1 - Math.exp(-lambdaH1);
+  const pAway1H = 1 - Math.exp(-lambdaA1);
   const firstHalfBttsProb = Math.min(48, Math.max(8, Math.round(pHome1H * pAway1H * 100)));
+  const firstHalfOver05Prob = Math.min(89, Math.max(42, Math.round((1 - Math.exp(-lambda1H)) * 100)));
+  const firstHalfOver15Prob = Math.min(62, Math.max(16, Math.round((1 - Math.exp(-lambda1H) * (1 + lambda1H)) * 100)));
+  const secondHalfOver15Prob = Math.min(68, Math.max(22, Math.round((1 - Math.exp(-lambda2H) * (1 + lambda2H)) * 100)));
+
+  const teamHomeOver05Prob = Math.min(92, Math.max(42, Math.round((1 - cleanSheetAway) * 100)));
+  const teamAwayOver05Prob = Math.min(90, Math.max(38, Math.round((1 - cleanSheetHome) * 100)));
+  const exact2to3GoalsProb = Math.min(62, Math.max(32, Math.round((exact2Goals + exact3Goals) * 100)));
+
+  const halfWinProb = (lh: number, la: number) => {
+    let prob = 0;
+    for (let h = 1; h <= 4; h++) {
+      const ph = poissonPmf(lh, h);
+      for (let a = 0; a < h; a++) {
+        prob += ph * poissonPmf(la, a);
+      }
+    }
+    return prob;
+  };
+  const hWin1H = halfWinProb(lambdaH1, lambdaA1);
+  const hWin2H = halfWinProb(lambdaH2, lambdaA2);
+  const aWin1H = halfWinProb(lambdaA1, lambdaH1);
+  const aWin2H = halfWinProb(lambdaA2, lambdaH2);
+  const homeWinEitherHalfProb = Math.min(84, Math.max(24, Math.round((1 - (1 - hWin1H) * (1 - hWin2H)) * 100)));
+  const awayWinEitherHalfProb = Math.min(82, Math.max(20, Math.round((1 - (1 - aWin1H) * (1 - aWin2H)) * 100)));
+
   const scoreDrawProb = Math.min(34, Math.max(7, Math.round(scoreDraw * 100)));
   const winMargin1Prob = Math.min(55, Math.max(22, Math.round(winMargin1 * 100)));
   const winMargin2PlusProb = Math.min(68, Math.max(16, Math.round(winMargin2Plus * 100)));
@@ -235,6 +275,14 @@ export function computeFixtureMultiMarketMatrix(match: Prediction): MultiMarketM
     winMargin2PlusProb,
     asianOver225Prob,
     asianUnder275Prob,
+    firstHalfOver05Prob,
+    firstHalfOver15Prob,
+    secondHalfOver15Prob,
+    teamHomeOver05Prob,
+    teamAwayOver05Prob,
+    exact2to3GoalsProb,
+    homeWinEitherHalfProb,
+    awayWinEitherHalfProb,
     expectedHomeSot,
     expectedAwaySot,
     totalExpectedSot,

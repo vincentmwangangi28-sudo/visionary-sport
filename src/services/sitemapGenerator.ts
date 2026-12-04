@@ -1,4 +1,5 @@
 import { getSavedPredictionsList } from './predictionStorage.ts';
+import { ELITE_PLAYER_DATABASE, formatPlayerProfileSlug } from '../data/elitePlayers.ts';
 
 export interface SitemapEntry {
   url: string;
@@ -13,8 +14,13 @@ export interface SitemapEntry {
 
 export const BASE_URL = 'https://www.predictpro.guru';
 
-// Blog strategy articles (all 20 guides with fresh 2026-10-23 timestamps for Google Discover)
+// Blog strategy articles (41 guides with fresh timestamps for Google Discover)
 export const BLOG_POSTS_METADATA = [
+  { slug: 'world-cup-qualifiers-home-advantage-travel-decay', title: 'World Cup Qualifiers Home Advantage, Altitude & Travel Decay xG Guide', date: '2026-12-03' },
+  { slug: 'womens-football-nwsl-liga-f-frauen-bundesliga-xg', title: "Women's Football xG Analytics: NWSL, Liga F & Frauen-Bundesliga Edges", date: '2026-12-03' },
+  { slug: 'first-half-second-half-split-poisson-goals-guide', title: 'First-Half vs Second-Half Split Poisson Goals Strategy (42/58 Rule)', date: '2026-12-03' },
+  { slug: 'eliminating-correlated-legs-multi-bet-accumulators', title: 'Eliminating Hidden Correlated Legs in Multi-Bet Accumulator Slips', date: '2026-12-03' },
+  { slug: 'player-prop-xg-per-90-goalscorer-valuation-guide', title: 'Player Prop xG/90 & Anytime Goalscorer Valuation Guide', date: '2026-12-03' },
   { slug: 'shots-on-target-xg-conversion-props-guide', title: 'Shots on Target Modeling: xG-to-SoT Conversion & Props Guide', date: '2026-12-03' },
   { slug: 'first-half-btts-and-clean-sheet-poisson-guide', title: 'First Half BTTS & Clean Sheet Poisson Strategy Guide', date: '2026-12-03' },
   { slug: 'asian-goal-lines-2-25-and-2-75-variance-math', title: 'Asian Goal Lines 2.25 & 2.75 Split-Staking Math Guide', date: '2026-12-03' },
@@ -297,6 +303,16 @@ export function getAllSitemapEntries(baseUrl: string = BASE_URL): SitemapEntry[]
     { path: '/womens-champions-league-predictions', title: "UEFA Women's Champions League (UWCL) Predictions & xG Odds", priority: 0.90 },
     { path: '/club-world-cup-predictions', title: 'FIFA Club World Cup Predictions Today: Intercontinental Knockout xG', priority: 0.90 },
     { path: '/concacaf-champions-cup-predictions', title: 'CONCACAF Champions Cup Predictions: Liga MX vs MLS xG & Spreads', priority: 0.90 },
+    { path: '/uefa-world-cup-qualifiers-predictions', title: 'UEFA World Cup Qualifiers Predictions: European Groups xG & Elo', priority: 0.90 },
+    { path: '/conmebol-world-cup-qualifiers-predictions', title: 'CONMEBOL World Cup Qualifiers Predictions: Altitude & xG Models', priority: 0.90 },
+    { path: '/caf-world-cup-qualifiers-predictions', title: 'CAF World Cup Qualifiers Predictions: African Group Stage xG', priority: 0.90 },
+    { path: '/nwsl-predictions', title: 'NWSL Predictions Today: US Women’s Soccer Parity & xG Models', priority: 0.90 },
+    { path: '/frauen-bundesliga-predictions', title: 'Frauen-Bundesliga Predictions: Bayern, Wolfsburg & Over 2.5 xG', priority: 0.90 },
+    { path: '/liga-f-predictions', title: 'Spanish Liga F Predictions: Barcelona Femení, Real Madrid & Margins', priority: 0.90 },
+    { path: '/eerste-divisie-predictions', title: 'Dutch Eerste Divisie Predictions: High-Scoring Over 2.5 & BTTS xG', priority: 0.90 },
+    { path: '/turkish-1-lig-predictions', title: 'Turkish TFF 1. Lig Predictions: Home Edge & Promotion Race xG', priority: 0.90 },
+    { path: '/scottish-championship-predictions', title: 'Scottish Championship Predictions: Physical Tempo & BTTS xG Picks', priority: 0.90 },
+    { path: '/romanian-liga-1-predictions', title: 'Romanian Liga 1 (SuperLiga) Predictions: Under 2.5 & Clean Sheets', priority: 0.90 },
   ];
 
   for (const hub of leagueHubs) {
@@ -359,6 +375,12 @@ export function getAllSitemapEntries(baseUrl: string = BASE_URL): SitemapEntry[]
     { path: '/score-draw-predictions', title: 'Score Draw Predictions Today (1-1 / 2-2): High-Odds BTTS + Draw Picks', priority: 0.90, changeFreq: 'daily' },
     { path: '/winning-margin-predictions', title: 'Winning Margin (2+ Goals) Predictions Today: 1-Goal vs Blowout Splits', priority: 0.90, changeFreq: 'daily' },
     { path: '/asian-goal-lines-predictions', title: 'Asian Goal Lines (2.25 / 2.75) Predictions: Quarter-Ball Total Split Edges', priority: 0.90, changeFreq: 'daily' },
+    { path: '/first-half-over-0-5-predictions', title: 'First Half Over 0.5 Goals Predictions: 42% 1H Poisson Lambda Picks', priority: 0.90, changeFreq: 'daily' },
+    { path: '/first-half-over-1-5-predictions', title: 'First Half Over 1.5 Goals Predictions: Fast-Start High-Tempo Picks', priority: 0.90, changeFreq: 'daily' },
+    { path: '/second-half-over-1-5-predictions', title: 'Second Half Over 1.5 Goals Predictions: 58% Late-Goal Variance Edge', priority: 0.90, changeFreq: 'daily' },
+    { path: '/team-over-0-5-goals-predictions', title: 'Team Over 0.5 Goals Predictions: 82%+ Acca & Rollover Scorers', priority: 0.90, changeFreq: 'daily' },
+    { path: '/exact-2-3-goals-predictions', title: 'Exact 2–3 Goals Band Predictions: Poisson Total Goal Clusters', priority: 0.90, changeFreq: 'daily' },
+    { path: '/win-either-half-predictions', title: 'Win Either Half Predictions Today: Favorite Half-Split Insurance', priority: 0.90, changeFreq: 'daily' },
     { path: '/home-win-predictions', title: 'Home Win (1) Predictions Today: High-xG Home Field Advantage Bankers', priority: 0.90, changeFreq: 'daily' },
     { path: '/away-win-predictions', title: 'Away Win (2) Predictions Today: Road Favorite Transition xG Value', priority: 0.90, changeFreq: 'daily' },
     { path: '/anytime-goalscorer-predictions', title: 'Anytime Goalscorer Predictions Today: Player xG/90 & Shots on Target', priority: 0.90, changeFreq: 'daily' },
@@ -402,16 +424,12 @@ export function getAllSitemapEntries(baseUrl: string = BASE_URL): SitemapEntry[]
     { path: '/highlights', title: 'Official Football Match Video Highlights & Regional TV Broadcast Guide', priority: 0.85, changeFreq: 'daily' },
     { path: '/players', title: 'Player xG/90, 10.0 Form Ratings & 5-Axis Tactical Radar Comparison', priority: 0.90, changeFreq: 'daily' },
     { path: '/player-props', title: 'Interactive Football Player Prop Simulator: Anytime Goalscorer & Shots on Target', priority: 0.90, changeFreq: 'daily' },
-    { path: '/players/erling-haaland', title: 'Erling Haaland Player Rating, 2D Heatmap & Goalscorer Prop Simulator', priority: 0.85, changeFreq: 'daily' },
-    { path: '/players/kylian-mbappe', title: 'Kylian Mbappé Player Rating, 2D Heatmap & Goalscorer Prop Simulator', priority: 0.85, changeFreq: 'daily' },
-    { path: '/players/mohamed-salah', title: 'Mohamed Salah Player Rating, 2D Heatmap & Goalscorer Prop Simulator', priority: 0.85, changeFreq: 'daily' },
-    { path: '/players/bukayo-saka', title: 'Bukayo Saka Player Rating, 2D Heatmap & Goalscorer Prop Simulator', priority: 0.85, changeFreq: 'daily' },
-    { path: '/players/harry-kane', title: 'Harry Kane Player Rating, 2D Heatmap & Goalscorer Prop Simulator', priority: 0.85, changeFreq: 'daily' },
-    { path: '/players/jude-bellingham', title: 'Jude Bellingham Player Rating, 2D Heatmap & Goalscorer Prop Simulator', priority: 0.85, changeFreq: 'daily' },
-    { path: '/players/lamine-yamal', title: 'Lamine Yamal Player Rating, 2D Heatmap & Goalscorer Prop Simulator', priority: 0.85, changeFreq: 'daily' },
-    { path: '/players/cole-palmer', title: 'Cole Palmer Player Rating, 2D Heatmap & Goalscorer Prop Simulator', priority: 0.85, changeFreq: 'daily' },
-    { path: '/players/victor-osimhen', title: 'Victor Osimhen Player Rating, 2D Heatmap & Goalscorer Prop Simulator', priority: 0.85, changeFreq: 'daily' },
-    { path: '/players/austin-odhiambo', title: 'Austin Odhiambo (Gor Mahia) Player Rating, 2D Heatmap & Prop Simulator', priority: 0.85, changeFreq: 'daily' },
+    ...ELITE_PLAYER_DATABASE.map((player) => ({
+      path: `/players/${formatPlayerProfileSlug(player.name)}`,
+      title: `${player.name} (${player.team}) xG/90 & Goalscorer Prop Simulator`,
+      priority: 0.85,
+      changeFreq: 'daily' as const,
+    })),
     { path: '/insights', title: 'Deep Tactical Match Insights & Quantitative Previews', priority: 0.85, changeFreq: 'daily' },
     { path: '/news', title: 'Breaking Football Injury News, Confirmed Lineups & xG Impact Wire', priority: 0.90, changeFreq: 'hourly' },
     { path: '/tipsters', title: 'Verified Community Analysts & Historical ROI Leaderboard', priority: 0.80, changeFreq: 'daily' },

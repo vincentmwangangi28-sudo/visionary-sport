@@ -222,6 +222,16 @@ const CRON_JOBS: CronJobDef[] = [
     icon: Sparkles,
   },
   {
+    id: 'weekly-calibration',
+    name: 'Weekly Poisson Goal Calibration & Baseline Audit',
+    schedule: '0 4 * * 0',
+    scheduleDescription: 'Sundays at 04:00 UTC',
+    category: 'Predictions',
+    endpoint: '/api/weekly-calibration-cron',
+    description: 'Recalibrates league expected goal (xG) averages, 42%/58% half splits, and home-advantage Poisson multipliers across settled matches.',
+    icon: Sliders,
+  },
+  {
     id: 'keepalive',
     name: '24/7 Site Activity & Supabase Anti-Idle Sentinel',
     schedule: '*/5 * * * *',

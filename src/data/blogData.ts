@@ -12,6 +12,59 @@ export interface BlogPostItem {
 
 export const STRATEGY_POSTS: BlogPostItem[] = [
   {
+    slug: "world-cup-qualifiers-home-advantage-travel-decay",
+    title: "World Cup Qualifiers xG Model: Home Advantage & Travel Decay (UEFA, CONMEBOL, CAF)",
+    excerpt: "Quantify altitude shifts in CONMEBOL, long-haul travel fatigue across CAF qualifying windows, and tighter tactical margins in UEFA World Cup Qualifiers.",
+    category: "Leagues",
+    readTime: "7 min",
+    date: "2026-12-03",
+    lastUpdated: "2026-12-03",
+    featured: true,
+    keywords: "world cup qualifiers predictions, uefa wcq xg, conmebol altitude betting, caf world cup qualifiers tips"
+  },
+  {
+    slug: "womens-football-nwsl-liga-f-frauen-bundesliga-xg",
+    title: "Women's Football xG Pricing: NWSL, Frauen-Bundesliga & Spanish Liga F Edges",
+    excerpt: "Model parity compression in the NWSL versus asymmetric goal differentials in Frauen-Bundesliga and Liga F using Bivariate Poisson lambda calibration.",
+    category: "Leagues",
+    readTime: "7 min",
+    date: "2026-12-03",
+    lastUpdated: "2026-12-03",
+    featured: true,
+    keywords: "nwsl predictions guide, frauen bundesliga betting tips, spanish liga f xg model, womens football analytics"
+  },
+  {
+    slug: "first-half-second-half-split-poisson-goals-guide",
+    title: "Half-Split Poisson Goals Strategy: First Half Over 0.5 & Second Half Over 1.5",
+    excerpt: "Why splitting 90-minute Expected Goals into 44% first-half and 56% second-half intensity curves exposes mispriced 1H Over 0.5 and 2H Over 1.5 lines.",
+    category: "Markets",
+    readTime: "6 min",
+    date: "2026-12-03",
+    lastUpdated: "2026-12-03",
+    featured: true,
+    keywords: "first half over 0.5 goals tips, first half over 1.5 goals math, second half over 1.5 goals, win either half strategy"
+  },
+  {
+    slug: "eliminating-correlated-legs-multi-bet-accumulators",
+    title: "Eliminating Correlated Legs & Portfolio Variance in Multi-Bet Accumulators",
+    excerpt: "How conflicting same-fixture legs, league clustering, and naive joint probabilities distort parlay Expected Value — and how fractional Kelly restores control.",
+    category: "Strategy",
+    readTime: "7 min",
+    date: "2026-12-03",
+    lastUpdated: "2026-12-03",
+    keywords: "bet slip correlation checker, accumulator variance math, kelly criterion parlay sizing, avoid correlated legs"
+  },
+  {
+    slug: "player-prop-xg-per-90-goalscorer-valuation-guide",
+    title: "Player Prop xG/90 & Shots on Target Valuation: Pricing Anytime Goalscorers",
+    excerpt: "Convert non-penalty xG per 90, xA creation rates, and Shots on Target efficiency into fair Anytime Scorer and Goal/Assist decimal odds across 85+ stars.",
+    category: "Markets",
+    readTime: "6 min",
+    date: "2026-12-03",
+    lastUpdated: "2026-12-03",
+    keywords: "player prop xg per 90, anytime goalscorer odds calculator, shots on target prop math, player comparator football"
+  },
+  {
     slug: "shots-on-target-xg-conversion-props-guide",
     title: "Shots on Target Modeling: xG-to-SoT Conversion & Props Guide",
     excerpt: "Learn how to price Team Shots on Target and match shot-volume props by linking Expected Goals per 90 with goalkeeper save profiles and pace splits.",

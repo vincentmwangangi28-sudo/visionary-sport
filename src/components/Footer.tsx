@@ -111,6 +111,8 @@ export const Footer = () => {
                 <li><Link to="/home-over-1-5-goals-predictions" className="hover:text-foreground transition-colors">Home Team Over 1.5 Goals</Link></li>
                 <li><Link to="/over-0-5-goals-predictions" className="hover:text-foreground transition-colors">Over 0.5 Goals Anchors</Link></li>
                 <li><Link to="/under-3-5-goals-predictions" className="hover:text-foreground transition-colors">Under 3.5 Safe Acca Hub</Link></li>
+                <li><Link to="/first-half-over-0-5-predictions" className="hover:text-foreground transition-colors">First Half Over 0.5 Goals</Link></li>
+                <li><Link to="/second-half-over-1-5-predictions" className="hover:text-foreground transition-colors">Second Half Over 1.5 Goals</Link></li>
                 <li><Link to="/referrals" className="hover:text-foreground transition-colors">Invite &amp; Earn VIP Coins</Link></li>
               </ul>
             </div>
@@ -136,10 +138,12 @@ export const Footer = () => {
                 <li><Link to="/egyptian-premier-league-predictions" className="hover:text-foreground transition-colors">Egyptian Premier League</Link></li>
                 <li><Link to="/afc-champions-league-predictions" className="hover:text-foreground transition-colors">AFC Champions League Elite</Link></li>
                 <li><Link to="/laliga-2-predictions" className="hover:text-foreground transition-colors">Spanish LaLiga 2</Link></li>
+                <li><Link to="/uefa-world-cup-qualifiers-predictions" className="hover:text-foreground transition-colors">UEFA World Cup Qualifiers</Link></li>
+                <li><Link to="/nwsl-predictions" className="hover:text-foreground transition-colors">USA NWSL Women&apos;s Elite</Link></li>
                 <li><Link to="/btts" className="hover:text-foreground transition-colors">BTTS &amp; Over 2.5 Goals</Link></li>
                 <li><Link to="/correct-score" className="hover:text-foreground transition-colors">Exact Correct Score 6×6</Link></li>
                 <li><Link to="/jackpot-predictions" className="hover:text-foreground transition-colors">17-Game Mega Jackpot</Link></li>
-                <li><Link to="/tournaments" className="hover:text-foreground transition-colors font-semibold text-primary">All 50+ Competitions →</Link></li>
+                <li><Link to="/tournaments" className="hover:text-foreground transition-colors font-semibold text-primary">All 75+ Competitions →</Link></li>
               </ul>
             </div>
 
@@ -177,9 +181,9 @@ export const Footer = () => {
                 <li><Link to="/methodology" className="hover:text-foreground transition-colors">Statistical Methodology</Link></li>
                 <li><Link to="/track-record" className="hover:text-foreground transition-colors">Audited Track Record</Link></li>
                 <li><Link to="/archive" className="hover:text-foreground transition-colors">Verified Results Archive</Link></li>
-                <li><Link to="/blog" className="hover:text-foreground transition-colors">26 Strategy Guides</Link></li>
+                <li><Link to="/blog" className="hover:text-foreground transition-colors">41 Strategy Guides</Link></li>
                 <li><Link to="/teams" className="hover:text-foreground transition-colors">41-Club xG &amp; FDR Hub</Link></li>
-                <li><Link to="/players" className="hover:text-foreground transition-colors">Player 10.0 Ratings</Link></li>
+                <li><Link to="/players" className="hover:text-foreground transition-colors">85+ Player Profiles</Link></li>
                 <li><Link to="/responsible-gaming" className="hover:text-foreground transition-colors">Responsible Gaming (18+)</Link></li>
                 <li><Link to="/contact" className="hover:text-foreground transition-colors">Contact Us</Link></li>
                 <li><Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link></li>

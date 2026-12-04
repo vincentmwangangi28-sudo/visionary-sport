@@ -30,6 +30,7 @@ on:
           - referee-props
           - gemini-prewarm
           - daily-briefing
+          - weekly-calibration
 
 jobs:
   run-cron-tasks:
