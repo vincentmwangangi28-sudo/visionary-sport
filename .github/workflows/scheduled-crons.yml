@@ -28,6 +28,8 @@ on:
           - booking-codes
           - live-momentum
           - referee-props
+          - gemini-prewarm
+          - daily-briefing
 
 jobs:
   run-cron-tasks:
@@ -51,6 +53,7 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '@predictproAi' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SITE_URL: 'https://predictpro.guru'
           INDEXNOW_KEY: 'predictpro789xyz456indexnow'
         run: |

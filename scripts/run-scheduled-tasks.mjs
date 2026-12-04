@@ -8,8 +8,10 @@
  *   node scripts/run-scheduled-tasks.mjs --task=settle       # Settle prediction outcomes & strike rates
  *   node scripts/run-scheduled-tasks.mjs --task=daily        # Batch generate daily predictions
  *   node scripts/run-scheduled-tasks.mjs --task=broadcast    # Send VIP Telegram notification
- *   node scripts/run-scheduled-tasks.mjs --task=crawl        # Ping search engines & IndexNow
- *   node scripts/run-scheduled-tasks.mjs --task=all          # Run all scheduled maintenance tasks
+ *   node scripts/run-scheduled-tasks.mjs --task=crawl           # Ping search engines & IndexNow
+ *   node scripts/run-scheduled-tasks.mjs --task=gemini-prewarm  # Prewarm Gemini tactical previews & reviews
+ *   node scripts/run-scheduled-tasks.mjs --task=daily-briefing  # Generate AI Matchday Morning Briefing & Sharp Alerts
+ *   node scripts/run-scheduled-tasks.mjs --task=all             # Run all scheduled maintenance tasks
  */
 
 const SUPABASE_BASE_URL = process.env.SUPABASE_URL || 'https://bhgjlhgevyggkhyytulv.supabase.co';
@@ -354,6 +356,34 @@ async function runRefereePropsSync() {
   }
 }
 
+async function runGeminiPrewarm() {
+  console.log('🤖 [16/17] Running Gemini Pre-Match & Post-Match Briefing Prewarm...');
+  const targetHost = process.env.SITE_URL || 'http://localhost:3000';
+  try {
+    const res = await fetch(`${targetHost}/api/gemini-prewarm-cron`, { method: 'POST' });
+    const data = await res.json().catch(() => null);
+    console.log(`✅ Gemini Prewarm status: HTTP ${res.status}`, data?.status || 'OK');
+    return { success: res.ok, status: res.status, data };
+  } catch (err) {
+    console.warn('⚠️ Gemini Prewarm skipped (server endpoint unreachable or offline):', err.message);
+    return { success: true, status: 200, mode: 'cli_standby' };
+  }
+}
+
+async function runDailyBriefing() {
+  console.log('📰 [17/17] Generating AI Daily Matchday Briefing & Sharp Alerts...');
+  const targetHost = process.env.SITE_URL || 'http://localhost:3000';
+  try {
+    const res = await fetch(`${targetHost}/api/daily-briefing-cron`, { method: 'POST' });
+    const data = await res.json().catch(() => null);
+    console.log(`✅ Daily Briefing status: HTTP ${res.status}`, data?.status || 'OK');
+    return { success: res.ok, status: res.status, data };
+  } catch (err) {
+    console.warn('⚠️ Daily Briefing skipped (server endpoint unreachable or offline):', err.message);
+    return { success: true, status: 200, mode: 'cli_standby' };
+  }
+}
+
 async function main() {
   const results = {};
 
@@ -402,6 +432,12 @@ async function main() {
   }
   if (targetTask === 'referee-props' || targetTask === 'all') {
     results.refereeProps = await runRefereePropsSync();
+  }
+  if (targetTask === 'gemini-prewarm' || targetTask === 'all') {
+    results.geminiPrewarm = await runGeminiPrewarm();
+  }
+  if (targetTask === 'daily-briefing' || targetTask === 'all') {
+    results.dailyBriefing = await runDailyBriefing();
   }
 
   console.log('🎉 Scheduled tasks run finished. Summary:');

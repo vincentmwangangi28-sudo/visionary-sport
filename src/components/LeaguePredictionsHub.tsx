@@ -8,6 +8,13 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LeagueNavigationStrip } from '@/components/LeagueNavigationStrip';
 import { MarketQuickStrip } from '@/components/MarketQuickStrip';
 import { Button } from '@/components/ui/button';
+import { usePredictions } from '@/hooks/usePredictions';
+import { useBetSlip } from '@/hooks/useBetSlip';
+import { matchesLeagueFilter } from '@/services/realtimeFootball';
+import { computeFixtureMultiMarketMatrix } from '@/utils/poissonMultiMarket';
+import { formatMatchSlug } from '@/services/sitemapGenerator';
+import { Plus, Check } from 'lucide-react';
+import { toast } from 'sonner';
 
 export interface LeagueHubFaqItem {
   q: string;
@@ -49,6 +56,18 @@ export const LeaguePredictionsHub: React.FC<LeaguePredictionsHubProps> = ({
   aiOverviewAnswer,
   faqs,
 }) => {
+  const { predictions = [] } = usePredictions(7);
+  const { addSelection, isSelected } = useBetSlip();
+
+  const leagueMatrixRows = useMemo(() => {
+    const matched = predictions.filter((m) => matchesLeagueFilter(m.league, leagueFilterName));
+    return matched.slice(0, 12).map((match) => ({
+      match,
+      slug: match.slug || formatMatchSlug(match.home_team, match.away_team),
+      matrix: computeFixtureMultiMarketMatrix(match),
+    }));
+  }, [predictions, leagueFilterName]);
+
   const faqSchema = useMemo(
     () => ({
       '@type': 'FAQPage',
@@ -132,6 +151,107 @@ export const LeaguePredictionsHub: React.FC<LeaguePredictionsHubProps> = ({
           <h2 className="text-sm font-extrabold text-foreground">{aiOverviewQuestion}</h2>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{aiOverviewAnswer}</p>
         </section>
+
+        {/* Inline League Multi-Market Bivariate Poisson Matrix */}
+        {leagueMatrixRows.length > 0 && (
+          <section
+            aria-label={`${breadcrumbLabel} Multi-Market Poisson Matrix`}
+            data-testid="league-multimarket-matrix"
+            className="rounded-xl border border-border bg-card overflow-hidden"
+          >
+            <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 bg-muted/30">
+              <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-foreground">
+                {breadcrumbLabel} Multi-Market Poisson Matrix ({leagueMatrixRows.length} Fixtures)
+              </h2>
+              <span className="text-[11px] font-mono tabular-nums text-muted-foreground">
+                xG · 1X2 · O/U 2.5 · BTTS · Double Chance · Best +EV
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-border bg-muted/15 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="py-2.5 px-4">Fixture</th>
+                    <th className="py-2.5 px-3 text-right">xG (H–A)</th>
+                    <th className="py-2.5 px-3 text-right">1X2 Pick</th>
+                    <th className="py-2.5 px-3 text-right">O/U 2.5</th>
+                    <th className="py-2.5 px-3 text-right">BTTS Yes</th>
+                    <th className="py-2.5 px-3 text-right">Double Chance</th>
+                    <th className="py-2.5 px-4 text-right">Best +EV Pick</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {leagueMatrixRows.map(({ match, slug, matrix }) => {
+                    const selected = isSelected(match.id, matrix.bestEvPick.selection);
+                    return (
+                      <tr key={match.id} className="hover:bg-muted/20 transition-colors">
+                        <td className="py-2.5 px-4 min-w-[210px]">
+                          <Link
+                            to={`/predict/${slug}`}
+                            className="font-bold text-foreground hover:text-primary transition-colors block truncate max-w-[260px]"
+                          >
+                            {match.home_team} vs {match.away_team}
+                          </Link>
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums text-muted-foreground whitespace-nowrap">
+                          {matrix.lambdaH.toFixed(2)} – {matrix.lambdaA.toFixed(2)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold whitespace-nowrap">
+                          {matrix.peak1X2Label} · {matrix.peak1X2Prob}%
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums whitespace-nowrap">
+                          {matrix.over25Prob >= 53 ? `O2.5 ${matrix.over25Prob}%` : `U2.5 ${matrix.under25Prob}%`}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums whitespace-nowrap">
+                          {matrix.bttsYesProb}%
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold whitespace-nowrap">
+                          {matrix.dcBestSelection} · {matrix.dcBestProb}%
+                        </td>
+                        <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            <div className="text-right font-mono tabular-nums">
+                              <span className="font-bold text-emerald-800 dark:text-emerald-300 block">
+                                {matrix.bestEvPick.selection}
+                              </span>
+                              <span className="text-[10px] text-muted-foreground">
+                                {matrix.bestEvPick.probability}% · @{matrix.bestEvPick.marketOdds.toFixed(2)} (+{matrix.bestEvPick.edgePct}% EV)
+                              </span>
+                            </div>
+                            <Button
+                              size="sm"
+                              variant={selected ? 'default' : 'outline'}
+                              onClick={() => {
+                                addSelection({
+                                  matchId: match.id,
+                                  match: `${match.home_team} vs ${match.away_team}`,
+                                  homeTeam: match.home_team,
+                                  awayTeam: match.away_team,
+                                  league: match.league,
+                                  kickoff: match.match_date,
+                                  market: matrix.bestEvPick.market,
+                                  selection: matrix.bestEvPick.selection,
+                                  odds: matrix.bestEvPick.marketOdds,
+                                  confidence: matrix.bestEvPick.probability,
+                                });
+                                toast.success(`Added ${matrix.bestEvPick.selection} to Bet Slip`);
+                              }}
+                              className="h-7 px-2 text-[11px] font-semibold gap-1 shrink-0"
+                            >
+                              {selected ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                              <span>{selected ? 'Added' : 'Slip'}</span>
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
 
         <PredictionsDashboard initialLeague={leagueFilterName} />
 

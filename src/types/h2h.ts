@@ -47,6 +47,7 @@ export interface PastH2HMeeting {
 
 export interface DerbyPreset {
   id: string;
+  slug?: string;
   name: string;
   tagline: string;
   league: string;

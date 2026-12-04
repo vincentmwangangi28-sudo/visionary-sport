@@ -625,6 +625,8 @@ export async function resolveRouteSeoPayload(
   const rawRouteTitle =
     cleanPath === '/'
       ? 'PredictPro — Football Match Statistics, Live Scores & xG'
+      : cleanPath.startsWith('/h2h/')
+      ? `${formatTitleCaseFromSlug(cleanPath.replace('/h2h/', ''))} H2H & xG | PredictPro`
       : matchedEntry
       ? `${matchedEntry.title} | PredictPro`
       : `${routeIntegration.currentPage?.label || formatTitleCaseFromSlug(cleanPath.slice(1) || 'Football')} — AI Football & xG | PredictPro`;

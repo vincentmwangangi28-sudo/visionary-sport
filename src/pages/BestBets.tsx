@@ -13,6 +13,7 @@ import { Zap, RefreshCw, TrendingUp, Ticket } from 'lucide-react';
 import { AdBannerHorizontal } from '@/components/AdBanner';
 import { WhatsAppShare } from '@/components/WhatsAppShare';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
+import { DailyMatchdayBriefingCard } from '@/components/DailyMatchdayBriefingCard';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import type { Prediction } from '@/types/prediction';
 import { getPrediction, getConfidence } from '@/types/prediction';
@@ -229,6 +230,8 @@ export default function BestBets() {
             </Button>
           </div>
         </div>
+
+        <DailyMatchdayBriefingCard defaultMode="morning" />
 
         {!loading && bets.length >= 3 && (
           <ViralSlipShareCard

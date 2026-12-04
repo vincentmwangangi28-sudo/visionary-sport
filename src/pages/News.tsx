@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { AdBannerHorizontal } from '@/components/AdBanner';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { TeamNewsInjuryUpdates } from '@/components/TeamNewsInjuryUpdates';
+import { DailyMatchdayBriefingCard } from '@/components/DailyMatchdayBriefingCard';
 import {
   sportsNewsService,
   SportsArticle,
@@ -252,6 +253,8 @@ export default function News() {
             </Button>
           </div>
         </div>
+
+        <DailyMatchdayBriefingCard defaultMode="morning" />
 
         {/* Marca / Kicker / Gazzetta / Sky Sports Confirmed Starting XI & Tactical xG Wire */}
         <section

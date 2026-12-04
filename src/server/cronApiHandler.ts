@@ -123,16 +123,60 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           baseUrl + '/h2h',
           baseUrl + '/teams',
           baseUrl + '/track-record',
+          baseUrl + '/blog',
           baseUrl + '/premier-league-predictions',
           baseUrl + '/champions-league-predictions',
           baseUrl + '/la-liga-predictions',
           baseUrl + '/bundesliga-predictions',
           baseUrl + '/serie-a-predictions',
+          baseUrl + '/ligue-1-predictions',
+          baseUrl + '/coupe-de-france-predictions',
+          baseUrl + '/carabao-cup-predictions',
+          baseUrl + '/copa-sudamericana-predictions',
+          baseUrl + '/austrian-bundesliga-predictions',
+          baseUrl + '/swiss-super-league-predictions',
+          baseUrl + '/danish-superliga-predictions',
+          baseUrl + '/norwegian-eliteserien-predictions',
+          baseUrl + '/swedish-allsvenskan-predictions',
+          baseUrl + '/win-and-over-2-5-predictions',
+          baseUrl + '/away-over-1-5-goals-predictions',
+          baseUrl + '/double-chance-and-btts-predictions',
+          baseUrl + '/under-1-5-goals-predictions',
+          baseUrl + '/shots-on-target-predictions',
+          baseUrl + '/clean-sheet-predictions',
+          baseUrl + '/first-half-btts-predictions',
+          baseUrl + '/score-draw-predictions',
+          baseUrl + '/winning-margin-predictions',
+          baseUrl + '/asian-goal-lines-predictions',
+          baseUrl + '/ekstraklasa-predictions',
+          baseUrl + '/czech-first-league-predictions',
+          baseUrl + '/croatian-hnl-predictions',
+          baseUrl + '/colombian-primera-a-predictions',
+          baseUrl + '/chilean-primera-predictions',
+          baseUrl + '/chinese-super-league-predictions',
+          baseUrl + '/indian-super-league-predictions',
+          baseUrl + '/womens-super-league-predictions',
+          baseUrl + '/womens-champions-league-predictions',
+          baseUrl + '/club-world-cup-predictions',
+          baseUrl + '/concacaf-champions-cup-predictions',
+          baseUrl + '/h2h/el-clasico-real-madrid-vs-barcelona',
+          baseUrl + '/h2h/north-london-derby-arsenal-vs-tottenham',
+          baseUrl + '/h2h/wsl-london-derby-chelsea-women-vs-arsenal-women',
           baseUrl + '/caf-champions-league-predictions',
           baseUrl + '/kpl-predictions',
           baseUrl + '/south-africa-psl-predictions',
           baseUrl + '/nigerian-npfl-predictions',
           baseUrl + '/tanzania-premier-league-predictions',
+          baseUrl + '/blog/shots-on-target-xg-conversion-props-guide',
+          baseUrl + '/blog/first-half-btts-and-clean-sheet-poisson-guide',
+          baseUrl + '/blog/asian-goal-lines-2-25-and-2-75-variance-math',
+          baseUrl + '/blog/womens-football-and-eastern-europe-xg-edges',
+          baseUrl + '/blog/score-draw-and-winning-margin-portfolio-guide',
+          baseUrl + '/teams/lech-poznan',
+          baseUrl + '/teams/slavia-prague',
+          baseUrl + '/teams/dinamo-zagreb',
+          baseUrl + '/teams/chelsea-women',
+          baseUrl + '/teams/barcelona-femeni',
         ];
 
         const liveMatchUrls = liveMatches.map((m) => m.url);
@@ -245,6 +289,34 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           handleFootballRequest({ type: 'live' }),
           handleFootballRequest({ type: 'results' }),
         ]);
+
+        let postMatchPrewarmed = 0;
+        const finishedList = Array.isArray(resultsData?.results) ? resultsData.results : [];
+        if (process.env.GEMINI_API_KEY?.trim() && finishedList.length > 0) {
+          try {
+            const { handlePostMatchSummary } = await import('./postMatchSummaryHandler.ts');
+            const settled = await Promise.allSettled(
+              finishedList.slice(0, 2).map((m: any) =>
+                handlePostMatchSummary({
+                  matchId: m.id,
+                  homeTeam: m.homeTeam,
+                  awayTeam: m.awayTeam,
+                  league: m.league,
+                  status: m.status || 'finished',
+                  homeScore: Number(m.homeScore ?? 0),
+                  awayScore: Number(m.awayScore ?? 0),
+                  matchDate: m.date,
+                })
+              )
+            );
+            postMatchPrewarmed = settled.filter(
+              (r) => r.status === 'fulfilled' && r.value?.status === 200
+            ).length;
+          } catch {
+            // Non-blocking Gemini post-match summary prewarm
+          }
+        }
+
         return {
           success: true,
           job: 'settle-prediction-results',
@@ -254,7 +326,8 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           durationMs: Date.now() - start,
           data: {
             liveFixturesChecked: Array.isArray(liveData?.matches) ? liveData.matches.length : 0,
-            finishedResultsVerified: Array.isArray(resultsData?.results) ? resultsData.results.length : 0,
+            finishedResultsVerified: finishedList.length,
+            postMatchPrewarmed,
           },
         };
       }
@@ -278,9 +351,11 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           };
         }
         const { handleFootballRequest, invalidateFootballCaches } = await import('./footballHandler.ts');
+        const { evaluateSharpAlertsSnapshot } = await import('./dailyBriefingHandler.ts');
         invalidateFootballCaches();
         const upcomingData: any = await handleFootballRequest({ type: 'upcoming' });
         const scannedList = upcomingData?.fixtures || upcomingData?.matches || [];
+        const alertsSnapshot = evaluateSharpAlertsSnapshot(Array.isArray(scannedList) ? scannedList : []);
         return {
           success: true,
           job: 'value-bets-scanner',
@@ -288,7 +363,11 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           status: 'scanned_memory_cache',
           executedAt,
           durationMs: Date.now() - start,
-          data: { fixturesScanned: Array.isArray(scannedList) ? scannedList.length : 0 },
+          data: {
+            fixturesScanned: Array.isArray(scannedList) ? scannedList.length : 0,
+            bankerAlertsCount: alertsSnapshot.bankerAlerts.length,
+            sharpSteamCount: alertsSnapshot.sharpSteamAlerts.length,
+          },
         };
       }
 
@@ -310,6 +389,11 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
             data,
           };
         }
+        const { handleFootballRequest } = await import('./footballHandler.ts');
+        const { evaluateSharpAlertsSnapshot } = await import('./dailyBriefingHandler.ts');
+        const upcomingData: any = await handleFootballRequest({ type: 'upcoming' });
+        const fixtures = upcomingData?.fixtures || upcomingData?.matches || [];
+        const alertsSnapshot = evaluateSharpAlertsSnapshot(Array.isArray(fixtures) ? fixtures : []);
         return {
           success: true,
           job: 'odds-drift-lineups',
@@ -317,7 +401,11 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           status: 'synced_memory_cache',
           executedAt,
           durationMs: Date.now() - start,
-          data: { mode: 'direct_edge_sync' },
+          data: {
+            mode: 'direct_edge_sync',
+            bankerAlertsCount: alertsSnapshot.bankerAlerts.length,
+            sharpSteamCount: alertsSnapshot.sharpSteamAlerts.length,
+          },
         };
       }
 
@@ -440,7 +528,35 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           };
         }
         const { handleFootballRequest } = await import('./footballHandler.ts');
-        const standingsData = await handleFootballRequest({ type: 'standings' });
+        const leaguesToSync = [
+          'epl',
+          'la liga',
+          'serie a',
+          'bundesliga',
+          'ligue 1',
+          'austrian bundesliga',
+          'swiss super league',
+          'danish superliga',
+          'norwegian eliteserien',
+          'swedish allsvenskan',
+          'ekstraklasa',
+          'czech first league',
+          'croatian hnl',
+          'colombian primera a',
+          'chilean primera',
+          'chinese super league',
+          'indian super league',
+          'wsl',
+        ];
+        const settledStandings = await Promise.allSettled(
+          leaguesToSync.map((league) => handleFootballRequest({ type: 'standings', league }))
+        );
+        const totalRows = settledStandings.reduce((sum, res) => {
+          if (res.status === 'fulfilled' && Array.isArray(res.value?.standings)) {
+            return sum + res.value.standings.length;
+          }
+          return sum;
+        }, 0);
         return {
           success: true,
           job: 'standings-form-matrix',
@@ -448,7 +564,10 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           status: 'synced_memory_cache',
           executedAt,
           durationMs: Date.now() - start,
-          data: { standingsRows: Array.isArray(standingsData?.standings) ? standingsData.standings.length : 0 },
+          data: {
+            leaguesSynced: leaguesToSync.length,
+            standingsRows: totalRows,
+          },
         };
       }
 
@@ -477,6 +596,42 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           parse_mode: 'HTML',
           message: `🏆 <b>PredictPro AI Matchday Results &amp; Win Rate Recap</b>\n\nToday's AI predictions have settled! Check full verified stats &amp; tomorrow's early locks.\n\n👉 Track Record: https://predictpro.guru/track-record`,
         });
+
+        let postMatchPrewarmed = 0;
+        let eveningBriefingWarmed = false;
+        if (process.env.GEMINI_API_KEY?.trim()) {
+          try {
+            const { handleFootballRequest } = await import('./footballHandler.ts');
+            const { handlePostMatchSummary } = await import('./postMatchSummaryHandler.ts');
+            const { handleDailyBriefing } = await import('./dailyBriefingHandler.ts');
+            const resultsData: any = await handleFootballRequest({ type: 'results' });
+            const finishedList = Array.isArray(resultsData?.results) ? resultsData.results : [];
+            const [settled, eveningBriefingRes] = await Promise.all([
+              Promise.allSettled(
+                finishedList.slice(0, 2).map((m: any) =>
+                  handlePostMatchSummary({
+                    matchId: m.id,
+                    homeTeam: m.homeTeam,
+                    awayTeam: m.awayTeam,
+                    league: m.league,
+                    status: m.status || 'finished',
+                    homeScore: Number(m.homeScore ?? 0),
+                    awayScore: Number(m.awayScore ?? 0),
+                    matchDate: m.date,
+                  })
+                )
+              ),
+              handleDailyBriefing({ mode: 'evening' }).catch(() => null),
+            ]);
+            postMatchPrewarmed = settled.filter(
+              (r) => r.status === 'fulfilled' && r.value?.status === 200
+            ).length;
+            eveningBriefingWarmed = Boolean(eveningBriefingRes && eveningBriefingRes.status === 200);
+          } catch {
+            // Non-blocking Gemini evening prewarm
+          }
+        }
+
         return {
           success: Boolean(result.success),
           job: 'evening-recap-recap',
@@ -484,7 +639,11 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           status: result.simulated ? 'simulated_preview' : 'dispatched',
           executedAt,
           durationMs: Date.now() - start,
-          data: result,
+          data: {
+            ...result,
+            postMatchPrewarmed,
+            eveningBriefingWarmed,
+          },
         };
       }
 
@@ -640,6 +799,164 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
         };
       }
 
+      case 'gemini-prewarm':
+      case 'ai-prewarm': {
+        const { handleFootballRequest } = await import('./footballHandler.ts');
+        const [upcomingRes, resultsRes]: any[] = await Promise.all([
+          handleFootballRequest({ type: 'upcoming' }),
+          handleFootballRequest({ type: 'results' }),
+        ]);
+        const upcomingList = Array.isArray(upcomingRes?.fixtures)
+          ? upcomingRes.fixtures
+          : Array.isArray(upcomingRes?.matches)
+          ? upcomingRes.matches
+          : [];
+        const concludedList = Array.isArray(resultsRes?.results) ? resultsRes.results : [];
+
+        const hasGeminiKey = Boolean(process.env.GEMINI_API_KEY?.trim());
+        if (!hasGeminiKey) {
+          return {
+            success: true,
+            job: 'gemini-prewarm',
+            schedule: '0 */4 * * * (Every 4 Hours)',
+            status: 'skipped_missing_gemini_api_key',
+            executedAt,
+            durationMs: Date.now() - start,
+            data: {
+              upcomingEvaluated: upcomingList.length,
+              concludedEvaluated: concludedList.length,
+              preMatchWarmed: 0,
+              postMatchWarmed: 0,
+            },
+          };
+        }
+
+        const [{ handlePreMatchPreview }, { handlePostMatchSummary, isConcludedStatus }] = await Promise.all([
+          import('./preMatchPreviewHandler.ts'),
+          import('./postMatchSummaryHandler.ts'),
+        ]);
+
+        const upcomingBatch = upcomingList
+          .filter((m: any) => !isConcludedStatus(m.status))
+          .slice(0, 3);
+        const concludedBatch = concludedList.slice(0, 3);
+
+        const [preSettled, postSettled] = await Promise.all([
+          Promise.allSettled(
+            upcomingBatch.map((m: any) =>
+              handlePreMatchPreview({
+                matchId: m.id,
+                homeTeam: m.homeTeam,
+                awayTeam: m.awayTeam,
+                league: m.league,
+                status: m.status || 'upcoming',
+                matchDate: m.date,
+                homeXg: m.homeXg,
+                awayXg: m.awayXg,
+                homeOdds: Number(m.homeOdds) || undefined,
+                drawOdds: Number(m.drawOdds) || undefined,
+                awayOdds: Number(m.awayOdds) || undefined,
+                prediction: m.prediction,
+                confidence: m.confidence,
+              })
+            )
+          ),
+          Promise.allSettled(
+            concludedBatch.map((m: any) =>
+              handlePostMatchSummary({
+                matchId: m.id,
+                homeTeam: m.homeTeam,
+                awayTeam: m.awayTeam,
+                league: m.league,
+                status: m.status || 'finished',
+                homeScore: Number(m.homeScore ?? 0),
+                awayScore: Number(m.awayScore ?? 0),
+                matchDate: m.date,
+                homeXg: m.homeXg,
+                awayXg: m.awayXg,
+                preMatchPrediction: m.prediction,
+                confidence: m.confidence,
+              })
+            )
+          ),
+        ]);
+
+        const preMatchWarmed = preSettled.filter(
+          (r) => r.status === 'fulfilled' && r.value?.status === 200
+        ).length;
+        const postMatchWarmed = postSettled.filter(
+          (r) => r.status === 'fulfilled' && r.value?.status === 200
+        ).length;
+
+        return {
+          success: true,
+          job: 'gemini-prewarm',
+          schedule: '0 */4 * * * (Every 4 Hours)',
+          status: `warmed_${preMatchWarmed}_prematch_${postMatchWarmed}_postmatch`,
+          executedAt,
+          durationMs: Date.now() - start,
+          data: {
+            upcomingEvaluated: upcomingBatch.length,
+            concludedEvaluated: concludedBatch.length,
+            preMatchWarmed,
+            postMatchWarmed,
+            model: 'gemini-4-hydrogen',
+          },
+        };
+      }
+
+      case 'daily-briefing': {
+        const [{ handleFootballRequest }, { handleDailyBriefing, evaluateSharpAlertsSnapshot }] = await Promise.all([
+          import('./footballHandler.ts'),
+          import('./dailyBriefingHandler.ts'),
+        ]);
+        const upcomingRes: any = await handleFootballRequest({ type: 'upcoming' });
+        const upcomingList = Array.isArray(upcomingRes?.fixtures)
+          ? upcomingRes.fixtures
+          : Array.isArray(upcomingRes?.matches)
+          ? upcomingRes.matches
+          : [];
+        const alertsSnapshot = evaluateSharpAlertsSnapshot(upcomingList);
+        const utcHour = new Date().getUTCHours();
+        const mode = utcHour >= 18 ? 'evening' : 'morning';
+
+        if (!process.env.GEMINI_API_KEY?.trim()) {
+          return {
+            success: true,
+            job: 'daily-briefing',
+            schedule: '30 6 * * * (Daily at 06:30 UTC)',
+            status: 'alerts_evaluated_missing_gemini_api_key',
+            executedAt,
+            durationMs: Date.now() - start,
+            data: {
+              mode,
+              briefingGenerated: false,
+              bankerAlertsCount: alertsSnapshot.bankerAlerts.length,
+              sharpSteamCount: alertsSnapshot.sharpSteamAlerts.length,
+            },
+          };
+        }
+
+        const briefingRes = await handleDailyBriefing({ mode, forceRefresh: true });
+        return {
+          success: briefingRes.status === 200,
+          job: 'daily-briefing',
+          schedule: '30 6 * * * (Daily at 06:30 UTC)',
+          status: briefingRes.status === 200 ? `generated_${mode}_briefing` : `http_${briefingRes.status}`,
+          executedAt,
+          durationMs: Date.now() - start,
+          data: {
+            mode,
+            briefingGenerated: briefingRes.status === 200,
+            bankerAlertsCount: alertsSnapshot.bankerAlerts.length,
+            sharpSteamCount: alertsSnapshot.sharpSteamAlerts.length,
+            headline: briefingRes.body?.headline || null,
+            model: 'gemini-4-hydrogen',
+          },
+          error: briefingRes.status !== 200 ? briefingRes.body?.error : undefined,
+        };
+      }
+
       case 'all':
       case 'cron-all': {
         const tasksToRun = [
@@ -652,6 +969,8 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           'booking-codes',
           'live-momentum',
           'referee-props',
+          'gemini-prewarm',
+          'daily-briefing',
         ];
         const subResults: Record<string, any> = {};
         for (const t of tasksToRun) {

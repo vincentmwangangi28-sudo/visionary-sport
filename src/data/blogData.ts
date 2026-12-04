@@ -12,6 +12,99 @@ export interface BlogPostItem {
 
 export const STRATEGY_POSTS: BlogPostItem[] = [
   {
+    slug: "shots-on-target-xg-conversion-props-guide",
+    title: "Shots on Target Modeling: xG-to-SoT Conversion & Props Guide",
+    excerpt: "Learn how to price Team Shots on Target and match shot-volume props by linking Expected Goals per 90 with goalkeeper save profiles and pace splits.",
+    category: "Markets",
+    readTime: "6 min",
+    date: "2026-12-03",
+    lastUpdated: "2026-12-03",
+    featured: true,
+    keywords: "shots on target predictions guide, team sot props, xg to shots on target model, football props poisson"
+  },
+  {
+    slug: "first-half-btts-and-clean-sheet-poisson-guide",
+    title: "First Half BTTS & Clean Sheet Poisson Strategy Guide",
+    excerpt: "Split 90-minute Bivariate Poisson lambda into 45-minute first-half scoring rates to evaluate First Half BTTS Yes and Team Clean Sheet probabilities.",
+    category: "Markets",
+    readTime: "6 min",
+    date: "2026-12-03",
+    lastUpdated: "2026-12-03",
+    keywords: "first half btts tips, 1h btts probability, team clean sheet predictions, poisson clean sheet odds"
+  },
+  {
+    slug: "asian-goal-lines-2-25-and-2-75-variance-math",
+    title: "Asian Goal Lines 2.25 & 2.75 Split-Staking Math Guide",
+    excerpt: "Cut matchday bankroll volatility using Asian Goal Lines Over 2.25 and Under 2.75 quarter-goal split-staking derived from exact Poisson totals.",
+    category: "Strategy",
+    readTime: "7 min",
+    date: "2026-12-03",
+    lastUpdated: "2026-12-03",
+    featured: true,
+    keywords: "asian goal lines explained, over 2.25 goals math, under 2.75 goals strategy, quarter goal total staking"
+  },
+  {
+    slug: "womens-football-and-eastern-europe-xg-edges",
+    title: "Women's Super League & Eastern Europe xG Market Edges",
+    excerpt: "Isolate pricing inefficiencies across the WSL, UWCL, Polish Ekstraklasa, Czech First League, and Croatian HNL with specialized xG models.",
+    category: "Leagues",
+    readTime: "7 min",
+    date: "2026-12-03",
+    lastUpdated: "2026-12-03",
+    keywords: "womens super league betting xG, ekstraklasa predictions guide, czech first league tips, croatian hnl analytics"
+  },
+  {
+    slug: "score-draw-and-winning-margin-portfolio-guide",
+    title: "Score Draw & Winning Margin 2+ Poisson Strategy Guide",
+    excerpt: "Price high-odds Score Draw (1-1 / 2-2) and Winning Margin 2+ selections directly from Bivariate Poisson cell clusters rather than 1X2 chalk.",
+    category: "Markets",
+    readTime: "6 min",
+    date: "2026-12-03",
+    lastUpdated: "2026-12-03",
+    keywords: "score draw betting strategy, winning margin 2 plus tips, poisson draw cluster, high odds value bets"
+  },
+  {
+    slug: "nordic-alpine-summer-leagues-xg-modeling-guide",
+    title: "Nordic & Alpine League xG Strategy: Austrian Bundesliga, Swiss Super League, Eliteserien & Allsvenskan",
+    excerpt: "How spring-autumn schedules, synthetic pitches, and compact league sizes shift Bivariate Poisson goal rates across Norway, Sweden, Denmark, Austria, and Switzerland.",
+    category: "Leagues",
+    readTime: "7 min",
+    date: "2026-12-02",
+    lastUpdated: "2026-12-02",
+    featured: true,
+    keywords: "norwegian eliteserien xg strategy, swedish allsvenskan tips, danish superliga predictions, austrian bundesliga betting, swiss super league btts"
+  },
+  {
+    slug: "win-and-over-2-5-goals-combo-expected-value-math",
+    title: "Win & Over 2.5 Goals Combo Strategy: Pricing 1 & O2.5 / 2 & O2.5 via Bivariate Poisson",
+    excerpt: "Discover why combining Match Winner with Over 2.5 Goals beats heavy 1X2 favorites priced under 1.45 when Expected Goals exceed 2.85 per match.",
+    category: "Markets",
+    readTime: "6 min",
+    date: "2026-12-02",
+    lastUpdated: "2026-12-02",
+    keywords: "win and over 2.5 goals strategy, 1 and over 2.5 combo tips, poisson scoreline combo math, 2 and over 2.5 value"
+  },
+  {
+    slug: "away-team-over-1-5-goals-transition-xg-strategy",
+    title: "Away Team Over 1.5 Goals Strategy: Isolating Road Transition xG & Fragile Home Press",
+    excerpt: "How to profit from Away Team Over 1.5 Goals when counter-attacking visitors face high-line hosts conceding 1.45+ xGA regardless of the 1X2 winner.",
+    category: "Markets",
+    readTime: "6 min",
+    date: "2026-12-02",
+    lastUpdated: "2026-12-02",
+    keywords: "away team over 1.5 goals tips, road team total goals xg, counter attack xga mismatch, poisson away lambda strategy"
+  },
+  {
+    slug: "pre-match-vs-post-match-xg-variance-calibration",
+    title: "Pre-Match xG Projections vs Post-Match Finishing Variance: Calibrating Model Edges",
+    excerpt: "Understand why pre-match tactical xG drivers must be separated from post-match finishing variance when evaluating model accuracy and Closing Line Value.",
+    category: "Strategy",
+    readTime: "8 min",
+    date: "2026-12-02",
+    lastUpdated: "2026-12-02",
+    keywords: "pre match xg vs post match xg, psxg finishing variance, model calibration clv, expected goals regression audit"
+  },
+  {
     slug: "european-second-division-xg-under-2-5-strategy",
     title: "European Tier-2 Betting Strategy: 2. Bundesliga, Serie B, Ligue 2 & LaLiga 2 xG Profiles",
     excerpt: "Compare goal rates, Draw variance, and Expected Goals (xG) mismatches across Europe’s sharpest Tier-2 divisions to isolate Over 2.5 vs Under 2.5 edges.",

@@ -10,6 +10,12 @@ import { Button } from '@/components/ui/button';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
+import {
+  computeFixtureMultiMarketMatrix,
+  deriveFixtureLambdas,
+  poissonPmf,
+  type MultiMarketMatrixRow,
+} from '@/utils/poissonMultiMarket';
 import { Prediction } from '@/types/prediction';
 import { Calculator, ArrowRight, Plus, Check, Layers } from 'lucide-react';
 import { toast } from 'sonner';
@@ -23,7 +29,17 @@ export type MarketHubKey =
   | 'win-and-over-1-5'
   | 'over-0-5'
   | 'dc-under-3-5'
-  | 'home-over-1-5';
+  | 'home-over-1-5'
+  | 'win-and-over-2-5'
+  | 'away-over-1-5'
+  | 'dc-and-btts'
+  | 'under-1-5'
+  | 'shots-on-target'
+  | 'clean-sheet'
+  | 'first-half-btts'
+  | 'score-draw'
+  | 'winning-margin'
+  | 'asian-goal-lines';
 
 export interface MarketHubFaqItem {
   q: string;
@@ -50,38 +66,6 @@ export interface MarketPredictionsHubProps {
   relatedLinks: MarketHubRelatedLink[];
 }
 
-function poissonPmf(lambda: number, k: number): number {
-  let fact = 1;
-  for (let i = 2; i <= k; i++) fact *= i;
-  return (Math.pow(lambda, k) * Math.exp(-lambda)) / fact;
-}
-
-function deriveLambdas(match: Prediction): { lambdaH: number; lambdaA: number } {
-  const seed = `${match.home_team}${match.away_team}`
-    .split('')
-    .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-
-  const rawHomeXg = Number(match.home_xg);
-  const rawAwayXg = Number(match.away_xg);
-  if (rawHomeXg > 0.25 && rawAwayXg > 0.25) {
-    return {
-      lambdaH: Math.min(3.4, Math.max(0.45, rawHomeXg)),
-      lambdaA: Math.min(3.1, Math.max(0.4, rawAwayXg)),
-    };
-  }
-
-  const hw = Number(match.ai_prediction?.home_win_prob || match.home_win_probability || 45);
-  const aw = Number(match.ai_prediction?.away_win_prob || match.away_win_probability || 28);
-  const o25 = Number(match.ai_prediction?.over_25_prob || 52);
-
-  const totalRate = 1.75 + (o25 / 100) * 1.45 + ((seed % 7) - 3) * 0.04;
-  const share = Math.min(0.76, Math.max(0.28, hw / Math.max(1, hw + aw)));
-  return {
-    lambdaH: Number(Math.max(0.45, totalRate * share).toFixed(2)),
-    lambdaA: Number(Math.max(0.4, totalRate * (1 - share)).toFixed(2)),
-  };
-}
-
 interface ComputedMarketRow {
   match: Prediction;
   selection: string;
@@ -96,11 +80,13 @@ interface ComputedMarketRow {
   metricTag: string;
   kickoffLabel: string;
   matchSlug: string;
+  matrix: MultiMarketMatrixRow;
 }
 
 function computeMarketRow(match: Prediction, marketKey: MarketHubKey): ComputedMarketRow {
-  const { lambdaH, lambdaA } = deriveLambdas(match);
+  const { lambdaH, lambdaA } = deriveFixtureLambdas(match);
   const totalXg = Number((lambdaH + lambdaA).toFixed(2));
+  const matrix = computeFixtureMultiMarketMatrix(match);
 
   let homeWinProb = 0;
   let drawProb = 0;
@@ -114,8 +100,14 @@ function computeMarketRow(match: Prediction, marketKey: MarketHubKey): ComputedM
   let mg13Prob = 0;
   let mg23Prob = 0;
   let mg24Prob = 0;
+  let awayOver15Prob = 0;
+  let under15Prob = 0;
   let homeWinOver15Prob = 0;
   let awayWinOver15Prob = 0;
+  let homeWinOver25Prob = 0;
+  let awayWinOver25Prob = 0;
+  let dc1xBttsProb = 0;
+  let dcX2BttsProb = 0;
 
   for (let h = 0; h <= 6; h++) {
     const pH = poissonPmf(lambdaH, h);
@@ -128,17 +120,23 @@ function computeMarketRow(match: Prediction, marketKey: MarketHubKey): ComputedM
 
       if (h > 0 && a > 0) bttsYesProb += p;
       if (total >= 1) over05Prob += p;
+      if (total <= 1) under15Prob += p;
       if (total <= 3) {
         under35Prob += p;
         if (h >= a) homeOrDrawUnder35Prob += p;
         if (a >= h) awayOrDrawUnder35Prob += p;
       }
       if (h >= 2) homeOver15Prob += p;
+      if (a >= 2) awayOver15Prob += p;
       if (total >= 1 && total <= 3) mg13Prob += p;
       if (total >= 2 && total <= 3) mg23Prob += p;
       if (total >= 2 && total <= 4) mg24Prob += p;
       if (h > a && total >= 2) homeWinOver15Prob += p;
       if (a > h && total >= 2) awayWinOver15Prob += p;
+      if (h > a && total >= 3) homeWinOver25Prob += p;
+      if (a > h && total >= 3) awayWinOver25Prob += p;
+      if (h >= a && h > 0 && a > 0) dc1xBttsProb += p;
+      if (a >= h && h > 0 && a > 0) dcX2BttsProb += p;
     }
   }
 
@@ -202,6 +200,91 @@ function computeMarketRow(match: Prediction, marketKey: MarketHubKey): ComputedM
     selection = `${match.away_team} Win (2)`;
     marketLabel = 'Away Win (2)';
     metricTag = `Away xG ${lambdaA.toFixed(2)} vs ${lambdaH.toFixed(2)}`;
+  } else if (marketKey === 'away-over-1-5') {
+    probability = Math.round(awayOver15Prob * 100);
+    selection = `${match.away_team} Over 1.5`;
+    marketLabel = 'Away Over 1.5';
+    metricTag = `Away λ ${lambdaA.toFixed(2)} xG · 2+ Visitor Goals`;
+  } else if (marketKey === 'under-1-5') {
+    probability = Math.round(under15Prob * 100);
+    selection = 'Under 1.5 Goals';
+    marketLabel = 'Under 1.5 Goals';
+    metricTag = `Total λ ${totalXg} xG · 0-0 / 1-0 Lock`;
+  } else if (marketKey === 'win-and-over-2-5') {
+    if (awayWinOver25Prob > homeWinOver25Prob) {
+      probability = Math.round(awayWinOver25Prob * 100);
+      selection = `${match.away_team} & Over 2.5`;
+      metricTag = `2 + O2.5 · Total ${totalXg} xG`;
+    } else {
+      probability = Math.round(homeWinOver25Prob * 100);
+      selection = `${match.home_team} & Over 2.5`;
+      metricTag = `1 + O2.5 · Total ${totalXg} xG`;
+    }
+    marketLabel = 'Win & Over 2.5';
+  } else if (marketKey === 'dc-and-btts') {
+    if (dcX2BttsProb > dc1xBttsProb) {
+      probability = Math.round(dcX2BttsProb * 100);
+      selection = 'X2 & BTTS Yes';
+      metricTag = `Away/Draw + GG · BTTS ${Math.round(bttsYesProb * 100)}%`;
+    } else {
+      probability = Math.round(dc1xBttsProb * 100);
+      selection = '1X & BTTS Yes';
+      metricTag = `Home/Draw + GG · BTTS ${Math.round(bttsYesProb * 100)}%`;
+    }
+    marketLabel = 'DC & BTTS';
+  } else if (marketKey === 'shots-on-target') {
+    const sotLine = matrix.totalExpectedSot >= 8.4 ? 8.5 : 7.5;
+    const pSotOver = Math.min(82, Math.max(42, Math.round(52 + (matrix.totalExpectedSot - sotLine) * 14)));
+    probability = pSotOver;
+    selection = matrix.expectedHomeSot >= matrix.expectedAwaySot + 1.4
+      ? `${match.home_team} Over 4.5 SoT`
+      : `Match Over ${sotLine} SoT`;
+    marketLabel = 'Shots on Target';
+    metricTag = `Proj ${matrix.expectedHomeSot}–${matrix.expectedAwaySot} SoT (${matrix.totalExpectedSot} Tot)`;
+  } else if (marketKey === 'clean-sheet') {
+    if (matrix.cleanSheetAwayProb > matrix.cleanSheetHomeProb) {
+      probability = matrix.cleanSheetAwayProb;
+      selection = `${match.away_team} Clean Sheet`;
+      metricTag = `Home xG ${lambdaH.toFixed(2)} · Shutout Edge`;
+    } else {
+      probability = matrix.cleanSheetHomeProb;
+      selection = `${match.home_team} Clean Sheet`;
+      metricTag = `Away xG ${lambdaA.toFixed(2)} · Shutout Edge`;
+    }
+    marketLabel = 'Clean Sheet';
+  } else if (marketKey === 'first-half-btts') {
+    probability = matrix.firstHalfBttsProb;
+    selection = '1st Half BTTS Yes';
+    marketLabel = '1H BTTS (GG)';
+    metricTag = `1H λ ${(totalXg * 0.44).toFixed(2)} · Fast Tempo`;
+  } else if (marketKey === 'score-draw') {
+    probability = matrix.scoreDrawProb;
+    selection = 'Score Draw (X & GG)';
+    marketLabel = 'Score Draw';
+    metricTag = `1-1 / 2-2 Density · Draw ${Math.round(drawProb * 100)}%`;
+  } else if (marketKey === 'winning-margin') {
+    if (matrix.winMargin2PlusProb >= matrix.winMargin1Prob && (lambdaH - lambdaA > 0.75 || lambdaA - lambdaH > 0.75)) {
+      const fav = lambdaH >= lambdaA ? match.home_team : match.away_team;
+      probability = matrix.winMargin2PlusProb;
+      selection = `${fav} by 2+ Goals`;
+      metricTag = `xGD ${Math.abs(lambdaH - lambdaA).toFixed(2)} · Clear Margin`;
+    } else {
+      probability = matrix.winMargin1Prob;
+      selection = 'Winning Margin: 1 Goal';
+      metricTag = `Tight Parity · ${totalXg} xG`;
+    }
+    marketLabel = 'Winning Margin';
+  } else if (marketKey === 'asian-goal-lines') {
+    if (matrix.asianOver225Prob >= matrix.asianUnder275Prob) {
+      probability = matrix.asianOver225Prob;
+      selection = 'Asian Over 2.25 Goals';
+      metricTag = `Split 2.0 / 2.5 · Total ${totalXg} xG`;
+    } else {
+      probability = matrix.asianUnder275Prob;
+      selection = 'Asian Under 2.75 Goals';
+      metricTag = `Split 2.5 / 3.0 · Total ${totalXg} xG`;
+    }
+    marketLabel = 'Asian Goal Line';
   } else {
     if (awayWinOver15Prob > homeWinOver15Prob) {
       probability = Math.round(awayWinOver15Prob * 100);
@@ -216,7 +299,19 @@ function computeMarketRow(match: Prediction, marketKey: MarketHubKey): ComputedM
   }
 
   const maxProb = marketKey === 'over-0-5' ? 95 : 92;
-  const minBound = marketKey === 'over-0-5' ? 68 : 36;
+  const minBound =
+    marketKey === 'over-0-5'
+      ? 68
+      : marketKey === 'first-half-btts' || marketKey === 'score-draw'
+        ? 12
+        : marketKey === 'under-1-5' ||
+            marketKey === 'win-and-over-2-5' ||
+            marketKey === 'dc-and-btts' ||
+            marketKey === 'away-over-1-5' ||
+            marketKey === 'clean-sheet' ||
+            marketKey === 'winning-margin'
+          ? 24
+          : 36;
   const clampedProb = Math.min(maxProb, Math.max(minBound, probability));
   const fairOdds = Number((100 / clampedProb).toFixed(2));
   const minOdds = marketKey === 'over-0-5' ? 1.07 : 1.18;
@@ -246,6 +341,7 @@ function computeMarketRow(match: Prediction, marketKey: MarketHubKey): ComputedM
     metricTag,
     kickoffLabel,
     matchSlug: match.slug || formatMatchSlug(match.home_team, match.away_team),
+    matrix,
   };
 }
 
@@ -513,61 +609,94 @@ export const MarketPredictionsHub: React.FC<MarketPredictionsHubProps> = ({
                 return (
                   <div
                     key={row.match.id}
-                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-muted/20 transition-colors"
+                    className="p-4 space-y-3 hover:bg-muted/20 transition-colors"
                   >
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
-                        <span className="font-semibold text-foreground">{row.match.league}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="tabular-nums">{row.kickoffLabel}</span>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
+                          <span className="font-semibold text-foreground">{row.match.league}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="tabular-nums">{row.kickoffLabel}</span>
+                        </div>
+                        <Link
+                          to={`/predict/${row.matchSlug}`}
+                          className="text-sm sm:text-base font-bold text-foreground hover:text-primary transition-colors block truncate"
+                        >
+                          {row.match.home_team} vs {row.match.away_team}
+                        </Link>
+                        <div className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                          xG: {row.lambdaH.toFixed(2)} – {row.lambdaA.toFixed(2)} · {row.metricTag}
+                        </div>
                       </div>
-                      <Link
-                        to={`/predict/${row.matchSlug}`}
-                        className="text-sm sm:text-base font-bold text-foreground hover:text-primary transition-colors block truncate"
-                      >
-                        {row.match.home_team} vs {row.match.away_team}
-                      </Link>
-                      <div className="text-[11px] font-mono text-muted-foreground tabular-nums">
-                        xG: {row.lambdaH.toFixed(2)} – {row.lambdaA.toFixed(2)} · {row.metricTag}
+
+                      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                        <div className="text-right font-mono tabular-nums">
+                          <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                            {row.selection}
+                          </div>
+                          <div className="text-[11px] text-muted-foreground">
+                            {row.probability}% · Odds {row.marketOdds.toFixed(2)} ·{' '}
+                            <span className="text-emerald-800 dark:text-emerald-300 font-semibold">
+                              +{row.edgePct}% EV
+                            </span>
+                          </div>
+                        </div>
+
+                        <Button
+                          size="sm"
+                          variant={selected ? 'default' : 'outline'}
+                          onClick={() => {
+                            addSelection({
+                              matchId: row.match.id,
+                              match: `${row.match.home_team} vs ${row.match.away_team}`,
+                              homeTeam: row.match.home_team,
+                              awayTeam: row.match.away_team,
+                              league: row.match.league,
+                              kickoff: row.match.match_date,
+                              market: row.marketLabel,
+                              selection: row.selection,
+                              odds: row.marketOdds,
+                              confidence: row.probability,
+                            });
+                            toast.success(`Added ${row.selection} (${row.match.home_team} vs ${row.match.away_team})`);
+                          }}
+                          className="text-xs font-semibold gap-1 shrink-0"
+                        >
+                          {selected ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                          <span>{selected ? 'Added' : 'Add Pick'}</span>
+                        </Button>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-                      <div className="text-right font-mono tabular-nums">
-                        <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                          {row.selection}
-                        </div>
-                        <div className="text-[11px] text-muted-foreground">
-                          {row.probability}% · Odds {row.marketOdds.toFixed(2)} ·{' '}
-                          <span className="text-emerald-800 dark:text-emerald-300 font-semibold">
-                            +{row.edgePct}% EV
-                          </span>
-                        </div>
+                    {/* Inline Bivariate Poisson Multi-Market Strip */}
+                    <div
+                      data-testid="market-row-multimarket-strip"
+                      className="rounded-lg border border-border bg-muted/20 grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border font-mono tabular-nums text-[11px]"
+                    >
+                      <div className="px-3 py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-muted-foreground font-sans">1X2 Peak</span>
+                        <span className="font-bold text-foreground">
+                          {row.matrix.peak1X2Label} · {row.matrix.peak1X2Prob}%
+                        </span>
                       </div>
-
-                      <Button
-                        size="sm"
-                        variant={selected ? 'default' : 'outline'}
-                        onClick={() => {
-                          addSelection({
-                            matchId: row.match.id,
-                            match: `${row.match.home_team} vs ${row.match.away_team}`,
-                            homeTeam: row.match.home_team,
-                            awayTeam: row.match.away_team,
-                            league: row.match.league,
-                            kickoff: row.match.match_date,
-                            market: row.marketLabel,
-                            selection: row.selection,
-                            odds: row.marketOdds,
-                            confidence: row.probability,
-                          });
-                          toast.success(`Added ${row.selection} (${row.match.home_team} vs ${row.match.away_team})`);
-                        }}
-                        className="text-xs font-semibold gap-1 shrink-0"
-                      >
-                        {selected ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                        <span>{selected ? 'Added' : 'Add Pick'}</span>
-                      </Button>
+                      <div className="px-3 py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-muted-foreground font-sans">O/U 2.5</span>
+                        <span className="font-bold text-foreground">
+                          {row.matrix.over25Prob >= 53 ? `O2.5 ${row.matrix.over25Prob}%` : `U2.5 ${row.matrix.under25Prob}%`}
+                        </span>
+                      </div>
+                      <div className="px-3 py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-muted-foreground font-sans">BTTS</span>
+                        <span className="font-bold text-foreground">
+                          {row.matrix.bttsYesProb >= 53 ? `GG ${row.matrix.bttsYesProb}%` : `NG ${row.matrix.bttsNoProb}%`}
+                        </span>
+                      </div>
+                      <div className="px-3 py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-muted-foreground font-sans">Double Chance</span>
+                        <span className="font-bold text-foreground">
+                          {row.matrix.dcBestSelection} · {row.matrix.dcBestProb}%
+                        </span>
+                      </div>
                     </div>
                   </div>
                 );

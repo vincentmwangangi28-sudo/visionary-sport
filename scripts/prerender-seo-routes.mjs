@@ -759,6 +759,122 @@ const ROUTE_META = {
     title: 'Home Team Over 1.5 Goals Predictions & xG | PredictPro',
     description: 'Daily Home Over 1.5 Goals team total predictions backed by attacking home xG, opponent away xGA, and 6x6 Poisson scoring curves.',
   },
+  '/coupe-de-france-predictions': {
+    title: 'Coupe de France AI Predictions & Cup Odds | PredictPro',
+    description: 'French Coupe de France knockout tie predictions with 90-minute 1X2 probabilities, rotation risk xG models, and Over/Under goal projections.',
+  },
+  '/carabao-cup-predictions': {
+    title: 'Carabao Cup Predictions & EFL Cup AI Odds | PredictPro',
+    description: 'English Carabao EFL Cup predictions featuring Premier League rotation xG models, 90-minute Draw No Bet picks, and Over 2.5 goal projections.',
+  },
+  '/copa-sudamericana-predictions': {
+    title: 'Copa Sudamericana AI Predictions & Odds | PredictPro',
+    description: 'CONMEBOL Copa Sudamericana football predictions with altitude-adjusted xG models, South American home advantage ratings, and Under/Over 2.5 picks.',
+  },
+  '/austrian-bundesliga-predictions': {
+    title: 'Austrian Bundesliga Predictions & xG Tips | PredictPro',
+    description: 'Austrian Admiral Bundesliga predictions covering Red Bull Salzburg, Sturm Graz, and Rapid Wien with high-scoring Over 2.5 and BTTS models.',
+  },
+  '/swiss-super-league-predictions': {
+    title: 'Swiss Super League AI Predictions & xG | PredictPro',
+    description: 'Swiss Brack Super League football predictions for Young Boys, FC Basel, Lugano, and Servette with BTTS, Over 2.5, and 1X2 Poisson edges.',
+  },
+  '/danish-superliga-predictions': {
+    title: 'Danish Superliga AI Predictions & xG Tips | PredictPro',
+    description: 'Danish 3F Superliga football predictions covering FC Copenhagen, Midtjylland, and Brondby with Bivariate Poisson 1X2 and Over 2.5 probabilities.',
+  },
+  '/norwegian-eliteserien-predictions': {
+    title: 'Norwegian Eliteserien Predictions & xG | PredictPro',
+    description: 'Norwegian Eliteserien football predictions for Bodo/Glimt, Molde, Brann, and Viking with summer-league tempo xG, BTTS, and Over 2.5 models.',
+  },
+  '/swedish-allsvenskan-predictions': {
+    title: 'Swedish Allsvenskan Predictions & xG | PredictPro',
+    description: 'Swedish Allsvenskan football predictions covering Malmo FF, AIK, Djurgarden, and Hammarby with Bivariate Poisson xG and home edge models.',
+  },
+  '/win-and-over-2-5-predictions': {
+    title: 'Win & Over 2.5 Goals Combo Predictions | PredictPro',
+    description: 'Daily Match Winner and Over 2.5 Goals (1 & O2.5 / 2 & O2.5) combo predictions computed via Bivariate Poisson scoreline probability matrices.',
+  },
+  '/away-over-1-5-goals-predictions': {
+    title: 'Away Team Over 1.5 Goals Predictions & xG | PredictPro',
+    description: 'Daily Away Team Over 1.5 Goals predictions identifying road attacks with high non-penalty xG vs vulnerable host defensive xGA structures.',
+  },
+  '/double-chance-and-btts-predictions': {
+    title: 'Double Chance & BTTS Combo Predictions | PredictPro',
+    description: 'Daily 1X & BTTS Yes and X2 & BTTS Yes football combo predictions built from correlated 6x6 Poisson score matrices across 50+ leagues.',
+  },
+  '/under-1-5-goals-predictions': {
+    title: 'Under 1.5 Goals Predictions & Low xG | PredictPro',
+    description: 'High-odds Under 1.5 Goals football predictions filtering elite defensive xGA matchups, low-tempo fixtures, and 0-0 / 1-0 / 0-1 Poisson clusters.',
+  },
+  '/ekstraklasa-predictions': {
+    title: 'Polish Ekstraklasa Predictions & xG Tips | PredictPro',
+    description: 'Polish PKO BP Ekstraklasa football predictions for Lech Poznań, Raków Częstochowa, and Legia Warsaw with Bivariate Poisson 1X2 and BTTS probabilities.',
+  },
+  '/czech-first-league-predictions': {
+    title: 'Czech First League Predictions & xG Tips | PredictPro',
+    description: 'Czech Chance Liga football predictions for Slavia Prague, Sparta Prague, and Viktoria Plzeň with Expected Goals (xG), BTTS, and Over 2.5 models.',
+  },
+  '/croatian-hnl-predictions': {
+    title: 'Croatian HNL Predictions, Tables & xG | PredictPro',
+    description: 'Croatian SuperSport HNL football predictions covering Dinamo Zagreb, Hajduk Split, and HNK Rijeka with Poisson 1X2, Under 2.5, and clean sheet odds.',
+  },
+  '/colombian-primera-a-predictions': {
+    title: 'Colombian Primera A Predictions & xG | PredictPro',
+    description: 'Colombian Categoría Primera A football predictions for Atlético Nacional, Millonarios, and América de Cali with altitude-aware xG and Draw models.',
+  },
+  '/chilean-primera-predictions': {
+    title: 'Chilean Primera División Predictions & xG | PredictPro',
+    description: 'Chilean Primera División football predictions for Colo-Colo, Universidad de Chile, and Universidad Católica with Expected Goals and BTTS edges.',
+  },
+  '/chinese-super-league-predictions': {
+    title: 'Chinese Super League Predictions & xG | PredictPro',
+    description: 'Chinese Super League (CSL) football predictions for Shanghai Port, Shanghai Shenhua, and Beijing Guoan with high-scoring Over 2.5 and BTTS models.',
+  },
+  '/indian-super-league-predictions': {
+    title: 'Indian Super League (ISL) Predictions & xG | PredictPro',
+    description: 'Indian Super League football predictions covering Mohun Bagan SG, Mumbai City FC, FC Goa, and Kerala Blasters with Bivariate Poisson 1X2 and BTTS.',
+  },
+  '/womens-super-league-predictions': {
+    title: "Women's Super League (WSL) Predictions & xG | PredictPro",
+    description: "English Barclays Women's Super League predictions for Chelsea Women, Arsenal Women, and Man City Women with xG differentials and Asian goal lines.",
+  },
+  '/womens-champions-league-predictions': {
+    title: "Women's Champions League Predictions & xG | PredictPro",
+    description: "UEFA Women's Champions League football predictions for Barcelona Femení, Lyon Féminin, and Wolfsburg Women with Poisson margin and Over 2.5 odds.",
+  },
+  '/club-world-cup-predictions': {
+    title: 'FIFA Club World Cup Predictions & xG | PredictPro',
+    description: 'FIFA Club World Cup intercontinental predictions blending UEFA, CONMEBOL, CAF, AFC, and CONCACAF club Elo ratings and 90-minute Poisson probabilities.',
+  },
+  '/concacaf-champions-cup-predictions': {
+    title: 'CONCACAF Champions Cup Predictions & xG | PredictPro',
+    description: 'CONCACAF Champions Cup knockout predictions comparing Liga MX altitude clubs vs MLS rosters with Bivariate Poisson 1X2, BTTS, and spread models.',
+  },
+  '/shots-on-target-predictions': {
+    title: 'Shots on Target Predictions & xG Props | PredictPro',
+    description: 'Daily team and match Shots on Target (SoT) predictions computed from per-90 xG shot volume, goalkeeper save efficiency, and tempo differentials.',
+  },
+  '/clean-sheet-predictions': {
+    title: 'Clean Sheet Predictions & xGA Shutouts | PredictPro',
+    description: 'Daily Home and Away Clean Sheet football predictions derived from 6x6 Bivariate Poisson zero-goal probabilities and opponent xGA suppression.',
+  },
+  '/first-half-btts-predictions': {
+    title: 'First Half BTTS Predictions & 1H Tempo | PredictPro',
+    description: 'High-odds First Half Both Teams to Score (1H BTTS) football predictions using 42% first-half Poisson lambda distributions and early-goal pace.',
+  },
+  '/score-draw-predictions': {
+    title: 'Score Draw Predictions (1-1 / 2-2) Today | PredictPro',
+    description: 'High-odds Score Draw (BTTS + Draw) football predictions isolating 1-1 and 2-2 Poisson matrix clusters across balanced European and global ties.',
+  },
+  '/winning-margin-predictions': {
+    title: 'Winning Margin 2+ Goals Predictions Today | PredictPro',
+    description: 'Quantitative Winning Margin 2+ Goals vs 1-Goal Margin football predictions computed via Bivariate Poisson scoreline spread differentials.',
+  },
+  '/asian-goal-lines-predictions': {
+    title: 'Asian Goal Lines 2.25 & 2.75 Predictions | PredictPro',
+    description: 'Quarter-ball Asian Goal Line (Over 2.25 & Under 2.75) football predictions with exact 50/50 half-win, push, and half-loss Poisson EV edges.',
+  },
 };
 
 function clampTitle(raw) {
@@ -813,6 +929,15 @@ const BLOG_TITLE_MAP = {
   'xpts-expected-points-regression-betting-guide': 'Expected Points (xPTS) Value Guide | PredictPro',
   'european-second-division-xg-under-2-5-strategy': 'European 2nd Division xG & Under 2.5 Strategy | PredictPro',
   'double-chance-and-under-3-5-combo-betting-guide': 'Double Chance & Under 3.5 Combo Betting Guide | PredictPro',
+  'nordic-alpine-summer-leagues-xg-modeling-guide': 'Nordic & Alpine League xG Strategy | PredictPro',
+  'win-and-over-2-5-goals-combo-expected-value-math': 'Win & Over 2.5 Goals Combo Strategy | PredictPro',
+  'away-team-over-1-5-goals-transition-xg-strategy': 'Away Team Over 1.5 Goals Strategy | PredictPro',
+  'pre-match-vs-post-match-xg-variance-calibration': 'Pre-Match vs Post-Match xG Calibration Guide',
+  'shots-on-target-xg-conversion-props-guide': 'Shots on Target & xG Conversion Guide | PredictPro',
+  'first-half-btts-and-clean-sheet-poisson-guide': 'First Half BTTS & Clean Sheet Guide | PredictPro',
+  'asian-goal-lines-2-25-and-2-75-variance-math': 'Asian Goal Lines 2.25 & 2.75 Math Guide | PredictPro',
+  'womens-football-and-eastern-europe-xg-edges': 'WSL & Eastern Europe xG Market Edges | PredictPro',
+  'score-draw-and-winning-margin-portfolio-guide': 'Score Draw & Winning Margin 2+ Guide | PredictPro',
 };
 
 function deriveMetaForPath(routePath) {
@@ -868,6 +993,20 @@ function deriveMetaForPath(routePath) {
       title: clampTitle(candidate),
       description: clampDescription(
         `${matchup} AI football prediction, bivariate Poisson exact score matrix, Expected Goals (xG) telemetry, head-to-head form, and +EV betting odds.`
+      ),
+    };
+  }
+
+  if (routePath.startsWith('/h2h/')) {
+    const derbySlug = routePath.replace('/h2h/', '');
+    const label = derbySlug
+      .split('-')
+      .map((w) => (/^(vs|h2h|psg|lafc|wsl)$/i.test(w) ? (w === 'vs' ? 'vs' : w.toUpperCase()) : w.charAt(0).toUpperCase() + w.slice(1)))
+      .join(' ');
+    return {
+      title: clampTitle(`${label} H2H & xG Stats`),
+      description: clampDescription(
+        `${label} head-to-head comparison, historical derby scorelines, Expected Goals (xG) telemetry, and Bivariate Poisson multi-market win probabilities.`
       ),
     };
   }
@@ -1269,6 +1408,17 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
       { name: 'BTTS No (NG) & Clean Sheet Modeling', path: '/blog/btts-no-ng-clean-sheet-predictions-guide' },
       { name: 'Under 3.5 vs Over 1.5 Safe Acca Guide', path: '/blog/under-3-5-and-over-1-5-safe-accumulator-guide' },
       { name: 'Expected Points (xPTS) Regression Guide', path: '/blog/xpts-expected-points-regression-betting-guide' },
+      { name: 'European Tier-2 League xG Strategy', path: '/blog/european-second-division-xg-under-2-5-strategy' },
+      { name: 'Double Chance & Under 3.5 Combo Guide', path: '/blog/double-chance-and-under-3-5-combo-betting-guide' },
+      { name: 'Nordic & Alpine League xG Strategy', path: '/blog/nordic-alpine-summer-leagues-xg-modeling-guide' },
+      { name: 'Win & Over 2.5 Goals Combo Strategy', path: '/blog/win-and-over-2-5-goals-combo-expected-value-math' },
+      { name: 'Away Team Over 1.5 Goals Strategy', path: '/blog/away-team-over-1-5-goals-transition-xg-strategy' },
+      { name: 'Pre-Match vs Post-Match xG Calibration', path: '/blog/pre-match-vs-post-match-xg-variance-calibration' },
+      { name: 'Shots on Target & xG Conversion Modeling', path: '/blog/shots-on-target-xg-conversion-props-guide' },
+      { name: 'First Half BTTS & Clean Sheet Poisson Strategy', path: '/blog/first-half-btts-and-clean-sheet-poisson-guide' },
+      { name: 'Asian Goal Lines 2.25 & 2.75 Split Math', path: '/blog/asian-goal-lines-2-25-and-2-75-variance-math' },
+      { name: "Women's Super League & Eastern Europe xG Edges", path: '/blog/womens-football-and-eastern-europe-xg-edges' },
+      { name: 'Score Draw & Winning Margin 2+ Portfolio Guide', path: '/blog/score-draw-and-winning-margin-portfolio-guide' },
     ];
     graph.push({
       '@type': 'ItemList',
@@ -1299,11 +1449,30 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
       { name: 'Italian Serie A', path: '/serie-a-predictions' },
       { name: 'Italian Coppa Italia', path: '/coppa-italia-predictions' },
       { name: 'French Ligue 1', path: '/ligue-1-predictions' },
+      { name: 'Coupe de France', path: '/coupe-de-france-predictions' },
+      { name: 'EFL Carabao Cup', path: '/carabao-cup-predictions' },
+      { name: 'Austrian Bundesliga', path: '/austrian-bundesliga-predictions' },
+      { name: 'Swiss Super League', path: '/swiss-super-league-predictions' },
+      { name: 'Danish Superliga', path: '/danish-superliga-predictions' },
+      { name: 'Norwegian Eliteserien', path: '/norwegian-eliteserien-predictions' },
+      { name: 'Swedish Allsvenskan', path: '/swedish-allsvenskan-predictions' },
       { name: 'FKF Kenya Premier League', path: '/kpl-predictions' },
       { name: 'Africa Cup of Nations (AFCON)', path: '/afcon-predictions' },
       { name: 'AFC Champions League Elite', path: '/afc-champions-league-predictions' },
       { name: 'Copa Libertadores', path: '/copa-libertadores-predictions' },
+      { name: 'Copa Sudamericana', path: '/copa-sudamericana-predictions' },
       { name: 'FIFA World Cup', path: '/world-cup-predictions' },
+      { name: 'Polish Ekstraklasa', path: '/ekstraklasa-predictions' },
+      { name: 'Czech First League', path: '/czech-first-league-predictions' },
+      { name: 'Croatian HNL', path: '/croatian-hnl-predictions' },
+      { name: 'Colombian Primera A', path: '/colombian-primera-a-predictions' },
+      { name: 'Chilean Primera División', path: '/chilean-primera-predictions' },
+      { name: 'Chinese Super League', path: '/chinese-super-league-predictions' },
+      { name: 'Indian Super League', path: '/indian-super-league-predictions' },
+      { name: "Women's Super League", path: '/womens-super-league-predictions' },
+      { name: "UEFA Women's Champions League", path: '/womens-champions-league-predictions' },
+      { name: 'FIFA Club World Cup', path: '/club-world-cup-predictions' },
+      { name: 'CONCACAF Champions Cup', path: '/concacaf-champions-cup-predictions' },
     ];
     graph.push({
       '@type': 'ItemList',
@@ -1440,7 +1609,7 @@ function classifyPrerenderRoute(routePath) {
   if (routePath.startsWith('/predict/') && routePath !== '/predict') return 'matches';
   if (routePath.startsWith('/teams/') && routePath !== '/teams') return 'teams';
   if (routePath.startsWith('/blog/') && routePath !== '/blog') return 'blog';
-  if (routePath.includes('-predictions') && !/(best-bets|today|tomorrow|weekend|over-|under-|btts|double-chance|draw|halftime|sure-win|corners|cards|asian-handicap|win-to-nil|first-half|second-half|handicap|both-teams|anytime|rollover|daily-2-odds|2-odds|5-odds|bet-builder|both-halves|midweek-jackpot|jackpot|referee-stats|in-play)/.test(routePath)) {
+  if (routePath.includes('-predictions') && !/(best-bets|today|tomorrow|weekend|over-|under-|btts|double-chance|draw|halftime|sure-win|corners|cards|asian-handicap|asian-goal-lines|win-to-nil|clean-sheet|first-half|second-half|handicap|both-teams|anytime|rollover|daily-2-odds|2-odds|5-odds|bet-builder|both-halves|midweek-jackpot|jackpot|referee-stats|in-play|shots-on-target|score-draw|winning-margin|home-win|away-win|win-and-over|home-over|away-over|multigoals)/.test(routePath)) {
     return 'leagues';
   }
   if (/calculator|converter|scanner|simulator|builder|studio|tracker|finder|multiview|telemetry|matrix|challenge|pools|widgets|screener/.test(routePath)) {

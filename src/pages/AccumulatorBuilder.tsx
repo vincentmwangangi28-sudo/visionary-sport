@@ -23,6 +23,10 @@ import { hapticService } from '@/services/hapticService';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { triggerGuestAccountInvite } from '@/components/GuestAccountPrompt';
 import {
+  buildTargetOddsAccaLegs,
+  type TargetOddsRiskTier,
+} from '@/utils/poissonMultiMarket';
+import {
   generateMatchGameId,
   translateMarketForBookmaker,
   downloadSlipAsPngImage,
@@ -54,6 +58,8 @@ export default function AccumulatorBuilder() {
   const [generatedCode, setGeneratedCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [optimizingSlip, setOptimizingSlip] = useState(false);
+  const [targetOdds, setTargetOdds] = useState<number>(5);
+  const [riskTier, setRiskTier] = useState<TargetOddsRiskTier>('balanced');
   const [settlementFeed, setSettlementFeed] = useState<
     Array<{
       home_team: string;
@@ -231,6 +237,22 @@ export default function AccumulatorBuilder() {
     addSelections(bets);
   };
 
+  const targetAccaPreview = useMemo(() => {
+    return buildTargetOddsAccaLegs(predictions, targetOdds, riskTier);
+  }, [predictions, targetOdds, riskTier]);
+
+  const handleLoadTargetOddsAcca = () => {
+    hapticService.boost();
+    if (targetAccaPreview.legs.length === 0) {
+      toast.error('No upcoming fixtures available to build target slip.');
+      return;
+    }
+    addSelections(targetAccaPreview.legs);
+    toast.success(
+      `Loaded ${targetAccaPreview.legs.length}-leg ${targetAccaPreview.combinedOdds.toFixed(2)}x ${riskTier} accumulator to slip!`
+    );
+  };
+
   const shareWhatsApp = () => {
     if (selections.length === 0) {
       toast.error('Add selections to your slip first');
@@ -345,6 +367,124 @@ export default function AccumulatorBuilder() {
             </button>
           </div>
         </div>
+
+        {/* Target-Odds Accumulator Auto-Builder */}
+        <section
+          aria-label="Target-Odds Accumulator Auto-Builder"
+          className="rounded-lg border border-border bg-card p-4 sm:p-5 space-y-4"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-border pb-4">
+            <div className="space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+                Multi-Market Target Multiplier Engine
+              </div>
+              <h2 className="text-base sm:text-lg font-bold text-foreground">
+                Target-Odds Accumulator Auto-Builder
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Select your target payout multiplier and risk profile to compose non-conflicting legs across 1X2, Double Chance, Totals, Asian Lines, and Props.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex rounded-md border border-border overflow-hidden text-xs font-mono">
+                {[2, 3, 5, 10].map((mult, idx) => (
+                  <button
+                    key={mult}
+                    type="button"
+                    onClick={() => setTargetOdds(mult)}
+                    className={`px-3 py-1.5 font-semibold cursor-pointer transition-colors ${
+                      idx > 0 ? 'border-l border-border' : ''
+                    } ${
+                      targetOdds === mult
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-background text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {mult}x
+                  </button>
+                ))}
+              </div>
+
+              <div className="inline-flex rounded-md border border-border overflow-hidden text-xs">
+                {(
+                  [
+                    { id: 'safe', label: 'Safe' },
+                    { id: 'balanced', label: 'Balanced' },
+                    { id: 'high-odds', label: 'High-Odds' },
+                  ] as const
+                ).map((tier, idx) => (
+                  <button
+                    key={tier.id}
+                    type="button"
+                    onClick={() => setRiskTier(tier.id)}
+                    className={`px-3 py-1.5 font-medium cursor-pointer transition-colors ${
+                      idx > 0 ? 'border-l border-border' : ''
+                    } ${
+                      riskTier === tier.id
+                        ? 'bg-primary text-primary-foreground font-semibold'
+                        : 'bg-background text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {tier.label}
+                  </button>
+                ))}
+              </div>
+
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleLoadTargetOddsAcca}
+                disabled={targetAccaPreview.legs.length === 0}
+                className="h-8 text-xs font-bold"
+              >
+                Populate {targetAccaPreview.combinedOdds.toFixed(2)}x Slip
+              </Button>
+            </div>
+          </div>
+
+          {targetAccaPreview.legs.length > 0 ? (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs text-muted-foreground font-mono tabular-nums">
+                <span>
+                  {targetAccaPreview.legs.length} Legs Selected · Avg Model Confidence{' '}
+                  <strong className="text-foreground">{targetAccaPreview.avgConfidence}%</strong>
+                </span>
+                <span>
+                  Combined Odds:{' '}
+                  <strong className="text-primary">{targetAccaPreview.combinedOdds.toFixed(2)}x</strong>{' '}
+                  (Target {targetOdds}.00x)
+                </span>
+              </div>
+
+              <div className="divide-y divide-border">
+                {targetAccaPreview.legs.map((leg, idx) => (
+                  <div
+                    key={`${leg.match}-${idx}`}
+                    className="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-mono text-muted-foreground tabular-nums">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span className="font-semibold text-foreground truncate">{leg.match}</span>
+                      <span className="text-muted-foreground truncate">· {leg.league}</span>
+                    </div>
+                    <div className="flex items-center gap-3 font-mono tabular-nums shrink-0">
+                      <span className="text-foreground font-medium">{leg.market}</span>
+                      <span className="text-muted-foreground">{leg.confidence}%</span>
+                      <span className="font-bold text-primary">@ {leg.odds.toFixed(2)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Waiting for upcoming fixtures to populate Target-Odds leg combinations.
+            </p>
+          )}
+        </section>
 
         {/* Algorithmic Acca & Bet-Builder Optimizer */}
         <AccaOptimizerPanel predictions={predictions} selectedBookmaker={selectedBookmaker} />

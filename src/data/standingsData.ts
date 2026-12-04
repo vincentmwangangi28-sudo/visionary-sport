@@ -46,6 +46,19 @@ export const LEAGUES: LeagueConfig[] = [
   { id: 276, name: 'Kenyan Premier League', flag: '🇰🇪', season: '2026/2027', matchdayLabel: '2026/2027 Season', totalMatchdays: 34, currentMatchday: 6 },
   { id: 12, name: 'CAF Champions League & Africa Elite', flag: '🌍', season: '2026/2027', matchdayLabel: 'Continental Group & Knockout Power Table (54 CAF Nations)', totalMatchdays: 10, currentMatchday: 4 },
   { id: 1, name: 'World Cup Qualifiers', flag: '🌍', season: '2026', matchdayLabel: 'Matchday 12 of 18 (Road to 2026)', totalMatchdays: 18, currentMatchday: 12 },
+  { id: 218, name: 'Austrian Bundesliga', flag: '🇦🇹', season: '2026/2027', matchdayLabel: 'Live Austrian Admiral Bundesliga Table', totalMatchdays: 32, currentMatchday: 8 },
+  { id: 207, name: 'Swiss Super League', flag: '🇨🇭', season: '2026/2027', matchdayLabel: 'Live Swiss Super League Standings', totalMatchdays: 38, currentMatchday: 8 },
+  { id: 119, name: 'Danish Superliga', flag: '🇩🇰', season: '2026/2027', matchdayLabel: 'Live Danish 3F Superliga Standings', totalMatchdays: 32, currentMatchday: 9 },
+  { id: 103, name: 'Norwegian Eliteserien', flag: '🇳🇴', season: '2026', matchdayLabel: 'Live Norwegian Eliteserien Table', totalMatchdays: 30, currentMatchday: 22 },
+  { id: 113, name: 'Swedish Allsvenskan', flag: '🇸🇪', season: '2026', matchdayLabel: 'Live Swedish Allsvenskan Table', totalMatchdays: 30, currentMatchday: 23 },
+  { id: 106, name: 'Polish Ekstraklasa', flag: '🇵🇱', season: '2026/2027', matchdayLabel: 'Live PKO BP Ekstraklasa Table', totalMatchdays: 34, currentMatchday: 11 },
+  { id: 345, name: 'Czech First League', flag: '🇨🇿', season: '2026/2027', matchdayLabel: 'Live Czech Chance Liga Table', totalMatchdays: 30, currentMatchday: 10 },
+  { id: 210, name: 'Croatian HNL', flag: '🇭🇷', season: '2026/2027', matchdayLabel: 'Live SuperSport HNL Table', totalMatchdays: 36, currentMatchday: 10 },
+  { id: 239, name: 'Colombian Primera A', flag: '🇨🇴', season: '2026', matchdayLabel: 'Live Categoría Primera A Table', totalMatchdays: 19, currentMatchday: 13 },
+  { id: 265, name: 'Chilean Primera División', flag: '🇨🇱', season: '2026', matchdayLabel: 'Live Campeonato Nacional Table', totalMatchdays: 30, currentMatchday: 22 },
+  { id: 169, name: 'Chinese Super League', flag: '🇨🇳', season: '2026', matchdayLabel: 'Live Chinese Super League Table', totalMatchdays: 30, currentMatchday: 24 },
+  { id: 323, name: 'Indian Super League', flag: '🇮🇳', season: '2026/2027', matchdayLabel: 'Live Indian Super League Table', totalMatchdays: 24, currentMatchday: 8 },
+  { id: 44, name: "Women's Super League", flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', season: '2026/2027', matchdayLabel: 'Live Barclays WSL Standings', totalMatchdays: 22, currentMatchday: 7 },
 ];
 
 // 2026/2027 Active Season Standings (Synced with Official ESPN Live Tables)

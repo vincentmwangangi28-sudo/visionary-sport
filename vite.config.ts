@@ -69,6 +69,126 @@ function geminiTasksPlugin(): Plugin {
       });
     });
 
+    middlewares.use("/api/pre-match-preview", async (req: any, res: any) => {
+      if (req.method === "OPTIONS") {
+        res.statusCode = 204;
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        res.end();
+        return;
+      }
+
+      if (req.method !== "POST") {
+        res.setHeader("Content-Type", "application/json");
+        res.statusCode = 405;
+        res.end(JSON.stringify({ error: "Method not allowed" }));
+        return;
+      }
+
+      let body = "";
+      req.on("data", (chunk: any) => {
+        body += chunk;
+      });
+      req.on("end", async () => {
+        try {
+          const { handlePreMatchPreview } = await import("./src/server/preMatchPreviewHandler.ts");
+          const parsed = JSON.parse(body || "{}");
+          const { status, body: responseBody } = await handlePreMatchPreview(parsed);
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          res.statusCode = status;
+          res.end(JSON.stringify(responseBody));
+        } catch (err: any) {
+          res.setHeader("Content-Type", "application/json");
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err?.message || "Failed to process pre-match preview request" }));
+        }
+      });
+    });
+
+    middlewares.use("/api/daily-briefing", async (req: any, res: any) => {
+      if (req.method === "OPTIONS") {
+        res.statusCode = 204;
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        res.end();
+        return;
+      }
+
+      const parsedUrl = new URL(req.url || "/api/daily-briefing", "http://localhost");
+      if (req.method === "GET" && parsedUrl.searchParams.get("type") === "alerts") {
+        try {
+          const { handleFootballRequest } = await import("./src/server/footballHandler.ts");
+          const { evaluateSharpAlertsSnapshot } = await import("./src/server/dailyBriefingHandler.ts");
+          const upcomingData: any = await handleFootballRequest({ type: "upcoming" });
+          const fixtures = Array.isArray(upcomingData?.fixtures)
+            ? upcomingData.fixtures
+            : Array.isArray(upcomingData?.matches)
+              ? upcomingData.matches
+              : [];
+          const snapshot = evaluateSharpAlertsSnapshot(fixtures);
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          res.statusCode = 200;
+          res.end(JSON.stringify({ success: true, ...snapshot }));
+        } catch (err: any) {
+          res.setHeader("Content-Type", "application/json");
+          res.statusCode = 500;
+          res.end(JSON.stringify({ success: false, error: err?.message || "Failed to evaluate sharp alerts" }));
+        }
+        return;
+      }
+
+      const handlePayload = async (payload: any) => {
+        try {
+          const { handleDailyBriefing } = await import("./src/server/dailyBriefingHandler.ts");
+          const { status, body: responseBody } = await handleDailyBriefing(payload);
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          res.statusCode = status;
+          res.end(JSON.stringify(responseBody));
+        } catch (err: any) {
+          res.setHeader("Content-Type", "application/json");
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err?.message || "Failed to process daily briefing request" }));
+        }
+      };
+
+      if (req.method === "GET") {
+        await handlePayload({
+          mode: parsedUrl.searchParams.get("mode") === "evening" ? "evening" : "morning",
+          forceRefresh:
+            parsedUrl.searchParams.get("force") === "1" ||
+            parsedUrl.searchParams.get("forceRefresh") === "true",
+        });
+        return;
+      }
+
+      if (req.method !== "POST") {
+        res.setHeader("Content-Type", "application/json");
+        res.statusCode = 405;
+        res.end(JSON.stringify({ error: "Method not allowed" }));
+        return;
+      }
+
+      let body = "";
+      req.on("data", (chunk: any) => {
+        body += chunk;
+      });
+      req.on("end", async () => {
+        try {
+          const parsed = JSON.parse(body || "{}");
+          await handlePayload(parsed);
+        } catch (err: any) {
+          res.setHeader("Content-Type", "application/json");
+          res.statusCode = 400;
+          res.end(JSON.stringify({ error: err?.message || "Invalid JSON payload" }));
+        }
+      });
+    });
+
     middlewares.use("/api/gemini-tasks", async (req: any, res: any) => {
       if (req.method === "POST") {
         let body = "";

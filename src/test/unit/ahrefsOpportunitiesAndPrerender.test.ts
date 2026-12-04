@@ -377,12 +377,77 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
       '/blog/xpts-expected-points-regression-betting-guide',
       '/blog/european-second-division-xg-under-2-5-strategy',
       '/blog/double-chance-and-under-3-5-combo-betting-guide',
+      '/blog/nordic-alpine-summer-leagues-xg-modeling-guide',
+      '/blog/win-and-over-2-5-goals-combo-expected-value-math',
+      '/blog/away-team-over-1-5-goals-transition-xg-strategy',
+      '/blog/pre-match-vs-post-match-xg-variance-calibration',
       '/teams/chelsea',
       '/teams/al-hilal',
       '/teams/enyimba',
+      '/teams/rb-salzburg',
+      '/teams/bodo-glimt',
+      '/teams/young-boys',
+      '/teams/fc-copenhagen',
+      '/teams/malmo-ff',
     ];
 
-    for (const route of [...newCanonicalRoutes, ...newBlogAndTeamRoutes]) {
+    const phase2CanonicalRoutes = [
+      '/coupe-de-france-predictions',
+      '/carabao-cup-predictions',
+      '/copa-sudamericana-predictions',
+      '/austrian-bundesliga-predictions',
+      '/swiss-super-league-predictions',
+      '/danish-superliga-predictions',
+      '/norwegian-eliteserien-predictions',
+      '/swedish-allsvenskan-predictions',
+      '/win-and-over-2-5-predictions',
+      '/away-over-1-5-goals-predictions',
+      '/double-chance-and-btts-predictions',
+      '/under-1-5-goals-predictions',
+    ];
+
+    const phase3CanonicalRoutes = [
+      '/ekstraklasa-predictions',
+      '/czech-first-league-predictions',
+      '/croatian-hnl-predictions',
+      '/colombian-primera-a-predictions',
+      '/chilean-primera-predictions',
+      '/chinese-super-league-predictions',
+      '/indian-super-league-predictions',
+      '/womens-super-league-predictions',
+      '/womens-champions-league-predictions',
+      '/club-world-cup-predictions',
+      '/concacaf-champions-cup-predictions',
+      '/shots-on-target-predictions',
+      '/clean-sheet-predictions',
+      '/first-half-btts-predictions',
+      '/score-draw-predictions',
+      '/winning-margin-predictions',
+      '/asian-goal-lines-predictions',
+    ];
+
+    const phase3DerbyAndBlogAndTeamRoutes = [
+      '/h2h/el-clasico-real-madrid-vs-barcelona',
+      '/h2h/north-london-derby-arsenal-vs-tottenham',
+      '/h2h/wsl-london-derby-chelsea-women-vs-arsenal-women',
+      '/blog/shots-on-target-xg-conversion-props-guide',
+      '/blog/first-half-btts-and-clean-sheet-poisson-guide',
+      '/blog/asian-goal-lines-2-25-and-2-75-variance-math',
+      '/blog/womens-football-and-eastern-europe-xg-edges',
+      '/blog/score-draw-and-winning-margin-portfolio-guide',
+      '/teams/slavia-prague',
+      '/teams/dinamo-zagreb',
+      '/teams/chelsea-women',
+      '/teams/barcelona-femeni',
+    ];
+
+    for (const route of [
+      ...newCanonicalRoutes,
+      ...phase2CanonicalRoutes,
+      ...phase3CanonicalRoutes,
+      ...newBlogAndTeamRoutes,
+      ...phase3DerbyAndBlogAndTeamRoutes,
+    ]) {
       const payload = await resolveRouteSeoPayload(route, 'https://www.predictpro.guru');
       expect(payload.title.length).toBeGreaterThanOrEqual(20);
       expect(payload.title.length).toBeLessThanOrEqual(60);
@@ -402,9 +467,11 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
         .map((line) => line.split(/\s+/)[0])
     );
 
-    for (const route of newCanonicalRoutes) {
+    for (const route of [...newCanonicalRoutes, ...phase2CanonicalRoutes, ...phase3CanonicalRoutes]) {
       expect(redirectSources.has(route)).toBe(false);
     }
   });
 });
+
+
 

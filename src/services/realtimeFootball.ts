@@ -137,6 +137,24 @@ export const LEAGUES_LIST: LeagueDefinition[] = [
   { name: 'Greek Super League', espnCode: 'gre.1', apiFootballId: 197, country: 'Greece' },
   { name: 'Belgian Pro League', espnCode: 'bel.1', apiFootballId: 144, country: 'Belgium' },
   { name: 'Turkish Süper Lig', espnCode: 'tur.1', apiFootballId: 203, country: 'Turkey' },
+  { name: 'EFL Carabao Cup', espnCode: 'eng.league_cup', apiFootballId: 48, country: 'England' },
+  { name: 'Copa Sudamericana', espnCode: 'conmebol.sudamericana', apiFootballId: 11, country: 'South America' },
+  { name: 'Austrian Bundesliga', espnCode: 'aut.1', apiFootballId: 218, country: 'Austria' },
+  { name: 'Swiss Super League', espnCode: 'sui.1', apiFootballId: 207, country: 'Switzerland' },
+  { name: 'Danish Superliga', espnCode: 'den.1', apiFootballId: 119, country: 'Denmark' },
+  { name: 'Norwegian Eliteserien', espnCode: 'nor.1', apiFootballId: 103, country: 'Norway' },
+  { name: 'Swedish Allsvenskan', espnCode: 'swe.1', apiFootballId: 113, country: 'Sweden' },
+  { name: 'Polish Ekstraklasa', espnCode: 'pol.1', apiFootballId: 106, country: 'Poland' },
+  { name: 'Czech First League', espnCode: 'cze.1', apiFootballId: 345, country: 'Czechia' },
+  { name: 'Croatian HNL', espnCode: 'cro.1', apiFootballId: 210, country: 'Croatia' },
+  { name: 'Colombian Primera A', espnCode: 'col.1', apiFootballId: 239, country: 'Colombia' },
+  { name: 'Chilean Primera División', espnCode: 'chi.1', apiFootballId: 265, country: 'Chile' },
+  { name: 'Chinese Super League', espnCode: 'chn.1', apiFootballId: 169, country: 'China' },
+  { name: 'Indian Super League', espnCode: 'ind.1', apiFootballId: 323, country: 'India' },
+  { name: "Women's Super League", espnCode: 'eng.w.1', apiFootballId: 44, country: 'England' },
+  { name: "UEFA Women's Champions League", espnCode: 'uefa.wchampions', apiFootballId: 525, country: 'Europe' },
+  { name: 'FIFA Club World Cup', espnCode: 'fifa.cwc', apiFootballId: 15, country: 'World' },
+  { name: 'CONCACAF Champions Cup', espnCode: 'concacaf.champions', apiFootballId: 16, country: 'North America' },
 ];
 
 /**
@@ -155,9 +173,28 @@ export function matchesLeagueFilter(itemLeague?: string, filterLeague?: string):
     return pL === 'kpl' || pL.includes('kenya') || pL.includes('fkf');
   }
 
+  // UEFA Women's Champions League & WSL strict disambiguation BEFORE Men's Champions League / EPL / Super Leagues
+  if (tL.includes("women's champions") || tL.includes('uwcl') || tL === 'uefa.wchampions') {
+    return pL.includes("women's champions") || pL.includes('uwcl') || pL === 'uefa.wchampions';
+  }
+  if (tL.includes("women's super league") || tL === 'wsl' || tL === 'eng.w.1') {
+    return pL.includes("women's super league") || pL === 'wsl' || pL === 'eng.w.1';
+  }
+
+  // CONCACAF Champions Cup & FIFA Club World Cup strict disambiguation BEFORE UCL / World Cup
+  if (tL.includes('concacaf') || tL === 'concacaf.champions') {
+    return pL.includes('concacaf') || pL === 'concacaf.champions';
+  }
+  if (tL.includes('club world cup') || tL === 'fifa.cwc') {
+    return pL.includes('club world cup') || pL === 'fifa.cwc';
+  }
+  if (tL === 'world cup' || tL === 'fifa world cup' || tL === 'fifa.world') {
+    return (pL === 'world cup' || pL === 'fifa world cup' || pL === 'fifa.world') && !pL.includes('club');
+  }
+
   // English Premier League strict disambiguation
   if (tL === 'premier league' || tL === 'epl' || tL === 'english premier league') {
-    return pL === 'premier league' || pL === 'english premier league' || pL === 'epl';
+    return (pL === 'premier league' || pL === 'english premier league' || pL === 'epl') && !pL.includes('women');
   }
 
   // Egyptian Premier League
@@ -190,9 +227,40 @@ export function matchesLeagueFilter(itemLeague?: string, filterLeague?: string):
     return pL.includes('a-league') || pL.includes('a league') || pL.includes('australia');
   }
 
+  // Chinese & Indian Super League strict disambiguation BEFORE Greek/Swiss
+  if (tL.includes('chinese') || tL === 'chn.1') {
+    return pL.includes('chinese') || pL === 'chn.1';
+  }
+  if (tL.includes('indian super') || tL === 'isl' || tL === 'ind.1') {
+    return pL.includes('indian super') || pL === 'isl' || pL === 'ind.1';
+  }
+
+  // Eastern Europe & LatAm strict disambiguation
+  if (tL.includes('ekstraklasa') || tL.includes('polish') || tL === 'pol.1') {
+    return pL.includes('ekstraklasa') || pL.includes('polish') || pL === 'pol.1';
+  }
+  if (tL.includes('czech') || tL.includes('chance liga') || tL === 'cze.1') {
+    return pL.includes('czech') || pL.includes('chance liga') || pL === 'cze.1';
+  }
+  if (tL.includes('croatian') || tL === 'hnl' || tL === 'cro.1') {
+    return pL.includes('croatian') || pL.includes('hnl') || pL === 'cro.1';
+  }
+  if (tL.includes('colomb') || tL.includes('betplay') || tL === 'col.1') {
+    return pL.includes('colomb') || pL.includes('betplay') || pL === 'col.1';
+  }
+  if (tL.includes('chile') || tL === 'chi.1') {
+    return pL.includes('chile') || pL === 'chi.1';
+  }
+
   // UEFA Champions League strict disambiguation
   if (tL === 'champions league' || tL === 'ucl' || tL === 'uefa champions league') {
-    return pL === 'champions league' || pL === 'uefa champions league' || pL === 'ucl';
+    return (
+      (pL === 'champions league' || pL === 'uefa champions league' || pL === 'ucl') &&
+      !pL.includes('women') &&
+      !pL.includes('afc') &&
+      !pL.includes('caf') &&
+      !pL.includes('concacaf')
+    );
   }
 
   // UEFA Nations League strict disambiguation
@@ -215,14 +283,19 @@ export function matchesLeagueFilter(itemLeague?: string, filterLeague?: string):
     return ((pL.includes('league two') || pL.includes('league 2')) && !pL.includes('ligue')) || pL === 'eng.4';
   }
 
-  // German 2. Bundesliga strict disambiguation BEFORE Bundesliga Tier 1
-  if (tL === '2. bundesliga' || tL === '2 bundesliga' || tL === 'bundesliga 2' || tL === 'ger.2') {
-    return pL.includes('2. bundesliga') || pL.includes('2 bundesliga') || pL.includes('bundesliga 2') || pL === 'ger.2';
+  // Austrian Bundesliga strict disambiguation BEFORE German Bundesliga & 2. Bundesliga
+  if (tL.includes('austrian') || tL === 'aut.1' || tL.includes('austria')) {
+    return pL.includes('austrian') || pL.includes('austria') || pL === 'aut.1';
   }
 
-  // German Bundesliga Tier 1 strict disambiguation
+  // German 2. Bundesliga strict disambiguation BEFORE Bundesliga Tier 1
+  if (tL === '2. bundesliga' || tL === '2 bundesliga' || tL === 'bundesliga 2' || tL === 'ger.2') {
+    return (pL.includes('2. bundesliga') || pL.includes('2 bundesliga') || pL.includes('bundesliga 2') || pL === 'ger.2') && !pL.includes('austria');
+  }
+
+  // German Bundesliga Tier 1 strict disambiguation (never collide with Austrian Bundesliga or 2. Bundesliga)
   if (tL === 'bundesliga' || tL === 'german bundesliga' || tL === 'ger.1') {
-    return (pL === 'bundesliga' || pL === 'german bundesliga' || pL === 'ger.1') && !pL.includes('2');
+    return (pL === 'bundesliga' || pL === 'german bundesliga' || pL === 'ger.1') && !pL.includes('2') && !pL.includes('austria');
   }
 
   // Italian Serie B strict disambiguation BEFORE Serie A
@@ -255,7 +328,41 @@ export function matchesLeagueFilter(itemLeague?: string, filterLeague?: string):
     return (pL === 'la liga' || pL === 'laliga' || pL.includes('spanish la liga')) && !pL.includes('2') && !pL.includes('segunda');
   }
 
-  // Domestic Cups
+  // Swiss Super League / Greek Super League / Danish Superliga / Nordic Leagues
+  if (tL.includes('swiss') || tL === 'sui.1') {
+    return pL.includes('swiss') || pL === 'sui.1';
+  }
+  if (tL.includes('greek') || tL === 'gre.1') {
+    return pL.includes('greek') || pL === 'gre.1';
+  }
+  if (tL.includes('danish') || tL.includes('superliga') || tL === 'den.1') {
+    return (
+      (pL.includes('danish') || pL.includes('superliga') || pL === 'den.1') &&
+      !pL.includes('greek') &&
+      !pL.includes('swiss') &&
+      !pL.includes('turk') &&
+      !pL.includes('chinese') &&
+      !pL.includes('indian') &&
+      !pL.includes('women')
+    );
+  }
+  if (tL.includes('eliteserien') || tL.includes('norwegian') || tL === 'nor.1') {
+    return pL.includes('eliteserien') || pL.includes('norwegian') || pL === 'nor.1';
+  }
+  if (tL.includes('allsvenskan') || tL.includes('swedish') || tL === 'swe.1') {
+    return pL.includes('allsvenskan') || pL.includes('swedish') || pL === 'swe.1';
+  }
+
+  // Domestic & Continental Cups (Carabao Cup strict disambiguation before FA Cup / Championship)
+  if (tL.includes('carabao') || tL.includes('efl cup') || tL.includes('league cup') || tL === 'eng.league_cup') {
+    return pL.includes('carabao') || pL.includes('efl cup') || pL.includes('league cup') || pL === 'eng.league_cup';
+  }
+  if (tL.includes('coupe de france') || tL === 'fra.coupe_de_france') {
+    return pL.includes('coupe de france') || pL === 'fra.coupe_de_france';
+  }
+  if (tL.includes('sudamericana') || tL === 'conmebol.sudamericana') {
+    return pL.includes('sudamericana') || pL === 'conmebol.sudamericana';
+  }
   if (tL.includes('copa del rey')) return pL.includes('copa del rey');
   if (tL.includes('dfb')) return pL.includes('dfb');
   if (tL.includes('coppa italia')) return pL.includes('coppa italia');

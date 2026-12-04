@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TEAMS_DATABASE, DERBY_PRESETS, simulateH2HMatch } from '@/data/h2hTeamsData';
+import { computeFixtureMultiMarketMatrix } from '@/utils/poissonMultiMarket';
 import { TeamProfile, DerbyPreset } from '@/types/h2h';
 import { Prediction } from '@/types/prediction';
 import { useBetSlip } from '@/hooks/useBetSlip';
@@ -111,17 +112,38 @@ function buildDynamicTeamProfile(
 }
 
 export default function H2HComparisonPage() {
+  const { derbySlug } = useParams<{ derbySlug?: string }>();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { addSelection, selections, setIsOpen } = useBetSlip();
   const { formatOdds } = useUserPreferences();
 
   const [espnFixtures, setEspnFixtures] = useState<Prediction[]>([]);
 
+  const initialDerby = useMemo(
+    () =>
+      (derbySlug
+        ? DERBY_PRESETS.find((d) => d.slug === derbySlug || d.id === derbySlug)
+        : undefined) || DERBY_PRESETS[0],
+    [derbySlug]
+  );
+
   // Selected teams state
-  const [teamAId, setTeamAId] = useState<string>('arsenal');
-  const [teamBId, setTeamBId] = useState<string>('tottenham');
-  const [activeDerbyId, setActiveDerbyId] = useState<string>('north-london-derby');
+  const [teamAId, setTeamAId] = useState<string>(initialDerby?.teamAId || 'arsenal');
+  const [teamBId, setTeamBId] = useState<string>(initialDerby?.teamBId || 'tottenham');
+  const [activeDerbyId, setActiveDerbyId] = useState<string>(initialDerby?.id || 'north-london-derby');
   const [isSimulating, setIsSimulating] = useState(false);
+
+  // Sync canonical /h2h/:derbySlug param into active derby selection
+  useEffect(() => {
+    if (!derbySlug) return;
+    const matched = DERBY_PRESETS.find((d) => d.slug === derbySlug || d.id === derbySlug);
+    if (matched) {
+      setActiveDerbyId(matched.id);
+      setTeamAId(matched.teamAId);
+      setTeamBId(matched.teamBId);
+    }
+  }, [derbySlug]);
 
   // Fetch real live & upcoming ESPN fixtures
   useEffect(() => {
@@ -301,6 +323,28 @@ export default function H2HComparisonPage() {
     return simulateH2HMatch(teamA, teamB);
   }, [teamA, teamB]);
 
+  // Multi-market props & half/margin breakdown for H2H & canonical derby pages
+  const derbyMarketBreakdown = useMemo(() => {
+    return computeFixtureMultiMarketMatrix({
+      id: `h2h-${teamA.id}-${teamB.id}`,
+      home_team: teamA.name,
+      away_team: teamB.name,
+      league: teamA.league,
+      match_date: new Date().toISOString(),
+      home_xg: simulation.expectedHomeGoals,
+      away_xg: simulation.expectedAwayGoals,
+      ai_prediction: {
+        home_win_prob: simulation.homeWinProb,
+        draw_prob: simulation.drawProb,
+        away_win_prob: simulation.awayWinProb,
+        over_25_prob: simulation.over25Prob,
+        btts_prob: simulation.bttsProb,
+        confidence: Math.max(simulation.homeWinProb, simulation.over25Prob),
+        recommended_bet: simulation.recommendedMarket,
+      },
+    } as Prediction);
+  }, [teamA, teamB, simulation]);
+
   // Swap teams (Home vs Away)
   const handleSwap = () => {
     hapticService.selection();
@@ -308,13 +352,13 @@ export default function H2HComparisonPage() {
     setTeamBId(teamAId);
   };
 
-  // Select a preset derby
+  // Select a preset derby and update canonical derby route
   const handleSelectDerby = (derby: DerbyPreset) => {
     hapticService.selection();
     setActiveDerbyId(derby.id);
     setTeamAId(derby.teamAId);
     setTeamBId(derby.teamBId);
-    setSearchParams({});
+    navigate(`/h2h/${derby.slug || derby.id}`);
   };
 
   // Select a real ESPN fixture
@@ -362,26 +406,38 @@ export default function H2HComparisonPage() {
   };
 
   // Share matchup analysis
+  const canonicalH2HPath = activeDerby?.slug ? `/h2h/${activeDerby.slug}` : '/h2h';
+  const seoTitle = activeDerby && derbySlug
+    ? `${activeDerby.name}: ${teamA.shortName} vs ${teamB.shortName} H2H | PredictPro`.slice(0, 60)
+    : 'Head-to-Head (H2H) Football Comparison & Poisson Tool';
+  const seoDescription = activeDerby && derbySlug
+    ? `${activeDerby.name} quantitative H2H telemetry: ${teamA.name} (${simulation.homeWinProb}%) vs ${teamB.name} (${simulation.awayWinProb}%), ${simulation.expectedHomeGoals}-${simulation.expectedAwayGoals} xG & past derby results.`
+    : 'Compare any two football clubs head-to-head with Poisson scoreline simulations, comparative attack ratings, and value betting recommendations.';
+
   const handleShare = () => {
     hapticService.success();
+    const shareUrl = activeDerby?.slug
+      ? `https://www.predictpro.guru/h2h/${activeDerby.slug}`
+      : `https://www.predictpro.guru/h2h?team1=${encodeURIComponent(teamA.name)}&team2=${encodeURIComponent(teamB.name)}`;
     const text = `⚽ H2H Simulation: ${teamA.name} vs ${teamB.name}\n` +
       `📊 Win Probabilities: ${teamA.name} ${simulation.homeWinProb}% | Draw ${simulation.drawProb}% | ${teamB.name} ${simulation.awayWinProb}%\n` +
-      `🔥 Over 2.5: ${simulation.over25Prob}% | BTTS: ${simulation.bttsProb}%\n` +
+      `🔥 Over 2.5: ${simulation.over25Prob}% | BTTS: ${simulation.bttsProb}% | 1H BTTS: ${derbyMarketBreakdown.firstHalfBttsProb}%\n` +
       `🎯 Top Score: ${simulation.topScores[0].score} (${simulation.topScores[0].prob}%)\n` +
       `💡 Value Pick: ${simulation.recommendedMarket} @ ${simulation.recommendedOdds}\n` +
-      `👉 Simulated on PredictPro: https://predictpro.guru/h2h?team1=${encodeURIComponent(teamA.name)}&team2=${encodeURIComponent(teamB.name)}`;
+      `👉 Simulated on PredictPro: ${shareUrl}`;
 
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text);
-      toast.success('Matchup analysis copied to clipboard!');
+      toast.success('Canonical H2H matchup link & breakdown copied!');
     }
   };
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <SEO
-        title="Head-to-Head (H2H) Football Comparison & Poisson Tool"
-        description="Compare any two football clubs head-to-head with Poisson scoreline simulations, comparative attack ratings, and value betting recommendations."
+        title={seoTitle}
+        description={seoDescription.slice(0, 158)}
+        canonical={canonicalH2HPath}
       />
       <Navbar />
 
@@ -390,13 +446,15 @@ export default function H2HComparisonPage() {
         <div className="bg-slate-900 text-white p-6 rounded-xl border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">
-              Interactive Club Comparison · Live ESPN Form &amp; Bivariate Poisson Simulator
+              {activeDerby ? `${activeDerby.name} · ${activeDerby.league}` : 'Interactive Club Comparison · Live ESPN Form & Bivariate Poisson Simulator'}
             </p>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Head-to-Head (H2H) &amp; Matchup Simulator
+              {activeDerby && derbySlug
+                ? `${activeDerby.name}: ${teamA.name} vs ${teamB.name}`
+                : 'Head-to-Head (H2H) & Matchup Simulator'}
             </h1>
             <p className="text-slate-300 text-xs sm:text-sm max-w-2xl mt-1">
-              Compare any two clubs side-by-side with live ESPN form, DraftKings market odds, Poisson scoreline probability matrices, and value market picks.
+              {activeDerby?.tagline || 'Compare any two clubs side-by-side with live ESPN form, market odds, Poisson scoreline probability matrices, and value market picks.'}
             </p>
           </div>
 
@@ -690,8 +748,32 @@ export default function H2HComparisonPage() {
 
               <div className="p-3 bg-muted/40 border border-border/50 rounded-xl space-y-1 text-center">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground block">{teamB.shortName} Exp. Goals</span>
-                <span className="text-xl font-black text-foreground">{simulation.expectedAwayGoals}</span>
+                <span className="text-xl font-black text-foreground tabular-nums">{simulation.expectedAwayGoals}</span>
                 <span className="text-[10px] text-muted-foreground block">Away conversion</span>
+              </div>
+            </div>
+
+            {/* Half-Splits, Clean Sheet, Shots on Target & Winning Margin Breakdown */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-1">
+              <div className="p-2.5 rounded-lg border border-border bg-card text-center">
+                <span className="text-[10px] uppercase font-semibold text-muted-foreground block">1H BTTS Prob</span>
+                <span className="text-sm font-bold font-mono tabular-nums text-foreground">{derbyMarketBreakdown.firstHalfBttsProb}%</span>
+              </div>
+              <div className="p-2.5 rounded-lg border border-border bg-card text-center">
+                <span className="text-[10px] uppercase font-semibold text-muted-foreground block">{teamA.shortName} Clean Sheet</span>
+                <span className="text-sm font-bold font-mono tabular-nums text-foreground">{derbyMarketBreakdown.cleanSheetHomeProb}%</span>
+              </div>
+              <div className="p-2.5 rounded-lg border border-border bg-card text-center">
+                <span className="text-[10px] uppercase font-semibold text-muted-foreground block">Score Draw</span>
+                <span className="text-sm font-bold font-mono tabular-nums text-foreground">{derbyMarketBreakdown.scoreDrawProb}%</span>
+              </div>
+              <div className="p-2.5 rounded-lg border border-border bg-card text-center">
+                <span className="text-[10px] uppercase font-semibold text-muted-foreground block">Win Margin 2+</span>
+                <span className="text-sm font-bold font-mono tabular-nums text-foreground">{derbyMarketBreakdown.winMargin2PlusProb}%</span>
+              </div>
+              <div className="p-2.5 rounded-lg border border-border bg-card text-center col-span-2 sm:col-span-1">
+                <span className="text-[10px] uppercase font-semibold text-muted-foreground block">Exp. Match SoT</span>
+                <span className="text-sm font-bold font-mono tabular-nums text-primary">{derbyMarketBreakdown.totalExpectedSot}</span>
               </div>
             </div>
 

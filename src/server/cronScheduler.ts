@@ -213,6 +213,24 @@ const JOB_DEFINITIONS: ScheduledJobConfig[] = [
     enabled: true,
   },
   {
+    id: 'gemini-prewarm',
+    name: 'Gemini Pre-Match & Post-Match Briefing Prewarm',
+    category: 'Predictions',
+    intervalMs: 4 * 60 * 60 * 1000, // 4 hours
+    scheduleDisplay: '0 */4 * * * (Every 4 Hours)',
+    enabled: true,
+  },
+  {
+    id: 'daily-briefing',
+    name: 'AI Daily Matchday Briefing & Sharp Steam Alerts',
+    category: 'Predictions',
+    intervalMs: 24 * 60 * 60 * 1000,
+    targetUtcHour: 6,
+    targetUtcMinute: 30,
+    scheduleDisplay: '30 6 * * * (Daily at 06:30 UTC)',
+    enabled: true,
+  },
+  {
     id: 'keepalive',
     name: '24/7 Site Activity & Supabase Anti-Idle Sentinel',
     category: 'System',

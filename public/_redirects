@@ -232,8 +232,7 @@
 /overround-calculator       /margin-calculator            301
 /vig-calculator             /margin-calculator            301
 /no-vig-calculator          /margin-calculator            301
-/carabao-cup-predictions    /fa-cup-predictions           301
-/efl-cup-predictions        /fa-cup-predictions           301
+/efl-cup-predictions        /carabao-cup-predictions      301
 /super-lig-predictions      /turkish-super-lig-predictions301
 /jupiler-pro-league-predictions/belgian-pro-league-predictions301
 /liga-profesional-predictions/argentina-primera-predictions301
@@ -246,7 +245,7 @@
 /dnb                        /draw-no-bet-predictions      301
 /dnb-predictions            /draw-no-bet-predictions      301
 /win-to-nil                 /win-to-nil-predictions       301
-/clean-sheet-predictions    /win-to-nil-predictions       301
+/team-clean-sheet-predictions /clean-sheet-predictions    301
 /surebet-calculator         /arbitrage-calculator         301
 /hedge-calculator           /hedge-bet-calculator         301
 /implied-probability-calculator/odds-converter               301

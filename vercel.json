@@ -1133,13 +1133,8 @@
       "permanent": true
     },
     {
-      "source": "/carabao-cup-predictions",
-      "destination": "/fa-cup-predictions",
-      "permanent": true
-    },
-    {
       "source": "/efl-cup-predictions",
-      "destination": "/fa-cup-predictions",
+      "destination": "/carabao-cup-predictions",
       "permanent": true
     },
     {
@@ -1203,8 +1198,8 @@
       "permanent": true
     },
     {
-      "source": "/clean-sheet-predictions",
-      "destination": "/win-to-nil-predictions",
+      "source": "/team-clean-sheet-predictions",
+      "destination": "/clean-sheet-predictions",
       "permanent": true
     },
     {
@@ -1690,6 +1685,80 @@
           "value": "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' https: wss:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; upgrade-insecure-requests;"
         }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/sync-live-fixtures-cron",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/live-momentum-cron",
+      "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/odds-drift-cron",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/value-bets-cron",
+      "schedule": "*/20 * * * *"
+    },
+    {
+      "path": "/api/settle-results-cron",
+      "schedule": "*/30 * * * *"
+    },
+    {
+      "path": "/api/jackpot-cron",
+      "schedule": "*/30 * * * *"
+    },
+    {
+      "path": "/api/booking-codes-cron",
+      "schedule": "0 */2 * * *"
+    },
+    {
+      "path": "/api/google-crawl-cron",
+      "schedule": "0 */4 * * *"
+    },
+    {
+      "path": "/api/gemini-prewarm-cron",
+      "schedule": "0 */4 * * *"
+    },
+    {
+      "path": "/api/referee-props-cron",
+      "schedule": "0 */6 * * *"
+    },
+    {
+      "path": "/api/standings-cron",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/sitemap-cron",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/daily-predictions-cron",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/telegram-broadcast-cron",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/subscription-reminders-cron",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/evening-recap-cron",
+      "schedule": "0 22 * * *"
+    },
+    {
+      "path": "/api/daily-briefing-cron",
+      "schedule": "30 6 * * *"
+    },
+    {
+      "path": "/api/cleanup-cron",
+      "schedule": "0 3 * * 1"
     }
   ]
 }

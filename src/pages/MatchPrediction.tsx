@@ -64,6 +64,7 @@ import {
   PostMatchGeminiSummary,
   isConcludedMatchStatus,
 } from '@/components/PostMatchGeminiSummary';
+import { PreMatchGeminiPreview } from '@/components/PreMatchGeminiPreview';
 import { MatchProAnalyticsWidget } from '@/components/MatchProAnalyticsWidget';
 import { evaluateMarketOutcome } from '@/services/autoSettlementService';
 import { getMatchBroadcastInfo } from '@/services/liveBroadcastService';
@@ -596,7 +597,7 @@ export default function MatchPrediction() {
         {/* Automated Gemini 3-Paragraph Post-Match Summary after match concludes */}
         {isConcludedMatchStatus(prediction.status) &&
           typeof prediction.home_score === 'number' &&
-          typeof prediction.away_score === 'number' && (
+          typeof prediction.away_score === 'number' ? (
             <div className="mb-6">
               <PostMatchGeminiSummary
                 matchId={String(prediction.id || prediction.match_id || '')}
@@ -612,6 +613,24 @@ export default function MatchPrediction() {
                 stats={prediction.match_stats}
                 keyEvents={prediction.match_events}
                 preMatchPrediction={outcome}
+                confidence={confidence}
+              />
+            </div>
+          ) : (
+            <div className="mb-6">
+              <PreMatchGeminiPreview
+                matchId={String(prediction.id || prediction.match_id || '')}
+                homeTeam={prediction.home_team}
+                awayTeam={prediction.away_team}
+                league={prediction.league}
+                status={prediction.status}
+                matchDate={prediction.match_date}
+                homeXg={homeXgVal}
+                awayXg={awayXgVal}
+                homeOdds={prediction.home_odds}
+                drawOdds={prediction.draw_odds}
+                awayOdds={prediction.away_odds}
+                prediction={outcome}
                 confidence={confidence}
               />
             </div>
