@@ -1,4 +1,4 @@
-import React, { useState, memo } from 'react';
+import React, { useState, useEffect, memo } from 'react';
 import { resolveCompetitionIdentity } from '@/services/competitionLogos';
 import {
   isAssetUrlFailed,
@@ -39,6 +39,12 @@ export const CompetitionLogo: React.FC<CompetitionLogoProps> = memo(
 
     const identity = resolveCompetitionIdentity(league, logoUrl);
     const candidate = sanitizeImageAssetUrl(logoUrl || identity.logoUrl);
+
+    useEffect(() => {
+      setImgError(false);
+      setLoaded(false);
+    }, [candidate]);
+
     const resolvedUrl =
       candidate && !imgError && !isAssetUrlFailed(candidate) ? candidate : null;
     const sizeCfg = COMP_SIZE_MAP[size] || COMP_SIZE_MAP.sm;
@@ -54,6 +60,12 @@ export const CompetitionLogo: React.FC<CompetitionLogoProps> = memo(
           </span>
         )}
         <img
+          key={resolvedUrl}
+          ref={(el) => {
+            if (el && el.complete && el.naturalWidth > 0 && !loaded) {
+              setLoaded(true);
+            }
+          }}
           src={resolvedUrl}
           alt={`${identity.name} competition logo`}
           width={sizeCfg.dim}

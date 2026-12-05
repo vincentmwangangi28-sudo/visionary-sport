@@ -1,4 +1,4 @@
-import React, { useState, memo } from 'react';
+import React, { useState, useEffect, memo } from 'react';
 import {
   resolveTeamIdentity,
   markLogoUrlFailed,
@@ -144,6 +144,12 @@ export const TeamLogo: React.FC<TeamLogoProps> = memo(({
 
   const identity = resolveTeamIdentity(team, leagueId ?? league, logoUrl);
   const candidateUrl = sanitizeLogoCdnUrl(logoUrl || identity.logoUrl);
+
+  useEffect(() => {
+    setImageError(false);
+    setLoaded(false);
+  }, [candidateUrl]);
+
   const resolvedUrl =
     !badgeOnly &&
     variant === 'crest' &&
@@ -198,6 +204,12 @@ export const TeamLogo: React.FC<TeamLogoProps> = memo(({
         </span>
       )}
       <img
+        key={resolvedUrl}
+        ref={(el) => {
+          if (el && el.complete && el.naturalWidth > 0 && !loaded) {
+            setLoaded(true);
+          }
+        }}
         src={resolvedUrl}
         alt={alt || `${identity.name} crest`}
         loading="lazy"

@@ -1,4 +1,4 @@
-import React, { useState, memo } from 'react';
+import React, { useState, useEffect, memo } from 'react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { resolveTeamIdentity, TeamKitPattern } from '@/services/teamLogos';
 import {
@@ -382,6 +382,12 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = memo(
     const knownCandidate = !isSyntheticPlaceholder ? resolveKnownPlayerHeadshot(name) : null;
 
     const rawCandidate = explicitCandidate || idCandidate || knownCandidate;
+
+    useEffect(() => {
+      setImgFailed(false);
+      setImgLoaded(false);
+    }, [rawCandidate]);
+
     const resolvedPhotoUrl =
       rawCandidate && !isAssetUrlFailed(rawCandidate) ? rawCandidate : null;
 
@@ -476,6 +482,12 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = memo(
           {/* Official Player Headshot Photo */}
           {resolvedPhotoUrl && !imgFailed && (
             <img
+              key={resolvedPhotoUrl}
+              ref={(el) => {
+                if (el && el.complete && el.naturalWidth > 0 && !imgLoaded) {
+                  setImgLoaded(true);
+                }
+              }}
               src={resolvedPhotoUrl}
               alt={`${name} football player portrait`}
               width={sizeCfg.dim}

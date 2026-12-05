@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { EPISODE_THUMBNAIL_ASSETS } from '@/services/imageAssets';
 import { Clock, PlayCircle } from 'lucide-react';
 
@@ -24,6 +24,10 @@ export const EpisodeThumbnail: React.FC<EpisodeThumbnailProps> = ({
   const [imgFailed, setImgFailed] = useState(false);
   const asset = EPISODE_THUMBNAIL_ASSETS[episodeNumber] || EPISODE_THUMBNAIL_ASSETS['01'];
 
+  useEffect(() => {
+    setImgFailed(false);
+  }, [asset?.src]);
+
   const heightClass =
     variant === 'hero'
       ? 'aspect-video sm:aspect-[21/9]'
@@ -39,6 +43,7 @@ export const EpisodeThumbnail: React.FC<EpisodeThumbnailProps> = ({
     >
       {!imgFailed && asset?.src ? (
         <img
+          key={asset.src}
           src={asset.src}
           alt={`Beyond the Scoreline Episode ${episodeNumber}: ${title}`}
           width={640}
