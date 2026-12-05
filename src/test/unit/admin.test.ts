@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import { PRIMARY_ADMIN_EMAIL, PRIMARY_ADMIN_NAME, isPrimaryAdmin } from '@/hooks/useAdmin';
 
 describe('Admin Authorization and Portal Utilities', () => {
@@ -7,23 +9,22 @@ describe('Admin Authorization and Portal Utilities', () => {
     vi.clearAllMocks();
   });
 
-  it('verifies Vincent Mwangangi as the primary designated administrator', () => {
+  it('verifies Vincent Mwangangi as the sole designated administrator and rejects display-name spoofing', () => {
     expect(PRIMARY_ADMIN_EMAIL).toBe('vincentmwangangi28@gmail.com');
     expect(PRIMARY_ADMIN_NAME).toBe('Vincent Mwangangi');
 
     expect(isPrimaryAdmin('vincentmwangangi28@gmail.com')).toBe(true);
     expect(isPrimaryAdmin('VINCENTMWANGANGI28@GMAIL.COM')).toBe(true);
     expect(isPrimaryAdmin({ email: 'vincentmwangangi28@gmail.com' })).toBe(true);
-    expect(isPrimaryAdmin({ user_metadata: { full_name: 'Vincent Mwangangi' } })).toBe(true);
 
-    const testUserVincent = {
-      email: 'vincentmwangangi28@gmail.com',
-      user_metadata: { full_name: 'Vincent Mwangangi' },
-    };
-
-    const isVincentEmail = testUserVincent.email.toLowerCase().trim() === PRIMARY_ADMIN_EMAIL.toLowerCase();
-    const isVincentName = testUserVincent.user_metadata.full_name.toLowerCase().includes('vincent mwangangi');
-    expect(isVincentEmail || isVincentName).toBe(true);
+    // Spoofed display name without Vincent's exact email MUST be rejected
+    expect(isPrimaryAdmin({ user_metadata: { full_name: 'Vincent Mwangangi' } })).toBe(false);
+    expect(
+      isPrimaryAdmin({
+        email: 'attacker@example.com',
+        user_metadata: { full_name: 'Vincent Mwangangi' },
+      })
+    ).toBe(false);
 
     // Any standard user must NOT match Vincent Mwangangi
     const regularUser = {
@@ -36,17 +37,13 @@ describe('Admin Authorization and Portal Utilities', () => {
     expect(isPrimaryAdmin(undefined)).toBe(false);
   });
 
-  it('blocks unauthorized users from spoofing admin access', () => {
-    const unauthorizedUserEmail = 'attacker@example.com';
-    const isAuthorized = unauthorizedUserEmail === PRIMARY_ADMIN_EMAIL.toLowerCase();
-    expect(isAuthorized).toBe(false);
-
-    // If override exists but user is unauthorized, override is removed
-    localStorage.setItem('predictpro_admin_override', 'true');
-    if (!isAuthorized) {
-      localStorage.removeItem('predictpro_admin_override');
-    }
-    expect(localStorage.getItem('predictpro_admin_override')).toBeNull();
+  it('requires verified authentication on AdminDashboard without any unauthenticated unlock bypass', () => {
+    const dashboardCode = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/pages/AdminDashboard.tsx'),
+      'utf-8'
+    );
+    expect(dashboardCode).not.toContain('handleUnlockPrimaryAdmin');
+    expect(dashboardCode).not.toContain('Unlock Admin Dashboard');
   });
 
   it('formats revenue currency and MRR safely without NaN or undefined', () => {
@@ -305,25 +302,19 @@ describe('Admin Authorization and Portal Utilities', () => {
       })
     ).rejects.toThrow('Action Prohibited: Vincent Mwangangi is the designated root system administrator');
 
-    // 4. Authorized toggle by Vincent Mwangangi succeeds
-    const promoteResult = await toggleUserAdminRole({
-      targetUserId: 'target-user-456',
-      targetUserEmail: 'assistant@example.com',
-      targetUserName: 'Deputy Admin',
-      currentActorEmail: 'vincentmwangangi28@gmail.com',
-      currentActorName: 'Vincent Mwangangi',
-      targetRole: 'admin',
-    });
+    // 4. Promoting any secondary user to admin is rejected under Single Administrator Policy
+    await expect(
+      toggleUserAdminRole({
+        targetUserId: 'target-user-456',
+        targetUserEmail: 'assistant@example.com',
+        targetUserName: 'Deputy Admin',
+        currentActorEmail: 'vincentmwangangi28@gmail.com',
+        currentActorName: 'Vincent Mwangangi',
+        targetRole: 'admin',
+      })
+    ).rejects.toThrow('Single Administrator Policy Active');
 
-    expect(promoteResult.success).toBe(true);
-    expect(promoteResult.newRole).toBe('admin');
-    expect(promoteResult.message).toContain('granted Administrator privileges');
-
-    const localRoles = getLocalAdminRoles();
-    expect(localRoles['target-user-456']).toBeDefined();
-    expect(localRoles['target-user-456'].role).toBe('admin');
-
-    // 5. Authorized demotion by Vincent Mwangangi
+    // 5. Revoking any legacy admin entry back to standard user by Vincent Mwangangi succeeds
     const demoteResult = await toggleUserAdminRole({
       targetUserId: 'target-user-456',
       targetUserEmail: 'assistant@example.com',

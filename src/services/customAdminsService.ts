@@ -46,8 +46,7 @@ export function isVincentAdmin(
     return userOrEmail.toLowerCase().trim() === PRIMARY_ADMIN_EMAIL.toLowerCase();
   }
   const email = (userOrEmail.email || '').toLowerCase().trim();
-  const name = (userOrEmail.user_metadata?.full_name || '').toLowerCase().trim();
-  return email === PRIMARY_ADMIN_EMAIL.toLowerCase() || name.includes('vincent mwangangi');
+  return email === PRIMARY_ADMIN_EMAIL.toLowerCase();
 }
 
 /**

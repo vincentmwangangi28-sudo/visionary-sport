@@ -20,17 +20,13 @@ export interface AdminRoleRecord {
  */
 export function isPrimaryAdminUser(userOrEmail: { email?: string | null; user_metadata?: { full_name?: string } } | string | null | undefined): boolean {
   if (!userOrEmail) return false;
-  
+
   if (typeof userOrEmail === 'string') {
     return userOrEmail.toLowerCase().trim() === PRIMARY_ADMIN_EMAIL.toLowerCase();
   }
 
   const email = (userOrEmail.email || '').toLowerCase().trim();
-  const name = (
-    userOrEmail.user_metadata?.full_name || ''
-  ).toLowerCase().trim();
-
-  return email === PRIMARY_ADMIN_EMAIL.toLowerCase() || name.includes('vincent mwangangi');
+  return email === PRIMARY_ADMIN_EMAIL.toLowerCase();
 }
 
 /**
@@ -151,12 +147,18 @@ export async function toggleUserAdminRole({
     throw new Error(rootProtectionMsg);
   }
 
-  // 3. Determine current status and new role
+  // 3. Determine current status and enforce Single Administrator Policy
   const currentRoles = getLocalAdminRoles();
   const isCurrentlyAdmin = currentRoles[targetUserId]?.role === 'admin' || currentRoles[targetClean]?.role === 'admin';
   const nextRole: 'admin' | 'user' = targetRole !== undefined 
     ? targetRole 
     : (isCurrentlyAdmin ? 'user' : 'admin');
+
+  if (nextRole === 'admin') {
+    throw new Error(
+      `Single Administrator Policy Active: ${PRIMARY_ADMIN_NAME} (${PRIMARY_ADMIN_EMAIL}) is the only authorized administrator. Additional administrator accounts are restricted.`
+    );
+  }
 
   // 4. Update Database (Supabase user_roles and custom admins table)
   let dbSynced = false;

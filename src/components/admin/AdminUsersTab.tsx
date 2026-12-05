@@ -765,29 +765,25 @@ export function AdminUsersTab() {
                             <div className="flex items-center justify-end gap-1.5">
                               {isVincent ? (
                                 <span className="text-[10px] text-muted-foreground font-mono px-2 py-1 bg-muted/40 rounded border">
-                                  Immutable
+                                  Sole Admin (Immutable)
                                 </span>
-                              ) : isPrimaryAdmin ? (
+                              ) : isPrimaryAdmin && isUserAdmin ? (
                                 <Button
                                   size="sm"
-                                  variant={isUserAdmin ? 'destructive' : 'outline'}
+                                  variant="destructive"
                                   onClick={() => setRoleToggleUser(user)}
-                                  className={`h-7 text-[11px] gap-1 ${
-                                    !isUserAdmin
-                                      ? 'text-violet-600 border-violet-500/30 hover:bg-violet-500/10'
-                                      : ''
-                                  }`}
+                                  className="h-7 text-[11px] gap-1"
                                 >
                                   <Key className="h-3 w-3" />
-                                  {isUserAdmin ? 'Demote' : 'Promote'}
+                                  Demote
                                 </Button>
                               ) : (
                                 <span
-                                  title={`Only primary administrator ${PRIMARY_ADMIN_NAME} can modify administrative roles`}
-                                  className="text-[10px] text-muted-foreground flex items-center gap-1 px-2 py-1 bg-muted/20 rounded border opacity-60"
+                                  title={`Locked: ${PRIMARY_ADMIN_NAME} is the sole platform administrator`}
+                                  className="text-[10px] text-muted-foreground flex items-center gap-1 px-2 py-1 bg-muted/20 rounded border opacity-75"
                                 >
                                   <Lock className="h-2.5 w-2.5" />
-                                  Locked
+                                  Sole Admin Only
                                 </span>
                               )}
 

@@ -577,21 +577,49 @@ const DeferredGlobalOverlays = () => {
     if (
       typeof window !== "undefined" &&
       (navigator.webdriver ||
-        /HeadlessChrome|Lighthouse|PTST|Speed Insights/i.test(navigator.userAgent || ""))
+        /Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Googlebot|HeadlessChrome|Lighthouse|PTST|Speed Insights|PageSpeed/i.test(
+          navigator.userAgent || ""
+        ))
     ) {
       return;
     }
+
     let mounted = false;
+    let remainingTimerMs = 60_000;
     const enable = () => {
       if (mounted) return;
       mounted = true;
       startTransition(() => setReady(true));
     };
+
+    try {
+      const startKey = "predictpro_guest_preview_started_at_v4";
+      const lockKey = "predictpro_guest_gate_locked_v4";
+      const existingStart = Number(window.localStorage.getItem(startKey) || "");
+      const now = Date.now();
+      const startedAt =
+        Number.isFinite(existingStart) && existingStart > 0 && existingStart <= now
+          ? existingStart
+          : now;
+      if (!Number.isFinite(existingStart) || existingStart <= 0 || existingStart > now) {
+        window.localStorage.setItem(startKey, String(startedAt));
+      }
+      const elapsedMs = Math.max(0, now - startedAt);
+      remainingTimerMs = Math.max(0, 60_000 - elapsedMs);
+      if (window.localStorage.getItem(lockKey) === "true" || elapsedMs >= 60_000) {
+        enable();
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    const fallbackTimerId = window.setTimeout(enable, remainingTimerMs);
     window.addEventListener("scroll", enable, { passive: true, once: true });
     window.addEventListener("pointerdown", enable, { passive: true, once: true });
     window.addEventListener("touchstart", enable, { passive: true, once: true });
     window.addEventListener("keydown", enable, { passive: true, once: true });
     return () => {
+      window.clearTimeout(fallbackTimerId);
       window.removeEventListener("scroll", enable);
       window.removeEventListener("pointerdown", enable);
       window.removeEventListener("touchstart", enable);

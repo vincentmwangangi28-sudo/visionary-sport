@@ -35,9 +35,16 @@ describe('Sole Administrator Policy & Route Protection', () => {
     expect(isUserAuthorizedAdminSync({ email: PRIMARY_ADMIN_EMAIL })).toBe(true);
     expect(await isUserAuthorizedAdminAsync(PRIMARY_ADMIN_EMAIL)).toBe(true);
 
-    // 2. Any other user is strictly unauthorized
+    // 2. Any other user (even with spoofed display name) is strictly unauthorized
     expect(isUserAuthorizedAdminSync('random_visitor@test.com')).toBe(false);
     expect(isUserAuthorizedAdminSync({ email: 'random_visitor@test.com' })).toBe(false);
+    expect(
+      isUserAuthorizedAdminSync({
+        email: 'spoof@example.com',
+        user_metadata: { full_name: 'Vincent Mwangangi' },
+      })
+    ).toBe(false);
+    expect(isUserAuthorizedAdminSync({ user_metadata: { full_name: 'Vincent Mwangangi' } })).toBe(false);
     expect(isUserAuthorizedAdminSync('brian.omondi@predictpro.ke')).toBe(false);
     expect(isUserAuthorizedAdminSync(null)).toBe(false);
     expect(isUserAuthorizedAdminSync(undefined)).toBe(false);

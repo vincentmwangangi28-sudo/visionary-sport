@@ -120,8 +120,14 @@ const EXPLICIT_SIGNOUT_KEY = 'predictpro_explicit_signout_v1';
 const SIGNUP_POPUP_COMPLETED_KEY = 'predictpro_signup_popup_completed_v1';
 const GUEST_GATE_LOCKED_KEY = 'predictpro_guest_gate_locked_v4';
 const GUEST_PREVIEW_SECONDS_KEY = 'predictpro_guest_preview_seconds_v4';
+const GUEST_PREVIEW_START_AT_KEY = 'predictpro_guest_preview_started_at_v4';
 const MEMBER_COOKIE_NAME = 'predictpro_member_v1';
 const KNOWN_ACCOUNT_COOKIE_NAME = 'predictpro_has_account';
+const PRIMARY_ADMIN_EMAIL_LOWER = 'vincentmwangangi28@gmail.com';
+
+function isReservedAdminEmail(email?: string | null): boolean {
+  return (email || '').trim().toLowerCase() === PRIMARY_ADMIN_EMAIL_LOWER;
+}
 
 export interface KnownAccountInfo {
   id: string;
@@ -177,6 +183,7 @@ function unlockGuestPreviewGate(): void {
     window.localStorage.setItem(SIGNUP_POPUP_COMPLETED_KEY, 'true');
     window.localStorage.removeItem(GUEST_GATE_LOCKED_KEY);
     window.localStorage.removeItem(GUEST_PREVIEW_SECONDS_KEY);
+    window.localStorage.removeItem(GUEST_PREVIEW_START_AT_KEY);
     setCrossSubdomainCookie(KNOWN_ACCOUNT_COOKIE_NAME, '1');
   } catch {
     // ignore storage errors
@@ -309,32 +316,32 @@ export function getPersistedMemberUser(): User | null {
       return null;
     }
 
-    // 2. Check persisted PredictPro member session in localStorage
+    // 2. Check persisted PredictPro member session in localStorage (never restore reserved sole-admin account without a real Supabase token)
     const savedSessionRaw = window.localStorage.getItem(PERSISTED_MEMBER_SESSION_KEY);
     if (savedSessionRaw) {
       const parsed = JSON.parse(savedSessionRaw);
-      if (parsed?.user?.id) {
+      if (parsed?.user?.id && !isReservedAdminEmail(parsed.user.email)) {
         unlockGuestPreviewGate();
         return parsed.user as User;
       }
     }
 
-    // 3. Check known account info in localStorage (auto-restore unless user explicitly signed out)
+    // 3. Check known account info in localStorage (auto-restore regular members unless explicitly signed out; admin always requires live Supabase token)
     const knownRaw = window.localStorage.getItem(KNOWN_ACCOUNT_STORAGE_KEY);
     if (knownRaw) {
       const knownInfo = JSON.parse(knownRaw) as KnownAccountInfo;
-      if (knownInfo?.id && knownInfo?.email) {
+      if (knownInfo?.id && knownInfo?.email && !isReservedAdminEmail(knownInfo.email)) {
         const restored = buildUserFromKnownAccount(knownInfo);
         unlockGuestPreviewGate();
         return restored;
       }
     }
 
-    // 4. Check cross-subdomain cookie (.predictpro.guru) so switching between predictpro.guru and www.predictpro.guru stays logged in
+    // 4. Check cross-subdomain cookie (.predictpro.guru) for non-admin members
     const cookieRaw = readCookieValue(MEMBER_COOKIE_NAME);
     if (cookieRaw) {
       const cookieInfo = JSON.parse(cookieRaw) as KnownAccountInfo;
-      if (cookieInfo?.id && cookieInfo?.email) {
+      if (cookieInfo?.id && cookieInfo?.email && !isReservedAdminEmail(cookieInfo.email)) {
         const restored = buildUserFromKnownAccount(cookieInfo);
         savePersistedMemberUser(restored);
         return restored;
@@ -596,7 +603,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     if (
       hasOAuthUrlParams ||
-      (typeof window !== 'undefined' && window.location.pathname.startsWith('/auth'))
+      hasStoredAuthSession() ||
+      (typeof window !== 'undefined' &&
+        (window.location.pathname.startsWith('/auth') ||
+          window.location.pathname.startsWith('/admin') ||
+          window.location.pathname.startsWith('/seo-indexing') ||
+          window.location.pathname.startsWith('/ahrefs-opportunities')))
     ) {
       initAuth();
       return () => {
@@ -728,21 +740,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // ignore
     }
 
-    if (data?.user) {
-      savePersistedMemberUser(data.user);
-      setUser(data.user);
-      unlockGuestPreviewGate();
-      await syncUserProfileActivity(data.user);
-      notifyToast.success('Account created! Welcome to PredictPro 🎉');
-      navigate('/');
-      return;
-    }
-
-    unlockGuestPreviewGate();
-    notifyToast.success('Account created! Welcome to PredictPro 🎉');
+    // Require verified email confirmation before activating session when Supabase did not issue a session
+    notifyToast.success('Account created! Please check your email to verify and sign in.');
+    navigate('/auth?mode=login');
   }, [navigate]);
 
   const activateImmediateMemberSession = useCallback((memberUser: User) => {
+    if (!memberUser?.id || isReservedAdminEmail(memberUser.email)) {
+      return;
+    }
     savePersistedMemberUser(memberUser);
     setUser(memberUser);
     unlockGuestPreviewGate();
@@ -818,7 +824,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       try {
         window.localStorage.setItem(EXPLICIT_SIGNOUT_KEY, 'true');
         window.localStorage.removeItem(PERSISTED_MEMBER_SESSION_KEY);
-        unlockGuestPreviewGate();
+        window.localStorage.removeItem(SIGNUP_POPUP_COMPLETED_KEY);
+        window.localStorage.removeItem(GUEST_GATE_LOCKED_KEY);
+        window.localStorage.removeItem(GUEST_PREVIEW_SECONDS_KEY);
+        window.localStorage.setItem(GUEST_PREVIEW_START_AT_KEY, String(Date.now()));
       } catch {
         // ignore
       }

@@ -27,6 +27,7 @@ import {
   GUEST_PREVIEW_LIMIT_SECONDS,
   STORAGE_ENGAGED_SECONDS_KEY,
   STORAGE_GATE_LOCKED_KEY,
+  STORAGE_GUEST_START_AT_KEY,
   readStoredPreviewSeconds,
   isStoredGateLocked,
 } from '@/components/FirstVisitSignupModal';
@@ -124,18 +125,60 @@ describe('Supabase Placeholder & OAuth Redirect Typo Safeguards', () => {
     expect(getKnownAccountEmail()).toBe('returning@predictpro.guru');
   });
 
-  it('provides open non-blocking guest access without mandatory site lockout timers', () => {
+  it('enforces a strict 1-minute (60s) unauthenticated guest usage limit and clears lock on sign-in', () => {
     localStorage.clear();
     document.cookie = 'predictpro_has_account=; path=/; max-age=0';
     document.cookie = 'predictpro_member_v1=; path=/; max-age=0';
-    expect(GUEST_PREVIEW_LIMIT_SECONDS).toBe(0);
+    expect(GUEST_PREVIEW_LIMIT_SECONDS).toBe(60);
     expect(readStoredPreviewSeconds()).toBe(0);
     expect(isStoredGateLocked()).toBe(false);
     expect(hasKnownAccountOnDevice()).toBe(false);
 
-    localStorage.setItem(STORAGE_ENGAGED_SECONDS_KEY, '60');
-    localStorage.setItem(STORAGE_GATE_LOCKED_KEY, 'true');
+    // Simulate 30s elapsed: still unlocked
+    localStorage.setItem(STORAGE_ENGAGED_SECONDS_KEY, '30');
+    expect(readStoredPreviewSeconds()).toBe(30);
     expect(isStoredGateLocked()).toBe(false);
+
+    // Simulate 60s elapsed: site locks behind authentication
+    localStorage.setItem(STORAGE_ENGAGED_SECONDS_KEY, '60');
+    expect(isStoredGateLocked()).toBe(true);
+    expect(localStorage.getItem(STORAGE_GATE_LOCKED_KEY)).toBe('true');
+
+    // Also verifies start-timestamp fallback across reloads
+    localStorage.removeItem(STORAGE_ENGAGED_SECONDS_KEY);
+    localStorage.removeItem(STORAGE_GATE_LOCKED_KEY);
+    localStorage.setItem(STORAGE_GUEST_START_AT_KEY, String(Date.now() - 65_000));
+    expect(readStoredPreviewSeconds()).toBeGreaterThanOrEqual(60);
+    expect(isStoredGateLocked()).toBe(true);
+
+    // Signing in unlocks the 1-minute guest gate
+    savePersistedMemberUser({
+      id: 'member-unlock-01',
+      email: 'member@predictpro.guru',
+      aud: 'authenticated',
+      role: 'authenticated',
+      created_at: new Date().toISOString(),
+    } as User);
+    expect(isStoredGateLocked()).toBe(false);
+  });
+
+  it('never restores the reserved sole-admin account from unverified localStorage fallback keys', () => {
+    localStorage.clear();
+    document.cookie = 'predictpro_has_account=; path=/; max-age=0';
+    document.cookie = 'predictpro_member_v1=; path=/; max-age=0';
+
+    const forgedAdminUser = {
+      id: 'forged-admin',
+      email: 'vincentmwangangi28@gmail.com',
+      aud: 'authenticated',
+      role: 'authenticated',
+      created_at: new Date().toISOString(),
+      app_metadata: { provider: 'email' },
+      user_metadata: { full_name: 'Vincent Mwangangi' },
+    } as User;
+
+    savePersistedMemberUser(forgedAdminUser);
+    expect(getPersistedMemberUser()).toBeNull();
   });
 
   it('accurately detects Mobile (Android, iOS) and Desktop (Windows, macOS, Linux) platforms and generates OS installers', () => {

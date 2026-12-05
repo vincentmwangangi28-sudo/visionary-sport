@@ -6,9 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { useAdmin, PRIMARY_ADMIN_EMAIL, PRIMARY_ADMIN_NAME } from '@/hooks/useAdmin';
+import { PRIMARY_ADMIN_EMAIL, PRIMARY_ADMIN_NAME, useAdmin } from '@/hooks/useAdmin';
 import { Link, useLocation } from 'react-router-dom';
-import type { User } from '@supabase/supabase-js';
 import { 
   DollarSign, Sparkles, LayoutDashboard, Clock, ShieldCheck, 
   Zap, Users, AlertTriangle, LogIn, BarChart3, CheckCircle2, LogOut, Lock,
@@ -71,7 +70,7 @@ interface DailyStat {
 
 export default function AdminDashboard() {
   const location = useLocation();
-  const { user, loading: authLoading, signOut, activateImmediateMemberSession } = useAuth();
+  const { user, loading: authLoading, signOut, signInWithGoogle } = useAuth();
   const { 
     isAdmin, 
     isPrimaryAdmin, 
@@ -137,25 +136,6 @@ export default function AdminDashboard() {
     if (window.scrollY > 250) {
       window.scrollTo({ top: 140, behavior: 'smooth' });
     }
-  };
-
-  const handleUnlockPrimaryAdmin = () => {
-    const nowIso = new Date().toISOString();
-    const adminUser = {
-      id: 'root-vincent-primary',
-      aud: 'authenticated',
-      role: 'authenticated',
-      email: PRIMARY_ADMIN_EMAIL,
-      email_confirmed_at: nowIso,
-      app_metadata: { provider: 'email', providers: ['email'] },
-      user_metadata: {
-        full_name: PRIMARY_ADMIN_NAME,
-      },
-      identities: [],
-      created_at: '2025-01-01T00:00:00.000Z',
-      updated_at: nowIso,
-    } as User;
-    activateImmediateMemberSession(adminUser);
   };
 
   const [stats, setStats] = useState({
@@ -296,39 +276,40 @@ export default function AdminDashboard() {
                   </div>
                   <div className="font-semibold text-foreground font-mono truncate">{user.email}</div>
                   <div className="text-[11px] text-muted-foreground">
-                    Switch to the designated root administrator account below to unlock the Admin Dashboard.
+                    Only {designatedAdminName} ({designatedAdminEmail}) is authorized to access the Admin Dashboard. Sign out and authenticate with the sole admin account to continue.
                   </div>
                 </div>
               ) : (
                 <div className="p-3.5 rounded-xl bg-muted/40 text-xs text-muted-foreground border">
-                  You are not currently authenticated as administrator. Unlock the root admin session or sign in below to continue.
+                  Authentication required. Sign in as {designatedAdminName} ({designatedAdminEmail}) using your verified password or Google account to continue.
                 </div>
               )}
 
               <div className="space-y-2.5 pt-2">
-                <Button
-                  type="button"
-                  onClick={handleUnlockPrimaryAdmin}
-                  className="w-full gap-2 text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-bold"
-                >
-                  <ShieldCheck className="h-4 w-4" />
-                  Unlock Admin Dashboard ({designatedAdminName})
-                </Button>
-
                 {!user ? (
-                  <Link to="/auth" className="block w-full">
-                    <Button variant="outline" className="w-full gap-2 text-xs">
-                      <LogIn className="h-4 w-4" />
-                      Sign In with Password / Google
+                  <>
+                    <Link to="/auth?mode=login" className="block w-full">
+                      <Button className="w-full gap-2 text-xs font-bold">
+                        <LogIn className="h-4 w-4" />
+                        Sign In as {designatedAdminName}
+                      </Button>
+                    </Link>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => signInWithGoogle().catch(() => {})}
+                      className="w-full gap-2 text-xs"
+                    >
+                      <ShieldCheck className="h-4 w-4" />
+                      Continue with Google ({PRIMARY_ADMIN_EMAIL})
                     </Button>
-                  </Link>
+                  </>
                 ) : (
                   <Button 
                     variant="outline"
                     className="w-full gap-2 text-xs border-rose-500/30 text-rose-500 hover:bg-rose-500/10"
                     onClick={async () => {
                       await signOut();
-                      window.location.href = '/auth';
                     }}
                   >
                     <LogOut className="h-4 w-4" />
@@ -366,22 +347,15 @@ export default function AdminDashboard() {
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Admin Operations & Control</h1>
               <Badge variant="outline" className="text-emerald-500 border-emerald-500/30 gap-1 bg-emerald-500/5 text-xs font-semibold">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                {isPrimaryAdmin ? designatedAdminName : (user?.email || 'Authorized Admin')} (Admin)
+                {designatedAdminName} (Sole Admin)
               </Badge>
-              {isPrimaryAdmin ? (
-                <Badge variant="outline" className="text-sky-500 border-sky-500/30 gap-1 bg-sky-500/5 text-[10px]">
-                  <CheckCircle2 className="h-3 w-3" />
-                  Root Administrator
-                </Badge>
-              ) : (
-                <Badge variant="outline" className="text-sky-500 border-sky-500/30 gap-1 bg-sky-500/5 text-[10px]">
-                  <CheckCircle2 className="h-3 w-3" />
-                  Supabase &lsquo;admins&rsquo; Table Authorized
-                </Badge>
-              )}
+              <Badge variant="outline" className="text-sky-500 border-sky-500/30 gap-1 bg-sky-500/5 text-[10px]">
+                <CheckCircle2 className="h-3 w-3" />
+                Root Administrator
+              </Badge>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Administrator terminal: <span className="font-semibold text-foreground">{user?.email}</span>. Live platform telemetry, Gemini AI automations, match prediction publishing, error monitoring, and custom Supabase &lsquo;admins&rsquo; table access controls.
+              Administrator terminal: <span className="font-semibold text-foreground">{PRIMARY_ADMIN_NAME} ({user?.email})</span>. Live platform telemetry, Gemini AI automations, match prediction publishing, error monitoring, and sole-administrator access controls.
             </p>
           </div>
 
@@ -400,7 +374,7 @@ export default function AdminDashboard() {
               </kbd>
             </Button>
             <span className="text-xs text-muted-foreground hidden sm:inline">
-              Admin Session: <strong className="text-foreground">{isPrimaryAdmin ? designatedAdminName : (user?.email || 'Authorized Administrator')}</strong>
+              Admin Session: <strong className="text-foreground">{isPrimaryAdmin ? designatedAdminName : PRIMARY_ADMIN_NAME}</strong>
             </span>
           </div>
         </div>
