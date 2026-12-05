@@ -12,6 +12,112 @@ export interface BlogPostItem {
 
 export const STRATEGY_POSTS: BlogPostItem[] = [
   {
+    slug: "quarter-ball-asian-handicap-minus-025-075-math",
+    title: "Quarter-Ball Asian Handicap Math: Mastering -0.25, -0.75 & +0.25 Split Stakes",
+    excerpt: "Understand exact 50/50 split-stake settlement rules on quarter-ball Asian Handicaps (-0.25, -0.75, +0.25) and compute true Bivariate Poisson expected returns vs draw rebates.",
+    category: "Markets",
+    readTime: "7 min",
+    date: "2026-12-04",
+    lastUpdated: "2026-12-04",
+    featured: true,
+    keywords: "asian handicap -0.25 explained, asian handicap -0.75 math, quarter ball split stake, asian handicap +0.25 underdog value"
+  },
+  {
+    slug: "brier-score-and-clv-calibration-auditing-guide",
+    title: "Brier Score, Log-Loss & Closing Line Value (CLV): Auditing True Model Edge",
+    excerpt: "Separate statistical skill from short-term variance using Brier Skill Score (BSS), reliability decile buckets, no-vig CLV beat rates, and fractional Kelly bankroll curves.",
+    category: "Strategy",
+    readTime: "8 min",
+    date: "2026-12-04",
+    lastUpdated: "2026-12-04",
+    featured: true,
+    keywords: "brier score football predictions, clv calibration audit, closing line value beat rate, fractional kelly validation"
+  },
+  {
+    slug: "correct-score-dutching-with-asian-handicap-hedge",
+    title: "Correct Score Dutching Paired with Quarter-Ball Asian Handicap Hedges",
+    excerpt: "Combine proportional stake Dutching across 3 to 5 high-probability Poisson scorelines with a -0.25 or -0.75 Asian Handicap overlay to cap tail-scoreline drawdowns.",
+    category: "Strategy",
+    readTime: "7 min",
+    date: "2026-12-04",
+    lastUpdated: "2026-12-04",
+    featured: true,
+    keywords: "correct score dutching hedge, asian handicap dutching lab, poisson score matrix dutching, multi score hedging"
+  },
+  {
+    slug: "starting-xi-lineup-shock-and-ppda-tactical-deltas",
+    title: "Starting XI Lineup Shock: Quantifying Missing Strikers & PPDA Tempo Shifts",
+    excerpt: "Re-price match expected goals immediately when primary #9 strikers, #6 pivots, or goalkeepers drop out of the confirmed XI alongside low-block or high-press shifts.",
+    category: "Strategy",
+    readTime: "6 min",
+    date: "2026-12-04",
+    lastUpdated: "2026-12-04",
+    keywords: "starting xi lineup shock xg, football injury xg delta, ppda formation shift pricing, missing striker odds swing"
+  },
+  {
+    slug: "global-cup-knockouts-and-emerging-tier2-xg-guide",
+    title: "Global Cup Knockouts & Emerging Tier-2 Leagues: Pricing Asymmetric Motivation",
+    excerpt: "Model rotation patterns and two-leg home/away edges across Copa do Brasil, KNVB Beker, Taça de Portugal, CAF Confederation Cup, J2 League, and Paraguay Primera.",
+    category: "Leagues",
+    readTime: "7 min",
+    date: "2026-12-04",
+    lastUpdated: "2026-12-04",
+    keywords: "copa do brasil predictions, knvb beker xg tips, j2 league over under stats, caf confederation cup home edge"
+  },
+  {
+    slug: "time-of-goal-1-15-and-76-90-poisson-curves-guide",
+    title: "Time-of-Goal Poisson Curves: Pricing Early 1'–15' & Late 76'–90+' Goal Windows",
+    excerpt: "Derive exact exponential arrival rates across the opening 15 minutes (~13.5% goal share) and late tactical fatigue window (76'–90+' ~24.5%) using Bivariate Poisson lambda scaling.",
+    category: "Markets",
+    readTime: "7 min",
+    date: "2026-12-04",
+    lastUpdated: "2026-12-04",
+    featured: true,
+    keywords: "early goal 15 minutes predictions, late goal 75 90 predictions, time of goal poisson curve, first team to score probabilities"
+  },
+  {
+    slug: "highest-scoring-half-and-odd-even-parity-math",
+    title: "Highest Scoring Half (44/56 Split) & Skellam Odd/Even Total Goals Math",
+    excerpt: "Solve independent 1st-half vs 2nd-half Poisson distributions for Highest Scoring Half, Goal in Both Halves, and analytical Odd/Even goal parity via hyperbolic cosine Skellam identities.",
+    category: "Markets",
+    readTime: "6 min",
+    date: "2026-12-04",
+    lastUpdated: "2026-12-04",
+    featured: true,
+    keywords: "highest scoring half predictions, odd even goals math, goal in both halves tips, poisson parity skellam"
+  },
+  {
+    slug: "in-play-red-card-repricing-and-cashout-equity-guide",
+    title: "In-Play Red-Card Re-Pricing & Fair Cash-Out Equity Auditing",
+    excerpt: "Adjust live remaining Expected Goals for minute elapsed, current scoreline trailing chase states, and red-card dismissal multipliers to audit sportsbook cash-out haircuts.",
+    category: "Strategy",
+    readTime: "7 min",
+    date: "2026-12-04",
+    lastUpdated: "2026-12-04",
+    featured: true,
+    keywords: "in-play red card repricing, cash out equity calculator, live poisson calculator, red card xg multiplier"
+  },
+  {
+    slug: "matchday-portfolio-diversification-kelly-telegram-guide",
+    title: "Matchday Portfolio Diversification, Fractional Kelly & Telegram Risk Tiers",
+    excerpt: "Construct low-correlation 3-tier matchday portfolios separating High-Probability Bankers, +EV Value Singles, and Goal/BTTS Multipliers with 1-leg-per-fixture isolation.",
+    category: "Strategy",
+    readTime: "6 min",
+    date: "2026-12-04",
+    lastUpdated: "2026-12-04",
+    keywords: "matchday portfolio betting, low correlation accumulator, fractional kelly portfolio, telegram value bet alerts"
+  },
+  {
+    slug: "mena-andean-altitude-and-nordic-summer-xg-guide",
+    title: "MENA Pro Leagues, Andean Altitude (Quito) & Nordic Summer xG Calibration",
+    excerpt: "Calibrate Expected Goals across UAE Pro League & Qatar Stars League attack differentials, Quito 2,850m LigaPro altitude boost, and Finnish Veikkausliiga artificial turf tempo.",
+    category: "Leagues",
+    readTime: "7 min",
+    date: "2026-12-04",
+    lastUpdated: "2026-12-04",
+    keywords: "uae pro league predictions, qatar stars league xg, ecuador ligapro altitude, finnish veikkausliiga betting tips"
+  },
+  {
     slug: "world-cup-qualifiers-home-advantage-travel-decay",
     title: "World Cup Qualifiers xG Model: Home Advantage & Travel Decay (UEFA, CONMEBOL, CAF)",
     excerpt: "Quantify altitude shifts in CONMEBOL, long-haul travel fatigue across CAF qualifying windows, and tighter tactical margins in UEFA World Cup Qualifiers.",

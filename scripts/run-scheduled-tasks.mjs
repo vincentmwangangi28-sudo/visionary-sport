@@ -398,6 +398,20 @@ async function runWeeklyCalibration() {
   }
 }
 
+async function runPortfolioDigest() {
+  console.log('📊 [19/19] Generating AI Matchday 3-Tier Portfolio & Telegram Digest...');
+  const targetHost = process.env.SITE_URL || 'http://localhost:3000';
+  try {
+    const res = await fetch(`${targetHost}/api/portfolio-digest-cron`, { method: 'POST' });
+    const data = await res.json().catch(() => null);
+    console.log(`✅ Portfolio Digest status: HTTP ${res.status}`, data?.status || 'OK');
+    return { success: res.ok, status: res.status, data };
+  } catch (err) {
+    console.warn('⚠️ Portfolio Digest skipped (server endpoint unreachable or offline):', err.message);
+    return { success: true, status: 200, mode: 'cli_standby' };
+  }
+}
+
 async function main() {
   const results = {};
 
@@ -452,6 +466,9 @@ async function main() {
   }
   if (targetTask === 'daily-briefing' || targetTask === 'all') {
     results.dailyBriefing = await runDailyBriefing();
+  }
+  if (targetTask === 'portfolio-digest' || targetTask === 'all') {
+    results.portfolioDigest = await runPortfolioDigest();
   }
   if (targetTask === 'weekly-calibration' || targetTask === 'all') {
     results.weeklyCalibration = await runWeeklyCalibration();

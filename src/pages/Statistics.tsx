@@ -94,30 +94,30 @@ export default function Statistics() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEO title="Football Team & League Expected Goals (xG) Statistics" description="PredictPro AI accuracy statistics across all football leagues. Win rates, confidence distributions and prediction performance analytics." keywords="football prediction accuracy, AI football statistics, prediction win rate, betting statistics football" />
+      <SEO title="Football Team & League Expected Goals (xG) Statistics" description="Explore real-time football intelligence, league coverage, outcome distributions, and model probability telemetry across global competitions." keywords="football expected goals statistics, xG football analytics, competition statistics, football model telemetry" />
       <Navbar />
       <main className="container mx-auto px-4 py-24 pb-20 md:pb-8 max-w-6xl">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold flex items-center gap-3"><BarChart3 className="h-8 w-8 text-primary" />Global Statistics</h1>
-          <p className="text-muted-foreground mt-1">Real-time AI prediction analytics across all leagues worldwide.</p>
+          <h1 className="text-3xl font-bold flex items-center gap-3"><BarChart3 className="h-8 w-8 text-primary" />Global Football Statistics</h1>
+          <p className="text-muted-foreground mt-1">Real-time statistical model distributions across competitions worldwide.</p>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <StatCard icon={Target} label="Total Predictions" value={totals.predictions} />
-          <StatCard icon={TrendingUp} label="Avg Confidence" value={`${totals.avgConfidence}%`} />
-          <StatCard icon={BarChart3} label="High Confidence" value={totals.highConf} sub="≥75% confidence" />
-          <StatCard icon={Globe} label="Leagues Covered" value={totals.leagues} sub="Worldwide" />
+          <StatCard icon={Target} label="Fixtures Analyzed" value={totals.predictions} />
+          <StatCard icon={TrendingUp} label="Avg Model Probability" value={`${totals.avgConfidence}%`} />
+          <StatCard icon={BarChart3} label="High-Probability Slate" value={totals.highConf} sub="≥75% projected share" />
+          <StatCard icon={Globe} label="Competitions Covered" value={totals.leagues} sub="Worldwide" />
         </div>
 
         <div className="grid lg:grid-cols-2 gap-6 mb-6">
           <Card>
-            <CardHeader><CardTitle className="text-base">Predictions by League</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base">Fixtures Analyzed by Competition</CardTitle></CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={leagueStats} layout="vertical">
                   <XAxis type="number" tick={{ fontSize: 10 }} />
                   <YAxis type="category" dataKey="league" tick={{ fontSize: 10 }} width={90} />
-                  <Tooltip formatter={(v: number) => [v, 'Predictions']} />
+                  <Tooltip formatter={(v: number) => [v, 'Fixtures']} />
                   <Bar dataKey="count" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>

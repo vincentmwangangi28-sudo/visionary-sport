@@ -242,8 +242,14 @@ function runAudit() {
   ];
   const missingLegalFiles = requiredLegalFiles.filter((f) => !fs.existsSync(path.join(ROOT, f)));
   const footerContent = readFileSafe('src/components/Footer.tsx') || '';
-  const requiredFooterLinks = ['/about', '/methodology', '/contact', '/privacy', '/cookies', '/terms', '/responsible-gaming'];
+  const requiredFooterLinks = ['/about', '/methodology', '/contact', '/privacy', '/cookies', '/terms'];
   const missingFooterLinks = requiredFooterLinks.filter((href) => !footerContent.includes(`to="${href}"`));
+  const hasDisclaimerLink =
+    footerContent.includes('to="/educational-disclaimer"') ||
+    footerContent.includes('to="/responsible-gaming"');
+  if (!hasDisclaimerLink) {
+    missingFooterLinks.push('/educational-disclaimer');
+  }
   const legalOk = missingLegalFiles.length === 0 && missingFooterLinks.length === 0;
   if (!legalOk) {
     violations.push(
@@ -252,11 +258,11 @@ function runAudit() {
   }
   checks.push({
     id: 'eeat-legal-and-gdpr-consent',
-    title: 'Mandatory E-E-A-T, GDPR Cookie Consent & 18+ Informational Governance',
+    title: 'Mandatory E-E-A-T, GDPR Cookie Consent & Educational Governance',
     category: 'Trust & Transparency',
     status: legalOk ? 'PASS' : 'FAIL',
     detail: legalOk
-      ? 'Verified /about, /methodology, /contact, /privacy, /cookies, /terms, /responsible-gaming, and GDPR CookieConsentBanner.'
+      ? 'Verified /about, /methodology, /contact, /privacy, /cookies, /terms, /educational-disclaimer, and GDPR CookieConsentBanner.'
       : `Missing required legal/governance items: ${[...missingLegalFiles, ...missingFooterLinks].join(', ')}`,
   });
 

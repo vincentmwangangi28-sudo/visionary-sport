@@ -107,6 +107,158 @@ function geminiTasksPlugin(): Plugin {
       });
     });
 
+    middlewares.use("/api/in-play-pivot", async (req: any, res: any) => {
+      if (req.method === "OPTIONS") {
+        res.statusCode = 204;
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        res.end();
+        return;
+      }
+
+      if (req.method !== "POST") {
+        res.setHeader("Content-Type", "application/json");
+        res.statusCode = 405;
+        res.end(JSON.stringify({ error: "Method not allowed" }));
+        return;
+      }
+
+      let body = "";
+      req.on("data", (chunk: any) => {
+        body += chunk;
+      });
+      req.on("end", async () => {
+        try {
+          const { handleInPlayPivot } = await import("./src/server/inPlayPivotHandler.ts");
+          const parsed = JSON.parse(body || "{}");
+          const { status, body: responseBody } = await handleInPlayPivot(parsed);
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          res.statusCode = status;
+          res.end(JSON.stringify(responseBody));
+        } catch (err: any) {
+          res.setHeader("Content-Type", "application/json");
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err?.message || "Failed to process in-play pivot request" }));
+        }
+      });
+    });
+
+    middlewares.use("/api/portfolio-digest", async (req: any, res: any) => {
+      if (req.method === "OPTIONS") {
+        res.statusCode = 204;
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        res.end();
+        return;
+      }
+
+      if (req.method !== "POST") {
+        res.setHeader("Content-Type", "application/json");
+        res.statusCode = 405;
+        res.end(JSON.stringify({ error: "Method not allowed" }));
+        return;
+      }
+
+      let body = "";
+      req.on("data", (chunk: any) => {
+        body += chunk;
+      });
+      req.on("end", async () => {
+        try {
+          const { handlePortfolioDigest } = await import("./src/server/portfolioDigestHandler.ts");
+          const parsed = JSON.parse(body || "{}");
+          const { status, body: responseBody } = await handlePortfolioDigest(parsed);
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          res.statusCode = status;
+          res.end(JSON.stringify(responseBody));
+        } catch (err: any) {
+          res.setHeader("Content-Type", "application/json");
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err?.message || "Failed to process portfolio digest request" }));
+        }
+      });
+    });
+
+    middlewares.use("/api/calibration-critique", async (req: any, res: any) => {
+      if (req.method === "OPTIONS") {
+        res.statusCode = 204;
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        res.end();
+        return;
+      }
+
+      if (req.method !== "POST") {
+        res.setHeader("Content-Type", "application/json");
+        res.statusCode = 405;
+        res.end(JSON.stringify({ error: "Method not allowed" }));
+        return;
+      }
+
+      let body = "";
+      req.on("data", (chunk: any) => {
+        body += chunk;
+      });
+      req.on("end", async () => {
+        try {
+          const { handleCalibrationCritique } = await import("./src/server/calibrationCritiqueHandler.ts");
+          const parsed = JSON.parse(body || "{}");
+          const { status, body: responseBody } = await handleCalibrationCritique(parsed);
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          res.statusCode = status;
+          res.end(JSON.stringify(responseBody));
+        } catch (err: any) {
+          res.setHeader("Content-Type", "application/json");
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err?.message || "Failed to process calibration critique request" }));
+        }
+      });
+    });
+
+    middlewares.use("/api/lineup-shock", async (req: any, res: any) => {
+      if (req.method === "OPTIONS") {
+        res.statusCode = 204;
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        res.end();
+        return;
+      }
+
+      if (req.method !== "POST") {
+        res.setHeader("Content-Type", "application/json");
+        res.statusCode = 405;
+        res.end(JSON.stringify({ error: "Method not allowed" }));
+        return;
+      }
+
+      let body = "";
+      req.on("data", (chunk: any) => {
+        body += chunk;
+      });
+      req.on("end", async () => {
+        try {
+          const { handleLineupShockAnalysis } = await import("./src/server/lineupShockHandler.ts");
+          const parsed = JSON.parse(body || "{}");
+          const { status, body: responseBody } = await handleLineupShockAnalysis(parsed);
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          res.statusCode = status;
+          res.end(JSON.stringify(responseBody));
+        } catch (err: any) {
+          res.setHeader("Content-Type", "application/json");
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err?.message || "Failed to process lineup shock request" }));
+        }
+      });
+    });
+
     middlewares.use("/api/audit-bet-slip", async (req: any, res: any) => {
       if (req.method === "OPTIONS") {
         res.statusCode = 204;

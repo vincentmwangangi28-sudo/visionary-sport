@@ -214,6 +214,26 @@ const SERVER_LEAGUES = [
   { code: 'tur.2', name: 'Turkish 1. Lig' },
   { code: 'sco.2', name: 'Scottish Championship' },
   { code: 'rou.1', name: 'Romanian Liga 1' },
+  { code: 'uae.1', name: 'UAE Pro League' },
+  { code: 'qat.1', name: 'Qatar Stars League' },
+  { code: 'fifa.worldq.afc', name: 'AFC World Cup Qualifiers' },
+  { code: 'ecu.1', name: 'Ecuador LigaPro' },
+  { code: 'uru.1', name: 'Uruguay Primera División' },
+  { code: 'per.1', name: 'Peru Liga 1' },
+  { code: 'concacaf.nations', name: 'CONCACAF Nations League' },
+  { code: 'fin.1', name: 'Finnish Veikkausliiga' },
+  { code: 'irl.1', name: 'Irish Premier Division' },
+  { code: 'svk.1', name: 'Slovak Niké Liga' },
+  { code: 'bra.copa_do_brasil', name: 'Copa do Brasil' },
+  { code: 'ned.cup', name: 'KNVB Beker' },
+  { code: 'por.cup', name: 'Taça de Portugal' },
+  { code: 'arg.cup', name: 'Copa Argentina' },
+  { code: 'caf.confed', name: 'CAF Confederation Cup' },
+  { code: 'por.2', name: 'Liga Portugal 2' },
+  { code: 'bel.2', name: 'Belgian Challenger Pro League' },
+  { code: 'jpn.2', name: 'Japan J2 League' },
+  { code: 'sco.cis', name: 'Scottish League Cup' },
+  { code: 'par.1', name: 'Paraguay Primera División' },
 ];
 
 const SLUG_TO_LEAGUE_NAME: Record<string, string> = {
@@ -288,6 +308,35 @@ const SLUG_TO_LEAGUE_NAME: Record<string, string> = {
   'scottish-championship': 'Scottish Championship',
   'romanian-liga-1': 'Romanian Liga 1',
   'romanian-superliga': 'Romanian Liga 1',
+  'uae-pro-league': 'UAE Pro League',
+  'qatar-stars-league': 'Qatar Stars League',
+  'afc-world-cup-qualifiers': 'AFC World Cup Qualifiers',
+  'ecuador-ligapro': 'Ecuador LigaPro',
+  'ecuadorian-liga-pro': 'Ecuador LigaPro',
+  'uruguay-primera-division': 'Uruguay Primera División',
+  'uruguayan-primera-division': 'Uruguay Primera División',
+  'peru-liga-1': 'Peru Liga 1',
+  'peruvian-liga-1': 'Peru Liga 1',
+  'concacaf-nations-league': 'CONCACAF Nations League',
+  'finnish-veikkausliiga': 'Finnish Veikkausliiga',
+  'irish-premier-division': 'Irish Premier Division',
+  'league-of-ireland-premier-division': 'Irish Premier Division',
+  'slovak-nike-liga': 'Slovak Niké Liga',
+  'slovak-super-liga': 'Slovak Niké Liga',
+  'copa-do-brasil': 'Copa do Brasil',
+  'knvb-beker': 'KNVB Beker',
+  'dutch-knvb-beker': 'KNVB Beker',
+  'taca-de-portugal': 'Taça de Portugal',
+  'copa-argentina': 'Copa Argentina',
+  'caf-confederation-cup': 'CAF Confederation Cup',
+  'liga-portugal-2': 'Liga Portugal 2',
+  'belgian-challenger-pro-league': 'Belgian Challenger Pro League',
+  'challenger-pro-league': 'Belgian Challenger Pro League',
+  'japanese-j2-league': 'Japan J2 League',
+  'j2-league': 'Japan J2 League',
+  'scottish-league-cup': 'Scottish League Cup',
+  'paraguayan-primera-division': 'Paraguay Primera División',
+  'division-profesional-paraguay': 'Paraguay Primera División',
 };
 
 const ESPN_UID_LEAGUE_MAP: Record<string, string> = {
@@ -544,24 +593,19 @@ function extractRealOddsAndModeling(
     };
   }
 
-  // Fallback calculation anchored to real ESPN team form & records
-  const seed = hashString(`${homeTeam.toLowerCase()}_vs_${awayTeam.toLowerCase()}`);
+  // Fallback calculation anchored strictly to real ESPN team form & records (no fabricated odds drift or CLV edge)
   const formDelta = parseFormBonus(homeForm) - parseFormBonus(awayForm);
-  const homeBias = (seed % 15) - 6 + formDelta * 2;
-  const rawProb = Math.min(72, Math.max(22, 48 + homeBias));
+  const homeBias = formDelta * 4;
+  const rawProb = Math.min(68, Math.max(24, 44 + homeBias));
+  const drawProb = 26;
+  const awayProb = Math.max(10, 100 - rawProb - drawProb);
   const outcome: 'Home Win' | 'Draw' | 'Away Win' =
-    rawProb >= 46 ? 'Home Win' : rawProb <= 30 ? 'Away Win' : 'Draw';
+    rawProb >= 46 ? 'Home Win' : awayProb >= 42 ? 'Away Win' : 'Draw';
 
-  const confidence = Math.min(88, Math.max(68, 69 + (seed % 16) + Math.min(4, Math.abs(formDelta))));
-  const homeOdds = Math.max(1.36, Number((100 / Math.max(25, rawProb + 4)).toFixed(2)));
-  const drawOdds = Math.max(2.90, Number((3.15 + ((seed % 65) / 100)).toFixed(2)));
-  const awayOdds = Math.max(1.45, Number((100 / Math.max(18, 92 - rawProb)).toFixed(2)));
-
-  const driftPct = 8 + (seed % 14);
-  const homeOddsOpen = Number((homeOdds * (1 + driftPct / 100)).toFixed(2));
-  const drawOddsOpen = Number((drawOdds * 1.05).toFixed(2));
-  const awayOddsOpen = Number((awayOdds * (1 + ((seed % 11) + 5) / 100)).toFixed(2));
-  const clvEdgePct = Number((2.1 + (seed % 45) / 10).toFixed(1));
+  const confidence = Math.max(rawProb, drawProb, awayProb);
+  const homeOdds = Number((100 / Math.max(20, rawProb)).toFixed(2));
+  const drawOdds = Number((100 / drawProb).toFixed(2));
+  const awayOdds = Number((100 / Math.max(15, awayProb)).toFixed(2));
 
   return {
     prediction: outcome,
@@ -569,16 +613,16 @@ function extractRealOddsAndModeling(
     homeOdds,
     drawOdds,
     awayOdds,
-    homeOddsOpen,
-    drawOddsOpen,
-    awayOddsOpen,
-    oddsMovementPct: driftPct,
-    clvEdgePct,
+    homeOddsOpen: homeOdds,
+    drawOddsOpen: drawOdds,
+    awayOddsOpen: awayOdds,
+    oddsMovementPct: 0,
+    clvEdgePct: 0,
     homeProb: rawProb,
-    drawProb: 26,
-    awayProb: Math.max(10, 100 - rawProb - 26),
+    drawProb,
+    awayProb,
     overUnderLine,
-    sportsbookLine,
+    sportsbookLine: undefined,
     hasRealSportsbookOdds: false,
   };
 }
@@ -1609,6 +1653,38 @@ const STANDINGS_LEAGUE_MAP: Record<string, string> = {
   '283': 'rou.1',
   'rou.1': 'rou.1',
   'romanian liga 1': 'rou.1',
+  '301': 'uae.1',
+  'uae.1': 'uae.1',
+  'uae pro league': 'uae.1',
+  '305': 'qat.1',
+  'qat.1': 'qat.1',
+  'qatar stars league': 'qat.1',
+  '30': 'fifa.worldq.afc',
+  'fifa.worldq.afc': 'fifa.worldq.afc',
+  'afc world cup qualifiers': 'fifa.worldq.afc',
+  '242': 'ecu.1',
+  'ecu.1': 'ecu.1',
+  'ecuador ligapro': 'ecu.1',
+  '268': 'uru.1',
+  'uru.1': 'uru.1',
+  'uruguay primera división': 'uru.1',
+  'uruguay primera division': 'uru.1',
+  '281': 'per.1',
+  'per.1': 'per.1',
+  'peru liga 1': 'per.1',
+  '536': 'concacaf.nations',
+  'concacaf.nations': 'concacaf.nations',
+  'concacaf nations league': 'concacaf.nations',
+  '244': 'fin.1',
+  'fin.1': 'fin.1',
+  'finnish veikkausliiga': 'fin.1',
+  '357': 'irl.1',
+  'irl.1': 'irl.1',
+  'irish premier division': 'irl.1',
+  '332': 'svk.1',
+  'svk.1': 'svk.1',
+  'slovak niké liga': 'svk.1',
+  'slovak nike liga': 'svk.1',
 };
 
 export async function fetchServerStandings(leagueParam = 'EPL') {
@@ -1640,11 +1716,8 @@ export async function fetchServerStandings(leagueParam = 'EPL') {
       const pts = getStat('points');
       const gdNum = getStat('pointDifferential') || (gf - ga);
       const gd = gdNum > 0 ? `+${gdNum}` : `${gdNum}`;
-      const seed = hashString(team);
-      const xPtsOffset = ((seed % 9) - 4) * 0.45;
-      const xPts = Number(Math.max(1, pts + gdNum * 0.12 + xPtsOffset).toFixed(1));
+      const xPts = Number(Math.max(0, pts + gdNum * 0.1).toFixed(1));
       const formRaw = String(e.form || '').replace(/[^WDL]/gi, '').toUpperCase().slice(0, 5);
-      const fallbackForm = ['W', 'W', 'D', 'W', 'L'].slice(0, Math.min(5, Math.max(1, played))).join('');
       return {
         position: idx + 1,
         rank: idx + 1,
@@ -1661,7 +1734,7 @@ export async function fetchServerStandings(leagueParam = 'EPL') {
         points: pts,
         pts,
         xPts,
-        form: formRaw || fallbackForm,
+        form: formRaw,
       };
     });
     if (rows.length > 0) {
@@ -1825,32 +1898,8 @@ export async function fetchServerLeaders(leagueParam = 'EPL') {
     // fallback to active upcoming teams' key forwards below
   }
 
-  // Derive fallback leaders only from real teams in the league standings so teams always match current season
-  const standings = await fetchServerStandings(leagueParam);
-  const rows = standings.slice(0, 6).map((row: any, idx: number) => {
-    const gf = Number(row.gf ?? 22);
-    const played = Math.max(1, Number(row.played ?? 15));
-    const estGoals = Math.max(4, Math.round(gf * 0.34));
-    const xgPer90 = Number(Math.min(0.88, Math.max(0.32, estGoals / played * 0.95)).toFixed(2));
-    return {
-      rank: idx + 1,
-      player: `${row.team} Primary Forward`,
-      team: row.team,
-      league: leagueParam,
-      position: 'ST',
-      matches: played,
-      goals: estGoals,
-      assists: Math.max(2, Math.round(estGoals * 0.3)),
-      shotsOnTargetPer90: Number((xgPer90 * 2.55).toFixed(2)),
-      xgPer90,
-      anytimeScorerOdds: Number(Math.max(1.55, 2.75 - xgPer90).toFixed(2)),
-      onePlusSotOdds: 1.28,
-      twoPlusSotOdds: 2.15,
-    };
-  });
-
-  cachedLeaders.set(espnCode, { timestamp: now, data: rows });
-  return rows;
+  // Do not fabricate placeholder player profiles when ESPN leaders endpoint returns no entries
+  return [];
 }
 
 export async function fetchServerInjuries(leagueParam = 'EPL') {

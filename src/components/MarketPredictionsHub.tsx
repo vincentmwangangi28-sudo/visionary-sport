@@ -45,7 +45,19 @@ export type MarketHubKey =
   | 'team-over-0-5'
   | 'exact-2-3-goals'
   | 'win-either-half'
-  | 'second-half-over-1-5';
+  | 'second-half-over-1-5'
+  | 'first-team-to-score'
+  | 'highest-scoring-half'
+  | 'goal-in-1-15'
+  | 'goal-in-75-90'
+  | 'goal-in-both-halves'
+  | 'odd-even-goals'
+  | 'ah-minus-0-25'
+  | 'ah-minus-0-75'
+  | 'ah-plus-0-25'
+  | 'home-over-2-5'
+  | 'winning-margin-1'
+  | 'away-under-0-5';
 
 export interface MarketHubFaqItem {
   q: string;
@@ -333,6 +345,102 @@ function computeMarketRow(match: Prediction, marketKey: MarketHubKey): ComputedM
       metricTag = `1H/2H Split · Home xG ${lambdaH.toFixed(2)}`;
     }
     marketLabel = 'Win Either Half';
+  } else if (marketKey === 'first-team-to-score') {
+    if (matrix.firstTeamAwayProb > matrix.firstTeamHomeProb) {
+      probability = matrix.firstTeamAwayProb;
+      selection = `${match.away_team} to Score First`;
+      metricTag = `1st Goal Share · Away λ ${lambdaA.toFixed(2)}`;
+    } else {
+      probability = matrix.firstTeamHomeProb;
+      selection = `${match.home_team} to Score First`;
+      metricTag = `1st Goal Share · Home λ ${lambdaH.toFixed(2)}`;
+    }
+    marketLabel = '1st Team to Score';
+  } else if (marketKey === 'highest-scoring-half') {
+    if (matrix.firstHalfHighestProb > matrix.secondHalfHighestProb) {
+      probability = matrix.firstHalfHighestProb;
+      selection = 'Highest Scoring Half: 1st Half';
+      metricTag = `1H λ ${(totalXg * 0.44).toFixed(2)} vs 2H ${(totalXg * 0.56).toFixed(2)}`;
+    } else {
+      probability = matrix.secondHalfHighestProb;
+      selection = 'Highest Scoring Half: 2nd Half';
+      metricTag = `2H 56% Intensity · Tie ${matrix.halvesTieProb}%`;
+    }
+    marketLabel = 'Highest Scoring Half';
+  } else if (marketKey === 'goal-in-1-15') {
+    probability = matrix.goalFirst15Prob;
+    selection = "Goal Scored 1'–15'";
+    marketLabel = "Early Goal 1'–15'";
+    metricTag = `Fast-Start Rate · ${totalXg} xG`;
+  } else if (marketKey === 'goal-in-75-90') {
+    probability = matrix.goalLast15Prob;
+    selection = "Goal Scored 76'–90+'";
+    marketLabel = "Late Goal 76'–90'";
+    metricTag = `Late Fatigue Curve · ${totalXg} xG`;
+  } else if (marketKey === 'goal-in-both-halves') {
+    probability = matrix.goalBothHalvesProb;
+    selection = 'Goal in Both Halves (Match)';
+    marketLabel = 'Goal Both Halves';
+    metricTag = `1H ${(matrix.firstHalfOver05Prob)}% × 2H Surge`;
+  } else if (marketKey === 'odd-even-goals') {
+    if (matrix.evenGoalsProb >= matrix.oddGoalsProb) {
+      probability = matrix.evenGoalsProb;
+      selection = 'Total Match Goals: Even';
+      metricTag = `Poisson Parity · Odd ${matrix.oddGoalsProb}%`;
+    } else {
+      probability = matrix.oddGoalsProb;
+      selection = 'Total Match Goals: Odd';
+      metricTag = `Poisson Parity · Even ${matrix.evenGoalsProb}%`;
+    }
+    marketLabel = 'Odd / Even Goals';
+  } else if (marketKey === 'ah-minus-0-25') {
+    if (matrix.ahMinus025AwayProb > matrix.ahMinus025HomeProb) {
+      probability = matrix.ahMinus025AwayProb;
+      selection = `${match.away_team} -0.25 AH`;
+      metricTag = `50% Draw Refund · Away λ ${lambdaA.toFixed(2)}`;
+    } else {
+      probability = matrix.ahMinus025HomeProb;
+      selection = `${match.home_team} -0.25 AH`;
+      metricTag = `50% Draw Refund · Home λ ${lambdaH.toFixed(2)}`;
+    }
+    marketLabel = 'AH -0.25';
+  } else if (marketKey === 'ah-minus-0-75') {
+    if (matrix.ahMinus075AwayProb > matrix.ahMinus075HomeProb) {
+      probability = matrix.ahMinus075AwayProb;
+      selection = `${match.away_team} -0.75 AH`;
+      metricTag = `2+ Full Win / 1G Half-Win · xGD ${(lambdaA - lambdaH).toFixed(2)}`;
+    } else {
+      probability = matrix.ahMinus075HomeProb;
+      selection = `${match.home_team} -0.75 AH`;
+      metricTag = `2+ Full Win / 1G Half-Win · xGD ${(lambdaH - lambdaA).toFixed(2)}`;
+    }
+    marketLabel = 'AH -0.75';
+  } else if (marketKey === 'ah-plus-0-25') {
+    if (lambdaH >= lambdaA) {
+      probability = matrix.ahPlus025AwayProb;
+      selection = `${match.away_team} +0.25 AH`;
+      metricTag = `Draw = Half-Win · Draw ${Math.round(drawProb * 100)}%`;
+    } else {
+      probability = matrix.ahPlus025HomeProb;
+      selection = `${match.home_team} +0.25 AH`;
+      metricTag = `Draw = Half-Win · Draw ${Math.round(drawProb * 100)}%`;
+    }
+    marketLabel = 'AH +0.25';
+  } else if (marketKey === 'home-over-2-5') {
+    probability = matrix.homeOver25Prob;
+    selection = `${match.home_team} Over 2.5 Goals`;
+    marketLabel = 'Home Over 2.5';
+    metricTag = `Home λ ${lambdaH.toFixed(2)} xG · 3+ Team Goals`;
+  } else if (marketKey === 'winning-margin-1') {
+    probability = matrix.winMargin1Prob;
+    selection = 'Winning Margin: Exactly 1 Goal';
+    marketLabel = 'Margin 1 Goal';
+    metricTag = `Home 1G ${matrix.winMargin1HomeProb}% · Away 1G ${matrix.winMargin1AwayProb}%`;
+  } else if (marketKey === 'away-under-0-5') {
+    probability = matrix.awayUnder05Prob;
+    selection = `${match.away_team} Under 0.5 Goals`;
+    marketLabel = 'Away Under 0.5';
+    metricTag = `Away λ ${lambdaA.toFixed(2)} xG · Host Clean Sheet`;
   } else {
     if (awayWinOver15Prob > homeWinOver15Prob) {
       probability = Math.round(awayWinOver15Prob * 100);
@@ -350,9 +458,15 @@ function computeMarketRow(match: Prediction, marketKey: MarketHubKey): ComputedM
   const minBound =
     marketKey === 'over-0-5'
       ? 68
-      : marketKey === 'first-half-btts' || marketKey === 'score-draw'
+      : marketKey === 'first-half-btts' ||
+          marketKey === 'score-draw' ||
+          marketKey === 'home-over-2-5' ||
+          marketKey === 'ah-minus-0-75'
         ? 12
-        : marketKey === 'first-half-over-1-5' || marketKey === 'second-half-over-1-5'
+        : marketKey === 'first-half-over-1-5' ||
+            marketKey === 'second-half-over-1-5' ||
+            marketKey === 'goal-in-1-15' ||
+            marketKey === 'goal-in-75-90'
           ? 16
           : marketKey === 'under-1-5' ||
               marketKey === 'win-and-over-2-5' ||
@@ -360,8 +474,15 @@ function computeMarketRow(match: Prediction, marketKey: MarketHubKey): ComputedM
               marketKey === 'away-over-1-5' ||
               marketKey === 'clean-sheet' ||
               marketKey === 'winning-margin' ||
-              marketKey === 'win-either-half'
-            ? 24
+              marketKey === 'winning-margin-1' ||
+              marketKey === 'ah-minus-0-25' ||
+              marketKey === 'ah-plus-0-25' ||
+              marketKey === 'away-under-0-5' ||
+              marketKey === 'win-either-half' ||
+              marketKey === 'first-team-to-score' ||
+              marketKey === 'highest-scoring-half' ||
+              marketKey === 'goal-in-both-halves'
+            ? 20
             : 32;
   const clampedProb = Math.min(maxProb, Math.max(minBound, probability));
   const fairOdds = Number((100 / clampedProb).toFixed(2));

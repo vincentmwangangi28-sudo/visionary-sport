@@ -27,17 +27,14 @@ import {
   VolumeX,
   LayoutGrid,
   Columns,
-  Check,
-  Ticket,
 } from 'lucide-react';
 import { useFootballData, ApiFootballLiveFixture } from '@/hooks/useFootballData';
 import { useGeoRegion } from '@/hooks/useGeoRegion';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
-import { useBetSlip } from '@/hooks/useBetSlip';
 import { TeamLogo } from '@/components/TeamLogo';
+import { CompetitionLogo } from '@/components/CompetitionLogo';
 import { LivePitchVisualizer } from '@/components/LivePitchVisualizer';
 import { LiveStreamHubModal, WatchableMatchInput } from '@/components/LiveStreamHubModal';
-import { LiveParlaySettlementBar } from '@/components/LiveParlaySettlementBar';
 import { LiveMomentumRadar } from '@/components/LiveMomentumRadar';
 import { InPlayXgMomentumEngine } from '@/components/InPlayXgMomentumEngine';
 import { LiveMatchCenterInspector, ComputedLiveStats } from '@/components/LiveMatchCenterInspector';
@@ -125,7 +122,6 @@ export default function LiveScores() {
   const dateRibbonOptions = useMemo(() => buildDateRibbonOptions(), []);
   const { regionId, prioritizedLeagues, sortLiveFixtures, getLeagueBadge } = useGeoRegion();
   const { formatKickoff } = useUserPreferences();
-  const { addSelection, isInSlip, setIsOpen: setSlipOpen } = useBetSlip();
 
   const {
     liveFixtures: rawMatches,
@@ -192,34 +188,6 @@ export default function LiveScores() {
     });
   };
 
-  const handleQuickAddBet = (
-    m: ApiFootballLiveFixture,
-    marketLabel: string,
-    oddsVal: number,
-    confVal: number,
-    e: React.MouseEvent
-  ) => {
-    e.stopPropagation();
-    addSelection({
-      id: `${m.id}-${marketLabel}`,
-      matchId: String(m.id),
-      homeTeam: m.home_team,
-      awayTeam: m.away_team,
-      match: `${m.home_team} vs ${m.away_team}`,
-      league: m.league,
-      market: marketLabel,
-      selection: marketLabel,
-      odds: oddsVal,
-      confidence: confVal,
-      matchDate: m.match_date,
-    });
-    toast.success(`Added Live Pick: ${m.home_team} vs ${m.away_team} — ${marketLabel} @ ${oddsVal.toFixed(2)}`, {
-      action: {
-        label: 'View Slip',
-        onClick: () => setSlipOpen(true),
-      },
-    });
-  };
 
   const handleSendInPlayTelegramAlert = async () => {
     if (!inplayMatch) return;
@@ -1110,15 +1078,12 @@ export default function LiveScores() {
           </div>
 
           <div className="hidden lg:flex items-center gap-2 pr-2 text-[11px] font-mono text-muted-foreground">
-            <Ticket className="h-3.5 w-3.5 text-primary" />
-            <span>Click any 1 / X / 2 odds button to add live in-play picks to your Bet Slip</span>
+            <Activity className="h-3.5 w-3.5 text-primary" />
+            <span>Select any fixture to inspect 2D momentum, expected goals &amp; match timeline</span>
           </div>
         </div>
 
-        {/* Live Parlay & Bet Slip Auto-Settlement Tracker */}
-        <LiveParlaySettlementBar matches={matches} />
-
-        {/* Live In-Play Momentum Radar & Late Goal Value Scanner */}
+        {/* Live In-Play Momentum Radar & Goal Pressure Scanner */}
         <LiveMomentumRadar />
 
         {/* Pinned Multi-Match Watchlist Strip */}
@@ -1324,7 +1289,7 @@ export default function LiveScores() {
                   onClick={() => setSelectedLeague(isSelected ? 'all' : lg.id)}
                   className="text-xs h-7 px-2.5 gap-1.5 font-medium flex-shrink-0"
                 >
-                  <span>{lg.flag}</span>
+                  <CompetitionLogo league={lg.id} size="xs" />
                   <span>{lg.name}</span>
                 </Button>
               );
@@ -1448,7 +1413,7 @@ export default function LiveScores() {
                           className="px-4 py-2.5 bg-muted/40 border-b border-border/70 flex items-center justify-between cursor-pointer hover:bg-muted/60 transition-colors"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <Trophy className="h-4 w-4 text-primary flex-shrink-0" />
+                            <CompetitionLogo league={leagueName} size="sm" className="flex-shrink-0" />
                             <h2 className="font-extrabold text-xs sm:text-sm text-foreground truncate">
                               {leagueName}
                             </h2>
@@ -1503,9 +1468,6 @@ export default function LiveScores() {
                                 (e) => e.team === 'away' && e.type === 'red_card'
                               ).length;
 
-                              const hOdds = Number((m.home_odds || 1.85).toFixed(2));
-                              const dOdds = Number((m.draw_odds || 3.45).toFixed(2));
-                              const aOdds = Number((m.away_odds || 4.10).toFixed(2));
                               const matchTitle = `${m.home_team} vs ${m.away_team}`;
 
                               return (
@@ -1694,35 +1656,24 @@ export default function LiveScores() {
                                       </div>
                                     </div>
 
-                                    {/* Right: 1-Click 1X2 Live Odds + Watch Live + Mobile Expand */}
+                                    {/* Right: Live Win/Draw Probability Chips + Watch Live + Mobile Expand */}
                                     <div className="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/50 shrink-0">
-                                      {/* Interactive 1X2 Live Odds Buttons */}
-                                      <div className="flex items-center gap-1">
+                                      {/* Live Model Win/Draw Probability Indicators */}
+                                      <div className="flex items-center gap-1" aria-label="Model outcome probabilities">
                                         {[
-                                          { label: 'Home Win (1)', code: '1', odds: hOdds, conf: stats.homeProb },
-                                          { label: 'Draw (X)', code: 'X', odds: dOdds, conf: stats.drawProb },
-                                          { label: 'Away Win (2)', code: '2', odds: aOdds, conf: stats.awayProb },
-                                        ].map((btn) => {
-                                          const inSlip = isInSlip(matchTitle, btn.label);
-                                          return (
-                                            <button
-                                              key={btn.code}
-                                              type="button"
-                                              onClick={(e) => handleQuickAddBet(m, btn.label, btn.odds, btn.conf, e)}
-                                              className={`px-2 py-1 rounded border text-[10px] font-mono tabular-nums transition-all cursor-pointer flex items-center gap-1 ${
-                                                inSlip
-                                                  ? 'border-primary bg-primary text-primary-foreground font-black'
-                                                  : 'border-border/80 bg-background hover:border-primary/50 text-foreground font-bold'
-                                              }`}
-                                              title={`Add ${matchTitle} — ${btn.label} @ ${btn.odds.toFixed(2)} to Bet Slip`}
-                                            >
-                                              <span className={inSlip ? 'text-primary-foreground' : 'text-muted-foreground'}>
-                                                {inSlip ? <Check className="h-2.5 w-2.5" /> : btn.code}
-                                              </span>
-                                              <span>{btn.odds.toFixed(2)}</span>
-                                            </button>
-                                          );
-                                        })}
+                                          { label: 'Home Win Probability', code: '1', prob: stats.homeProb },
+                                          { label: 'Draw Probability', code: 'X', prob: stats.drawProb },
+                                          { label: 'Away Win Probability', code: '2', prob: stats.awayProb },
+                                        ].map((item) => (
+                                          <span
+                                            key={item.code}
+                                            className="px-2 py-1 rounded border border-border/80 bg-background text-[10px] font-mono tabular-nums text-foreground font-bold flex items-center gap-1"
+                                            title={`${matchTitle} — ${item.label}: ${item.prob}%`}
+                                          >
+                                            <span className="text-muted-foreground">{item.code}</span>
+                                            <span>{item.prob}%</span>
+                                          </span>
+                                        ))}
                                       </div>
 
                                       {/* Watch Live Button */}

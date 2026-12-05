@@ -20,9 +20,6 @@ const FooterFAQ = lazyWithRetry(() =>
 const LiveMatches = lazyWithRetry(() =>
   import('@/components/LiveMatches').then((m) => ({ default: m.LiveMatches }))
 );
-const AISmartSlipGenerator = lazyWithRetry(() =>
-  import('@/components/AISmartSlipGenerator').then((m) => ({ default: m.AISmartSlipGenerator }))
-);
 const TeamNewsInjuryUpdates = lazyWithRetry(() =>
   import('@/components/TeamNewsInjuryUpdates').then((m) => ({ default: m.TeamNewsInjuryUpdates }))
 );
@@ -34,6 +31,9 @@ const LiveApiIntelligenceSuite = lazyWithRetry(() =>
 );
 const HomeProToolsGrid = lazyWithRetry(() =>
   import('@/components/HomeProToolsGrid').then((m) => ({ default: m.HomeProToolsGrid }))
+);
+const FeaturedIntelligenceSection = lazyWithRetry(() =>
+  import('@/components/FeaturedIntelligenceSection').then((m) => ({ default: m.FeaturedIntelligenceSection }))
 );
 
 function DeferredSection({
@@ -96,15 +96,15 @@ const HOME_SCHEMA = [
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'PredictPro — Football Match Statistics, Live Scores & xG',
-    alternateName: ['PredictPro', 'PredictPro Football Tips'],
+    alternateName: ['PredictPro', 'PredictPro Intelligence'],
     url: 'https://www.predictpro.guru',
     description:
-      'Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues.',
+      'Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across global leagues.',
     potentialAction: {
       '@type': 'SearchAction',
       target: {
         '@type': 'EntryPoint',
-        urlTemplate: 'https://www.predictpro.guru/screener?q={search_term_string}',
+        urlTemplate: 'https://www.predictpro.guru/football-explorer?q={search_term_string}',
       },
       'query-input': 'required name=search_term_string',
     },
@@ -112,11 +112,11 @@ const HOME_SCHEMA = [
   {
     '@context': 'https://schema.org',
     '@type': 'SportsOrganization',
-    name: 'PredictPro Football Intelligence',
+    name: 'PredictPro Intelligence',
     url: 'https://www.predictpro.guru',
     sport: 'Association Football',
     description:
-      'AI-powered football predictions, Expected Goals (xG) telemetry, bivariate Poisson score distributions, live scores, personal bet tracking, and multi-bookmaker booking tools.',
+      'Football intelligence platform delivering Expected Goals (xG) telemetry, bivariate Poisson score distributions, live scores, team and player analytics, and transparent statistical models.',
   },
 ];
 
@@ -127,8 +127,8 @@ const Index = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <SEO
         title="PredictPro — Football Match Statistics, Live Scores & xG"
-        description="Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues."
-        keywords="football predictions today, sure banker tips today, sportybet booking codes, betika jackpot predictions, expected goals xG, bet tracker, in-play momentum radar"
+        description="Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across global leagues."
+        keywords="football match statistics, expected goals xg, premier league statistics, live football scores, league standings xpts, poisson football analytics, football intelligence"
         canonical="/"
         structuredData={HOME_SCHEMA[0]}
       />
@@ -137,7 +137,7 @@ const Index = () => {
       <GlobalMatchdayCommandRibbon />
       <Hero />
 
-      {/* Workspace Mode Tabs (Fixtures & Odds | In-Play & TV | Acca Builder | Lineups & News | Results | All Views) */}
+      {/* Workspace Mode Tabs (Match Centre | Team & Player Telemetry | Live Centre | Team News | Results | All Views) */}
       <div className="border-b border-border bg-card/90 md:sticky md:top-16 z-30 backdrop-blur">
         <HomeViewTabs
           activeMode={activeMode}
@@ -146,7 +146,16 @@ const Index = () => {
       </div>
 
       <main id="main-content" className="flex-1 w-full">
-        {/* Daily Top 5 Best Bets (Bivariate Poisson High-Probability Filter) */}
+        {/* Live, Upcoming & Completed Football Scoreboard */}
+        {(activeMode === 'predictions' || activeMode === 'live' || activeMode === 'all') && (
+          <div className="cv-auto">
+            <Suspense fallback={<div className="min-h-[220px]" aria-hidden="true" />}>
+              <LiveMatches />
+            </Suspense>
+          </div>
+        )}
+
+        {/* Featured Matchday Probabilities (Bivariate Poisson Statistical Overview) */}
         {(activeMode === 'predictions' || activeMode === 'all') && (
           <DeferredSection minHeightClass="min-h-[240px]">
             <Suspense fallback={<div className="min-h-[240px]" aria-hidden="true" />}>
@@ -155,22 +164,31 @@ const Index = () => {
           </DeferredSection>
         )}
 
-        {/* Primary Matchday Predictions Workspace */}
+        {/* Featured Football Intelligence & Beyond the Scoreline Promo */}
+        {(activeMode === 'predictions' || activeMode === 'all') && (
+          <DeferredSection minHeightClass="min-h-[320px]">
+            <Suspense fallback={<div className="min-h-[320px]" aria-hidden="true" />}>
+              <FeaturedIntelligenceSection />
+            </Suspense>
+          </DeferredSection>
+        )}
+
+        {/* Primary Matchday Fixtures & Statistical Dashboard */}
         {(activeMode === 'predictions' || activeMode === 'all') && (
           <section
             id="section-predictions"
-            aria-label="Matchday Fixtures and AI Predictions"
+            aria-label="Matchday Fixtures and Statistical Models"
             className="container mx-auto max-w-7xl px-4 sm:px-6 py-6"
           >
             <PredictionsDashboard />
           </section>
         )}
 
-        {/* Complete 8-Feature Live API Intelligence Suite (dedicated tab or All Views) */}
+        {/* Team & Player Telemetry Suite */}
         {(activeMode === 'api_suite' || activeMode === 'all') && (
           <section
             id="section-api-intelligence"
-            aria-label="Live API Football Intelligence, Player Props and Extended Markets"
+            aria-label="Football Team and Player Statistical Telemetry"
             className="container mx-auto max-w-7xl px-4 sm:px-6 py-6"
           >
             <DeferredSection minHeightClass="min-h-[320px]">
@@ -181,25 +199,7 @@ const Index = () => {
           </section>
         )}
 
-        {/* In-Play & Live Matches View */}
-        {(activeMode === 'live' || activeMode === 'all') && (
-          <div className="cv-auto">
-            <Suspense fallback={<div className="min-h-[220px]" aria-hidden="true" />}>
-              <LiveMatches />
-            </Suspense>
-          </div>
-        )}
-
-        {/* AI Smart Slip Generator View */}
-        {(activeMode === 'slips' || activeMode === 'all') && (
-          <section className="container mx-auto max-w-7xl px-4 sm:px-6 py-6">
-            <Suspense fallback={<div className="min-h-[260px]" aria-hidden="true" />}>
-              <AISmartSlipGenerator />
-            </Suspense>
-          </section>
-        )}
-
-        {/* Team News & Injury Impact View */}
+        {/* Team News & Availability Updates View */}
         {(activeMode === 'news' || activeMode === 'all') && (
           <section className="container mx-auto max-w-7xl px-4 sm:px-6 py-6">
             <Suspense fallback={<div className="min-h-[220px]" aria-hidden="true" />}>
@@ -217,7 +217,7 @@ const Index = () => {
           </section>
         )}
 
-        {/* Professional Sports Tools & Bet Tracking Suite (Deferred below the fold) */}
+        {/* Featured Football Intelligence Modules Grid */}
         <DeferredSection minHeightClass="min-h-[420px]">
           <Suspense fallback={<div className="min-h-[420px]" aria-hidden="true" />}>
             <HomeProToolsGrid />

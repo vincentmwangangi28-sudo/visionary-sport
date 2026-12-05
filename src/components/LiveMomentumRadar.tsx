@@ -2,8 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 import { TeamLogo } from '@/components/TeamLogo';
-import { useBetSlip } from '@/hooks/useBetSlip';
 import { useFootballData } from '@/hooks/useFootballData';
 import { usePredictions } from '@/hooks/usePredictions';
 import { fetchRealtimeLiveMatches } from '@/services/realtimeFootball';
@@ -36,7 +36,6 @@ interface LiveAlertMatch {
 }
 
 export const LiveMomentumRadar: React.FC = () => {
-  const { addSelection, setIsOpen } = useBetSlip();
   const { liveFixtures: hookLiveFixtures, refetchLive } = useFootballData({ livePollInterval: 15_000 });
   const { data, predictions } = usePredictions(1);
   const [liveMatches, setLiveMatches] = useState<LiveAlertMatch[]>([]);
@@ -163,20 +162,6 @@ export const LiveMomentumRadar: React.FC = () => {
     );
   }, [liveMatches, lateGoalFilterOnly]);
 
-  const handleAddLiveBet = (m: LiveAlertMatch) => {
-    addSelection({
-      match: `${m.homeTeam} vs ${m.awayTeam}`,
-      homeTeam: m.homeTeam,
-      awayTeam: m.awayTeam,
-      league: m.league,
-      matchDate: new Date().toISOString(),
-      market: m.opportunityAlert.recommendedMarket,
-      odds: m.opportunityAlert.liveOdds,
-      confidence: m.opportunityAlert.probability,
-    });
-    setIsOpen(true);
-    toast.success(`Added Live Alert (${m.opportunityAlert.recommendedMarket} @ ${m.opportunityAlert.liveOdds}) to Bet Slip!`);
-  };
 
   const handleTriggerMomentumCron = async () => {
     setIsScanningCron(true);
@@ -204,13 +189,13 @@ export const LiveMomentumRadar: React.FC = () => {
           </div>
           <div>
             <h3 className="font-bold text-sm sm:text-base flex items-center gap-2">
-              <span>SofaScore-Style Attacking Momentum &amp; 70&apos;–89&apos; Late-Goal Scanner</span>
+              <span>Live Attacking Momentum &amp; Late-Game xG Pressure Radar</span>
               <Badge className="bg-emerald-500 text-slate-950 font-black text-[10px] animate-pulse">
-                LIVE SCANNER
+                LIVE RADAR
               </Badge>
             </h3>
             <p className="text-xs text-slate-300">
-              Real-time attacking pressure waves detecting late-goal xG deficits before sportsbooks suspend odds.
+              Real-time attacking pressure waves tracking shot volume, box entries, and late-match expected goal surges.
             </p>
           </div>
         </div>
@@ -313,14 +298,16 @@ export const LiveMomentumRadar: React.FC = () => {
                 </p>
               </div>
 
-              {/* Action Button */}
+              {/* Action Link */}
               <Button
+                asChild
                 size="sm"
-                onClick={() => handleAddLiveBet(m)}
                 className="w-full gap-1.5 text-xs font-bold bg-primary hover:bg-primary/90"
               >
-                <Zap className="h-3.5 w-3.5" />
-                Add {m.opportunityAlert.recommendedMarket} @ {m.opportunityAlert.liveOdds.toFixed(2)}
+                <Link to="/match-centre">
+                  <Zap className="h-3.5 w-3.5" />
+                  Inspect Match Telemetry ({m.opportunityAlert.probability}% Index)
+                </Link>
               </Button>
             </CardContent>
           </Card>

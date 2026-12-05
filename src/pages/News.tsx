@@ -365,7 +365,7 @@ export default function News() {
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                     loading="eager"
-                    fetchPriority="high"
+                    {...({ fetchpriority: 'high' } as React.ImgHTMLAttributes<HTMLImageElement>)}
                     onError={(e) => {
                       (e.target as HTMLImageElement).parentElement!.style.display = 'none';
                     }}

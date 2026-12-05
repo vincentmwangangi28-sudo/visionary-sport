@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Trophy, Zap, Layers, Newspaper, Archive, LayoutList, Activity } from 'lucide-react';
+import { Trophy, Zap, Newspaper, Archive, LayoutList, Activity } from 'lucide-react';
 
-export type HomeViewMode = 'predictions' | 'live' | 'slips' | 'api_suite' | 'news' | 'archive' | 'all';
+export type HomeViewMode = 'predictions' | 'live' | 'api_suite' | 'news' | 'archive' | 'all';
 
 interface HomeViewTabsProps {
   activeMode: HomeViewMode;
@@ -20,11 +20,10 @@ export const HomeViewTabs: React.FC<HomeViewTabsProps> = ({
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }> = [
-    { id: 'predictions', label: 'Fixtures & Odds', icon: Trophy },
-    { id: 'api_suite', label: 'Props & Telemetry', icon: Activity },
-    { id: 'live', label: 'In-Play & TV', icon: Zap },
-    { id: 'slips', label: 'Acca Builder', icon: Layers },
-    { id: 'news', label: 'Lineups & News', icon: Newspaper },
+    { id: 'predictions', label: 'Match Centre', icon: Trophy },
+    { id: 'api_suite', label: 'Team & Player Telemetry', icon: Activity },
+    { id: 'live', label: 'Live Centre', icon: Zap },
+    { id: 'news', label: 'Team News', icon: Newspaper },
     { id: 'archive', label: 'Results', icon: Archive },
     { id: 'all', label: 'All Views', icon: LayoutList },
   ];
@@ -63,22 +62,14 @@ export const HomeViewTabs: React.FC<HomeViewTabsProps> = ({
         })}
       </div>
 
-      {/* Quiet right-edge utility links (replaces redundant standalone quick-strip row) */}
       <div className="hidden xl:flex items-center gap-3 text-xs text-muted-foreground shrink-0">
-        <Link to="/jackpot-predictions" className="hover:text-foreground transition-colors whitespace-nowrap font-medium">
-          Jackpot Hub
+        <Link to="/football-assistant" className="hover:text-foreground transition-colors whitespace-nowrap font-medium">
+          AI Football Analyst
         </Link>
         <span aria-hidden="true">·</span>
-        <Link to="/pick-em-challenge" className="hover:text-foreground transition-colors whitespace-nowrap font-medium">
-          Pick&apos;em
+        <Link to="/model-transparency" className="hover:text-foreground transition-colors whitespace-nowrap font-medium">
+          Model Transparency
         </Link>
-        <span aria-hidden="true">·</span>
-        <div className="flex items-center gap-1 font-mono text-[11px]" aria-label="Language switcher">
-          <Link to="/?lang=en" className="px-1 py-0.5 rounded hover:bg-muted text-foreground font-semibold">EN</Link>
-          <Link to="/?lang=sw" className="px-1 py-0.5 rounded hover:bg-muted hover:text-foreground">SW</Link>
-          <Link to="/?lang=fr" className="px-1 py-0.5 rounded hover:bg-muted hover:text-foreground">FR</Link>
-          <Link to="/?lang=pt" className="px-1 py-0.5 rounded hover:bg-muted hover:text-foreground">PT</Link>
-        </div>
       </div>
     </div>
   );

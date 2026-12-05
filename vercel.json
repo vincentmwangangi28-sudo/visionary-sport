@@ -943,11 +943,6 @@
       "permanent": true
     },
     {
-      "source": "/highest-scoring-half-predictions",
-      "destination": "/second-half-goals-predictions",
-      "permanent": true
-    },
-    {
       "source": "/over-1-5-second-half-goals",
       "destination": "/second-half-goals-predictions",
       "permanent": true
@@ -1755,6 +1750,10 @@
     {
       "path": "/api/daily-briefing-cron",
       "schedule": "30 6 * * *"
+    },
+    {
+      "path": "/api/portfolio-digest-cron",
+      "schedule": "15 7 * * *"
     },
     {
       "path": "/api/cleanup-cron",

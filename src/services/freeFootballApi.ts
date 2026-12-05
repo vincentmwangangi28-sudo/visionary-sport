@@ -8,7 +8,6 @@ import {
   CACHE_TTLS 
 } from '@/services/footballDataCache';
 
-export const DEFAULT_RAPIDAPI_KEY = '634f376987mshcc08c0be647a479p196325jsn87def99b6aac';
 const STORAGE_KEY_FREE_FOOTBALL = 'predictpro_free_football_key';
 const STORAGE_KEY_RAPIDAPI = 'predictpro_rapidapi_key';
 

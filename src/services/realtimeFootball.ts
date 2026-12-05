@@ -165,6 +165,25 @@ export const LEAGUES_LIST: LeagueDefinition[] = [
   { name: 'Turkish 1. Lig', espnCode: 'tur.2', apiFootballId: 204, country: 'Turkey' },
   { name: 'Scottish Championship', espnCode: 'sco.2', apiFootballId: 180, country: 'Scotland' },
   { name: 'Romanian Liga 1', espnCode: 'rou.1', apiFootballId: 283, country: 'Romania' },
+  { name: 'UAE Pro League', espnCode: 'uae.1', apiFootballId: 301, country: 'UAE' },
+  { name: 'Qatar Stars League', espnCode: 'qat.1', apiFootballId: 305, country: 'Qatar' },
+  { name: 'AFC World Cup Qualifiers', espnCode: 'fifa.worldq.afc', apiFootballId: 30, country: 'Asia' },
+  { name: 'Ecuador LigaPro', espnCode: 'ecu.1', apiFootballId: 242, country: 'Ecuador' },
+  { name: 'Uruguay Primera División', espnCode: 'uru.1', apiFootballId: 268, country: 'Uruguay' },
+  { name: 'Peru Liga 1', espnCode: 'per.1', apiFootballId: 281, country: 'Peru' },
+  { name: 'CONCACAF Nations League', espnCode: 'concacaf.nations', apiFootballId: 536, country: 'North America' },
+  { name: 'Finnish Veikkausliiga', espnCode: 'fin.1', apiFootballId: 244, country: 'Finland' },
+  { name: 'Irish Premier Division', espnCode: 'irl.1', apiFootballId: 357, country: 'Ireland' },
+  { name: 'Slovak Niké Liga', espnCode: 'svk.1', apiFootballId: 332, country: 'Slovakia' },
+  { name: 'Copa do Brasil', espnCode: 'bra.copa_do_brasil', apiFootballId: 73, country: 'Brazil' },
+  { name: 'KNVB Beker', espnCode: 'ned.cup', apiFootballId: 90, country: 'Netherlands' },
+  { name: 'Taça de Portugal', espnCode: 'por.cup', apiFootballId: 96, country: 'Portugal' },
+  { name: 'Copa Argentina', espnCode: 'arg.cup', apiFootballId: 130, country: 'Argentina' },
+  { name: 'Liga Portugal 2', espnCode: 'por.2', apiFootballId: 95, country: 'Portugal' },
+  { name: 'Belgian Challenger Pro League', espnCode: 'bel.2', apiFootballId: 145, country: 'Belgium' },
+  { name: 'Japan J2 League', espnCode: 'jpn.2', apiFootballId: 99, country: 'Japan' },
+  { name: 'Scottish League Cup', espnCode: 'sco.cis', apiFootballId: 185, country: 'Scotland' },
+  { name: 'Paraguay Primera División', espnCode: 'par.1', apiFootballId: 250, country: 'Paraguay' },
 ];
 
 /**
@@ -193,6 +212,9 @@ export function matchesLeagueFilter(itemLeague?: string, filterLeague?: string):
   if (tL.includes('caf world cup qualif') || tL === 'fifa.worldq.caf') {
     return (pL.includes('caf') && pL.includes('qualif')) || pL === 'fifa.worldq.caf';
   }
+  if (tL.includes('afc world cup qualif') || tL === 'fifa.worldq.afc') {
+    return (pL.includes('afc') && pL.includes('qualif')) || pL === 'fifa.worldq.afc';
+  }
 
   // UEFA Women's Champions League, WSL, NWSL, Frauen-Bundesliga & Liga F strict disambiguation BEFORE Men's tiers
   if (tL.includes("women's champions") || tL.includes('uwcl') || tL === 'uefa.wchampions') {
@@ -211,9 +233,12 @@ export function matchesLeagueFilter(itemLeague?: string, filterLeague?: string):
     return pL.includes('liga f') || pL === 'esp.w.1';
   }
 
-  // CONCACAF Champions Cup & FIFA Club World Cup strict disambiguation BEFORE UCL / World Cup
+  // CONCACAF Nations League & CONCACAF Champions Cup strict disambiguation BEFORE UCL / UEFA Nations League
+  if (tL.includes('concacaf nations') || tL === 'concacaf.nations') {
+    return (pL.includes('concacaf') && pL.includes('nations')) || pL === 'concacaf.nations';
+  }
   if (tL.includes('concacaf') || tL === 'concacaf.champions') {
-    return pL.includes('concacaf') || pL === 'concacaf.champions';
+    return (pL.includes('concacaf') && !pL.includes('nations')) || pL === 'concacaf.champions';
   }
   if (tL.includes('club world cup') || tL === 'fifa.cwc') {
     return pL.includes('club world cup') || pL === 'fifa.cwc';
@@ -232,6 +257,11 @@ export function matchesLeagueFilter(itemLeague?: string, filterLeague?: string):
     return pL.includes('egypt');
   }
 
+  // Scottish League Cup strict disambiguation BEFORE Scottish Championship & Premiership
+  if (tL.includes('scottish league cup') || tL === 'sco.cis') {
+    return pL.includes('scottish league cup') || pL === 'sco.cis';
+  }
+
   // Scottish Championship (Tier 2) strict disambiguation BEFORE Scottish Premiership & English Championship
   if (tL.includes('scottish championship') || tL === 'sco.2') {
     return pL.includes('scottish championship') || pL === 'sco.2';
@@ -239,7 +269,7 @@ export function matchesLeagueFilter(itemLeague?: string, filterLeague?: string):
 
   // Scottish Premiership (Tier 1)
   if (tL.includes('scottish') || tL.includes('spfl') || tL === 'sco.1') {
-    return (pL.includes('scottish') || pL.includes('spfl') || pL === 'sco.1') && !pL.includes('championship');
+    return (pL.includes('scottish') || pL.includes('spfl') || pL === 'sco.1') && !pL.includes('championship') && !pL.includes('league cup');
   }
 
   // English EFL Championship strict disambiguation (never collide with Scottish Championship)
@@ -263,9 +293,64 @@ export function matchesLeagueFilter(itemLeague?: string, filterLeague?: string):
     return (pL.includes('turkish') || pL.includes('süper lig') || pL.includes('super lig') || pL === 'tur.1') && !pL.includes('1. lig') && !pL.includes('tff 1');
   }
 
+  // Peru Liga 1 strict disambiguation BEFORE Romanian Liga 1 & French Ligue 1
+  if (tL.includes('peru') || tL === 'per.1') {
+    return pL.includes('peru') || pL === 'per.1';
+  }
+
   // Romanian Liga 1 strict disambiguation BEFORE Danish Superliga / La Liga / Ligue 1
   if (tL.includes('romanian') || tL === 'liga 1' || tL === 'rou.1') {
-    return pL.includes('romanian') || pL === 'liga 1' || pL === 'rou.1';
+    return (pL.includes('romanian') || pL === 'liga 1' || pL === 'rou.1') && !pL.includes('peru');
+  }
+
+  // Phase 5 Middle East, LatAm & European disambiguation
+  if (tL.includes('uae pro') || tL === 'uae.1') {
+    return pL.includes('uae') || pL === 'uae.1';
+  }
+  if (tL.includes('qatar') || tL === 'qat.1') {
+    return pL.includes('qatar') || pL === 'qat.1';
+  }
+  if (tL.includes('ecuador') || tL.includes('ligapro') || tL === 'ecu.1') {
+    return pL.includes('ecuador') || pL.includes('ligapro') || pL === 'ecu.1';
+  }
+  if (tL.includes('uruguay') || tL === 'uru.1') {
+    return pL.includes('uruguay') || pL === 'uru.1';
+  }
+  if (tL.includes('finnish') || tL.includes('veikkausliiga') || tL === 'fin.1') {
+    return pL.includes('finnish') || pL.includes('veikkausliiga') || pL === 'fin.1';
+  }
+  if (tL.includes('irish') || tL.includes('league of ireland') || tL === 'irl.1') {
+    return pL.includes('irish') || pL.includes('league of ireland') || pL === 'irl.1';
+  }
+  if (tL.includes('copa do brasil') || tL === 'bra.copa_do_brasil') {
+    return pL.includes('copa do brasil') || pL === 'bra.copa_do_brasil';
+  }
+  if (tL.includes('knvb beker') || tL === 'ned.cup') {
+    return pL.includes('knvb') || pL === 'ned.cup';
+  }
+  if (tL.includes('taça de portugal') || tL.includes('taca de portugal') || tL === 'por.cup') {
+    return pL.includes('taça de portugal') || pL.includes('taca de portugal') || pL === 'por.cup';
+  }
+  if (tL.includes('copa argentina') || tL === 'arg.cup') {
+    return pL.includes('copa argentina') || pL === 'arg.cup';
+  }
+  if (tL.includes('caf confederation') || tL === 'caf.confed') {
+    return pL.includes('confederation') || pL === 'caf.confed';
+  }
+  if (tL.includes('liga portugal 2') || tL === 'por.2') {
+    return pL.includes('liga portugal 2') || pL === 'por.2';
+  }
+  if (tL.includes('challenger pro league') || tL === 'bel.2') {
+    return pL.includes('challenger pro') || pL === 'bel.2';
+  }
+  if (tL.includes('j2 league') || tL === 'jpn.2') {
+    return pL.includes('j2 league') || pL === 'jpn.2';
+  }
+  if (tL.includes('paraguay') || tL === 'par.1') {
+    return pL.includes('paraguay') || pL === 'par.1';
+  }
+  if (tL.includes('slovak') || tL.includes('niké liga') || tL.includes('nike liga') || tL === 'svk.1') {
+    return pL.includes('slovak') || pL.includes('niké liga') || pL.includes('nike liga') || pL === 'svk.1';
   }
 
   // Nigeria NPFL
@@ -324,12 +409,12 @@ export function matchesLeagueFilter(itemLeague?: string, filterLeague?: string):
     );
   }
 
-  // UEFA Nations League strict disambiguation
+  // UEFA Nations League strict disambiguation (never collide with CONCACAF Nations League)
   if (tL.includes('nations league') || tL === 'uefa.nations') {
-    return pL.includes('nations league') || pL === 'uefa.nations';
+    return (pL.includes('nations league') || pL === 'uefa.nations') && !pL.includes('concacaf');
   }
 
-  // AFC Champions League strict disambiguation (never collide with UEFA or CAF)
+  // AFC Champions League strict disambiguation (never collide with UEFA, CAF, or AFC WCQ)
   if (tL.includes('afc champions')) {
     return pL.includes('afc champions') || pL.includes('asian champions');
   }

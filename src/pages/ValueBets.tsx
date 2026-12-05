@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ValueBetListSkeleton } from '@/components/PredictionCardSkeleton';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
-import { getConfidence, getPrediction } from '@/types/prediction';
+import { getConfidence, getPrediction, type Prediction } from '@/types/prediction';
 import { TrendingUp, Zap, AlertTriangle, RefreshCw, Info, Sparkles, Plus, CheckCheck, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { ConfidenceMeter } from '@/components/ConfidenceMeter';
 import { screenValueWithGemini, GeminiValueResult } from '@/services/geminiTasksService';
+import { PortfolioDigestPanel } from '@/components/PortfolioDigestPanel';
 
 interface ValueBet {
   id: string; home_team: string; away_team: string; match_date: string;
@@ -26,6 +27,7 @@ interface ValueBet {
 
 export default function ValueBets() {
   const [bets, setBets] = useState<ValueBet[]>([]);
+  const [rawFixtures, setRawFixtures] = useState<Prediction[]>([]);
   const [loading, setLoading] = useState(true);
   const [geminiScreenResult, setGeminiScreenResult] = useState<GeminiValueResult | null>(null);
   const [loadingGemini, setLoadingGemini] = useState(false);
@@ -36,6 +38,7 @@ export default function ValueBets() {
     setLoading(true);
     try {
       const fixtures = await fetchRealtimeUpcomingFixtures();
+      setRawFixtures(fixtures);
       const calculated: ValueBet[] = [];
 
       for (const f of fixtures) {
@@ -251,6 +254,9 @@ export default function ValueBets() {
             </div>
           </div>
         )}
+
+        {/* AI Matchday Portfolio & Telegram Alert Digest */}
+        <PortfolioDigestPanel fixtures={rawFixtures} />
 
         <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mb-6 flex gap-3">
           <AlertTriangle className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />

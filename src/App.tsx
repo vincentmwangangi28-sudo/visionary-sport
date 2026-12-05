@@ -39,9 +39,6 @@ const UnifiedSearchModal = lazyWithRetry(() =>
 const GuestAccountPrompt = lazyWithRetry(() =>
   import("@/components/GuestAccountPrompt").then((m) => ({ default: m.GuestAccountPrompt }))
 );
-const BetSlipDrawer = lazyWithRetry(() =>
-  import("@/components/BetSlipDrawer").then((m) => ({ default: m.BetSlipDrawer }))
-);
 const FirstVisitSignupModal = lazyWithRetry(() =>
   import("@/components/FirstVisitSignupModal").then((m) => ({ default: m.FirstVisitSignupModal }))
 );
@@ -50,6 +47,12 @@ const PWAInstallToast = lazyWithRetry(() =>
 );
 
 import Index from "./pages/Index";
+const MatchCentre       = lazyWithRetry(() => import("./pages/MatchCentre"));
+const FootballExplorer  = lazyWithRetry(() => import("./pages/FootballExplorer"));
+const FootballAssistant = lazyWithRetry(() => import("./pages/FootballAssistant"));
+const ModelTransparency = lazyWithRetry(() => import("./pages/ModelTransparency"));
+const BeyondTheScoreline = lazyWithRetry(() => import("./pages/BeyondTheScoreline"));
+const EducationalDisclaimer = lazyWithRetry(() => import("./pages/EducationalDisclaimer"));
 const PersonalizedDashboard = lazyWithRetry(() => import("./pages/PersonalizedDashboard"));
 const MatchPrediction   = lazyWithRetry(() => import("./pages/MatchPrediction"));
 const Auth              = lazyWithRetry(() => import("./pages/Auth"));
@@ -282,6 +285,35 @@ const TeamOver05GoalsPredictions   = lazyWithRetry(() => import("./pages/TeamOve
 const Exact23GoalsPredictions      = lazyWithRetry(() => import("./pages/Exact23GoalsPredictions"));
 const WinEitherHalfPredictions     = lazyWithRetry(() => import("./pages/WinEitherHalfPredictions"));
 const SecondHalfOver15Predictions  = lazyWithRetry(() => import("./pages/SecondHalfOver15Predictions"));
+const UaeProLeaguePredictions      = lazyWithRetry(() => import("./pages/UaeProLeaguePredictions"));
+const QatarStarsLeaguePredictions  = lazyWithRetry(() => import("./pages/QatarStarsLeaguePredictions"));
+const AfcWorldCupQualifiersPredictions = lazyWithRetry(() => import("./pages/AfcWorldCupQualifiersPredictions"));
+const EcuadorLigaProPredictions    = lazyWithRetry(() => import("./pages/EcuadorLigaProPredictions"));
+const UruguayPrimeraPredictions    = lazyWithRetry(() => import("./pages/UruguayPrimeraPredictions"));
+const PeruLiga1Predictions         = lazyWithRetry(() => import("./pages/PeruLiga1Predictions"));
+const ConcacafNationsLeaguePredictions = lazyWithRetry(() => import("./pages/ConcacafNationsLeaguePredictions"));
+const FinnishVeikkausliigaPredictions = lazyWithRetry(() => import("./pages/FinnishVeikkausliigaPredictions"));
+const IrishPremierDivisionPredictions = lazyWithRetry(() => import("./pages/IrishPremierDivisionPredictions"));
+const SlovakNikeLigaPredictions    = lazyWithRetry(() => import("./pages/SlovakNikeLigaPredictions"));
+const CopaDoBrasilPredictions      = lazyWithRetry(() => import("./pages/CopaDoBrasilPredictions"));
+const KnvbBekerPredictions         = lazyWithRetry(() => import("./pages/KnvbBekerPredictions"));
+const TacaDePortugalPredictions    = lazyWithRetry(() => import("./pages/TacaDePortugalPredictions"));
+const CopaArgentinaPredictions     = lazyWithRetry(() => import("./pages/CopaArgentinaPredictions"));
+const CafConfederationCupPredictions = lazyWithRetry(() => import("./pages/CafConfederationCupPredictions"));
+const LigaPortugal2Predictions     = lazyWithRetry(() => import("./pages/LigaPortugal2Predictions"));
+const BelgianChallengerProLeaguePredictions = lazyWithRetry(() => import("./pages/BelgianChallengerProLeaguePredictions"));
+const JapaneseJ2LeaguePredictions  = lazyWithRetry(() => import("./pages/JapaneseJ2LeaguePredictions"));
+const ScottishLeagueCupPredictions = lazyWithRetry(() => import("./pages/ScottishLeagueCupPredictions"));
+const ParaguayanPrimeraDivisionPredictions = lazyWithRetry(() => import("./pages/ParaguayanPrimeraDivisionPredictions"));
+const AsianHandicapMinus025Predictions = lazyWithRetry(() => import("./pages/AsianHandicapMinus025Predictions"));
+const AsianHandicapMinus075Predictions = lazyWithRetry(() => import("./pages/AsianHandicapMinus075Predictions"));
+const AsianHandicapPlus025Predictions = lazyWithRetry(() => import("./pages/AsianHandicapPlus025Predictions"));
+const HomeOver25GoalsPredictions   = lazyWithRetry(() => import("./pages/HomeOver25GoalsPredictions"));
+const WinningMargin1GoalPredictions = lazyWithRetry(() => import("./pages/WinningMargin1GoalPredictions"));
+const AwayUnder05GoalsPredictions  = lazyWithRetry(() => import("./pages/AwayUnder05GoalsPredictions"));
+const ClvCalibrationAuditorPage    = lazyWithRetry(() => import("./pages/ClvCalibrationAuditorPage"));
+const AhDutchingLabPage            = lazyWithRetry(() => import("./pages/AhDutchingLabPage"));
+const LineupShockAnalyzerPage      = lazyWithRetry(() => import("./pages/LineupShockAnalyzerPage"));
 
 interface RouteLoadingFallbackProps {
   routePath?: string;
@@ -539,7 +571,6 @@ const OfflineBannerGate: React.FC = () => {
 
 const DeferredGlobalOverlays = () => {
   const [ready, setReady] = useState(false);
-  const { isOpen: betSlipOpen, selections } = useBetSlip();
   const { isOpen: searchOpen } = useUnifiedSearch();
 
   useEffect(() => {
@@ -570,13 +601,6 @@ const DeferredGlobalOverlays = () => {
 
   return (
     <>
-      {(ready || betSlipOpen || selections.length > 0) && (
-        <ErrorBoundary fallback={null}>
-          <Suspense fallback={null}>
-            <BetSlipDrawer />
-          </Suspense>
-        </ErrorBoundary>
-      )}
       {(ready || searchOpen) && (
         <ErrorBoundary fallback={null}>
           <Suspense fallback={null}>
@@ -647,6 +671,15 @@ const App = () => (
                         <ErrorBoundary>
                           <Routes>
                             <Route path="/"              element={<RouteBoundary component={Index} />} />
+                            <Route path="/match-centre"  element={<RouteBoundary component={MatchCentre} />} />
+                            <Route path="/player-centre" element={<RouteBoundary component={PlayerSearch} />} />
+                            <Route path="/football-explorer" element={<RouteBoundary component={FootballExplorer} />} />
+                            <Route path="/competitions" element={<Navigate to="/football-explorer" replace />} />
+                            <Route path="/football-assistant" element={<RouteBoundary component={FootballAssistant} />} />
+                            <Route path="/model-transparency" element={<RouteBoundary component={ModelTransparency} />} />
+                            <Route path="/beyond-the-scoreline" element={<RouteBoundary component={BeyondTheScoreline} />} />
+                            <Route path="/educational-disclaimer" element={<RouteBoundary component={EducationalDisclaimer} />} />
+                            <Route path="/data-methodology" element={<Navigate to="/methodology" replace />} />
                             <Route path="/dashboard"     element={<RouteBoundary component={PersonalizedDashboard} />} />
                             <Route path="/my-dashboard"  element={<Navigate to="/dashboard" replace />} />
                             <Route path="/auth"          element={<RouteBoundary component={Auth} />} />
@@ -659,29 +692,29 @@ const App = () => (
                             <Route path="/insights"      element={<RouteBoundary component={Insights} />} />
                             <Route path="/news"          element={<RouteBoundary component={News} />} />
                             <Route path="/live"          element={<RouteBoundary component={LiveScores} />} />
-                            <Route path="/value-bets"    element={<RouteBoundary component={ValueBets} />} />
+                            <Route path="/value-bets"    element={<Navigate to="/model-transparency" replace />} />
                             <Route path="/streaks"       element={<RouteBoundary component={StreaksRadar} />} />
                             <Route path="/trends"        element={<Navigate to="/streaks" replace />} />
-                            <Route path="/dropping-odds" element={<RouteBoundary component={DroppingOddsPage} />} />
+                            <Route path="/dropping-odds" element={<Navigate to="/match-centre" replace />} />
                             <Route path="/screener"      element={<RouteBoundary component={MatchScreenerPage} />} />
                             <Route path="/track-record"  element={<RouteBoundary component={TrackRecordPage} />} />
                             <Route path="/tournaments"   element={<RouteBoundary component={GlobalTournaments} />} />
                             <Route path="/global-tournaments" element={<Navigate to="/tournaments" replace />} />
-                            <Route path="/accumulator"   element={<RouteBoundary component={AccumulatorBuilder} />} />
-                            <Route path="/tipsters"      element={<RouteBoundary component={Tipsters} />} />
-                            <Route path="/bankroll"      element={<RouteBoundary component={BankrollManager} />} />
+                            <Route path="/accumulator"   element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/tipsters"      element={<Navigate to="/model-transparency" replace />} />
+                            <Route path="/bankroll"      element={<Navigate to="/methodology" replace />} />
                             <Route path="/predict"       element={<RouteBoundary component={MatchPredictor} />} />
                             <Route path="/predict/:matchSlug" element={<RouteBoundary component={MatchPrediction} />} />
                             <Route path="/match/:matchSlug" element={<RouteBoundary component={MatchPrediction} />} />
                             <Route path="/matches/:matchSlug" element={<RouteBoundary component={MatchPrediction} />} />
                             <Route path="/match-prediction/:matchSlug" element={<RouteBoundary component={MatchPrediction} />} />
-                            <Route path="/best-bets"     element={<RouteBoundary component={BestBets} />} />
+                            <Route path="/best-bets"     element={<Navigate to="/match-centre" replace />} />
                             <Route path="/upcoming"      element={<RouteBoundary component={UpcomingFixturesPage} />} />
                             <Route path="/upcoming-fixtures" element={<Navigate to="/upcoming" replace />} />
-                            <Route path="/recommendations" element={<RouteBoundary component={Recommendations} />} />
+                            <Route path="/recommendations" element={<Navigate to="/match-centre" replace />} />
                             <Route path="/performance"   element={<RouteBoundary component={Performance} />} />
-                            <Route path="/shop"          element={<RouteBoundary component={Shop} />} />
-                            <Route path="/rewards"       element={<RouteBoundary component={Rewards} />} />
+                            <Route path="/shop"          element={<Navigate to="/" replace />} />
+                            <Route path="/rewards"       element={<Navigate to="/" replace />} />
                             <Route path="/admin"         element={<RouteBoundary component={AdminDashboard} />} />
                             <Route path="/admin-dashboard" element={<RouteBoundary component={AdminDashboard} />} />
                             <Route path="/admin-panel"   element={<RouteBoundary component={AdminDashboard} />} />
@@ -703,7 +736,7 @@ const App = () => (
                             <Route path="/premier-league-predictions"   element={<RouteBoundary component={PremierLeaguePredictions} />} />
                             <Route path="/champions-league-predictions" element={<RouteBoundary component={ChampionsLeaguePredictions} />} />
                             <Route path="/kpl-predictions"              element={<RouteBoundary component={KPLPredictions} />} />
-                            <Route path="/jackpot-predictions"          element={<RouteBoundary component={JackpotPredictions} />} />
+                            <Route path="/jackpot-predictions"          element={<Navigate to="/football-explorer" replace />} />
                             <Route path="/us-soccer-predictions"        element={<RouteBoundary component={USSoccerPredictions} />} />
                             <Route path="/la-liga-predictions"          element={<RouteBoundary component={LaLigaPredictions} />} />
                             <Route path="/bundesliga-predictions"       element={<RouteBoundary component={BundesligaPredictions} />} />
@@ -732,7 +765,7 @@ const App = () => (
                             <Route path="/adsense-audit"                element={<Navigate to="/adsense-policy-checker" replace />} />
                             <Route path="/widgets"                      element={<RouteBoundary component={Widgets} />} />
                             <Route path="/embed/:type"                  element={<RouteBoundary component={EmbedWidget} />} />
-                            <Route path="/bet-of-the-day"               element={<RouteBoundary component={BetOfTheDay} />} />
+                            <Route path="/bet-of-the-day"               element={<Navigate to="/match-centre" replace />} />
                             <Route path="/over-under-predictions"       element={<RouteBoundary component={OverUnderPredictions} />} />
                             <Route path="/double-chance-predictions"    element={<RouteBoundary component={DoubleChancePredictions} />} />
                             <Route path="/draw-predictions"             element={<RouteBoundary component={DrawPredictions} />} />
@@ -740,7 +773,7 @@ const App = () => (
                             <Route path="/europa-league-predictions"    element={<RouteBoundary component={EuropaLeaguePredictions} />} />
                             <Route path="/ligue-1-predictions"          element={<RouteBoundary component={Ligue1Predictions} />} />
                             <Route path="/poisson-calculator"           element={<RouteBoundary component={PoissonCalculatorPage} />} />
-                            <Route path="/sure-win-predictions"         element={<RouteBoundary component={SureWinPredictions} />} />
+                            <Route path="/sure-win-predictions"         element={<Navigate to="/match-centre" replace />} />
                             <Route path="/corners-predictions"          element={<RouteBoundary component={CornersPredictions} />} />
                             <Route path="/cards-predictions"            element={<RouteBoundary component={CardsPredictions} />} />
                             <Route path="/championship-predictions"      element={<RouteBoundary component={ChampionshipPredictions} />} />
@@ -748,16 +781,16 @@ const App = () => (
                             <Route path="/primeira-liga-predictions"      element={<RouteBoundary component={PrimeiraLigaPredictions} />} />
                             <Route path="/conference-league-predictions" element={<RouteBoundary component={ConferenceLeaguePredictions} />} />
                             <Route path="/copa-libertadores-predictions" element={<RouteBoundary component={CopaLibertadoresPredictions} />} />
-                            <Route path="/value-bet-calculator"          element={<RouteBoundary component={ValueBetCalculator} />} />
-                            <Route path="/kelly-criterion-calculator"    element={<RouteBoundary component={KellyCriterionCalculator} />} />
+                            <Route path="/value-bet-calculator"          element={<Navigate to="/methodology" replace />} />
+                            <Route path="/kelly-criterion-calculator"    element={<Navigate to="/methodology" replace />} />
                             <Route path="/over-1-5-goals-predictions"    element={<RouteBoundary component={Over15GoalsPredictions} />} />
                             <Route path="/tomorrow-predictions"          element={<RouteBoundary component={TomorrowPredictions} />} />
                             <Route path="/weekend-predictions"           element={<RouteBoundary component={WeekendPredictions} />} />
                             <Route path="/asian-handicap-predictions"    element={<RouteBoundary component={AsianHandicapPredictions} />} />
                             <Route path="/draw-no-bet-predictions"       element={<RouteBoundary component={DrawNoBetPredictions} />} />
                             <Route path="/win-to-nil-predictions"        element={<RouteBoundary component={WinToNilPredictions} />} />
-                            <Route path="/arbitrage-calculator"          element={<RouteBoundary component={ArbitrageCalculator} />} />
-                            <Route path="/odds-converter"                element={<RouteBoundary component={OddsConverter} />} />
+                            <Route path="/arbitrage-calculator"          element={<Navigate to="/statistics" replace />} />
+                            <Route path="/odds-converter"                element={<Navigate to="/statistics" replace />} />
                             <Route path="/saudi-pro-league-predictions"  element={<RouteBoundary component={SaudiProLeaguePredictions} />} />
                             <Route path="/brazilian-serie-a-predictions" element={<RouteBoundary component={BrazilianSerieAPredictions} />} />
                             <Route path="/scottish-premiership-predictions" element={<RouteBoundary component={ScottishPremiershipPredictions} />} />
@@ -765,8 +798,8 @@ const App = () => (
                             <Route path="/over-3-5-goals-predictions"    element={<RouteBoundary component={Over35GoalsPredictions} />} />
                             <Route path="/both-teams-to-score-and-win-predictions" element={<RouteBoundary component={BttsAndWinPredictions} />} />
                             <Route path="/anytime-goalscorer-predictions" element={<RouteBoundary component={AnytimeGoalscorerPredictions} />} />
-                            <Route path="/parlay-calculator"             element={<RouteBoundary component={ParlayCalculator} />} />
-                            <Route path="/margin-calculator"             element={<RouteBoundary component={MarginCalculator} />} />
+                            <Route path="/parlay-calculator"             element={<Navigate to="/statistics" replace />} />
+                            <Route path="/margin-calculator"             element={<Navigate to="/statistics" replace />} />
                             <Route path="/fa-cup-predictions"            element={<RouteBoundary component={FaCupPredictions} />} />
                             <Route path="/turkish-super-lig-predictions" element={<RouteBoundary component={TurkishSuperLigPredictions} />} />
                             <Route path="/belgian-pro-league-predictions" element={<RouteBoundary component={BelgianProLeaguePredictions} />} />
@@ -774,29 +807,29 @@ const App = () => (
                             <Route path="/under-2-5-goals-predictions"  element={<RouteBoundary component={Under25GoalsPredictions} />} />
                             <Route path="/second-half-goals-predictions" element={<RouteBoundary component={SecondHalfGoalsPredictions} />} />
                             <Route path="/handicap-1x2-predictions"     element={<RouteBoundary component={EuropeanHandicapPredictions} />} />
-                            <Route path="/midweek-jackpot-predictions"  element={<RouteBoundary component={MidweekJackpotPredictions} />} />
-                            <Route path="/system-bet-calculator"        element={<RouteBoundary component={SystemBetCalculator} />} />
-                            <Route path="/hedge-bet-calculator"         element={<RouteBoundary component={HedgeBetCalculator} />} />
+                            <Route path="/midweek-jackpot-predictions"  element={<Navigate to="/football-explorer" replace />} />
+                            <Route path="/system-bet-calculator"        element={<Navigate to="/statistics" replace />} />
+                            <Route path="/hedge-bet-calculator"         element={<Navigate to="/statistics" replace />} />
                             <Route path="/liga-mx-predictions"          element={<RouteBoundary component={LigaMxPredictions} />} />
                             <Route path="/mls-predictions"              element={<RouteBoundary component={MlsPredictions} />} />
                             <Route path="/greek-super-league-predictions" element={<RouteBoundary component={GreekSuperLeaguePredictions} />} />
                             <Route path="/south-africa-psl-predictions" element={<RouteBoundary component={SouthAfricaPslPredictions} />} />
-                            <Route path="/rollover-bets-predictions"    element={<RouteBoundary component={RolloverBetsPredictions} />} />
-                            <Route path="/daily-2-odds-predictions"     element={<RouteBoundary component={Daily2OddsPredictions} />} />
-                            <Route path="/bet-builder-predictions"      element={<RouteBoundary component={BetBuilderPredictions} />} />
+                            <Route path="/rollover-bets-predictions"    element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/daily-2-odds-predictions"     element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/bet-builder-predictions"      element={<Navigate to="/match-centre" replace />} />
                             <Route path="/both-halves-predictions"      element={<RouteBoundary component={BothHalvesPredictions} />} />
-                            <Route path="/dutching-calculator"          element={<RouteBoundary component={DutchingCalculator} />} />
-                            <Route path="/roi-yield-calculator"         element={<RouteBoundary component={RoiYieldCalculator} />} />
+                            <Route path="/dutching-calculator"          element={<Navigate to="/statistics" replace />} />
+                            <Route path="/roi-yield-calculator"         element={<Navigate to="/statistics" replace />} />
                             <Route path="/nigerian-npfl-predictions"    element={<RouteBoundary component={NigerianNpflPredictions} />} />
                             <Route path="/egyptian-premier-league-predictions" element={<RouteBoundary component={EgyptianPremierLeaguePredictions} />} />
                             <Route path="/j-league-predictions"         element={<RouteBoundary component={JLeaguePredictions} />} />
                             <Route path="/australian-a-league-predictions" element={<RouteBoundary component={AustralianALeaguePredictions} />} />
                             <Route path="/today-predictions"            element={<RouteBoundary component={TodayPredictions} />} />
-                            <Route path="/2-odds-predictions"           element={<RouteBoundary component={TwoOddsPredictions} />} />
-                            <Route path="/5-odds-predictions"           element={<RouteBoundary component={FiveOddsPredictions} />} />
-                            <Route path="/slip-generator"               element={<RouteBoundary component={SlipGeneratorPage} />} />
-                            <Route path="/booking-codes"                element={<RouteBoundary component={SlipGeneratorPage} />} />
-                            <Route path="/code-converter"               element={<RouteBoundary component={UniversalCodeConverterPage} />} />
+                            <Route path="/2-odds-predictions"           element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/5-odds-predictions"           element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/slip-generator"               element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/booking-codes"                element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/code-converter"               element={<Navigate to="/match-centre" replace />} />
                             <Route path="/players/:playerSlug"          element={<RouteBoundary component={PlayerProfilePage} />} />
                             <Route path="/player-props"                 element={<RouteBoundary component={PlayerPropsCardsHubPage} />} />
                             <Route path="/tanzania-premier-league-predictions" element={<RouteBoundary component={TanzaniaLigaPredictions} />} />
@@ -805,16 +838,16 @@ const App = () => (
                             <Route path="/caf-champions-league-predictions" element={<RouteBoundary component={CafChampionsLeaguePredictions} />} />
                             <Route path="/uganda-premier-league-predictions" element={<RouteBoundary component={UgandaPremierLeaguePredictions} />} />
                             <Route path="/k-league-predictions"         element={<RouteBoundary component={KoreanKLeaguePredictions} />} />
-                            <Route path="/booking-code-converter"       element={<RouteBoundary component={BookingCodeConverterPage} />} />
+                            <Route path="/booking-code-converter"       element={<Navigate to="/match-centre" replace />} />
                             <Route path="/referee-stats-predictions"    element={<RouteBoundary component={RefereeStatsPredictions} />} />
-                            <Route path="/jackpot-generator"            element={<RouteBoundary component={JackpotGeneratorPage} />} />
+                            <Route path="/jackpot-generator"            element={<Navigate to="/football-explorer" replace />} />
                             <Route path="/in-play-predictions"          element={<RouteBoundary component={InPlayPredictionsPage} />} />
                             <Route path="/live-multiview"               element={<RouteBoundary component={LiveMultiViewPage} />} />
                             <Route path="/multiview"                    element={<Navigate to="/live-multiview" replace />} />
                             <Route path="/closing-line-value"           element={<RouteBoundary component={ClosingLineValuePage} />} />
                             <Route path="/clv"                          element={<Navigate to="/closing-line-value" replace />} />
-                            <Route path="/sgp-builder"                  element={<RouteBoundary component={SgpCopulaBuilderPage} />} />
-                            <Route path="/copula-builder"               element={<Navigate to="/sgp-builder" replace />} />
+                            <Route path="/sgp-builder"                  element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/copula-builder"               element={<Navigate to="/match-centre" replace />} />
                             <Route path="/pitch-telemetry"              element={<RouteBoundary component={PitchTelemetryPage} />} />
                             <Route path="/shot-map"                     element={<Navigate to="/pitch-telemetry" replace />} />
                             <Route path="/xpts-standings"               element={<RouteBoundary component={XptsJusticeStandingsPage} />} />
@@ -827,23 +860,23 @@ const App = () => (
                             <Route path="/social-studio"                element={<Navigate to="/social-card-studio" replace />} />
                             <Route path="/tournament-simulator"         element={<RouteBoundary component={TournamentGroupSimulatorPage} />} />
                             <Route path="/group-simulator"              element={<Navigate to="/tournament-simulator" replace />} />
-                            <Route path="/bet-tracker"                  element={<RouteBoundary component={PersonalBetTrackerPage} />} />
-                            <Route path="/roi-ledger"                   element={<Navigate to="/bet-tracker" replace />} />
+                            <Route path="/bet-tracker"                  element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/roi-ledger"                   element={<Navigate to="/model-transparency" replace />} />
                             <Route path="/set-piece-specialists"        element={<RouteBoundary component={SetPieceSpecialistsPage} />} />
-                            <Route path="/sharp-money-splits"           element={<RouteBoundary component={SharpMoneySplitsPage} />} />
+                            <Route path="/sharp-money-splits"           element={<Navigate to="/statistics" replace />} />
                             <Route path="/injury-lineup-impact"         element={<RouteBoundary component={InjuryLineupImpactPage} />} />
                             <Route path="/stadium-altitude-weather"     element={<RouteBoundary component={StadiumAltitudeWeatherPage} />} />
                             <Route path="/tactical-mismatch-matrix"     element={<RouteBoundary component={TacticalMismatchMatrixPage} />} />
-                            <Route path="/referrals"                    element={<RouteBoundary component={ViralReferralHubPage} />} />
-                            <Route path="/invite"                       element={<Navigate to="/referrals" replace />} />
-                            <Route path="/community-slips"              element={<RouteBoundary component={CommunitySlipsPage} />} />
-                            <Route path="/copy-bets"                    element={<Navigate to="/community-slips" replace />} />
-                            <Route path="/pick-em-challenge"            element={<RouteBoundary component={PickEmChallengePage} />} />
-                            <Route path="/pick-em"                      element={<Navigate to="/pick-em-challenge" replace />} />
+                            <Route path="/referrals"                    element={<Navigate to="/" replace />} />
+                            <Route path="/invite"                       element={<Navigate to="/" replace />} />
+                            <Route path="/community-slips"              element={<Navigate to="/" replace />} />
+                            <Route path="/copy-bets"                    element={<Navigate to="/" replace />} />
+                            <Route path="/pick-em-challenge"            element={<Navigate to="/" replace />} />
+                            <Route path="/pick-em"                      element={<Navigate to="/" replace />} />
                             <Route path="/alert-center"                 element={<RouteBoundary component={AlertCenterPage} />} />
                             <Route path="/telegram-alerts"              element={<Navigate to="/alert-center" replace />} />
-                            <Route path="/cashout-calculator"           element={<RouteBoundary component={CashOutHedgeCalculatorPage} />} />
-                            <Route path="/arbitrage-finder"             element={<RouteBoundary component={ArbitrageSurebetMatrixPage} />} />
+                            <Route path="/cashout-calculator"           element={<Navigate to="/statistics" replace />} />
+                            <Route path="/arbitrage-finder"             element={<Navigate to="/statistics" replace />} />
                             <Route path="/btts-no-predictions"          element={<RouteBoundary component={BttsNoPredictions} />} />
                             <Route path="/multigoals-predictions"       element={<RouteBoundary component={MultigoalsPredictions} />} />
                             <Route path="/under-3-5-goals-predictions"  element={<RouteBoundary component={Under35GoalsPredictions} />} />
@@ -909,27 +942,63 @@ const App = () => (
                             <Route path="/exact-2-3-goals-predictions"  element={<RouteBoundary component={Exact23GoalsPredictions} />} />
                             <Route path="/win-either-half-predictions"  element={<RouteBoundary component={WinEitherHalfPredictions} />} />
                             <Route path="/second-half-over-1-5-predictions" element={<RouteBoundary component={SecondHalfOver15Predictions} />} />
-                            <Route path="/odds-comparison"              element={<Navigate to="/arbitrage-finder" replace />} />
-                            <Route path="/bookmaker-odds"               element={<Navigate to="/arbitrage-finder" replace />} />
-                            <Route path="/surebet-finder"               element={<Navigate to="/arbitrage-finder" replace />} />
-                            <Route path="/rollover-challenge"           element={<RouteBoundary component={RolloverLadderSimulatorPage} />} />
-                            <Route path="/compound-ladder"              element={<Navigate to="/rollover-challenge" replace />} />
+                            <Route path="/uae-pro-league-predictions"   element={<RouteBoundary component={UaeProLeaguePredictions} />} />
+                            <Route path="/qatar-stars-league-predictions" element={<RouteBoundary component={QatarStarsLeaguePredictions} />} />
+                            <Route path="/afc-world-cup-qualifiers-predictions" element={<RouteBoundary component={AfcWorldCupQualifiersPredictions} />} />
+                            <Route path="/ecuador-ligapro-predictions"  element={<RouteBoundary component={EcuadorLigaProPredictions} />} />
+                            <Route path="/uruguay-primera-predictions"  element={<RouteBoundary component={UruguayPrimeraPredictions} />} />
+                            <Route path="/peru-liga-1-predictions"       element={<RouteBoundary component={PeruLiga1Predictions} />} />
+                            <Route path="/concacaf-nations-league-predictions" element={<RouteBoundary component={ConcacafNationsLeaguePredictions} />} />
+                            <Route path="/finnish-veikkausliiga-predictions" element={<RouteBoundary component={FinnishVeikkausliigaPredictions} />} />
+                            <Route path="/irish-premier-division-predictions" element={<RouteBoundary component={IrishPremierDivisionPredictions} />} />
+                            <Route path="/slovak-nike-liga-predictions" element={<RouteBoundary component={SlovakNikeLigaPredictions} />} />
+                            <Route path="/first-team-to-score-predictions" element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/highest-scoring-half-predictions" element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/early-goal-15-minutes-predictions" element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/late-goal-75-90-predictions"  element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/goal-in-both-halves-predictions" element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/odd-even-goals-predictions"   element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/in-play-repricer"             element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/copa-do-brasil-predictions"   element={<RouteBoundary component={CopaDoBrasilPredictions} />} />
+                            <Route path="/knvb-beker-predictions"       element={<RouteBoundary component={KnvbBekerPredictions} />} />
+                            <Route path="/taca-de-portugal-predictions" element={<RouteBoundary component={TacaDePortugalPredictions} />} />
+                            <Route path="/copa-argentina-predictions"   element={<RouteBoundary component={CopaArgentinaPredictions} />} />
+                            <Route path="/caf-confederation-cup-predictions" element={<RouteBoundary component={CafConfederationCupPredictions} />} />
+                            <Route path="/liga-portugal-2-predictions"  element={<RouteBoundary component={LigaPortugal2Predictions} />} />
+                            <Route path="/belgian-challenger-pro-league-predictions" element={<RouteBoundary component={BelgianChallengerProLeaguePredictions} />} />
+                            <Route path="/japanese-j2-league-predictions" element={<RouteBoundary component={JapaneseJ2LeaguePredictions} />} />
+                            <Route path="/scottish-league-cup-predictions" element={<RouteBoundary component={ScottishLeagueCupPredictions} />} />
+                            <Route path="/paraguayan-primera-division-predictions" element={<RouteBoundary component={ParaguayanPrimeraDivisionPredictions} />} />
+                            <Route path="/asian-handicap-minus-0-25-predictions" element={<RouteBoundary component={AsianHandicapMinus025Predictions} />} />
+                            <Route path="/asian-handicap-minus-0-75-predictions" element={<RouteBoundary component={AsianHandicapMinus075Predictions} />} />
+                            <Route path="/asian-handicap-plus-0-25-predictions" element={<RouteBoundary component={AsianHandicapPlus025Predictions} />} />
+                            <Route path="/home-over-2-5-goals-predictions" element={<RouteBoundary component={HomeOver25GoalsPredictions} />} />
+                            <Route path="/winning-margin-1-goal-predictions" element={<RouteBoundary component={WinningMargin1GoalPredictions} />} />
+                            <Route path="/away-under-0-5-goals-predictions" element={<RouteBoundary component={AwayUnder05GoalsPredictions} />} />
+                            <Route path="/clv-calibration-auditor"      element={<RouteBoundary component={ClvCalibrationAuditorPage} />} />
+                            <Route path="/ah-dutching-lab"              element={<RouteBoundary component={AhDutchingLabPage} />} />
+                            <Route path="/lineup-shock-analyzer"        element={<RouteBoundary component={LineupShockAnalyzerPage} />} />
+                            <Route path="/odds-comparison"              element={<Navigate to="/statistics" replace />} />
+                            <Route path="/bookmaker-odds"               element={<Navigate to="/statistics" replace />} />
+                            <Route path="/surebet-finder"               element={<Navigate to="/statistics" replace />} />
+                            <Route path="/rollover-challenge"           element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/compound-ladder"              element={<Navigate to="/match-centre" replace />} />
                             <Route path="/asian-handicap-calculator"    element={<RouteBoundary component={AsianHandicapMatrixPage} />} />
                             <Route path="/quarter-line-calculator"      element={<Navigate to="/asian-handicap-calculator" replace />} />
-                            <Route path="/syndicate-pools"              element={<RouteBoundary component={SyndicatePoolsHubPage} />} />
-                            <Route path="/mini-leagues"                 element={<Navigate to="/syndicate-pools" replace />} />
+                            <Route path="/syndicate-pools"              element={<Navigate to="/football-explorer" replace />} />
+                            <Route path="/mini-leagues"                 element={<Navigate to="/football-explorer" replace />} />
                             <Route path="/corner-stats-scanner"         element={<RouteBoundary component={CornerPressureScannerPage} />} />
                             <Route path="/corner-matrix"                element={<Navigate to="/corner-stats-scanner" replace />} />
-                            <Route path="/cash-out-calculator"          element={<RouteBoundary component={CashOutEquityAuditorPage} />} />
-                            <Route path="/live-hedge-optimizer"         element={<Navigate to="/cash-out-calculator" replace />} />
+                            <Route path="/cash-out-calculator"          element={<Navigate to="/statistics" replace />} />
+                            <Route path="/live-hedge-optimizer"         element={<Navigate to="/statistics" replace />} />
                             <Route path="/referee-stats-scanner"        element={<RouteBoundary component={RefereeDisciplineMatrixPage} />} />
                             <Route path="/card-markets-hub"             element={<Navigate to="/referee-stats-scanner" replace />} />
                             <Route path="/player-props-lab"             element={<RouteBoundary component={PlayerPropsLabPage} />} />
                             <Route path="/shots-on-target-scanner"      element={<Navigate to="/player-props-lab" replace />} />
-                            <Route path="/trixie-yankee-calculator"     element={<RouteBoundary component={SystemBetPermutationPage} />} />
-                            <Route path="/system-bet-simulator"         element={<Navigate to="/trixie-yankee-calculator" replace />} />
-                            <Route path="/pro-command-center"           element={<RouteBoundary component={ProCommandCenterPage} />} />
-                            <Route path="/command-center"               element={<Navigate to="/pro-command-center" replace />} />
+                            <Route path="/trixie-yankee-calculator"     element={<Navigate to="/statistics" replace />} />
+                            <Route path="/system-bet-simulator"         element={<Navigate to="/statistics" replace />} />
+                            <Route path="/pro-command-center"           element={<Navigate to="/match-centre" replace />} />
+                            <Route path="/command-center"               element={<Navigate to="/match-centre" replace />} />
                             <Route path="/app-store-publish"            element={<Navigate to="/admin" replace />} />
                             <Route path="/mobile-app"                   element={<Navigate to="/admin" replace />} />
                             <Route path="/download-app"                 element={<Navigate to="/admin" replace />} />
@@ -998,7 +1067,6 @@ const App = () => (
                             <Route path="/under-2-5-goals"              element={<Navigate to="/under-2-5-goals-predictions" replace />} />
                             <Route path="/low-scoring-predictions"      element={<Navigate to="/under-2-5-goals-predictions" replace />} />
                             <Route path="/2nd-half-goals-predictions"   element={<Navigate to="/second-half-goals-predictions" replace />} />
-                            <Route path="/highest-scoring-half-predictions" element={<Navigate to="/second-half-goals-predictions" replace />} />
                             <Route path="/over-1-5-second-half-goals"   element={<Navigate to="/second-half-goals-predictions" replace />} />
                             <Route path="/european-handicap-predictions" element={<Navigate to="/handicap-1x2-predictions" replace />} />
                             <Route path="/minus-1-handicap-predictions" element={<Navigate to="/handicap-1x2-predictions" replace />} />

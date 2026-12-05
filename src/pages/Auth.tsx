@@ -338,23 +338,23 @@ export default function Auth() {
 
   return (
     <main id="main-content" className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
-      <SEO title="Sign In or Create Account — PredictPro AI Football Hub" description="Sign in or create a free PredictPro account to access daily AI football predictions, banker picks, xG stats, and 50 welcome coins." canonical="/auth" />
+      <SEO title="Sign In or Create Account | PredictPro Intelligence" description="Sign in or create a free PredictPro Intelligence account to save teams, match watchlists, and football statistics preferences." canonical="/auth" />
       <div className="w-full max-w-md">
         {params.get('ref') && (
           <div className="mb-4 flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-lg px-4 py-2.5 text-sm">
             <Gift className="h-4 w-4 text-primary flex-shrink-0" />
-            <span>You were invited! Sign up to give you both <b>50 coins</b>.</span>
+            <span>You were invited to join <b>PredictPro Intelligence</b> — create a free research workspace.</span>
           </div>
         )}
         {/* Logo */}
         <div className="text-center mb-6">
           <Link to="/" className="inline-flex items-center gap-2 mb-3">
             <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-black">PP</div>
-            <span className="text-xl font-bold">PredictPro</span>
+            <span className="text-xl font-bold">PredictPro Intelligence</span>
           </Link>
           <h1 className="text-2xl font-black">{TITLES[mode]}</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            {mode === 'login' ? 'Access your AI predictions' : mode === 'register' ? 'Join 10,000+ members' : 'We\'ll send you a reset link'}
+            {mode === 'login' ? 'Access your saved match watchlists and club analytics' : mode === 'register' ? 'Create your free football analytics profile' : 'We\'ll send you a reset link'}
           </p>
         </div>
 

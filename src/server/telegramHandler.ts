@@ -18,7 +18,8 @@ export interface TelegramRequestPayload {
     | 'send_live_score'
     | 'send_live_inplay'
     | 'send_acca'
-    | 'send_value_bet';
+    | 'send_value_bet'
+    | 'send_portfolio_digest';
   channel?: string;
   chatId?: string;
   chat_id?: string;
@@ -32,6 +33,7 @@ export interface TelegramRequestPayload {
   liveInplay?: Record<string, any>;
   acca?: Record<string, any>;
   valueBet?: Record<string, any>;
+  portfolioDigest?: Record<string, any>;
 }
 
 export interface TelegramTransmissionLog {
@@ -251,6 +253,44 @@ export function buildTelegramAlertHtml(payload: TelegramRequestPayload): string 
       `📊 <b>AI True Probability:</b> ${aiProb}% (+${ev}% Edge)`,
       ``,
       `🔗 <a href="https://www.predictpro.guru/value-bets">View Value Scanner on PredictPro.guru</a>`,
+    ].join('\n');
+  }
+
+  if (action === 'send_portfolio_digest' && payload.portfolioDigest) {
+    const d = payload.portfolioDigest;
+    const headline = escapeHtml(d.headline || 'PredictPro AI 3-Tier Matchday Portfolio');
+    const riskLevel = escapeHtml(d.slateRiskLevel || 'MEDIUM');
+    const kellyTotal = Number(d.recommendedKellyUnits || 4.75).toFixed(2);
+    const riskNote = escapeHtml(d.riskWatchNote || 'Keep tiers across uncorrelated leagues.');
+
+    const formatTier = (label: string, tier: Record<string, any> | undefined) => {
+      if (!tier) return '';
+      const combinedOdds = Number(tier.combinedOdds || 1).toFixed(2);
+      const stake = Number(tier.kellyStakeUnits || 1).toFixed(2);
+      const legs = Array.isArray(tier.legs) ? tier.legs : [];
+      const legsLines = legs
+        .map(
+          (l: any, idx: number) =>
+            `  ${idx + 1}. <b>${escapeHtml(l.match)}</b> — ${escapeHtml(l.market)} (@${Number(l.odds || 1.5).toFixed(2)})`
+        )
+        .join('\n');
+      return `<b>${escapeHtml(label)}</b> (${combinedOdds}x · ${stake}u Kelly)\n${legsLines}`;
+    };
+
+    const sections = [
+      formatTier('1. Banker Low-Correlation Lock', d.bankerTier),
+      formatTier('2. Balanced Value Tier', d.balancedDoubleTier),
+      formatTier('3. Asymmetric +EV Longshot', d.valueLongshotTier),
+    ].filter(Boolean);
+
+    return [
+      `📊 <b>${headline.toUpperCase()}</b>`,
+      `<i>Risk Profile: ${riskLevel} · Total Kelly Allocation: ${kellyTotal}u</i>`,
+      ``,
+      ...sections.flatMap((s) => [s, ``]),
+      `⚠️ <i>${riskNote}</i>`,
+      ``,
+      `🔗 <a href="https://www.predictpro.guru/value-bets">Load Full Portfolio on PredictPro.guru</a>`,
     ].join('\n');
   }
 

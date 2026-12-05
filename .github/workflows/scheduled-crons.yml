@@ -30,6 +30,7 @@ on:
           - referee-props
           - gemini-prewarm
           - daily-briefing
+          - portfolio-digest
           - weekly-calibration
 
 jobs:

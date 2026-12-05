@@ -231,6 +231,16 @@ const JOB_DEFINITIONS: ScheduledJobConfig[] = [
     enabled: true,
   },
   {
+    id: 'portfolio-digest',
+    name: 'AI Matchday 3-Tier Portfolio & Telegram Digest',
+    category: 'Marketing',
+    intervalMs: 24 * 60 * 60 * 1000,
+    targetUtcHour: 7,
+    targetUtcMinute: 15,
+    scheduleDisplay: '15 7 * * * (Daily at 07:15 UTC)',
+    enabled: true,
+  },
+  {
     id: 'weekly-calibration',
     name: 'Weekly Poisson Goal Calibration & Baseline Audit',
     category: 'Predictions',

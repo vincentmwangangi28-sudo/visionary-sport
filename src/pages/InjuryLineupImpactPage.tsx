@@ -314,6 +314,14 @@ export const InjuryLineupImpactPage: React.FC = () => {
             <p className="text-sm text-muted-foreground leading-relaxed">
               Retail bettors back big club names without checking who is actually starting. When a defensive midfielder like <strong>Rodri</strong> or a primary playmaker like <strong>Austin Odhiambo</strong> or <strong>Bukayo Saka</strong> is ruled out, a team&apos;s true win probability can plunge by <strong>14% to 22%</strong>—turning the bookmaker&apos;s favorite into a negative-EV trap.
             </p>
+            <div className="pt-1">
+              <Link
+                to="/lineup-shock-analyzer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/30 bg-primary/10 text-xs font-semibold text-primary hover:bg-primary/15 transition-colors whitespace-nowrap"
+              >
+                Open AI Lineup Shock &amp; PPDA Tactical Delta Analyzer
+              </Link>
+            </div>
           </div>
 
           {/* Live ESPN Fixture Selector */}

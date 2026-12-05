@@ -21,7 +21,7 @@ export function triggerGuestAccountInvite() {
 }
 
 export const GuestAccountPrompt: React.FC = () => {
-  // FirstVisitSignupModal handles both 'predictpro:open-account-invite' and the 1-minute mandatory account gate
+  // FirstVisitSignupModal opens strictly on explicit user account actions without locking guest browsing
   return null;
 };
 

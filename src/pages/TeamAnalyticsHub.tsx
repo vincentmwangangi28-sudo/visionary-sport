@@ -6,26 +6,45 @@ import { SEO } from '@/components/SEO';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { TeamLogo } from '@/components/TeamLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
+import { TeamProfileHeader } from '@/components/TeamProfileHeader';
+import { StatisticsCard } from '@/components/StatisticsCard';
+import { FormIndicator } from '@/components/FormIndicator';
+import { MatchComparison } from '@/components/MatchComparison';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
+  ArrowLeftRight,
   Award,
+  BarChart3,
   Calendar,
   ChevronRight,
   Clock,
   Search,
-  Sliders,
+  Shield,
 } from 'lucide-react';
 import { ELITE_PLAYER_DATABASE } from '@/pages/PlayerSearch';
 import { formatPlayerSlug } from '@/pages/PlayerProfilePage';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { fetchOfficialFinishedResults, OfficialFinishedMatch } from '@/services/autoSettlementService';
+import {
+  ARCHIVED_SEASON_STANDINGS,
+  CURRENT_SEASON_STANDINGS,
+  type StandingRow,
+} from '@/data/standingsData';
 import { usePredictions } from '@/hooks/usePredictions';
 import { Prediction } from '@/types/prediction';
-import { useBetSlip } from '@/hooks/useBetSlip';
-import { toast } from 'sonner';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 
 function normalizeClubName(name: string): string {
   return (name || '')
@@ -1862,6 +1881,224 @@ export const FEATURED_CLUB_PROFILES: ClubAnalyticsProfile[] = [
     recentForm: [],
     upcomingFixtures: [],
   },
+  // Phase 5 Canonical Expansion (+108 Global Clubs & National Teams)
+  ...(
+    [
+      ['al-ain', 'Al Ain FC', 'UAE Pro League', 'UAE', 1712, 2.04, 1.02, 1.42, 0.79, 36, 61, 68, 8.9],
+      ['shabab-al-ahli', 'Shabab Al Ahli', 'UAE Pro League', 'UAE', 1724, 2.12, 0.88, 1.45, 0.72, 42, 56, 66, 8.6],
+      ['al-wasl', 'Al Wasl FC', 'UAE Pro League', 'UAE', 1705, 1.96, 0.94, 1.38, 0.75, 39, 58, 65, 8.8],
+      ['al-jazira', 'Al Jazira Club', 'UAE Pro League', 'UAE', 1668, 1.72, 1.18, 1.26, 0.88, 30, 62, 64, 9.5],
+      ['al-sadd', 'Al Sadd SC', 'Qatar Stars League', 'Qatar', 1738, 2.28, 0.89, 1.51, 0.71, 44, 54, 70, 8.2],
+      ['al-duhail', 'Al Duhail SC', 'Qatar Stars League', 'Qatar', 1722, 2.08, 0.92, 1.43, 0.73, 41, 56, 67, 8.5],
+      ['al-gharaffa', 'Al Gharafa SC', 'Qatar Stars League', 'Qatar', 1684, 1.84, 1.14, 1.31, 0.85, 32, 61, 66, 9.3],
+      ['al-rayyan', 'Al Rayyan SC', 'Qatar Stars League', 'Qatar', 1676, 1.78, 1.12, 1.28, 0.84, 33, 60, 64, 9.2],
+      ['independiente-del-valle', 'Independiente del Valle', 'Ecuador LigaPro', 'Ecuador', 1776, 1.94, 0.81, 1.36, 0.68, 46, 49, 57, 8.1],
+      ['ldu-quito', 'LDU Quito', 'Ecuador LigaPro', 'Ecuador', 1762, 1.86, 0.84, 1.33, 0.70, 44, 50, 56, 8.4],
+      ['barcelona-sc', 'Barcelona SC', 'Ecuador LigaPro', 'Ecuador', 1728, 1.68, 0.89, 1.25, 0.73, 42, 48, 52, 9.1],
+      ['emelec', 'CS Emelec', 'Ecuador LigaPro', 'Ecuador', 1682, 1.44, 0.98, 1.15, 0.79, 38, 46, 47, 9.6],
+      ['penarol', 'CA Peñarol', 'Uruguay Primera División', 'Uruguay', 1764, 1.88, 0.78, 1.34, 0.65, 49, 44, 53, 8.7],
+      ['nacional-montevideo', 'Club Nacional', 'Uruguay Primera División', 'Uruguay', 1758, 1.84, 0.82, 1.32, 0.68, 47, 46, 54, 8.8],
+      ['universitario-deportes', 'Universitario', 'Peru Liga 1', 'Peru', 1724, 1.79, 0.72, 1.30, 0.62, 52, 41, 49, 8.6],
+      ['alianza-lima', 'Alianza Lima', 'Peru Liga 1', 'Peru', 1712, 1.66, 0.81, 1.24, 0.67, 46, 44, 48, 9.0],
+      ['sporting-cristal', 'Sporting Cristal', 'Peru Liga 1', 'Peru', 1708, 1.92, 0.98, 1.35, 0.77, 38, 56, 63, 8.9],
+      ['melgar', 'FBC Melgar', 'Peru Liga 1', 'Peru', 1688, 1.74, 0.91, 1.27, 0.74, 41, 51, 57, 9.2],
+      ['hjk-helsinki', 'HJK Helsinki', 'Finnish Veikkausliiga', 'Finland', 1678, 1.86, 0.88, 1.32, 0.72, 43, 52, 59, 8.7],
+      ['kups', 'KuPS Kuopio', 'Finnish Veikkausliiga', 'Finland', 1664, 1.72, 0.82, 1.26, 0.68, 46, 48, 54, 8.9],
+      ['ilves', 'Ilves Tampere', 'Finnish Veikkausliiga', 'Finland', 1648, 1.78, 1.04, 1.28, 0.81, 35, 58, 62, 9.2],
+      ['shamrock-rovers', 'Shamrock Rovers', 'Irish Premier Division', 'Ireland', 1672, 1.76, 0.84, 1.28, 0.69, 45, 49, 55, 8.8],
+      ['shelbourne', 'Shelbourne FC', 'Irish Premier Division', 'Ireland', 1656, 1.48, 0.76, 1.17, 0.64, 49, 42, 44, 9.1],
+      ['st-patricks-athletic', "St Patrick's Athletic", 'Irish Premier Division', 'Ireland', 1638, 1.56, 0.96, 1.20, 0.77, 38, 52, 54, 9.4],
+      ['slovan-bratislava', 'ŠK Slovan Bratislava', 'Slovak Niké Liga', 'Slovakia', 1726, 2.14, 0.94, 1.44, 0.75, 40, 58, 67, 8.4],
+      ['spartak-trnava', 'FC Spartak Trnava', 'Slovak Niké Liga', 'Slovakia', 1668, 1.52, 0.84, 1.18, 0.69, 45, 45, 48, 9.3],
+      ['msk-zilina', 'MŠK Žilina', 'Slovak Niké Liga', 'Slovakia', 1654, 1.88, 1.12, 1.33, 0.85, 32, 62, 66, 9.0],
+      ['dac-dunajska-streda', 'DAC 1904', 'Slovak Niké Liga', 'Slovakia', 1662, 1.64, 0.92, 1.23, 0.74, 40, 52, 56, 9.2],
+      ['orlando-pride', 'Orlando Pride', 'NWSL', 'United States', 1868, 1.98, 0.78, 1.38, 0.65, 48, 49, 59, 8.3],
+      ['kansas-city-current', 'Kansas City Current', 'NWSL', 'United States', 1854, 2.24, 1.06, 1.48, 0.82, 34, 64, 73, 8.0],
+      ['gotham-fc', 'NJ/NY Gotham FC', 'NWSL', 'United States', 1842, 1.86, 0.84, 1.33, 0.69, 45, 51, 58, 8.4],
+      ['washington-spirit', 'Washington Spirit', 'NWSL', 'United States', 1848, 1.96, 0.91, 1.37, 0.73, 41, 55, 63, 8.5],
+      ['portland-thorns', 'Portland Thorns', 'NWSL', 'United States', 1812, 1.78, 1.04, 1.29, 0.81, 36, 58, 62, 8.9],
+      ['san-diego-wave', 'San Diego Wave', 'NWSL', 'United States', 1784, 1.56, 0.98, 1.20, 0.78, 39, 52, 54, 9.3],
+      ['bayern-munich-women', 'FC Bayern Frauen', 'Frauen-Bundesliga', 'Germany', 1962, 2.48, 0.64, 1.59, 0.57, 58, 41, 70, 7.1],
+      ['eintracht-frankfurt-women', 'Eintracht Frankfurt Women', 'Frauen-Bundesliga', 'Germany', 1864, 2.12, 0.92, 1.42, 0.74, 42, 56, 68, 8.2],
+      ['hoffenheim-women', 'TSG Hoffenheim Women', 'Frauen-Bundesliga', 'Germany', 1796, 1.84, 1.08, 1.31, 0.83, 35, 60, 65, 8.8],
+      ['real-madrid-femenino', 'Real Madrid Femenino', 'Liga F', 'Spain', 1898, 2.26, 0.86, 1.49, 0.69, 46, 53, 68, 7.9],
+      ['atletico-madrid-femenino', 'Atlético Madrid Femenino', 'Liga F', 'Spain', 1864, 1.98, 0.82, 1.38, 0.67, 48, 49, 60, 8.3],
+      ['levante-las-planas', 'FC Levante Badalona', 'Liga F', 'Spain', 1712, 1.38, 1.26, 1.12, 0.94, 28, 56, 58, 10.2],
+      ['argentina-national-team', 'Argentina', 'World Cup Qualifiers', 'Argentina', 2065, 2.14, 0.62, 1.48, 0.56, 59, 39, 56, 7.8],
+      ['brazil-national-team', 'Brazil', 'World Cup Qualifiers', 'Brazil', 1994, 1.98, 0.82, 1.40, 0.67, 47, 49, 59, 8.1],
+      ['france-national-team', 'France', 'UEFA World Cup Qualifiers', 'France', 2038, 2.12, 0.74, 1.46, 0.63, 52, 46, 60, 8.0],
+      ['england-national-team', 'England', 'UEFA World Cup Qualifiers', 'England', 2012, 2.08, 0.71, 1.44, 0.61, 54, 44, 58, 7.9],
+      ['spain-national-team', 'Spain', 'UEFA World Cup Qualifiers', 'Spain', 2048, 2.22, 0.68, 1.50, 0.59, 55, 43, 61, 7.4],
+      ['germany-national-team', 'Germany', 'UEFA World Cup Qualifiers', 'Germany', 1986, 2.04, 0.86, 1.41, 0.70, 46, 52, 62, 8.2],
+      ['portugal-national-team', 'Portugal', 'UEFA World Cup Qualifiers', 'Portugal', 1998, 2.09, 0.78, 1.44, 0.65, 50, 48, 61, 8.0],
+      ['netherlands-national-team', 'Netherlands', 'UEFA World Cup Qualifiers', 'Netherlands', 1964, 1.96, 0.88, 1.38, 0.71, 44, 53, 60, 8.4],
+      ['colombia-national-team', 'Colombia', 'CONMEBOL World Cup Qualifiers', 'Colombia', 1942, 1.78, 0.79, 1.30, 0.66, 48, 46, 54, 8.5],
+      ['uruguay-national-team', 'Uruguay', 'CONMEBOL World Cup Qualifiers', 'Uruguay', 1938, 1.82, 0.76, 1.32, 0.64, 50, 45, 54, 8.3],
+      ['ecuador-national-team', 'Ecuador', 'CONMEBOL World Cup Qualifiers', 'Ecuador', 1884, 1.64, 0.72, 1.24, 0.62, 52, 41, 48, 8.6],
+      ['usa-national-team', 'USA', 'CONCACAF Nations League', 'United States', 1862, 1.79, 0.88, 1.30, 0.71, 44, 50, 56, 8.8],
+      ['mexico-national-team', 'Mexico', 'CONCACAF Nations League', 'Mexico', 1848, 1.72, 0.86, 1.27, 0.70, 45, 48, 54, 9.0],
+      ['japan-national-team', 'Japan', 'AFC World Cup Qualifiers', 'Japan', 1928, 2.34, 0.69, 1.54, 0.60, 56, 43, 65, 7.6],
+      ['south-korea-national-team', 'South Korea', 'AFC World Cup Qualifiers', 'South Korea', 1874, 2.02, 0.78, 1.40, 0.65, 49, 47, 58, 8.3],
+      ['iran-national-team', 'Iran', 'AFC World Cup Qualifiers', 'Iran', 1852, 1.94, 0.74, 1.37, 0.63, 51, 44, 55, 8.7],
+      ['australia-national-team', 'Australia', 'AFC World Cup Qualifiers', 'Australia', 1834, 1.78, 0.79, 1.30, 0.66, 48, 45, 53, 8.9],
+      ['morocco-national-team', 'Morocco', 'CAF World Cup Qualifiers', 'Morocco', 1916, 1.88, 0.68, 1.35, 0.59, 55, 41, 52, 8.4],
+      ['nigeria-national-team', 'Nigeria', 'CAF World Cup Qualifiers', 'Nigeria', 1812, 1.68, 0.84, 1.26, 0.69, 45, 47, 51, 9.1],
+      ['kenya-harambee-stars', 'Kenya Harambee Stars', 'CAF World Cup Qualifiers', 'Kenya', 1664, 1.32, 0.94, 1.11, 0.76, 39, 44, 42, 9.8],
+      ['brighton', 'Brighton & Hove Albion', 'Premier League', 'England', 1874, 1.86, 1.12, 1.32, 0.85, 33, 63, 66, 8.4],
+      ['west-ham', 'West Ham United', 'Premier League', 'England', 1826, 1.54, 1.22, 1.19, 0.91, 29, 59, 60, 9.8],
+      ['brentford', 'Brentford', 'Premier League', 'England', 1832, 1.68, 1.18, 1.24, 0.89, 31, 61, 63, 9.4],
+      ['fulham', 'Fulham', 'Premier League', 'England', 1838, 1.62, 1.06, 1.22, 0.82, 35, 56, 58, 9.3],
+      ['crystal-palace', 'Crystal Palace', 'Premier League', 'England', 1824, 1.52, 1.04, 1.18, 0.81, 36, 54, 55, 9.5],
+      ['bournemouth', 'AFC Bournemouth', 'Premier League', 'England', 1846, 1.76, 1.14, 1.28, 0.86, 33, 60, 64, 8.7],
+      ['leeds-united', 'Leeds United', 'EFL Championship', 'England', 1818, 2.04, 0.86, 1.40, 0.70, 45, 52, 63, 8.2],
+      ['burnley', 'Burnley', 'EFL Championship', 'England', 1804, 1.68, 0.72, 1.26, 0.62, 52, 41, 47, 8.8],
+      ['sheffield-united', 'Sheffield United', 'EFL Championship', 'England', 1796, 1.74, 0.84, 1.28, 0.69, 46, 48, 54, 9.0],
+      ['sunderland', 'Sunderland', 'EFL Championship', 'England', 1768, 1.66, 0.91, 1.24, 0.74, 41, 52, 56, 9.1],
+      ['middlesbrough', 'Middlesbrough', 'EFL Championship', 'England', 1756, 1.72, 1.02, 1.26, 0.80, 36, 57, 60, 9.3],
+      ['coventry-city', 'Coventry City', 'EFL Championship', 'England', 1742, 1.64, 1.06, 1.23, 0.82, 34, 58, 59, 9.4],
+      ['girona', 'Girona FC', 'La Liga', 'Spain', 1846, 1.78, 1.08, 1.29, 0.83, 34, 59, 63, 8.7],
+      ['real-betis', 'Real Betis', 'La Liga', 'Spain', 1842, 1.64, 0.96, 1.23, 0.77, 39, 53, 56, 9.1],
+      ['sevilla', 'Sevilla FC', 'La Liga', 'Spain', 1814, 1.52, 1.08, 1.18, 0.83, 34, 54, 55, 9.5],
+      ['valencia', 'Valencia CF', 'La Liga', 'Spain', 1792, 1.41, 1.02, 1.13, 0.80, 37, 49, 49, 9.9],
+      ['fiorentina', 'ACF Fiorentina', 'Serie A', 'Italy', 1862, 1.74, 0.94, 1.27, 0.75, 41, 54, 58, 8.9],
+      ['bologna', 'Bologna FC', 'Serie A', 'Italy', 1848, 1.66, 0.92, 1.24, 0.74, 42, 52, 55, 8.8],
+      ['torino', 'Torino FC', 'Serie A', 'Italy', 1794, 1.34, 0.94, 1.11, 0.76, 40, 46, 45, 9.8],
+      ['werder-bremen', 'Werder Bremen', 'Bundesliga', 'Germany', 1808, 1.68, 1.24, 1.24, 0.92, 29, 64, 66, 9.4],
+      ['sc-freiburg', 'SC Freiburg', 'Bundesliga', 'Germany', 1844, 1.72, 1.06, 1.26, 0.82, 35, 58, 61, 9.0],
+      ['borussia-monchengladbach', "Borussia M'gladbach", 'Bundesliga', 'Germany', 1798, 1.64, 1.22, 1.23, 0.91, 29, 63, 64, 9.6],
+      ['ogc-nice', 'OGC Nice', 'Ligue 1', 'France', 1852, 1.74, 0.88, 1.28, 0.71, 44, 49, 55, 8.7],
+      ['stade-rennais', 'Stade Rennais', 'Ligue 1', 'France', 1826, 1.66, 1.08, 1.24, 0.83, 34, 57, 59, 9.2],
+      ['rc-lens', 'RC Lens', 'Ligue 1', 'France', 1844, 1.71, 0.92, 1.26, 0.74, 41, 52, 56, 8.6],
+      ['braga', 'SC Braga', 'Primeira Liga', 'Portugal', 1828, 1.88, 0.98, 1.34, 0.78, 38, 56, 63, 8.8],
+      ['fc-volendam', 'FC Volendam', 'Eerste Divisie', 'Netherlands', 1658, 2.02, 1.14, 1.39, 0.86, 31, 65, 72, 9.1],
+      ['excelsior-rotterdam', 'Excelsior', 'Eerste Divisie', 'Netherlands', 1664, 1.94, 1.08, 1.36, 0.83, 33, 62, 69, 9.0],
+      ['cambuur', 'SC Cambuur', 'Eerste Divisie', 'Netherlands', 1648, 1.86, 1.12, 1.32, 0.85, 32, 62, 67, 9.3],
+      ['de-graafschap', 'De Graafschap', 'Eerste Divisie', 'Netherlands', 1642, 1.82, 1.16, 1.30, 0.87, 30, 63, 68, 9.4],
+      ['fcsb', 'FCSB', 'Romanian Liga 1', 'Romania', 1724, 1.84, 0.84, 1.32, 0.69, 45, 50, 57, 8.7],
+      ['cfr-cluj', 'CFR Cluj', 'Romanian Liga 1', 'Romania', 1716, 1.72, 0.86, 1.26, 0.70, 44, 49, 54, 9.0],
+      ['rapid-bucuresti', 'Rapid București', 'Romanian Liga 1', 'Romania', 1692, 1.56, 0.94, 1.20, 0.76, 39, 50, 52, 9.3],
+      ['universitatea-craiova', 'Univ. Craiova', 'Romanian Liga 1', 'Romania', 1698, 1.64, 0.92, 1.23, 0.74, 40, 51, 55, 9.2],
+      ['hearts', 'Heart of Midlothian', 'Scottish Premiership', 'Scotland', 1712, 1.58, 0.98, 1.21, 0.78, 37, 53, 55, 9.4],
+      ['hibernian', 'Hibernian', 'Scottish Premiership', 'Scotland', 1696, 1.62, 1.12, 1.22, 0.85, 32, 59, 61, 9.5],
+      ['aberdeen', 'Aberdeen', 'Scottish Premiership', 'Scotland', 1704, 1.66, 1.04, 1.24, 0.81, 35, 57, 59, 9.3],
+      ['dundee-united', 'Dundee United', 'Scottish Premiership', 'Scotland', 1682, 1.48, 1.06, 1.17, 0.82, 34, 54, 54, 9.7],
+      ['besiktas', 'Beşiktaş', 'Turkish Süper Lig', 'Turkey', 1798, 1.88, 1.02, 1.34, 0.80, 36, 58, 63, 8.9],
+      ['trabzonspor', 'Trabzonspor', 'Turkish Süper Lig', 'Turkey', 1764, 1.74, 1.08, 1.27, 0.83, 34, 59, 61, 9.2],
+      ['al-ittihad', 'Al-Ittihad', 'Saudi Pro League', 'Saudi Arabia', 1796, 2.16, 0.94, 1.46, 0.75, 40, 58, 69, 8.5],
+      ['al-ahli-jeddah', 'Al-Ahli Saudi', 'Saudi Pro League', 'Saudi Arabia', 1778, 2.02, 0.96, 1.40, 0.76, 39, 57, 66, 8.7],
+      ['wydad-ac', 'Wydad AC', 'Morocco Botola Pro', 'Morocco', 1714, 1.62, 0.78, 1.23, 0.65, 48, 43, 47, 9.1],
+      ['esperance-tunis', 'Espérance de Tunis', 'CAF Champions League', 'Tunisia', 1736, 1.72, 0.69, 1.28, 0.60, 54, 38, 46, 8.8],
+      ['asante-kotoko', 'Asante Kotoko', 'Ghana Premier League', 'Ghana', 1624, 1.46, 0.82, 1.16, 0.68, 46, 42, 43, 9.7],
+      ['afc-leopards', 'AFC Leopards', 'Kenya Premier League', 'Kenya', 1598, 1.38, 0.86, 1.13, 0.71, 43, 43, 41, 9.9],
+      ['tusker-fc', 'Tusker FC', 'Kenya Premier League', 'Kenya', 1612, 1.52, 0.81, 1.19, 0.67, 46, 44, 46, 9.5],
+      ['ulsan-hd', 'Ulsan HD', 'K League 1', 'South Korea', 1742, 1.84, 0.89, 1.32, 0.72, 42, 52, 58, 8.8],
+      // Phase 6 Global Cup, Tier-2 & Emerging League Expansion (+85 Clubs => 300 Total)
+      ['corinthians', 'SC Corinthians', 'Copa do Brasil', 'Brazil', 1776, 1.74, 0.94, 1.28, 0.75, 40, 52, 56, 8.9],
+      ['sao-paulo', 'São Paulo FC', 'Copa do Brasil', 'Brazil', 1784, 1.68, 0.86, 1.25, 0.70, 44, 48, 51, 9.0],
+      ['atletico-mineiro', 'Atlético Mineiro', 'Copa do Brasil', 'Brazil', 1798, 1.86, 0.98, 1.34, 0.78, 38, 56, 61, 8.8],
+      ['gremio', 'Grêmio FBPA', 'Copa do Brasil', 'Brazil', 1762, 1.66, 0.96, 1.24, 0.76, 39, 53, 55, 9.2],
+      ['internacional', 'SC Internacional', 'Copa do Brasil', 'Brazil', 1804, 1.84, 0.88, 1.33, 0.71, 44, 51, 56, 8.7],
+      ['cruzeiro', 'Cruzeiro EC', 'Copa do Brasil', 'Brazil', 1758, 1.62, 0.92, 1.22, 0.74, 41, 49, 52, 9.1],
+      ['bahia', 'EC Bahia', 'Copa do Brasil', 'Brazil', 1754, 1.72, 1.04, 1.27, 0.81, 35, 57, 60, 8.9],
+      ['fortaleza', 'Fortaleza EC', 'Copa do Brasil', 'Brazil', 1786, 1.78, 0.89, 1.30, 0.72, 43, 50, 55, 8.8],
+      ['racing-club', 'Racing Club', 'Copa Argentina', 'Argentina', 1794, 1.88, 0.92, 1.35, 0.74, 41, 54, 59, 8.5],
+      ['san-lorenzo', 'San Lorenzo', 'Copa Argentina', 'Argentina', 1724, 1.38, 0.84, 1.13, 0.69, 46, 40, 42, 9.7],
+      ['independiente', 'CA Independiente', 'Copa Argentina', 'Argentina', 1742, 1.52, 0.88, 1.19, 0.72, 43, 45, 47, 9.4],
+      ['estudiantes-la-plata', 'Estudiantes LP', 'Copa Argentina', 'Argentina', 1768, 1.64, 0.86, 1.24, 0.70, 45, 47, 51, 8.9],
+      ['velez-sarsfield', 'Vélez Sarsfield', 'Copa Argentina', 'Argentina', 1778, 1.76, 0.84, 1.29, 0.69, 46, 48, 53, 8.6],
+      ['talleres-cordoba', 'Talleres Córdoba', 'Copa Argentina', 'Argentina', 1752, 1.68, 0.94, 1.25, 0.75, 40, 52, 55, 8.9],
+      ['rosario-central', 'Rosario Central', 'Copa Argentina', 'Argentina', 1736, 1.54, 0.92, 1.20, 0.74, 41, 48, 49, 9.3],
+      ['az-alkmaar', 'AZ Alkmaar', 'KNVB Beker', 'Netherlands', 1812, 1.98, 0.96, 1.38, 0.77, 39, 58, 66, 8.6],
+      ['fc-twente', 'FC Twente', 'KNVB Beker', 'Netherlands', 1796, 1.92, 0.98, 1.35, 0.78, 38, 57, 64, 8.8],
+      ['fc-utrecht', 'FC Utrecht', 'KNVB Beker', 'Netherlands', 1764, 1.78, 1.06, 1.29, 0.82, 34, 60, 65, 9.0],
+      ['go-ahead-eagles', 'Go Ahead Eagles', 'KNVB Beker', 'Netherlands', 1738, 1.68, 1.08, 1.25, 0.83, 33, 59, 63, 9.1],
+      ['heerenveen', 'SC Heerenveen', 'KNVB Beker', 'Netherlands', 1712, 1.62, 1.24, 1.22, 0.92, 28, 64, 68, 9.5],
+      ['nec-nijmegen', 'NEC Nijmegen', 'KNVB Beker', 'Netherlands', 1726, 1.71, 1.12, 1.26, 0.85, 31, 61, 66, 9.2],
+      ['vitoria-guimaraes', 'Vitória SC', 'Taça de Portugal', 'Portugal', 1768, 1.72, 0.94, 1.27, 0.75, 40, 52, 57, 8.9],
+      ['famalicao', 'FC Famalicão', 'Taça de Portugal', 'Portugal', 1718, 1.48, 1.02, 1.17, 0.80, 36, 51, 52, 9.4],
+      ['gil-vicente', 'Gil Vicente FC', 'Taça de Portugal', 'Portugal', 1696, 1.42, 1.08, 1.14, 0.83, 34, 52, 53, 9.6],
+      ['rio-ave', 'Rio Ave FC', 'Taça de Portugal', 'Portugal', 1692, 1.39, 1.06, 1.13, 0.82, 35, 50, 51, 9.7],
+      ['leixoes', 'Leixões SC', 'Liga Portugal 2', 'Portugal', 1584, 1.38, 1.02, 1.12, 0.80, 36, 48, 46, 9.9],
+      ['penafiel', 'FC Penafiel', 'Liga Portugal 2', 'Portugal', 1596, 1.44, 0.98, 1.15, 0.78, 38, 49, 48, 9.7],
+      ['pacos-ferreira', 'Paços de Ferreira', 'Liga Portugal 2', 'Portugal', 1608, 1.48, 1.04, 1.17, 0.81, 35, 51, 51, 9.6],
+      ['academico-viseu', 'Académico Viseu', 'Liga Portugal 2', 'Portugal', 1612, 1.52, 0.99, 1.18, 0.78, 37, 50, 52, 9.5],
+      ['club-brugge', 'Club Brugge KV', 'Belgian Pro League', 'Belgium', 1848, 2.08, 0.89, 1.43, 0.72, 43, 56, 66, 8.3],
+      ['anderlecht', 'RSC Anderlecht', 'Belgian Pro League', 'Belgium', 1806, 1.84, 0.94, 1.32, 0.75, 40, 55, 61, 8.7],
+      ['union-saint-gilloise', 'Union Saint-Gilloise', 'Belgian Pro League', 'Belgium', 1824, 1.96, 0.86, 1.38, 0.70, 45, 53, 62, 8.2],
+      ['genk', 'KRC Genk', 'Belgian Pro League', 'Belgium', 1814, 1.98, 0.98, 1.38, 0.78, 38, 59, 66, 8.5],
+      ['sk-beveren', 'SK Beveren', 'Belgian Challenger Pro League', 'Belgium', 1614, 1.72, 1.08, 1.26, 0.83, 33, 60, 64, 9.2],
+      ['zulte-waregem', 'SV Zulte Waregem', 'Belgian Challenger Pro League', 'Belgium', 1628, 1.84, 1.02, 1.31, 0.80, 35, 59, 65, 9.0],
+      ['rwdm', 'RWDM Brussels', 'Belgian Challenger Pro League', 'Belgium', 1622, 1.76, 1.06, 1.28, 0.82, 34, 58, 63, 9.1],
+      ['vissel-kobe', 'Vissel Kobe', 'Japan J1 League', 'Japan', 1774, 1.92, 0.84, 1.36, 0.69, 45, 50, 59, 8.5],
+      ['yokohama-f-marinos', 'Yokohama F. Marinos', 'Japan J1 League', 'Japan', 1756, 1.96, 1.14, 1.37, 0.86, 31, 64, 70, 8.6],
+      ['kawasaki-frontale', 'Kawasaki Frontale', 'Japan J1 League', 'Japan', 1742, 1.88, 1.08, 1.33, 0.83, 33, 61, 66, 8.7],
+      ['urawa-red-diamonds', 'Urawa Red Diamonds', 'Japan J1 League', 'Japan', 1734, 1.64, 0.91, 1.23, 0.74, 41, 51, 55, 9.1],
+      ['sanfrecce-hiroshima', 'Sanfrecce Hiroshima', 'Japan J1 League', 'Japan', 1768, 1.94, 0.86, 1.37, 0.70, 44, 52, 61, 8.3],
+      ['jef-united-chiba', 'JEF United Chiba', 'Japan J2 League', 'Japan', 1618, 1.78, 1.04, 1.29, 0.81, 35, 58, 63, 9.1],
+      ['montedio-yamagata', 'Montedio Yamagata', 'Japan J2 League', 'Japan', 1612, 1.68, 1.02, 1.25, 0.80, 36, 56, 60, 9.2],
+      ['vegalta-sendai', 'Vegalta Sendai', 'Japan J2 League', 'Japan', 1604, 1.56, 0.96, 1.20, 0.77, 38, 52, 55, 9.4],
+      ['zamalek', 'Zamalek SC', 'CAF Confederation Cup', 'Egypt', 1764, 1.82, 0.78, 1.31, 0.65, 48, 44, 51, 8.9],
+      ['rs-berkane', 'RS Berkane', 'CAF Confederation Cup', 'Morocco', 1748, 1.69, 0.68, 1.26, 0.59, 55, 38, 44, 8.8],
+      ['usm-alger', 'USM Alger', 'CAF Confederation Cup', 'Algeria', 1732, 1.58, 0.74, 1.21, 0.63, 51, 40, 44, 9.1],
+      ['pyramids-fc', 'Pyramids FC', 'CAF Confederation Cup', 'Egypt', 1756, 1.86, 0.79, 1.33, 0.66, 47, 46, 53, 8.8],
+      ['simba-queens', 'Simba Queens', 'CAF Women Champions League', 'Tanzania', 1664, 1.94, 0.88, 1.36, 0.72, 42, 52, 61, 8.9],
+      ['asec-mimosas', 'ASEC Mimosas', 'CAF Confederation Cup', 'Ivory Coast', 1708, 1.62, 0.76, 1.23, 0.64, 49, 41, 46, 9.0],
+      ['tp-mazembe', 'TP Mazembe', 'CAF Champions League', 'DR Congo', 1742, 1.74, 0.74, 1.28, 0.63, 50, 42, 49, 8.8],
+      ['cerro-porteno', 'Cerro Porteño', 'Paraguayan Primera División', 'Paraguay', 1714, 1.72, 0.88, 1.27, 0.72, 43, 49, 54, 9.0],
+      ['club-olimpia', 'Club Olimpia', 'Paraguayan Primera División', 'Paraguay', 1726, 1.76, 0.84, 1.29, 0.69, 45, 47, 53, 8.9],
+      ['club-libertad', 'Club Libertad', 'Paraguayan Primera División', 'Paraguay', 1734, 1.82, 0.82, 1.32, 0.68, 46, 48, 55, 8.7],
+      ['club-guarani', 'Club Guaraní', 'Paraguayan Primera División', 'Paraguay', 1682, 1.54, 0.98, 1.19, 0.78, 37, 52, 53, 9.4],
+      ['sportivo-luqueno', 'Sportivo Luqueño', 'Paraguayan Primera División', 'Paraguay', 1656, 1.42, 1.04, 1.14, 0.81, 35, 51, 50, 9.6],
+      ['kilmarnock', 'Kilmarnock FC', 'Scottish League Cup', 'Scotland', 1664, 1.46, 1.06, 1.16, 0.82, 34, 52, 52, 9.7],
+      ['motherwell', 'Motherwell FC', 'Scottish League Cup', 'Scotland', 1658, 1.49, 1.14, 1.17, 0.86, 31, 56, 56, 9.6],
+      ['st-mirren', 'St Mirren FC', 'Scottish League Cup', 'Scotland', 1672, 1.44, 0.98, 1.15, 0.78, 38, 49, 49, 9.5],
+      ['ross-county', 'Ross County FC', 'Scottish League Cup', 'Scotland', 1618, 1.28, 1.24, 1.08, 0.92, 27, 54, 55, 10.2],
+      ['falkirk', 'Falkirk FC', 'Scottish League Cup', 'Scotland', 1624, 1.72, 0.98, 1.27, 0.78, 37, 56, 61, 9.2],
+      ['nottingham-forest', 'Nottingham Forest', 'Premier League', 'England', 1862, 1.62, 0.94, 1.23, 0.75, 41, 51, 55, 9.6],
+      ['everton', 'Everton FC', 'Premier League', 'England', 1796, 1.38, 1.02, 1.12, 0.80, 37, 48, 47, 9.9],
+      ['wolves', 'Wolverhampton', 'Premier League', 'England', 1784, 1.48, 1.22, 1.17, 0.91, 29, 59, 60, 9.8],
+      ['leicester-city', 'Leicester City', 'Premier League', 'England', 1762, 1.42, 1.28, 1.14, 0.94, 26, 60, 62, 10.0],
+      ['southampton', 'Southampton FC', 'Premier League', 'England', 1744, 1.34, 1.36, 1.10, 0.98, 24, 59, 61, 9.7],
+      ['ipswich-town', 'Ipswich Town', 'Premier League', 'England', 1748, 1.36, 1.32, 1.11, 0.96, 25, 58, 60, 9.8],
+      ['osasuna', 'CA Osasuna', 'La Liga', 'Spain', 1798, 1.49, 1.04, 1.17, 0.81, 36, 52, 53, 9.5],
+      ['celta-vigo', 'RC Celta de Vigo', 'La Liga', 'Spain', 1792, 1.62, 1.16, 1.23, 0.87, 31, 59, 61, 9.3],
+      ['rayo-vallecano', 'Rayo Vallecano', 'La Liga', 'Spain', 1786, 1.46, 1.02, 1.16, 0.80, 36, 50, 51, 8.9],
+      ['getafe', 'Getafe CF', 'La Liga', 'Spain', 1764, 1.24, 0.94, 1.07, 0.76, 40, 42, 39, 9.8],
+      ['udinese', 'Udinese Calcio', 'Serie A', 'Italy', 1782, 1.41, 1.06, 1.14, 0.82, 34, 51, 51, 9.7],
+      ['genoa', 'Genoa CFC', 'Serie A', 'Italy', 1768, 1.32, 1.08, 1.10, 0.83, 34, 48, 47, 9.9],
+      ['mainz-05', '1. FSV Mainz 05', 'Bundesliga', 'Germany', 1828, 1.72, 1.04, 1.26, 0.81, 36, 56, 60, 8.8],
+      ['augsburg', 'FC Augsburg', 'Bundesliga', 'Germany', 1776, 1.46, 1.18, 1.16, 0.89, 30, 56, 57, 9.6],
+      ['italy-national-team', 'Italy', 'UEFA World Cup Qualifiers', 'Italy', 1954, 1.88, 0.78, 1.35, 0.65, 49, 47, 54, 8.5],
+      ['belgium-national-team', 'Belgium', 'UEFA World Cup Qualifiers', 'Belgium', 1922, 1.84, 0.86, 1.33, 0.70, 45, 50, 57, 8.7],
+      ['croatia-national-team', 'Croatia', 'UEFA World Cup Qualifiers', 'Croatia', 1914, 1.76, 0.82, 1.29, 0.68, 47, 47, 53, 8.6],
+      ['denmark-national-team', 'Denmark', 'UEFA World Cup Qualifiers', 'Denmark', 1886, 1.74, 0.80, 1.28, 0.67, 48, 46, 52, 8.8],
+      ['senegal-national-team', 'Senegal', 'CAF World Cup Qualifiers', 'Senegal', 1874, 1.78, 0.69, 1.30, 0.60, 54, 40, 49, 8.6],
+      ['egypt-national-team', 'Egypt', 'CAF World Cup Qualifiers', 'Egypt', 1842, 1.72, 0.76, 1.27, 0.64, 49, 44, 50, 8.9],
+      ['seattle-sounders', 'Seattle Sounders FC', 'MLS', 'United States', 1764, 1.74, 0.92, 1.28, 0.74, 41, 52, 57, 9.0],
+      ['philadelphia-union', 'Philadelphia Union', 'MLS', 'United States', 1752, 1.82, 1.06, 1.31, 0.82, 34, 59, 63, 8.8],
+      ['fc-cincinnati', 'FC Cincinnati', 'MLS', 'United States', 1778, 1.88, 1.02, 1.34, 0.80, 36, 58, 63, 8.7],
+      ['roma-femminile', 'AS Roma Femminile', "UEFA Women's Champions League", 'Italy', 1852, 2.18, 0.86, 1.46, 0.69, 45, 53, 67, 8.1],
+      ['enyimba', 'Enyimba FC', 'Nigeria NPFL', 'Nigeria', 1696, 1.62, 0.78, 1.24, 0.66, 47, 42, 47, 9.1],
+    ] as const
+  ).map(
+    ([slug, name, league, country, elo, xgFor90, xgAgainst90, poissonAttack, poissonDefense, cleanSheetPct, bttsPct, over25Pct, ppda]) => ({
+      slug,
+      name,
+      league,
+      country,
+      elo,
+      xgFor90,
+      xgAgainst90,
+      poissonAttack,
+      poissonDefense,
+      cleanSheetPct,
+      bttsPct,
+      over25Pct,
+      ppda,
+      recentForm: [] as ('W' | 'D' | 'L')[],
+      upcomingFixtures: [],
+    })
+  ),
 ];
 
 function buildFallbackClubProfile(slug: string): ClubAnalyticsProfile {
@@ -1895,13 +2132,31 @@ function getFdrBadgeClass(fdr: number): string {
   return 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30';
 }
 
+function findClubStanding(
+  teamName: string,
+  season: '2026/2027' | '2025/2026'
+): { leagueId: number; row: StandingRow } | null {
+  const target = normalizeClubName(teamName);
+  const map = season === '2025/2026' ? ARCHIVED_SEASON_STANDINGS : CURRENT_SEASON_STANDINGS;
+  for (const [idStr, rows] of Object.entries(map)) {
+    const found = rows.find((r) => {
+      const n = normalizeClubName(r.team);
+      return n === target || n.includes(target) || target.includes(n);
+    });
+    if (found) return { leagueId: Number(idStr), row: found };
+  }
+  return null;
+}
+
 export default function TeamAnalyticsHub() {
   const { teamSlug } = useParams<{ teamSlug?: string }>();
   const [searchQuery, setSearchQuery] = useState('');
+  const [competitionFilter, setCompetitionFilter] = useState<string>('ALL');
+  const [seasonFilter, setSeasonFilter] = useState<'2026/2027' | '2025/2026'>('2026/2027');
+  const [compareClubSlug, setCompareClubSlug] = useState<string>('manchester-city');
   const { predictions: upcoming7d } = usePredictions(7);
   const [liveUpcomingFixtures, setLiveUpcomingFixtures] = useState<Prediction[]>([]);
   const [liveFinishedMatches, setLiveFinishedMatches] = useState<OfficialFinishedMatch[]>([]);
-  const { addSelection, setIsOpen } = useBetSlip();
 
   useEffect(() => {
     let mounted = true;
@@ -1923,6 +2178,11 @@ export default function TeamAnalyticsHub() {
     };
   }, []);
 
+  const availableCompetitions = useMemo(
+    () => Array.from(new Set(FEATURED_CLUB_PROFILES.map((c) => c.league))).sort(),
+    []
+  );
+
   const activeClub = useMemo(() => {
     const baseClub = !teamSlug
       ? FEATURED_CLUB_PROFILES[0]
@@ -1933,7 +2193,6 @@ export default function TeamAnalyticsHub() {
     const mergedUpcoming = [...liveUpcomingFixtures, ...upcoming7d];
     const seenFixtures = new Set<string>();
 
-    // Populate upcoming FDR schedule strictly from live/7-day scheduled fixtures
     const clubUpcoming = mergedUpcoming
       .filter((m) => {
         const key = `${normalizeClubName(m.home_team)}-${normalizeClubName(m.away_team)}`;
@@ -1951,10 +2210,11 @@ export default function TeamAnalyticsHub() {
           normalizeClubName(m.home_team).includes(normClub) ||
           normClub.includes(normalizeClubName(m.home_team));
         const opponent = isHome ? m.away_team : m.home_team;
-        const winOdds = isHome ? m.home_odds || 1.85 : m.away_odds || 2.35;
-        const winProb = Math.min(82, Math.max(24, Math.round(94 / winOdds)));
+        const winProb = isHome
+          ? Number(m.home_win_probability || 48)
+          : Number(m.away_win_probability || 38);
         const fdr: 1 | 2 | 3 | 4 | 5 =
-          winProb >= 70 ? 2 : winProb >= 55 ? 3 : winProb >= 40 ? 4 : 5;
+          winProb >= 65 ? 2 : winProb >= 50 ? 3 : winProb >= 38 ? 4 : 5;
         return {
           opponent,
           venue: (isHome ? 'H' : 'A') as 'H' | 'A',
@@ -1967,7 +2227,6 @@ export default function TeamAnalyticsHub() {
         };
       });
 
-    // Enrich recent form with any 48h finished ESPN results for this club
     const clubFinishedForm = liveFinishedMatches
       .filter(
         (m) =>
@@ -1988,78 +2247,56 @@ export default function TeamAnalyticsHub() {
     };
   }, [teamSlug, liveUpcomingFixtures, upcoming7d, liveFinishedMatches]);
 
+  const compareClub = useMemo(
+    () =>
+      FEATURED_CLUB_PROFILES.find((c) => c.slug === compareClubSlug) ||
+      FEATURED_CLUB_PROFILES[1] ||
+      FEATURED_CLUB_PROFILES[0],
+    [compareClubSlug]
+  );
+
+  const activeStanding = useMemo(
+    () => findClubStanding(activeClub.name, seasonFilter),
+    [activeClub.name, seasonFilter]
+  );
+  const currentStanding = useMemo(
+    () => findClubStanding(activeClub.name, '2026/2027'),
+    [activeClub.name]
+  );
+  const archivedStanding = useMemo(
+    () => findClubStanding(activeClub.name, '2025/2026'),
+    [activeClub.name]
+  );
+
+  const comparisonChartData = useMemo(
+    () => [
+      { metric: 'xG / 90', [activeClub.name]: activeClub.xgFor90, [compareClub.name]: compareClub.xgFor90 },
+      { metric: 'xGA / 90', [activeClub.name]: activeClub.xgAgainst90, [compareClub.name]: compareClub.xgAgainst90 },
+      { metric: 'Poisson Attack α', [activeClub.name]: activeClub.poissonAttack, [compareClub.name]: compareClub.poissonAttack },
+      { metric: 'Poisson Defense β', [activeClub.name]: activeClub.poissonDefense, [compareClub.name]: compareClub.poissonDefense },
+    ],
+    [activeClub, compareClub]
+  );
+
   const filteredClubs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return FEATURED_CLUB_PROFILES;
-    return FEATURED_CLUB_PROFILES.filter(
-      (c) =>
+    return FEATURED_CLUB_PROFILES.filter((c) => {
+      if (competitionFilter !== 'ALL' && c.league !== competitionFilter) return false;
+      if (!q) return true;
+      return (
         c.name.toLowerCase().includes(q) ||
         c.league.toLowerCase().includes(q) ||
         c.country.toLowerCase().includes(q)
-    );
-  }, [searchQuery]);
+      );
+    });
+  }, [searchQuery, competitionFilter]);
 
-  // Match club players from ELITE_PLAYER_DATABASE or generate deterministic squad leaders
   const clubKeyPlayers = useMemo(() => {
-    const exactMatches = ELITE_PLAYER_DATABASE.filter(
+    return ELITE_PLAYER_DATABASE.filter(
       (p) => p.team.toLowerCase() === activeClub.name.toLowerCase()
     );
-    if (exactMatches.length >= 2) return exactMatches;
-
-    const fallbackSquad = [
-      {
-        id: `${activeClub.slug}-9`,
-        name:
-          activeClub.slug === 'gor-mahia'
-            ? 'Austin Odhiambo'
-            : activeClub.slug === 'young-africans'
-            ? 'Stephane Aziz Ki'
-            : activeClub.slug === 'simba-sc'
-            ? 'Leonel Ateba'
-            : activeClub.slug === 'al-ahly'
-            ? 'Wessam Abou Ali'
-            : activeClub.slug === 'mamelodi-sundowns'
-            ? 'Lucas Ribeiro Costa'
-            : `${activeClub.name} #9 Striker`,
-        team: activeClub.name,
-        league: activeClub.league,
-        position: 'FWD' as const,
-        roleTag: 'Primary Target Striker & PK Taker',
-        rating: 8.4,
-        goals: 16,
-        assists: 6,
-        xgPer90: Number((activeClub.xgFor90 * 0.42).toFixed(2)),
-        xaPer90: 0.24,
-      },
-      {
-        id: `${activeClub.slug}-10`,
-        name:
-          activeClub.slug === 'gor-mahia'
-            ? 'Benson Omala'
-            : activeClub.slug === 'young-africans'
-            ? 'Prince Dube'
-            : activeClub.slug === 'simba-sc'
-            ? 'Jean Charles Ahoua'
-            : activeClub.slug === 'al-ahly'
-            ? 'Emam Ashour'
-            : activeClub.slug === 'mamelodi-sundowns'
-            ? 'Themba Zwane'
-            : `${activeClub.name} #10 Playmaker`,
-        team: activeClub.name,
-        league: activeClub.league,
-        position: 'MID' as const,
-        roleTag: 'Creative Playmaker (Zone 14)',
-        rating: 8.1,
-        goals: 9,
-        assists: 11,
-        xgPer90: Number((activeClub.xgFor90 * 0.26).toFixed(2)),
-        xaPer90: 0.38,
-      },
-    ];
-    return [...exactMatches, ...fallbackSquad].slice(0, 3);
   }, [activeClub]);
 
-  // 15-Minute Goal Timing Distribution
   const goalTimingIntervals = useMemo(() => {
     const seed = activeClub.elo % 17;
     return [
@@ -2073,17 +2310,17 @@ export default function TeamAnalyticsHub() {
   }, [activeClub]);
 
   const canonicalPath = teamSlug ? `/teams/${activeClub.slug}` : '/teams';
-  const clubTitleWithBrand = `${activeClub.name} xG Stats & FDR | PredictPro`;
+  const clubTitleWithBrand = `${activeClub.name} Team Stats & xG | PredictPro`;
   const clubTitle =
     clubTitleWithBrand.length <= 60
       ? clubTitleWithBrand
-      : `${activeClub.name} xG Stats & Poisson FDR`;
+      : `${activeClub.name} Team Intelligence`;
   const pageTitle = teamSlug
     ? clubTitle
-    : 'Club Expected Goals (xG) & FDR Hub | PredictPro';
+    : 'Team Intelligence Profiles & Club Comparison | PredictPro';
   const pageDesc = teamSlug
-    ? `${activeClub.name} (${activeClub.league}) quantitative profile: ${activeClub.xgFor90} xG/90, ${activeClub.xgAgainst90} xGA/90, ELO ${activeClub.elo}, Poisson ratings & 5-match FDR schedule.`
-    : 'Explore club-by-club Expected Goals (xG), Bivariate Poisson attack and defense coefficients, ELO ratings, and 5-match Fixture Difficulty Ratings (FDR).';
+    ? `${activeClub.name} (${activeClub.league}) statistical profile: ${activeClub.xgFor90} xG/90, ${activeClub.xgAgainst90} xGA/90, league standing, defensive metrics & two-team comparison.`
+    : 'Searchable football team profiles with league positions, goals scored and conceded, Expected Goals (xG/xGA), season trends, and side-by-side club comparison.';
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between">
@@ -2100,37 +2337,56 @@ export default function TeamAnalyticsHub() {
           currentTitle={teamSlug ? `${activeClub.name} Analytics` : 'Club Analytics & FDR Hub'}
         />
 
-        {/* Clean Page Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-border pb-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium flex-wrap">
-              <span className="text-primary font-semibold">Club xG &amp; Poisson Telemetry</span>
-              <span>·</span>
-              <span className="font-mono">ELO Rating: {activeClub.elo}</span>
-              <span>·</span>
-              <span>{activeClub.league} ({activeClub.country})</span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground flex items-center gap-2.5">
-              <TeamLogo team={activeClub.name} league={activeClub.league} size="sm" />
-              <span>{activeClub.name} — Quantitative xG &amp; FDR Profile</span>
-            </h1>
-            <p className="text-xs text-muted-foreground max-w-3xl">
-              Rolling 10-match Expected Goals (xG / xGA), Dixon-Coles Bivariate Poisson attack and defense parameters, pressing intensity (PPDA), and upcoming 5-Match Fixture Difficulty Ratings (FDR).
-            </p>
-          </div>
+        {/* Broadcast Club Profile Header */}
+        <TeamProfileHeader
+          teamName={activeClub.name}
+          league={activeClub.league}
+          country={activeClub.country}
+          season={seasonFilter}
+          elo={activeClub.elo}
+          standingPosition={activeStanding?.row.position ?? null}
+          points={activeStanding?.row.points ?? null}
+          form={activeClub.recentForm}
+          rightSlot={
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filter clubs by competition"
+                value={competitionFilter}
+                onChange={(e) => setCompetitionFilter(e.target.value)}
+                className="h-9 rounded-md border border-white/15 bg-[#141E27] text-white px-2.5 text-xs font-medium max-w-[190px]"
+              >
+                <option value="ALL">All Competitions ({availableCompetitions.length})</option>
+                {availableCompetitions.map((comp) => (
+                  <option key={comp} value={comp}>
+                    {comp}
+                  </option>
+                ))}
+              </select>
 
-          <div className="w-full lg:w-72">
-            <div className="relative">
-              <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter clubs (Arsenal, Al Ahly, Simba...)"
-                className="pl-9 text-xs h-9 bg-card"
-              />
+              <select
+                aria-label="Select season"
+                value={seasonFilter}
+                onChange={(e) => setSeasonFilter(e.target.value as '2026/2027' | '2025/2026')}
+                className="h-9 rounded-md border border-white/15 bg-[#141E27] text-white px-2.5 text-xs font-medium"
+              >
+                <option value="2026/2027">2026/2027 Season</option>
+                <option value="2025/2026">2025/2026 Archived</option>
+              </select>
+
+              <div className="w-full sm:w-56">
+                <div className="relative">
+                  <Search className="h-4 w-4 text-[#A7B2BE] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Filter clubs (Arsenal, Gor Mahia...)"
+                    className="pl-9 text-xs h-9 bg-[#141E27] border-white/15 text-white placeholder:text-[#A7B2BE]"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          }
+        />
 
         {/* Club Selector Strip */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
@@ -2156,114 +2412,179 @@ export default function TeamAnalyticsHub() {
 
         {/* 6 Core Statistical Metrics */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <Card className="border-border/70 bg-card">
-            <CardContent className="p-3.5">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">
-                Expected Goals / 90
-              </span>
-              <span className="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1 block">
-                {activeClub.xgFor90} xG
-              </span>
-              <span className="text-[11px] text-muted-foreground">Attack α: {activeClub.poissonAttack}</span>
+          <StatisticsCard
+            label="Expected Goals / 90"
+            value={`${activeClub.xgFor90} xG`}
+            sublabel={`Attack α: ${activeClub.poissonAttack}`}
+            accent="emerald"
+          />
+          <StatisticsCard
+            label="xG Conceded / 90"
+            value={`${activeClub.xgAgainst90} xGA`}
+            sublabel={`Defense β: ${activeClub.poissonDefense}`}
+            accent="sky"
+          />
+          <StatisticsCard
+            label="Net xG Differential"
+            value={`${activeClub.xgFor90 - activeClub.xgAgainst90 >= 0 ? '+' : ''}${(
+              activeClub.xgFor90 - activeClub.xgAgainst90
+            ).toFixed(2)}`}
+            sublabel="Per 90 Minutes"
+            accent="emerald"
+          />
+          <StatisticsCard
+            label="Clean Sheet Rate"
+            value={`${activeClub.cleanSheetPct}%`}
+            sublabel="Defensive Solidity"
+            accent="neutral"
+          />
+          <StatisticsCard
+            label="Over 2.5 Goals Freq"
+            value={`${activeClub.over25Pct}%`}
+            sublabel={`BTTS: ${activeClub.bttsPct}%`}
+            accent="neutral"
+          />
+          <StatisticsCard
+            label="Pressing Index (PPDA)"
+            value={activeClub.ppda}
+            sublabel="Passes Allowed / Def Action"
+            accent="gold"
+          />
+        </div>
+
+        {/* League Standings Record & Season-by-Season Comparison */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <Card className="border-border/80 bg-card">
+            <CardHeader className="p-4 pb-2">
+              <CardTitle className="text-sm font-extrabold flex items-center gap-2">
+                <Shield className="h-4 w-4 text-[#16C784]" aria-hidden="true" />
+                <span>League Position, Record &amp; Splits ({seasonFilter})</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 pt-2 text-xs space-y-2">
+              {activeStanding ? (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono">
+                  <div className="rounded-lg bg-muted/40 p-2.5">
+                    <span className="text-[10px] font-sans text-muted-foreground block">Position</span>
+                    <span className="text-base font-black text-[#16C784]">#{activeStanding.row.position}</span>
+                  </div>
+                  <div className="rounded-lg bg-muted/40 p-2.5">
+                    <span className="text-[10px] font-sans text-muted-foreground block">Played / W-D-L</span>
+                    <span className="text-sm font-bold">
+                      {activeStanding.row.played} · {activeStanding.row.won}-{activeStanding.row.drawn}-{activeStanding.row.lost}
+                    </span>
+                  </div>
+                  <div className="rounded-lg bg-muted/40 p-2.5">
+                    <span className="text-[10px] font-sans text-muted-foreground block">GF / GA (Avg)</span>
+                    <span className="text-sm font-bold">
+                      {activeStanding.row.gf}/{activeStanding.row.ga} (
+                      {(activeStanding.row.gf / Math.max(1, activeStanding.row.played)).toFixed(2)})
+                    </span>
+                  </div>
+                  <div className="rounded-lg bg-muted/40 p-2.5">
+                    <span className="text-[10px] font-sans text-muted-foreground block">Points</span>
+                    <span className="text-base font-black text-[#F5B942]">{activeStanding.row.points}</span>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-muted-foreground">
+                  Official standings row unavailable for {activeClub.name} in {seasonFilter} table feed.
+                </p>
+              )}
+              <p className="text-[11px] text-muted-foreground">
+                Season-by-season comparison:{' '}
+                {currentStanding && archivedStanding
+                  ? `2026/27 #${currentStanding.row.position} (${(
+                      currentStanding.row.gf / Math.max(1, currentStanding.row.played)
+                    ).toFixed(2)} GF/gm) vs 2025/26 #${archivedStanding.row.position} (${(
+                      archivedStanding.row.gf / Math.max(1, archivedStanding.row.played)
+                    ).toFixed(2)} GF/gm)`
+                  : 'Historical archived season table not available for this club.'}
+              </p>
             </CardContent>
           </Card>
 
-          <Card className="border-border/70 bg-card">
-            <CardContent className="p-3.5">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">
-                xG Conceded / 90
-              </span>
-              <span className="text-xl font-black font-mono text-sky-600 dark:text-sky-400 mt-1 block">
-                {activeClub.xgAgainst90} xGA
-              </span>
-              <span className="text-[11px] text-muted-foreground">Defense β: {activeClub.poissonDefense}</span>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/70 bg-card">
-            <CardContent className="p-3.5">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">
-                Net xG Differential
-              </span>
-              <span className="text-xl font-black font-mono text-primary mt-1 block">
-                +{(activeClub.xgFor90 - activeClub.xgAgainst90).toFixed(2)}
-              </span>
-              <span className="text-[11px] text-muted-foreground">Per 90 Minutes</span>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/70 bg-card">
-            <CardContent className="p-3.5">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">
-                Clean Sheet Rate
-              </span>
-              <span className="text-xl font-black font-mono text-foreground mt-1 block">
-                {activeClub.cleanSheetPct}%
-              </span>
-              <span className="text-[11px] text-muted-foreground">Defensive Solidity</span>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/70 bg-card">
-            <CardContent className="p-3.5">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">
-                Over 2.5 Goals Freq
-              </span>
-              <span className="text-xl font-black font-mono text-foreground mt-1 block">
-                {activeClub.over25Pct}%
-              </span>
-              <span className="text-[11px] text-muted-foreground">BTTS: {activeClub.bttsPct}%</span>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/70 bg-card">
-            <CardContent className="p-3.5">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">
-                Pressing Index (PPDA)
-              </span>
-              <span className="text-xl font-black font-mono text-amber-600 dark:text-amber-400 mt-1 block">
-                {activeClub.ppda}
-              </span>
-              <span className="text-[11px] text-muted-foreground">Passes Allowed/Def Action</span>
+          {/* Two-Team Statistical Comparison */}
+          <Card className="border-border/80 bg-card">
+            <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between gap-2">
+              <CardTitle className="text-sm font-extrabold flex items-center gap-2">
+                <ArrowLeftRight className="h-4 w-4 text-[#F5B942]" aria-hidden="true" />
+                <span>Compare Two Teams</span>
+              </CardTitle>
+              <select
+                aria-label="Select second team to compare"
+                value={compareClub.slug}
+                onChange={(e) => setCompareClubSlug(e.target.value)}
+                className="h-8 rounded-md border border-border bg-background px-2 text-xs font-medium max-w-[180px]"
+              >
+                {FEATURED_CLUB_PROFILES.slice(0, 80).map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name} ({c.league})
+                  </option>
+                ))}
+              </select>
+            </CardHeader>
+            <CardContent className="p-4 pt-2 space-y-4">
+              <MatchComparison
+                homeTeam={activeClub.name}
+                awayTeam={compareClub.name}
+                league={activeClub.league === compareClub.league ? activeClub.league : undefined}
+                metrics={[
+                  {
+                    label: 'xG / 90',
+                    homeValue: activeClub.xgFor90.toFixed(2),
+                    awayValue: compareClub.xgFor90.toFixed(2),
+                    homeSharePct:
+                      (activeClub.xgFor90 / Math.max(0.01, activeClub.xgFor90 + compareClub.xgFor90)) * 100,
+                  },
+                  {
+                    label: 'Clean Sheet %',
+                    homeValue: `${activeClub.cleanSheetPct}%`,
+                    awayValue: `${compareClub.cleanSheetPct}%`,
+                    homeSharePct:
+                      (activeClub.cleanSheetPct /
+                        Math.max(1, activeClub.cleanSheetPct + compareClub.cleanSheetPct)) *
+                      100,
+                  },
+                ]}
+              />
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={comparisonChartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="metric" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} />
+                    <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--card))',
+                        borderColor: 'hsl(var(--border))',
+                        fontSize: '11px',
+                      }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                    <Bar dataKey={activeClub.name} fill="#16C784" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey={compareClub.name} fill="#F5B942" radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* 5-Match Fixture Difficulty Rating (FDR) Calendar with 1-Click Add to Bet Slip */}
+        {/* 5-Match Fixture Difficulty Rating (FDR) Calendar */}
         <Card className="border-border/80 bg-card">
           <CardHeader className="p-5 pb-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <CardTitle className="text-lg font-black flex items-center gap-2">
                   <Calendar className="h-5 w-5 text-primary" />
-                  {activeClub.name} — 5-Match Fixture Difficulty Rating (FDR) &amp; xG Projections
+                  {activeClub.name} — 5-Match Schedule &amp; Expected Goals Context
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  FDR scale from 1 (Favorable Matchup) to 5 (Elite Opposition), weighted by opponent ELO and home/away venue adjustment.
+                  Fixture difficulty scale from 1 (Favorable Matchup) to 5 (Elite Opposition), weighted by opponent ELO and venue.
                 </CardDescription>
               </div>
-              <div className="flex items-center gap-1.5">
-                {activeClub.recentForm.length === 0 ? (
-                  <span className="text-[11px] font-mono text-muted-foreground">
-                    Awaiting live FT form
-                  </span>
-                ) : (
-                  activeClub.recentForm.map((res, idx) => (
-                    <span
-                      key={idx}
-                      className={`h-6 w-6 rounded-md text-[11px] font-black flex items-center justify-center ${
-                        res === 'W'
-                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                          : res === 'D'
-                          ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30'
-                          : 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
-                      }`}
-                    >
-                      {res}
-                    </span>
-                  ))
-                )}
-              </div>
+              <FormIndicator form={activeClub.recentForm} emptyLabel="Awaiting live FT form" />
             </div>
           </CardHeader>
 
@@ -2290,9 +2611,10 @@ export default function TeamAnalyticsHub() {
                     </div>
                     <Link
                       to={`/predict/${fix.matchSlug}`}
-                      className="font-black text-sm text-foreground hover:text-primary transition-colors block"
+                      className="font-black text-sm text-foreground hover:text-primary transition-colors flex items-center gap-2"
                     >
-                      vs {fix.opponent}
+                      <TeamLogo team={fix.opponent} league={activeClub.league} size="xs" />
+                      <span className="truncate">vs {fix.opponent}</span>
                     </Link>
                     <p className="text-[11px] text-muted-foreground font-mono mt-1">
                       Proj xG: {fix.projectedXg}
@@ -2301,44 +2623,18 @@ export default function TeamAnalyticsHub() {
 
                   <div className="pt-2 border-t border-border/50 space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-muted-foreground">Win Prob:</span>
-                      <span className="font-mono font-black text-emerald-600 dark:text-emerald-400">
+                      <span className="text-muted-foreground">Model Win %:</span>
+                      <span className="font-mono font-black text-[#16C784]">
                         {fix.winProb}%
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const fairOdds = Number(Math.max(1.25, 95 / Math.max(20, fix.winProb)).toFixed(2));
-                          const homeTeam = fix.venue === 'H' ? activeClub.name : fix.opponent;
-                          const awayTeam = fix.venue === 'H' ? fix.opponent : activeClub.name;
-                          addSelection({
-                            id: `fdr-${activeClub.slug}-${i}`,
-                            matchId: `fdr-${activeClub.slug}-${i}`,
-                            homeTeam,
-                            awayTeam,
-                            league: activeClub.league,
-                            market: `${activeClub.name} Win`,
-                            odds: fairOdds,
-                            confidence: fix.winProb,
-                          });
-                          setIsOpen(true);
-                          toast.success(`Added ${activeClub.name} Win (@${fairOdds}) to Bet Slip!`);
-                        }}
-                        className="flex-1 h-7 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        + Add (@{Math.max(1.25, 95 / Math.max(20, fix.winProb)).toFixed(2)})
-                      </button>
-                      <Link
-                        to={`/predict/${fix.matchSlug}`}
-                        className="px-2 h-7 rounded-md border border-border bg-card hover:bg-muted/60 text-[11px] font-semibold flex items-center justify-center gap-0.5 text-foreground transition-colors"
-                        title="Match Analysis"
-                      >
-                        <span>Stats</span>
-                        <ChevronRight className="h-3 w-3 text-muted-foreground" />
-                      </Link>
-                    </div>
+                    <Link
+                      to={`/predict/${fix.matchSlug}`}
+                      className="w-full h-7 rounded-md border border-border bg-card hover:bg-muted/60 text-[11px] font-semibold flex items-center justify-center gap-1 text-foreground transition-colors"
+                    >
+                      <span>Match Analysis</span>
+                      <ChevronRight className="h-3 w-3 text-muted-foreground" />
+                    </Link>
                   </div>
                 </div>
               ))}
@@ -2347,66 +2643,74 @@ export default function TeamAnalyticsHub() {
           </CardContent>
         </Card>
 
-        {/* Key Squad Stars & 15-Min Goal Timing Distribution */}
+        {/* Key Squad Players & 15-Min Goal Timing Distribution */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Squad Stars with Portraits & Prop Simulator Links */}
           <Card className="lg:col-span-7 border-border/80 bg-card">
             <CardHeader className="p-5 pb-3 border-b border-border/60 flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-base font-black flex items-center gap-2">
                   <Award className="h-4 w-4 text-primary" />
-                  {activeClub.name} — Key xG Contributors &amp; Player Ratings
+                  {activeClub.name} — Verified Indexed Players
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Click any squad star to launch their Poisson Goalscorer &amp; Shots on Target Prop Simulator.
+                  Players currently indexed in PredictPro’s verified player telemetry dataset for {activeClub.name}.
                 </CardDescription>
               </div>
-              <Link to="/players" className="text-xs font-bold text-primary hover:underline">
-                All Players →
+              <Link to="/player-centre" className="text-xs font-bold text-[#16C784] hover:underline">
+                Player Centre →
               </Link>
             </CardHeader>
             <CardContent className="p-5 space-y-3">
-              {clubKeyPlayers.map((player) => {
-                const slug = formatPlayerSlug(player.name);
-                return (
-                  <div
-                    key={player.id}
-                    className="p-3.5 rounded-xl border border-border/70 bg-background/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <PlayerAvatar
-                        name={player.name}
-                        team={activeClub.name}
-                        rating={player.rating}
-                        size="md"
-                        showClubBadge
-                        showRatingBadge
-                      />
-                      <div className="min-w-0">
-                        <Link
-                          to={`/players/${slug}`}
-                          className="font-bold text-sm text-foreground hover:text-primary transition-colors block truncate"
-                        >
-                          {player.name}
-                        </Link>
-                        <p className="text-xs text-muted-foreground truncate">
-                          {player.position} · {player.roleTag}
-                        </p>
-                        <p className="text-[11px] font-mono text-emerald-500 mt-0.5">
-                          {player.goals}G / {player.assists}A · {player.xgPer90} xG/90 · +{player.xaPer90} xA/90
-                        </p>
+              {clubKeyPlayers.length === 0 ? (
+                <p className="text-xs text-muted-foreground py-4">
+                  No individual player season telemetry is currently indexed for {activeClub.name} in this dataset.
+                </p>
+              ) : (
+                clubKeyPlayers.map((player) => {
+                  const slug = formatPlayerSlug(player.name);
+                  return (
+                    <div
+                      key={player.id}
+                      className="p-3.5 rounded-xl border border-border/70 bg-background/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <PlayerAvatar
+                          playerId={player.id}
+                          name={player.name}
+                          team={activeClub.name}
+                          photoUrl={player.photo}
+                          jerseyNumber={player.jerseyNumber}
+                          rating={player.rating}
+                          size="lg"
+                          showClubBadge
+                          showRatingBadge
+                        />
+                        <div className="min-w-0">
+                          <Link
+                            to={`/players/${slug}`}
+                            className="font-bold text-sm text-foreground hover:text-primary transition-colors block truncate"
+                          >
+                            {player.name}
+                          </Link>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {player.position} · {player.roleTag}
+                          </p>
+                          <p className="text-[11px] font-mono text-[#16C784] mt-0.5">
+                            {player.goals}G / {player.assists}A · {player.xgPer90} xG/90 · +{player.xaPer90} xA/90
+                          </p>
+                        </div>
                       </div>
-                    </div>
 
-                    <Link to={`/players/${slug}`} className="shrink-0">
-                      <Button size="sm" variant="outline" className="h-8 text-xs font-bold gap-1.5">
-                        <Sliders className="h-3.5 w-3.5 text-primary" />
-                        Prop Simulator →
-                      </Button>
-                    </Link>
-                  </div>
-                );
-              })}
+                      <Link to={`/players/${slug}`} className="shrink-0">
+                        <Button size="sm" variant="outline" className="h-8 text-xs font-bold gap-1.5">
+                          <BarChart3 className="h-3.5 w-3.5 text-primary" />
+                          Player Profile →
+                        </Button>
+                      </Link>
+                    </div>
+                  );
+                })
+              )}
             </CardContent>
           </Card>
 

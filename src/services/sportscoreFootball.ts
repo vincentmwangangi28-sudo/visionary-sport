@@ -13,7 +13,6 @@ import {
 } from '@/services/footballDataCache';
 
 const SPORTSCORE_STORAGE_KEY = 'predictpro_sportscore_key';
-const DEFAULT_SPORTSCORE_KEY = '634f376987mshcc08c0be647a479p196325jsn87def99b6aac';
 const SPORTSCORE_HOST = 'sportscore6.p.rapidapi.com';
 
 export function getSportscoreApiKey(): string {
@@ -25,7 +24,7 @@ export function getSportscoreApiKey(): string {
   } catch {}
 
   const envKey = (import.meta as { env?: Record<string, string> }).env;
-  return envKey?.VITE_SPORTSCORE_KEY || envKey?.VITE_RAPIDAPI_KEY || DEFAULT_SPORTSCORE_KEY;
+  return envKey?.VITE_SPORTSCORE_KEY || '';
 }
 
 export function saveSportscoreApiKey(key: string): void {
@@ -86,18 +85,7 @@ export interface SportscoreTeamResponse {
 }
 
 export function hasCustomSportscoreApiKey(): boolean {
-  try {
-    if (typeof window !== 'undefined') {
-      const local = localStorage.getItem(SPORTSCORE_STORAGE_KEY);
-      if (local && local.trim().length > 0 && local.trim() !== DEFAULT_SPORTSCORE_KEY) {
-        return true;
-      }
-    }
-  } catch {}
-
-  const envKey = (import.meta as { env?: Record<string, string> }).env;
-  const configured = envKey?.VITE_SPORTSCORE_KEY || envKey?.VITE_RAPIDAPI_KEY;
-  return Boolean(configured && configured !== DEFAULT_SPORTSCORE_KEY);
+  return Boolean(getSportscoreApiKey());
 }
 
 /**

@@ -4,27 +4,13 @@ import { useLiveFixturesOverlay } from '@/hooks/useLiveFixturesOverlay';
 import { useUserPreferences, RiskProfile } from '@/hooks/useUserPreferences';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { useGeoRegion } from '@/hooks/useGeoRegion';
-import { useBetSlip } from '@/hooks/useBetSlip';
 import { GeoRegionSelector } from '@/components/GeoRegionSelector';
 import { PredictionCard } from '@/components/PredictionCard';
 import { PredictionListSkeleton } from '@/components/PredictionCardSkeleton';
 import { DateFilterType } from '@/components/LeagueDateFilterBar';
 import { TeamLogo } from '@/components/TeamLogo';
-import { getPrediction, getConfidence } from '@/types/prediction';
 import { hapticService } from '@/services/hapticService';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Skeleton } from '@/components/ui/skeleton';
-
-const TopSiteMatchdayCommandBar = lazyWithRetry(() =>
-  import('@/components/TopSiteMatchdayCommandBar').then((m) => ({
-    default: m.TopSiteMatchdayCommandBar,
-  }))
-);
-const FiveGamePacksAndWeeklyLongBet = lazyWithRetry(() =>
-  import('@/components/FiveGamePacksAndWeeklyLongBet').then((m) => ({
-    default: m.FiveGamePacksAndWeeklyLongBet,
-  }))
-);
 import {
   matchesDateFilter,
   calculateDateFilterCounts,
@@ -44,14 +30,9 @@ import {
   AlignJustify,
   Search,
   SlidersHorizontal,
-  Ticket,
+  ArrowRight,
 } from 'lucide-react';
 import { LEAGUE_HUBS } from '@/data/leagueHubs';
-
-const toast = {
-  success: (msg: string) => import('sonner').then(({ toast: t }) => t.success(msg)).catch(() => {}),
-  info: (msg: string) => import('sonner').then(({ toast: t }) => t.info(msg)).catch(() => {}),
-};
 
 interface PredictionsDashboardProps {
   initialLeague?: string;
@@ -270,7 +251,6 @@ export const PredictionsDashboard = ({
   const [enableRegionalSort, setEnableRegionalSort] = useState(true);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [collapsedLeagues, setCollapsedLeagues] = useState<Record<string, boolean>>({});
-  const [secondaryTab, setSecondaryTab] = useState<'packs' | 'signals'>('packs');
   const [viewMode, setViewMode] = useState<'card' | 'compact' | 'condensed'>(() => {
     return (localStorage.getItem('predictpro_view_mode') as 'card' | 'compact' | 'condensed') || 'compact';
   });
@@ -278,7 +258,6 @@ export const PredictionsDashboard = ({
   const { preferences, setRiskProfile } = useUserPreferences();
   const { isLeaguePinned, isTeamPinned } = usePinnedFavorites();
   const { region, prioritizedLeagues, sortPredictions } = useGeoRegion();
-  const { selections, totalOdds, addSelection, setIsOpen: setBetSlipOpen } = useBetSlip();
   const { predictions, data, isLoading, pageSize = 12, isFetching, refetch } = usePredictions(page, league);
 
   const allUpcomingPool = useMemo(() => {
@@ -599,25 +578,25 @@ export const PredictionsDashboard = ({
           </div>
         </div>
 
-        {/* 3. Betting Markets & Booking Tools */}
+        {/* 3. Intelligence & Research Hubs */}
         <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
           <div className="px-4 py-3 border-b border-border bg-muted/30">
             <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
-              Betting Markets &amp; Tools
+              Intelligence &amp; Research
             </h2>
           </div>
           <div className="p-1.5 space-y-0.5 text-[13px]">
             {[
-              { to: '/best-bets', label: "Today's Banker Picks (80%+)" },
-              { to: '/accumulator', label: 'AI Smart Acca Builder' },
-              { to: '/booking-code-converter', label: 'Booking Code Converter' },
-              { to: '/jackpot-predictions', label: '17-Game Mega Jackpot Hub' },
-              { to: '/daily-2-odds-predictions', label: 'Daily 2.00+ Rollover Tips' },
-              { to: '/value-bets', label: '+EV Value Bet Scanner' },
-              { to: '/btts', label: 'Both Teams To Score (BTTS)' },
-              { to: '/over-under-predictions', label: 'Over / Under 2.5 Goals' },
-              { to: '/correct-score', label: 'Poisson Correct Score' },
-              { to: '/dropping-odds', label: 'Dropping Odds Steam' },
+              { to: '/match-centre', label: 'Match Intelligence Centre' },
+              { to: '/teams', label: 'Team Intelligence Profiles' },
+              { to: '/player-centre', label: 'Player Intelligence Centre' },
+              { to: '/football-explorer', label: 'Global Data Explorer' },
+              { to: '/football-assistant', label: 'AI Football Analyst' },
+              { to: '/model-transparency', label: 'Model Transparency' },
+              { to: '/beyond-the-scoreline', label: 'Beyond the Scoreline' },
+              { to: '/xpts-standings', label: 'xPTS Justice Tables' },
+              { to: '/h2h', label: 'Head-to-Head Comparison' },
+              { to: '/methodology', label: 'Data & xG Methodology' },
             ].map((item) => (
               <Link
                 key={item.to}
@@ -632,7 +611,7 @@ export const PredictionsDashboard = ({
       </aside>
 
       {/* =====================================================================
-          MAIN MATCH CENTER (Wide, Tabular & Interactive Bet Slip Ready)
+          MAIN MATCH CENTRE
       ===================================================================== */}
       <div className="flex-1 min-w-0 w-full space-y-4">
         {/* Unified Matchday Control Bar */}
@@ -795,19 +774,18 @@ export const PredictionsDashboard = ({
             </div>
           </div>
 
-          {/* Tier 2: Model Filter Chips + Integrated Slip Actions */}
+          {/* Tier 2: Model Filter Chips + Quick Navigation */}
           <div className="pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-2">
             <div
               className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg overflow-x-auto no-scrollbar"
               role="group"
-              aria-label="Filter fixtures by model confidence"
+              aria-label="Filter fixtures by model profile"
             >
               {(
                 [
                   { id: 'all', label: 'All Matches' },
                   { id: 'recommended', label: 'Featured' },
-                  { id: 'high_confidence', label: '80%+ Bankers' },
-                  { id: 'value_bets', label: '+EV Value' },
+                  { id: 'high_confidence', label: 'High Certainty (80%+)' },
                   { id: 'pinned', label: 'Pinned ★' },
                 ] as const
               ).map((tab) => (
@@ -835,54 +813,16 @@ export const PredictionsDashboard = ({
 
             <div className="flex items-center gap-2 shrink-0">
               <Button
+                asChild
                 size="sm"
                 variant="outline"
-                onClick={() => {
-                  const top5 = [...filteredPredictions]
-                    .sort((a, b) => getConfidence(b) - getConfidence(a))
-                    .slice(0, 5);
-                  if (top5.length === 0) {
-                    toast.info('No upcoming matches available in this filter right now.');
-                    return;
-                  }
-                  top5.forEach((m) => {
-                    const pick = getPrediction(m);
-                    const odds =
-                      pick === 'Away Win'
-                        ? m.away_odds ?? 2.40
-                        : pick === 'Draw'
-                        ? m.draw_odds ?? 3.25
-                        : m.home_odds ?? 1.75;
-                    addSelection({
-                      matchId: m.id,
-                      match: `${m.home_team} vs ${m.away_team}`,
-                      homeTeam: m.home_team,
-                      awayTeam: m.away_team,
-                      league: m.league,
-                      matchDate: m.match_date,
-                      market: pick,
-                      odds,
-                      confidence: getConfidence(m),
-                    });
-                  });
-                  setBetSlipOpen(true);
-                  toast.success(`Loaded ${top5.length}-Game High-Chance Banker Pack into Bet Slip!`);
-                }}
-                className="h-8 text-xs font-semibold gap-1.5 cursor-pointer whitespace-nowrap"
+                className="h-8 text-xs font-semibold gap-1.5 whitespace-nowrap"
               >
-                <Ticket className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Load 5-Game Pack</span>
+                <Link to="/match-centre">
+                  <span>Open Match Centre</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                </Link>
               </Button>
-
-              {selections.length > 0 && (
-                <Button
-                  size="sm"
-                  onClick={() => setBetSlipOpen(true)}
-                  className="h-8 text-xs font-bold bg-emerald-800 hover:bg-emerald-900 text-white cursor-pointer whitespace-nowrap font-mono tabular-nums"
-                >
-                  Slip ({selections.length} · @{totalOdds.toFixed(2)})
-                </Button>
-              )}
             </div>
           </div>
 
@@ -1137,53 +1077,36 @@ export const PredictionsDashboard = ({
           </div>
         )}
 
-        {/* Tabbed Matchday Packs & Market Signals (replaces vertically stacked boxes) */}
-        <DeferredFeedSection minHeightClass="min-h-[240px]">
-          <div className="space-y-3 pt-2">
-            <div className="flex items-center justify-between gap-3 border-b border-border pb-2">
-              <div className="flex items-center gap-1 p-1 rounded-lg bg-muted/60" role="tablist" aria-label="Matchday packs and signals">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={secondaryTab === 'packs'}
-                  onClick={() => setSecondaryTab('packs')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                    secondaryTab === 'packs'
-                      ? 'bg-card text-foreground shadow-2xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  5-Game Multi-Packs &amp; Weekly Pick
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={secondaryTab === 'signals'}
-                  onClick={() => setSecondaryTab('signals')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                    secondaryTab === 'signals'
-                      ? 'bg-card text-foreground shadow-2xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  Odds Drops, Streaks &amp; Polls
-                </button>
-              </div>
-            </div>
-
-            {secondaryTab === 'packs' ? (
-              <Suspense fallback={<div className="min-h-[240px]" aria-hidden="true" />}>
-                <FiveGamePacksAndWeeklyLongBet
-                  predictions={filteredPredictions.length > 0 ? filteredPredictions : allUpcomingPool}
-                />
-              </Suspense>
-            ) : (
-              <Suspense fallback={<div className="min-h-[180px]" aria-hidden="true" />}>
-                <TopSiteMatchdayCommandBar
-                  predictions={filteredPredictions.length > 0 ? filteredPredictions : allUpcomingPool}
-                />
-              </Suspense>
-            )}
+        {/* Intelligence & Research Deep Links */}
+        <DeferredFeedSection minHeightClass="min-h-[140px]">
+          <div className="rounded-xl border border-border bg-card p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Link
+              to="/football-explorer"
+              className="group p-3.5 rounded-lg border border-border/70 hover:border-primary/40 bg-muted/20 transition-colors"
+            >
+              <p className="text-xs font-bold text-primary">Global Football Data Explorer</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Compare league scoring trends, Expected Goals (xG), and club tables across domestic and African competitions.
+              </p>
+            </Link>
+            <Link
+              to="/football-assistant"
+              className="group p-3.5 rounded-lg border border-border/70 hover:border-primary/40 bg-muted/20 transition-colors"
+            >
+              <p className="text-xs font-bold text-primary">AI Football Research Analyst</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Explore tactical patterns, xG performance gaps, and verified team statistics with grounded explanations.
+              </p>
+            </Link>
+            <Link
+              to="/model-transparency"
+              className="group p-3.5 rounded-lg border border-border/70 hover:border-primary/40 bg-muted/20 transition-colors"
+            >
+              <p className="text-xs font-bold text-primary">Model Transparency &amp; Calibration</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Inspect Brier scores, calibration curves, sample coverage, and documented limitations of our statistical models.
+              </p>
+            </Link>
           </div>
         </DeferredFeedSection>
       </div>

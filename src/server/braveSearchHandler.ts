@@ -55,7 +55,6 @@ export interface BraveSearchResponse {
   checkedAt: string;
 }
 
-const DEFAULT_BRAVE_API_KEY = 'BSAwvH_4pCE6Qql-1L04G2V6246QuO4';
 const BRAVE_WEB_ENDPOINT = 'https://api.search.brave.com/res/v1/web/search';
 const BRAVE_NEWS_ENDPOINT = 'https://api.search.brave.com/res/v1/news/search';
 
@@ -76,7 +75,7 @@ function resolveBraveApiKey(): string {
   return (
     process.env.BRAVE_SEARCH_API_KEY ||
     process.env.VITE_BRAVE_SEARCH_API_KEY ||
-    DEFAULT_BRAVE_API_KEY
+    ''
   ).trim();
 }
 
@@ -149,7 +148,7 @@ function classifyFootballArticle(title: string, description: string): {
     return {
       category: 'Injury Alert',
       bettingImpact:
-        'Squad availability shift detected via Brave Search wire; monitor starting XI xG adjustments and Asian Handicap lines.',
+        'Squad availability shift detected via Brave Search wire; monitor confirmed starting XI and expected goals impact.',
     };
   }
   if (
@@ -162,7 +161,7 @@ function classifyFootballArticle(title: string, description: string): {
     return {
       category: 'Transfers',
       bettingImpact:
-        'Roster & depth update tracked via Brave Search; impacts medium-term club xG/90 and fixture difficulty ratings.',
+        'Roster & depth update tracked via Brave Search; impacts medium-term club xG/90 and tactical balance.',
     };
   }
   if (
@@ -176,13 +175,13 @@ function classifyFootballArticle(title: string, description: string): {
     return {
       category: 'Tactical Wire',
       bettingImpact:
-        'Tactical setup & press conference intelligence verified; high relevance for Over/Under 2.5 and BTTS Poisson models.',
+        'Tactical setup & press conference intelligence verified; relevant for team chance-creation and defensive metrics.',
     };
   }
   return {
     category: 'Matchday',
     bettingImpact:
-      'Live matchday coverage indexed via Brave Search; cross-referenced with Bivariate Poisson 1X2 & goal expectancy.',
+      'Live matchday coverage indexed via Brave Search; cross-referenced with official fixture telemetry.',
   };
 }
 
@@ -265,6 +264,29 @@ export async function handleBraveSearchRequest(params?: {
     const webResults: BraveWebResultItem[] = [];
     const newsResults: BraveNewsResultItem[] = [];
     let liveSuccess = false;
+
+    if (!apiKey) {
+      return {
+        success: true,
+        connected: false,
+        provider: 'brave_search_fallback',
+        query: rawQuery,
+        type: searchType,
+        webResults: [],
+        newsResults: [],
+        groundingSources: [],
+        freeTierQuota: {
+          plan: 'Free (2,000 queries/month · 1 req/sec)',
+          cacheHit: false,
+          cacheTtlMinutes: Math.round(CACHE_TTL_MS / 60000),
+          queriesSavedByCache: totalQueriesSavedByCache,
+          remainingPerSecond: lastKnownRemainingPerSec,
+          remainingMonthly: lastKnownRemainingMonthly,
+        },
+        latencyMs: Math.max(1, Date.now() - startMs),
+        checkedAt: new Date().toISOString(),
+      };
+    }
 
     try {
       const queryParams = new URLSearchParams({

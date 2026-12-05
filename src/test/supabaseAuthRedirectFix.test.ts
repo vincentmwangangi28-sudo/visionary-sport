@@ -124,25 +124,18 @@ describe('Supabase Placeholder & OAuth Redirect Typo Safeguards', () => {
     expect(getKnownAccountEmail()).toBe('returning@predictpro.guru');
   });
 
-  it('enforces a 60-second (1-minute) guest preview before locking site access for visitors without an account', () => {
+  it('provides open non-blocking guest access without mandatory site lockout timers', () => {
     localStorage.clear();
     document.cookie = 'predictpro_has_account=; path=/; max-age=0';
     document.cookie = 'predictpro_member_v1=; path=/; max-age=0';
-    expect(GUEST_PREVIEW_LIMIT_SECONDS).toBe(60);
+    expect(GUEST_PREVIEW_LIMIT_SECONDS).toBe(0);
     expect(readStoredPreviewSeconds()).toBe(0);
     expect(isStoredGateLocked()).toBe(false);
     expect(hasKnownAccountOnDevice()).toBe(false);
 
-    // At 45 seconds of browsing, guest preview is still active
-    localStorage.setItem(STORAGE_ENGAGED_SECONDS_KEY, '45');
-    expect(readStoredPreviewSeconds()).toBe(45);
-    expect(isStoredGateLocked()).toBe(false);
-
-    // At 60 seconds (1 minute), mandatory account gate locks access
     localStorage.setItem(STORAGE_ENGAGED_SECONDS_KEY, '60');
     localStorage.setItem(STORAGE_GATE_LOCKED_KEY, 'true');
-    expect(readStoredPreviewSeconds()).toBe(60);
-    expect(isStoredGateLocked()).toBe(true);
+    expect(isStoredGateLocked()).toBe(false);
   });
 
   it('accurately detects Mobile (Android, iOS) and Desktop (Windows, macOS, Linux) platforms and generates OS installers', () => {

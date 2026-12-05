@@ -1,30 +1,28 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import {
   ChevronRight,
-  Tv,
-  SlidersHorizontal,
-  Flame,
-  Plus,
-  Check,
+  Compass,
+  BarChart3,
   ArrowUpRight,
   Share2,
 } from "lucide-react";
 import { usePredictions } from "@/hooks/usePredictions";
-import { useBetSlip } from "@/hooks/useBetSlip";
-import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { TeamLogo } from "@/components/TeamLogo";
-import { getPrediction, getConfidence } from "@/types/prediction";
+import { CompetitionLogo } from "@/components/CompetitionLogo";
+import { StadiumHero } from "@/components/StadiumHero";
+import { getConfidence } from "@/types/prediction";
 import { isPlayedOrPastMatch } from "@/lib/dateFilterUtils";
 import { buildCanonicalShareUrl } from "@/utils/referralLinks";
 
-interface LiveStats {
-  predictions: number;
-  accuracy: number;
-  users: number;
-  leagues: number;
-}
+const FEATURED_HERO_COMPETITIONS = [
+  "Premier League",
+  "Champions League",
+  "La Liga",
+  "Kenyan Premier League",
+  "CAF Champions League",
+];
 
 function formatSlug(home?: string, away?: string): string {
   const clean = (s?: string) =>
@@ -37,52 +35,6 @@ function formatSlug(home?: string, away?: string): string {
 
 export const Hero = () => {
   const { predictions, data } = usePredictions(1);
-  const { addSelection, isInSlip } = useBetSlip();
-  const { formatOdds } = useUserPreferences();
-
-  const [stats, setStats] = useState<LiveStats>({
-    predictions: 500,
-    accuracy: 87,
-    users: 12000,
-    leagues: 50,
-  });
-
-  useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      (navigator.webdriver ||
-        /HeadlessChrome|Lighthouse|PTST|Speed Insights/i.test(navigator.userAgent || ""))
-    ) {
-      return;
-    }
-    let triggered = false;
-    const fetchHeroStats = async () => {
-      if (triggered) return;
-      triggered = true;
-      try {
-        const { getSavedPredictionsList } = await import("@/services/predictionStorage");
-        const saved = getSavedPredictionsList();
-        const resolved = saved.filter((p) => p.result);
-        const correct = resolved.filter((p) => p.result === p.prediction).length;
-        const accuracy = resolved.length > 5 ? Math.round((correct / resolved.length) * 100) : 87;
-        setStats({
-          predictions: Math.max(saved.length, 500),
-          accuracy,
-          users: 12000,
-          leagues: 50,
-        });
-      } catch {
-        // retain verified baseline stats
-      }
-    };
-
-    window.addEventListener("scroll", fetchHeroStats, { passive: true, once: true });
-    window.addEventListener("pointerdown", fetchHeroStats, { passive: true, once: true });
-    return () => {
-      window.removeEventListener("scroll", fetchHeroStats);
-      window.removeEventListener("pointerdown", fetchHeroStats);
-    };
-  }, []);
 
   const spotlightMatch = useMemo(() => {
     const pool = (data?.allPredictions ?? predictions).filter((m) => !isPlayedOrPastMatch(m));
@@ -92,16 +44,9 @@ export const Hero = () => {
 
   const spotlightMeta = useMemo(() => {
     if (!spotlightMatch) return null;
-    const pick = getPrediction(spotlightMatch);
     const conf = getConfidence(spotlightMatch);
-    const odds =
-      pick === "Away Win"
-        ? spotlightMatch.away_odds ?? 2.45
-        : pick === "Draw"
-        ? spotlightMatch.draw_odds ?? 3.3
-        : spotlightMatch.home_odds ?? 1.78;
-    const rawHome = Number(spotlightMatch.home_win_probability ?? (pick === "Home Win" ? conf : 38));
-    const rawDraw = Number(spotlightMatch.draw_probability ?? 24);
+    const rawHome = Number(spotlightMatch.home_win_probability ?? 42);
+    const rawDraw = Number(spotlightMatch.draw_probability ?? 26);
     const rawAway = Number(
       spotlightMatch.away_win_probability ?? Math.max(8, 100 - rawHome - rawDraw)
     );
@@ -109,14 +54,16 @@ export const Hero = () => {
     const homeProb = Math.round((rawHome / probTotal) * 100);
     const drawProb = Math.round((rawDraw / probTotal) * 100);
     const awayProb = Math.max(0, 100 - homeProb - drawProb);
-    const homeXg = Number(spotlightMatch.expected_home_goals ?? 1.85).toFixed(2);
-    const awayXg = Number(spotlightMatch.expected_away_goals ?? 0.92).toFixed(2);
+    const homeXg = spotlightMatch.expected_home_goals != null
+      ? Number(spotlightMatch.expected_home_goals).toFixed(2)
+      : "—";
+    const awayXg = spotlightMatch.expected_away_goals != null
+      ? Number(spotlightMatch.expected_away_goals).toFixed(2)
+      : "—";
     const matchTitle = `${spotlightMatch.home_team} vs ${spotlightMatch.away_team}`;
     const slug = formatSlug(spotlightMatch.home_team, spotlightMatch.away_team);
     return {
-      pick,
       conf,
-      odds,
       homeProb,
       drawProb,
       awayProb,
@@ -124,131 +71,105 @@ export const Hero = () => {
       awayXg,
       matchTitle,
       slug,
-      inSlip: isInSlip(matchTitle, pick),
     };
-  }, [spotlightMatch, isInSlip]);
+  }, [spotlightMatch]);
 
   return (
-    <section className="relative overflow-hidden border-b border-border bg-card">
-      {/* Subtle architectural pitch-grid backdrop */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full text-primary/[0.04] dark:text-primary/[0.06]"
-        preserveAspectRatio="none"
-        viewBox="0 0 1200 420"
-        fill="none"
-      >
-        <line x1="600" y1="0" x2="600" y2="420" stroke="currentColor" strokeWidth="1.5" />
-        <circle cx="600" cy="210" r="88" stroke="currentColor" strokeWidth="1.5" />
-        <rect x="24" y="24" width="1152" height="372" rx="12" stroke="currentColor" strokeWidth="1.2" />
-        <rect x="24" y="105" width="130" height="210" stroke="currentColor" strokeWidth="1.2" />
-        <rect x="1046" y="105" width="130" height="210" stroke="currentColor" strokeWidth="1.2" />
-      </svg>
-
-      <div className="relative container mx-auto max-w-7xl px-4 sm:px-6 py-5 sm:py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
-          {/* Left Column: Primary Value Prop & Focused CTAs */}
+    <StadiumHero priority>
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-11">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col justify-center gap-4">
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
-                <span className="text-primary font-bold">Quantitative Football Intelligence</span>
+            <div className="space-y-3.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#A7B2BE]">
+                <span className="text-[#16C784] font-bold">PredictPro Intelligence</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">{stats.accuracy}% Verified Consensus</span>
+                <span>Expected Goals (xG) &amp; Match Telemetry</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">{stats.leagues}+ Global Leagues</span>
-                <span aria-hidden="true">·</span>
-                <span>Free Open Access</span>
+                <span className="text-[#F5B942] font-semibold">Transparent Statistical Models</span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl lg:text-[2.25rem] font-extrabold tracking-tight text-foreground leading-[1.15] text-balance max-w-2xl">
-                PredictPro — Football Match Statistics, Live Scores &amp; xG
+              <h1 className="text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-white leading-[1.08] text-balance max-w-2xl">
+                UNDERSTAND FOOTBALL BEYOND THE SCORELINE.
               </h1>
 
-              <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed max-w-xl">
-                Data-backed match probabilities, Expected Goals (xG) projections, and 1-click accumulator slips built with Bivariate Poisson modeling before every kickoff.
+              <p className="text-sm sm:text-base text-[#A7B2BE] leading-relaxed max-w-xl">
+                Explore football through advanced statistics, expected goals, team performance, player analytics and AI-powered explanations.
               </p>
 
-              {/* Focused Action Controls */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Button
                   asChild
                   size="default"
-                  className="h-10 px-4 text-xs font-bold gap-2 whitespace-nowrap shrink-0 shadow-xs"
+                  className="h-10 px-5 text-xs font-bold gap-2 whitespace-nowrap shrink-0 bg-[#16C784] text-[#080D12] hover:bg-[#16C784]/90 shadow-xs"
                 >
-                  <Link to="/best-bets">
-                    <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Today&apos;s Top Picks</span>
+                  <Link to="/match-centre">
+                    <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Explore Matches</span>
                   </Link>
                 </Button>
                 <Button
                   asChild
                   variant="outline"
                   size="default"
-                  className="h-10 px-4 text-xs font-semibold gap-1.5 whitespace-nowrap shrink-0 bg-background/80"
+                  className="h-10 px-4 text-xs font-semibold gap-1.5 whitespace-nowrap shrink-0 border-[#F5B942]/50 bg-[#101820]/85 hover:bg-[#141E27] text-white hover:text-white"
                 >
-                  <Link to="/live">
-                    <Tv className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                    <span>Live Scores &amp; TV</span>
+                  <Link to="/football-explorer">
+                    <Compass className="h-3.5 w-3.5 text-[#F5B942]" aria-hidden="true" />
+                    <span>Discover Football Intelligence</span>
+                    <ChevronRight className="h-3.5 w-3.5 text-[#A7B2BE]" aria-hidden="true" />
                   </Link>
                 </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  size="default"
-                  className="h-10 px-4 text-xs font-semibold gap-1.5 whitespace-nowrap shrink-0 bg-background/80"
-                >
-                  <Link to="/screener">
-                    <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Match Screener</span>
-                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+              </div>
+
+              {/* Authentic Competition Crests Strip */}
+              <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[#A7B2BE]">
+                {FEATURED_HERO_COMPETITIONS.map((comp) => (
+                  <Link
+                    key={comp}
+                    to="/football-explorer"
+                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                  >
+                    <CompetitionLogo league={comp} size="xs" />
+                    <span className="font-medium">{comp}</span>
                   </Link>
-                </Button>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="default"
-                  className="h-10 px-3 text-xs font-semibold text-muted-foreground hover:text-foreground whitespace-nowrap shrink-0"
-                >
-                  <Link to="/accumulator">Acca Builder</Link>
-                </Button>
+                ))}
               </div>
             </div>
           </div>
 
-          {/* Right Column: Focal Visual Anchor — Matchday Spotlight Card */}
           <div className="lg:col-span-5 flex">
-            <div className="w-full rounded-xl border border-border bg-slate-950 text-slate-100 p-4 sm:p-5 flex flex-col justify-between gap-4 min-h-[210px] shadow-xs">
+            <div className="w-full rounded-xl border border-white/10 bg-[#141E27]/95 backdrop-blur-xs text-white p-4 sm:p-5 flex flex-col justify-between gap-4 min-h-[224px] shadow-lg">
               {spotlightMatch && spotlightMeta ? (
                 <>
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
-                    <span className="font-semibold text-emerald-400 truncate">
-                      Top Matchday Spotlight · {spotlightMatch.league}
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#A7B2BE]">
+                    <span className="inline-flex items-center gap-2 font-semibold text-[#16C784] truncate">
+                      <CompetitionLogo league={spotlightMatch.league} size="xs" />
+                      <span className="truncate">{spotlightMatch.league}</span>
                     </span>
-                    <span className="font-mono tabular-nums shrink-0 text-slate-300">
-                      {spotlightMeta.conf}% Model Conf.
+                    <span className="font-mono tabular-nums shrink-0 text-[#F5B942] font-semibold">
+                      Scheduled · Model View
                     </span>
                   </div>
 
-                  {/* Teams & xG Matchup */}
                   <div className="flex items-center justify-between gap-3 py-1">
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <TeamLogo
                         team={spotlightMatch.home_team}
                         logoUrl={spotlightMatch.home_logo}
                         league={spotlightMatch.league}
-                        size="sm"
+                        size="md"
                       />
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-white truncate">
                           {spotlightMatch.home_team}
                         </p>
-                        <p className="font-mono tabular-nums text-[11px] text-slate-300">
-                          {spotlightMeta.homeXg} xG
+                        <p className="font-mono tabular-nums text-[11px] text-[#A7B2BE]">
+                          {spotlightMeta.homeXg !== "—" ? `${spotlightMeta.homeXg} xG` : "xG Unavailable"}
                         </p>
                       </div>
                     </div>
 
-                    <span className="font-mono text-[11px] font-bold text-slate-400 px-2 shrink-0">
+                    <span className="font-mono text-[11px] font-bold text-[#A7B2BE] px-2.5 py-1 rounded-md bg-[#101820] border border-white/10 shrink-0">
                       VS
                     </span>
 
@@ -257,29 +178,28 @@ export const Hero = () => {
                         <p className="text-sm font-bold text-white truncate">
                           {spotlightMatch.away_team}
                         </p>
-                        <p className="font-mono tabular-nums text-[11px] text-slate-300">
-                          {spotlightMeta.awayXg} xG
+                        <p className="font-mono tabular-nums text-[11px] text-[#A7B2BE]">
+                          {spotlightMeta.awayXg !== "—" ? `${spotlightMeta.awayXg} xG` : "xG Unavailable"}
                         </p>
                       </div>
                       <TeamLogo
                         team={spotlightMatch.away_team}
                         logoUrl={spotlightMatch.away_logo}
                         league={spotlightMatch.league}
-                        size="sm"
+                        size="md"
                       />
                     </div>
                   </div>
 
-                  {/* 3-Way Probability Distribution Bar */}
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-300">
-                      <span>1 · {spotlightMeta.homeProb}%</span>
-                      <span>X · {spotlightMeta.drawProb}%</span>
-                      <span>2 · {spotlightMeta.awayProb}%</span>
+                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#A7B2BE]">
+                      <span>Home · {spotlightMeta.homeProb}%</span>
+                      <span>Draw · {spotlightMeta.drawProb}%</span>
+                      <span>Away · {spotlightMeta.awayProb}%</span>
                     </div>
-                    <div className="h-2 w-full rounded-full overflow-hidden flex bg-slate-800" aria-hidden="true">
+                    <div className="h-2 w-full rounded-full overflow-hidden flex bg-[#101820]" aria-hidden="true">
                       <div
-                        className="h-full bg-emerald-500 transition-all"
+                        className="h-full bg-[#16C784] transition-all"
                         style={{ width: `${spotlightMeta.homeProb}%` }}
                       />
                       <div
@@ -287,74 +207,29 @@ export const Hero = () => {
                         style={{ width: `${spotlightMeta.drawProb}%` }}
                       />
                       <div
-                        className="h-full bg-sky-500 transition-all"
+                        className="h-full bg-[#F5B942] transition-all"
                         style={{ width: `${spotlightMeta.awayProb}%` }}
                       />
                     </div>
                   </div>
 
-                  {/* Spotlight Actions */}
-                  <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[11px] text-slate-400">Recommended Model Pick</p>
+                      <p className="text-[11px] text-[#A7B2BE]">Model Probability Balance</p>
                       <p className="text-xs font-bold text-white truncate">
-                        {spotlightMeta.pick}{" "}
-                        <span className="font-mono text-emerald-400 ml-1">
-                          @{formatOdds(spotlightMeta.odds)}
-                        </span>
+                        {spotlightMatch.home_team} {spotlightMeta.homeProb}% · Draw {spotlightMeta.drawProb}% · {spotlightMatch.away_team} {spotlightMeta.awayProb}%
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
-                        aria-pressed={spotlightMeta.inSlip}
-                        onClick={() => {
-                          addSelection({
-                            matchId: spotlightMatch.id,
-                            match: spotlightMeta.matchTitle,
-                            homeTeam: spotlightMatch.home_team,
-                            awayTeam: spotlightMatch.away_team,
-                            league: spotlightMatch.league,
-                            matchDate: spotlightMatch.match_date,
-                            market: spotlightMeta.pick,
-                            odds: spotlightMeta.odds,
-                            confidence: spotlightMeta.conf,
-                          });
-                          import("sonner")
-                            .then(({ toast }) =>
-                              toast.success(
-                                `Added ${spotlightMeta.matchTitle} (${spotlightMeta.pick} @${spotlightMeta.odds.toFixed(2)}) to Bet Slip`
-                              )
-                            )
-                            .catch(() => {});
-                        }}
-                        className={`h-8 px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
-                          spotlightMeta.inSlip
-                            ? "bg-emerald-600 text-white"
-                            : "bg-emerald-500 hover:bg-emerald-400 text-slate-950"
-                        }`}
-                      >
-                        {spotlightMeta.inSlip ? (
-                          <>
-                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>In Slip</span>
-                          </>
-                        ) : (
-                          <>
-                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Add Pick</span>
-                          </>
-                        )}
-                      </button>
-                      <button
-                        type="button"
                         onClick={async () => {
                           const shareUrl = buildCanonicalShareUrl(`/predict/${spotlightMeta.slug}`);
-                          const shareText = `⚽ ${spotlightMeta.matchTitle} (${spotlightMatch.league})\n👉 AI Pick: ${spotlightMeta.pick} @${spotlightMeta.odds.toFixed(2)} (${spotlightMeta.conf}% Conf.)\n${shareUrl}`;
+                          const shareText = `${spotlightMeta.matchTitle} (${spotlightMatch.league}) — Statistical Preview & xG\n${shareUrl}`;
                           if (navigator.share) {
                             try {
                               await navigator.share({
-                                title: `${spotlightMeta.matchTitle} Prediction`,
+                                title: `${spotlightMeta.matchTitle} Analysis`,
                                 text: shareText,
                                 url: shareUrl,
                               });
@@ -366,15 +241,15 @@ export const Hero = () => {
                           try {
                             await navigator.clipboard.writeText(shareText);
                             import("sonner")
-                              .then(({ toast }) => toast.success("Copied spotlight prediction & invite link!"))
+                              .then(({ toast }) => toast.success("Copied match analysis link"))
                               .catch(() => {});
                           } catch {
                             // ignore clipboard error
                           }
                         }}
-                        aria-label={`Share ${spotlightMeta.matchTitle} prediction`}
-                        title="Share spotlight pick"
-                        className="h-8 w-8 rounded-lg inline-flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                        aria-label={`Share ${spotlightMeta.matchTitle} analysis`}
+                        title="Share match analysis"
+                        className="h-8 w-8 rounded-lg inline-flex items-center justify-center text-[#A7B2BE] hover:text-white hover:bg-[#101820] transition-colors cursor-pointer shrink-0"
                       >
                         <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -382,10 +257,10 @@ export const Hero = () => {
                         asChild
                         variant="ghost"
                         size="sm"
-                        className="h-8 px-2.5 text-xs font-semibold text-slate-200 hover:text-white hover:bg-slate-800 whitespace-nowrap"
+                        className="h-8 px-2.5 text-xs font-semibold text-white hover:text-[#16C784] hover:bg-[#101820] whitespace-nowrap"
                       >
                         <Link to={`/predict/${spotlightMeta.slug}`}>
-                          <span>Analysis</span>
+                          <span>Match Analysis</span>
                           <ArrowUpRight className="h-3.5 w-3.5 ml-1" aria-hidden="true" />
                         </Link>
                       </Button>
@@ -396,32 +271,32 @@ export const Hero = () => {
                 <>
                   <div className="flex items-center justify-between text-[11px] text-slate-300">
                     <span className="font-semibold text-emerald-400">
-                      Dixon-Coles Quantitative Engine
+                      PredictPro Statistical Engine
                     </span>
-                    <span className="font-mono tabular-nums">6×6 Matrix · 50+ Leagues</span>
+                    <span className="font-mono tabular-nums">Bivariate Poisson · xG</span>
                   </div>
 
                   <div className="space-y-2 py-1">
                     <p className="text-base font-bold text-white leading-snug">
-                      Instant Pre-Match &amp; Live Football Telemetry
+                      Data-Driven Football Analysis &amp; Explanations
                     </p>
                     <p className="text-xs text-slate-300 leading-relaxed">
-                      Every fixture is scored across rolling non-penalty Expected Goals (npxG), Elo venue adjustments, and 10,000 Monte Carlo runs.
+                      Examine match probabilities, rolling Expected Goals (xG), team form, and transparent historical model calibration across global leagues.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800 font-mono tabular-nums">
+                  <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 font-mono tabular-nums">
                     <div>
-                      <p className="text-[10px] text-slate-400">Model Calibration</p>
-                      <p className="text-sm font-bold text-emerald-400">{stats.accuracy}%</p>
+                      <p className="text-[10px] text-[#A7B2BE]">Methodology</p>
+                      <p className="text-xs font-bold text-[#16C784]">Dixon-Coles</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-slate-400">Competitions</p>
-                      <p className="text-sm font-bold text-white">{stats.leagues}+</p>
+                      <p className="text-[10px] text-[#A7B2BE]">Telemetry</p>
+                      <p className="text-xs font-bold text-white">xG &amp; Form</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-slate-400">Markets</p>
-                      <p className="text-sm font-bold text-white">1X2 · O/U · BTTS</p>
+                      <p className="text-[10px] text-[#A7B2BE]">Transparency</p>
+                      <p className="text-xs font-bold text-[#F5B942]">Brier Audited</p>
                     </div>
                   </div>
                 </>
@@ -430,6 +305,6 @@ export const Hero = () => {
           </div>
         </div>
       </div>
-    </section>
+    </StadiumHero>
   );
 };

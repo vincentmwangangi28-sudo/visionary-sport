@@ -478,7 +478,7 @@ export default function Highlights() {
                         width={640}
                         height={360}
                         loading={idx < 3 ? 'eager' : 'lazy'}
-                        fetchPriority={idx === 0 ? 'high' : 'auto'}
+                        {...({ fetchpriority: idx === 0 ? 'high' : 'auto' } as React.ImgHTMLAttributes<HTMLImageElement>)}
                         decoding={idx === 0 ? 'sync' : 'async'}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"

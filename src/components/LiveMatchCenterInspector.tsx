@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ApiFootballLiveFixture } from '@/hooks/useFootballData';
-import { useBetSlip } from '@/hooks/useBetSlip';
 import { TeamLogo } from '@/components/TeamLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { LivePitchVisualizer } from '@/components/LivePitchVisualizer';
@@ -20,14 +19,10 @@ import {
   Shield,
   Sparkles,
   Star,
-  Ticket,
   Trophy,
   Tv,
   Users,
   Zap,
-  ArrowUpRight,
-  ArrowDownRight,
-  Check,
   X,
   Volume2,
 } from 'lucide-react';
@@ -400,7 +395,6 @@ export const LiveMatchCenterInspector: React.FC<LiveMatchCenterInspectorProps> =
 }) => {
   const [activeTab, setActiveTab] = useState<'incidents' | 'pitch' | 'stats' | 'lineups' | 'table'>('incidents');
   const [lineupSide, setLineupSide] = useState<'both' | 'home' | 'away'>('both');
-  const { addSelection, isInSlip, setIsOpen: setSlipOpen } = useBetSlip();
 
   const isLive = match.status === 'live' || match.status === 'halftime';
   const isFinished = match.status === 'finished';
@@ -439,38 +433,8 @@ export const LiveMatchCenterInspector: React.FC<LiveMatchCenterInspectorProps> =
     return `${h} - ${a}`;
   }, [stats.events, match.home_score, match.away_score, parsedMinuteNum]);
 
-  // Dynamic In-Play Odds + Odds-Shift Micro-Flash
-  const homeOdds = Number((match.home_odds || 1.85).toFixed(2));
-  const drawOdds = Number((match.draw_odds || 3.45).toFixed(2));
-  const awayOdds = Number((match.away_odds || 4.10).toFixed(2));
-
-  const prevOddsRef = React.useRef<{ id: string; '1': number; X: number; '2': number } | null>(null);
-  const [oddsFlash, setOddsFlash] = useState<Record<string, 'up' | 'down'>>({});
-
-  useEffect(() => {
-    const prev = prevOddsRef.current;
-    const matchIdStr = String(match.id);
-    if (prev && prev.id === matchIdStr) {
-      const nextFlash: Record<string, 'up' | 'down'> = {};
-      if (homeOdds !== prev['1']) nextFlash['1'] = homeOdds < prev['1'] ? 'down' : 'up';
-      if (drawOdds !== prev.X) nextFlash.X = drawOdds < prev.X ? 'down' : 'up';
-      if (awayOdds !== prev['2']) nextFlash['2'] = awayOdds < prev['2'] ? 'down' : 'up';
-      if (Object.keys(nextFlash).length > 0) {
-        setOddsFlash(nextFlash);
-        const timer = setTimeout(() => setOddsFlash({}), 700);
-        prevOddsRef.current = { id: matchIdStr, '1': homeOdds, X: drawOdds, '2': awayOdds };
-        return () => clearTimeout(timer);
-      }
-    }
-    prevOddsRef.current = { id: matchIdStr, '1': homeOdds, X: drawOdds, '2': awayOdds };
-  }, [match.id, homeOdds, drawOdds, awayOdds]);
-
   const currentTotalGoals = (match.home_score ?? 0) + (match.away_score ?? 0);
   const dynamicOuLine = currentTotalGoals >= 2 ? currentTotalGoals + 1.5 : 2.5;
-  const overOdds = Number((1.72 + ((parsedMinuteNum % 9) * 0.03)).toFixed(2));
-  const underOdds = Number((2.08 - ((parsedMinuteNum % 7) * 0.03)).toFixed(2));
-  const nextGoalHomeOdds = Number(Math.max(1.45, (homeOdds * 0.92)).toFixed(2));
-  const nextGoalAwayOdds = Number(Math.max(1.85, (awayOdds * 0.78)).toFixed(2));
 
   const [espnSummary, setEspnSummary] = useState<RealMatchSummary | null>(null);
 
@@ -573,28 +537,6 @@ export const LiveMatchCenterInspector: React.FC<LiveMatchCenterInspectorProps> =
     ];
   }, [stats, match.home_score, match.away_score, match.match_stats, seed]);
 
-  const handleAddLiveBet = (marketLabel: string, oddsVal: number, confVal: number) => {
-    addSelection({
-      id: `${match.id}-${marketLabel}`,
-      matchId: String(match.id),
-      homeTeam: match.home_team,
-      awayTeam: match.away_team,
-      match: `${match.home_team} vs ${match.away_team}`,
-      league: match.league,
-      market: marketLabel,
-      selection: marketLabel,
-      odds: oddsVal,
-      confidence: confVal,
-      matchDate: match.match_date,
-    });
-    toast.success(`Added Live Pick: ${match.home_team} vs ${match.away_team} — ${marketLabel} @ ${oddsVal.toFixed(2)}`, {
-      action: {
-        label: 'Open Slip',
-        onClick: () => setSlipOpen(true),
-      },
-    });
-  };
-
   const matchLabel = `${match.home_team} vs ${match.away_team}`;
 
   const { referee: matchReferee, playerProps: matchPlayerProps } = useMemo(
@@ -611,7 +553,7 @@ export const LiveMatchCenterInspector: React.FC<LiveMatchCenterInspectorProps> =
   const handleSpeakLiveBrief = () => {
     const hScore = match.home_score ?? 0;
     const aScore = match.away_score ?? 0;
-    const summaryText = `${match.league} update: ${match.home_team} ${hScore}, ${match.away_team} ${aScore} at ${formattedLiveClock}. Expected goals stand at ${stats.homeXG.toFixed(2)} to ${stats.awayXG.toFixed(2)}. ${stats.momentumLabel}. Top prop edge: ${matchPlayerProps[0]?.shortLabel || 'Over 2.5 Goals'} at ${matchPlayerProps[0]?.odds.toFixed(2) || '1.85'} odds.`;
+    const summaryText = `${match.league} update: ${match.home_team} ${hScore}, ${match.away_team} ${aScore} at ${formattedLiveClock}. Expected goals stand at ${stats.homeXG.toFixed(2)} to ${stats.awayXG.toFixed(2)}. ${stats.momentumLabel}. Live goal threat index is ${stats.goalThreatIndex}%.`;
     speakMatchCommentary(
       {
         matchLabel,
@@ -788,149 +730,100 @@ export const LiveMatchCenterInspector: React.FC<LiveMatchCenterInspectorProps> =
         </div>
       </div>
 
-      {/* 2. Interactive 1-Click In-Play Odds & Bet Slip Strip */}
+      {/* 2. Live Model Outcome Probabilities & Tactical Indicators */}
       <div className="p-3 bg-muted/30 border-b border-border/70 space-y-2">
         <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
           <span className="flex items-center gap-1 font-bold text-foreground">
-            <Ticket className="h-3 w-3 text-primary" /> Live In-Play Markets (1-Click Bet Slip)
+            <Activity className="h-3 w-3 text-primary" /> Live Model Probability Distribution
           </span>
-          <span className="text-emerald-500 font-bold">
-            AI Call: {match.prediction || 'Home Win'} ({match.confidence || 82}%)
-          </span>
+          {match.prediction ? (
+            <span className="text-emerald-500 font-bold">
+              Projection: {match.prediction}{match.confidence ? ` (${match.confidence}%)` : ''}
+            </span>
+          ) : (
+            <span className="text-muted-foreground font-semibold">Telemetry Feed</span>
+          )}
         </div>
 
-        {/* 1X2 Live Buttons */}
+        {/* 1X2 Probability Distribution */}
         <div className="grid grid-cols-3 gap-1.5">
           {[
-            { label: 'Home Win (1)', short: '1', odds: homeOdds, conf: stats.homeProb, drift: 'down' },
-            { label: 'Draw (X)', short: 'X', odds: drawOdds, conf: stats.drawProb, drift: 'up' },
-            { label: 'Away Win (2)', short: '2', odds: awayOdds, conf: stats.awayProb, drift: 'up' },
-          ].map((mkt) => {
-            const selected = isInSlip(matchLabel, mkt.label);
-            const flashDir = oddsFlash[mkt.short];
-            return (
-              <button
-                key={mkt.short}
-                type="button"
-                onClick={() => handleAddLiveBet(mkt.label, mkt.odds, mkt.conf)}
-                className={`relative overflow-hidden px-2.5 py-1.5 rounded-lg border text-xs font-mono flex items-center justify-between transition-all cursor-pointer ${
-                  selected
-                    ? 'border-primary bg-primary/15 text-primary font-black ring-1 ring-primary/40'
-                    : 'border-border/80 bg-card hover:border-primary/50 text-foreground'
-                }`}
-              >
-                {flashDir && (
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 rounded-lg border animate-odds-flash ${
-                      flashDir === 'down'
-                        ? 'border-emerald-500 bg-emerald-500/15'
-                        : 'border-rose-500 bg-rose-500/15'
-                    }`}
-                  />
-                )}
-                <span className="text-[11px] font-bold text-muted-foreground flex items-center gap-1">
-                  {selected && <Check className="h-3 w-3 text-primary" />}
-                  {mkt.short}
-                </span>
-                <span className="font-black tabular-nums flex items-center gap-0.5">
-                  {mkt.odds.toFixed(2)}
-                  {mkt.drift === 'down' ? (
-                    <ArrowDownRight className="h-3 w-3 text-emerald-500" />
-                  ) : (
-                    <ArrowUpRight className="h-3 w-3 text-rose-500" />
-                  )}
-                </span>
-              </button>
-            );
-          })}
+            { label: 'Home Win (1)', short: '1', prob: stats.homeProb },
+            { label: 'Draw (X)', short: 'X', prob: stats.drawProb },
+            { label: 'Away Win (2)', short: '2', prob: stats.awayProb },
+          ].map((mkt) => (
+            <div
+              key={mkt.short}
+              className="px-2.5 py-1.5 rounded-lg border border-border/80 bg-card text-xs font-mono flex items-center justify-between text-foreground"
+              title={mkt.label}
+            >
+              <span className="text-[11px] font-bold text-muted-foreground">{mkt.short}</span>
+              <span className="font-black tabular-nums text-emerald-500">{mkt.prob}%</span>
+            </div>
+          ))}
         </div>
 
-        {/* Secondary Live Props: Over/Under + Next Goal */}
+        {/* Secondary Live Tactical Rates: Goal Threat + Momentum Share */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           {[
-            { label: `Over ${dynamicOuLine} Goals`, short: `O ${dynamicOuLine}`, odds: overOdds, conf: stats.goalThreatIndex },
-            { label: `Under ${dynamicOuLine} Goals`, short: `U ${dynamicOuLine}`, odds: underOdds, conf: 100 - stats.goalThreatIndex },
-            { label: `Next Goal: ${match.home_team}`, short: `Next: Home`, odds: nextGoalHomeOdds, conf: stats.homeMomentum },
-            { label: `Next Goal: ${match.away_team}`, short: `Next: Away`, odds: nextGoalAwayOdds, conf: stats.awayMomentum },
-          ].map((prop) => {
-            const selected = isInSlip(matchLabel, prop.label);
-            return (
-              <button
-                key={prop.short}
-                type="button"
-                onClick={() => handleAddLiveBet(prop.label, prop.odds, prop.conf)}
-                className={`px-2 py-1 rounded-md border text-[11px] font-mono flex items-center justify-between transition-all cursor-pointer ${
-                  selected
-                    ? 'border-emerald-500 bg-emerald-500/15 text-emerald-500 font-bold'
-                    : 'border-border/70 bg-background/70 hover:border-primary/40 text-foreground'
-                }`}
-              >
-                <span className="truncate text-[10px] text-muted-foreground mr-1">{prop.short}</span>
-                <span className="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
-                  {prop.odds.toFixed(2)}
-                </span>
-              </button>
-            );
-          })}
+            { label: `Over ${dynamicOuLine} Threat`, prob: stats.goalThreatIndex },
+            { label: `Under ${dynamicOuLine} Stability`, prob: 100 - stats.goalThreatIndex },
+            { label: `${match.home_team.slice(0, 8)} Pressure`, prob: stats.homeMomentum },
+            { label: `${match.away_team.slice(0, 8)} Pressure`, prob: stats.awayMomentum },
+          ].map((metric) => (
+            <div
+              key={metric.label}
+              className="px-2 py-1 rounded-md border border-border/70 bg-background/70 text-[11px] font-mono flex items-center justify-between text-foreground"
+            >
+              <span className="truncate text-[10px] text-muted-foreground mr-1">{metric.label}</span>
+              <span className="font-bold tabular-nums text-emerald-500">{metric.prob}%</span>
+            </div>
+          ))}
         </div>
 
-        {/* Referee Cards & Player Shot-on-Target (SoT) 1-Click Prop Strip */}
+        {/* Referee Discipline & Player Involvement Context */}
         <div className="pt-1.5 border-t border-border/60 space-y-1.5">
           <div className="flex items-center justify-between text-[10px] text-muted-foreground">
             <span>
               Ref: <strong className="text-foreground">{matchReferee.refereeName}</strong> ({matchReferee.avgYellowCards.toFixed(1)} YC/gm · {matchReferee.strictnessTier})
             </span>
-            <Link to="/player-props-lab" className="text-primary hover:underline font-semibold">
-              Props Lab →
+            <Link to="/player-centre" className="text-primary hover:underline font-semibold">
+              Player Centre →
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
             {[
               {
                 label: matchReferee.primaryCardLine,
-                short: matchReferee.primaryCardLine,
-                odds: matchReferee.primaryCardOdds,
                 conf: matchReferee.primaryCardConfidence,
                 playerName: undefined as string | undefined,
                 team: undefined as string | undefined,
               },
               ...matchPlayerProps.slice(0, 2).map((p, idx) => ({
-                label: p.marketLabel,
-                short: p.shortLabel,
-                odds: p.odds,
+                label: p.shortLabel,
                 conf: p.confidence,
                 playerName: p.playerName,
                 team: idx === 0 ? match.home_team : match.away_team,
               })),
-            ].map((item) => {
-              const selected = isInSlip(matchLabel, item.label);
-              return (
-                <button
-                  key={item.short}
-                  type="button"
-                  onClick={() => handleAddLiveBet(item.label, item.odds, item.conf)}
-                  className={`px-2 py-1 rounded-md border text-[10px] font-mono flex items-center justify-between gap-1.5 transition-all cursor-pointer ${
-                    selected
-                      ? 'border-primary bg-primary/15 text-primary font-bold'
-                      : 'border-border/70 bg-background/70 hover:border-primary/40 text-foreground'
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5 min-w-0 truncate text-muted-foreground">
-                    {item.playerName && (
-                      <PlayerAvatar
-                        name={item.playerName}
-                        team={item.team}
-                        size="xs"
-                        showClubBadge={false}
-                      />
-                    )}
-                    <span className="truncate">{item.short}</span>
-                  </span>
-                  <span className="font-bold tabular-nums text-primary shrink-0">{item.odds.toFixed(2)}</span>
-                </button>
-              );
-            })}
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="px-2 py-1 rounded-md border border-border/70 bg-background/70 text-[10px] font-mono flex items-center justify-between gap-1.5 text-foreground"
+              >
+                <span className="flex items-center gap-1.5 min-w-0 truncate text-muted-foreground">
+                  {item.playerName && (
+                    <PlayerAvatar
+                      name={item.playerName}
+                      team={item.team}
+                      size="xs"
+                      showClubBadge={false}
+                    />
+                  )}
+                  <span className="truncate">{item.label}</span>
+                </span>
+                <span className="font-bold tabular-nums text-primary shrink-0">{item.conf}%</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -979,7 +872,7 @@ export const LiveMatchCenterInspector: React.FC<LiveMatchCenterInspectorProps> =
                 <p className="text-xs text-foreground font-semibold">
                   {stats.homeMomentum >= 55
                     ? `${match.home_team} generating ${stats.homeDangerous} dangerous attacks (${stats.homeXG} xG). Next Goal probability favors ${match.home_team} (${stats.homeMomentum}%).`
-                    : `${match.away_team} applying high transition pressure (${stats.awayXG} xG). Value on Over ${dynamicOuLine} Goals @ ${overOdds.toFixed(2)}.`}
+                    : `${match.away_team} applying high transition pressure (${stats.awayXG} xG). Live Goal Threat Index at ${stats.goalThreatIndex}% (${stats.awayDangerous} dangerous attacks).`}
                 </p>
               </div>
               <Button

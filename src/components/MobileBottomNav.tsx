@@ -5,20 +5,18 @@ import {
   Activity,
   Menu,
   Calendar,
-  Ticket,
-  Flame,
+  BarChart3,
+  Users,
   X,
   Download,
 } from 'lucide-react';
 import { useAdmin } from '@/hooks/useAdmin';
-import { useBetSlip } from '@/hooks/useBetSlip';
 import { UnifiedSearchTrigger } from '@/components/UnifiedSearchTrigger';
 import { triggerPWAInstallFlow } from '@/hooks/usePWAInstall';
 
 export const MobileBottomNav = () => {
   const { pathname } = useLocation();
   const { isAdmin } = useAdmin();
-  const { selections, setIsOpen } = useBetSlip();
   const [sheetOpen, setSheetOpen] = useState(false);
 
   useEffect(() => {
@@ -39,22 +37,28 @@ export const MobileBottomNav = () => {
   const navItems = [
     {
       to: '/',
-      label: 'Matches',
+      label: 'Home',
       icon: Calendar,
       isActive: pathname === '/',
     },
     {
       to: '/live',
-      label: 'Live',
+      label: 'Live Centre',
       icon: Activity,
       isActive: pathname === '/live',
       hasBeacon: true,
     },
     {
-      to: '/best-bets',
-      label: 'Bankers',
-      icon: Flame,
-      isActive: pathname === '/best-bets',
+      to: '/match-centre',
+      label: 'Matches',
+      icon: BarChart3,
+      isActive: pathname === '/match-centre',
+    },
+    {
+      to: '/teams',
+      label: 'Teams',
+      icon: Users,
+      isActive: pathname === '/teams',
     },
   ];
 
@@ -71,11 +75,11 @@ export const MobileBottomNav = () => {
               id="mobile-more-navigation-drawer"
               role="dialog"
               aria-modal="true"
-              aria-label="Betting Hub, Markets & Leagues"
+              aria-label="PredictPro Intelligence Navigation"
               className="relative z-10 bg-background border-t border-border rounded-t-xl max-h-[82vh] overflow-y-auto px-4 pb-8 pt-4 shadow-2xl"
             >
               <div className="flex items-center justify-between pb-3 border-b border-border">
-                <h2 className="text-sm font-bold text-foreground">Betting Hub, Markets &amp; Leagues</h2>
+                <h2 className="text-sm font-bold text-foreground">PredictPro Intelligence Hub</h2>
                 <div className="flex items-center gap-1.5">
                   <UnifiedSearchTrigger variant="icon" />
                   <button
@@ -102,21 +106,21 @@ export const MobileBottomNav = () => {
                   className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 select-none cursor-pointer"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>Download PredictPro App to Home Screen</span>
+                  <span>Install PredictPro Web App</span>
                 </button>
 
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground mb-2">Betting Tools &amp; Markets</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-2">Football Intelligence</p>
                   <div className="grid grid-cols-2 gap-1.5 text-xs">
                     {[
-                      { to: '/accumulator', label: 'AI Acca Builder' },
-                      { to: '/booking-code-converter', label: 'Booking Code Converter' },
-                      { to: '/jackpot-predictions', label: '17-Game Jackpot Hub' },
-                      { to: '/daily-2-odds-predictions', label: 'Daily 2.00+ Rollover' },
-                      { to: '/value-bets', label: '+EV Value Bets' },
-                      { to: '/btts', label: 'BTTS Predictions' },
-                      { to: '/correct-score', label: 'Correct Score Tips' },
-                      { to: '/rewards', label: 'Daily Spin & Coins' },
+                      { to: '/match-centre', label: 'Match Centre' },
+                      { to: '/teams', label: 'Teams Profiles' },
+                      { to: '/player-centre', label: 'Player Centre' },
+                      { to: '/football-explorer', label: 'Competitions Explorer' },
+                      { to: '/football-assistant', label: 'AI Football Analyst' },
+                      { to: '/statistics', label: 'Statistics Hub' },
+                      { to: '/beyond-the-scoreline', label: 'Beyond the Scoreline' },
+                      { to: '/model-transparency', label: 'Model Transparency' },
                     ].map((item) => (
                       <Link
                         key={item.to}
@@ -131,17 +135,17 @@ export const MobileBottomNav = () => {
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground mb-2">Standings, Teams &amp; Leagues</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-2">Competitions &amp; Governance</p>
                   <div className="grid grid-cols-2 gap-1.5 text-xs">
                     {[
-                      { to: '/standings', label: 'Standings & xPTS' },
-                      { to: '/teams', label: 'Teams & xG Hub' },
-                      { to: '/players', label: 'Player Ratings' },
-                      { to: '/h2h', label: 'H2H Matchup Compare' },
+                      { to: '/standings', label: 'League Standings' },
+                      { to: '/methodology', label: 'Data Methodology' },
+                      { to: '/about', label: 'About PredictPro' },
+                      { to: '/educational-disclaimer', label: 'Educational Disclaimer' },
                       { to: '/premier-league-predictions', label: 'Premier League' },
                       { to: '/champions-league-predictions', label: 'Champions League' },
-                      { to: '/la-liga-predictions', label: 'LaLiga' },
-                      { to: '/kpl-predictions', label: 'FKF Premier League' },
+                      { to: '/kpl-predictions', label: 'Kenyan Premier League' },
+                      { to: '/afcon-predictions', label: 'CAF & AFCON' },
                     ].map((item) => (
                       <Link
                         key={item.to}
@@ -196,7 +200,7 @@ export const MobileBottomNav = () => {
                 <div className="relative">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   {item.hasBeacon && (
-                    <span className="absolute -top-0.5 -right-1.5 h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse" aria-hidden="true" />
+                    <span className="absolute -top-0.5 -right-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
                   )}
                 </div>
                 <span className="text-[10px] leading-none">{item.label}</span>
@@ -204,31 +208,6 @@ export const MobileBottomNav = () => {
             );
           })}
 
-          {/* Interactive Bet Slip Drawer Button */}
-          <button
-            type="button"
-            onClick={() => {
-              handleHaptic();
-              setIsOpen(true);
-            }}
-            aria-haspopup="dialog"
-            aria-label={selections.length > 0 ? `Open Bet Slip (${selections.length} selections)` : 'Open Bet Slip'}
-            className={`relative flex flex-col items-center justify-center gap-1 transition-all min-h-[48px] select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${
-              selections.length > 0 ? 'text-emerald-800 dark:text-emerald-300 font-bold' : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <div className="relative">
-              <Ticket className="h-4 w-4" aria-hidden="true" />
-              {selections.length > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-emerald-700 text-white text-[9px] font-mono font-black flex items-center justify-center">
-                  {selections.length}
-                </span>
-              )}
-            </div>
-            <span className="text-[10px] leading-none">Bet Slip</span>
-          </button>
-
-          {/* More Sheet Menu Trigger */}
           <button
             type="button"
             onClick={() => {
@@ -238,7 +217,7 @@ export const MobileBottomNav = () => {
             aria-expanded={sheetOpen}
             aria-haspopup="dialog"
             aria-controls="mobile-more-navigation-drawer"
-            aria-label="Open more navigation and betting tools menu"
+            aria-label="Open more football intelligence navigation"
             className="flex flex-col items-center justify-center gap-1 text-muted-foreground hover:text-foreground transition-all min-h-[48px] select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
             <Menu className="h-4 w-4" aria-hidden="true" />
@@ -250,4 +229,3 @@ export const MobileBottomNav = () => {
     </>
   );
 };
-

@@ -170,8 +170,9 @@ describe('LivePitchVisualizer, Broadcast Hub & GlobalMatchdayCommandRibbon', () 
     fireEvent.click(screen.getByTestId('ribbon-filter-tv'));
     expect(screen.getByTestId('ribbon-filter-tv')).toHaveClass('bg-primary');
 
-    expect(screen.getByText(/Copy Slips/i)).toBeInTheDocument();
-    expect(screen.getByText(/Pick'em/i)).toBeInTheDocument();
+    expect(screen.getByText(/Live Centre/i)).toBeInTheDocument();
+    expect(screen.getByText(/Match Centre/i)).toBeInTheDocument();
+    expect(screen.getByText(/Competitions/i)).toBeInTheDocument();
   });
 
   it('computes Expected Points (xPTS) Justice Table and Home/Away splits in Standings', () => {

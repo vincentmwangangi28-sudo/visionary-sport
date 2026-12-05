@@ -1,6 +1,11 @@
 import React, { useState, memo } from 'react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { resolveTeamIdentity, TeamKitPattern } from '@/services/teamLogos';
+import {
+  isAssetUrlFailed,
+  markAssetUrlFailed,
+  sanitizeImageAssetUrl,
+} from '@/services/imageAssets';
 
 export interface PlayerAvatarProps {
   playerId?: number;
@@ -367,10 +372,18 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = memo(
     const [imgLoaded, setImgLoaded] = useState(false);
 
     const normalizedName = (name || '').trim().toLowerCase();
-    const isLocalPhoto = Boolean(
-      photoUrl && (photoUrl.startsWith('/') || photoUrl.startsWith('data:'))
-    );
-    const resolvedPhotoUrl = isLocalPhoto ? photoUrl : null;
+    const isSyntheticPlaceholder = /#\d+\s+(striker|playmaker)/i.test(normalizedName);
+
+    const explicitCandidate = sanitizeImageAssetUrl(photoUrl);
+    const idCandidate =
+      !isSyntheticPlaceholder && typeof playerId === 'number' && playerId > 0
+        ? `https://media.api-sports.io/football/players/${playerId}.png`
+        : null;
+    const knownCandidate = !isSyntheticPlaceholder ? resolveKnownPlayerHeadshot(name) : null;
+
+    const rawCandidate = explicitCandidate || idCandidate || knownCandidate;
+    const resolvedPhotoUrl =
+      rawCandidate && !isAssetUrlFailed(rawCandidate) ? rawCandidate : null;
 
     const kit = getClubKitPalette(team);
     const sizeCfg = SIZE_CLASSES[size] || SIZE_CLASSES.lg;
@@ -390,7 +403,7 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = memo(
     return (
       <div className={`relative inline-flex flex-shrink-0 select-none ${className}`}>
         <div
-          className={`relative overflow-hidden bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 border border-border/80 dark:border-slate-700/80 shadow-xs flex items-end justify-center ${sizeCfg.wrapper}`}
+          className={`relative overflow-hidden bg-gradient-to-b from-[#101820] via-[#0B1117] to-[#080D12] border border-border/80 dark:border-white/10 shadow-xs flex items-end justify-center ${sizeCfg.wrapper}`}
           title={`${name}${team ? ` (${team})` : ''}`}
         >
           {/* Ambient Stadium Rim Glow */}
@@ -471,7 +484,10 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = memo(
               decoding="async"
               referrerPolicy="no-referrer"
               onLoad={() => setImgLoaded(true)}
-              onError={() => setImgFailed(true)}
+              onError={() => {
+                markAssetUrlFailed(resolvedPhotoUrl);
+                setImgFailed(true);
+              }}
               className={`relative z-10 w-full h-full object-cover object-top transition-opacity duration-200 ${
                 imgLoaded ? 'opacity-100' : 'opacity-0'
               }`}

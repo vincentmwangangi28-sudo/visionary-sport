@@ -34,6 +34,7 @@
     "cron:referee-props": "node scripts/run-scheduled-tasks.mjs --task=referee-props",
     "cron:gemini-prewarm": "node scripts/run-scheduled-tasks.mjs --task=gemini-prewarm",
     "cron:daily-briefing": "node scripts/run-scheduled-tasks.mjs --task=daily-briefing",
+    "cron:portfolio-digest": "node scripts/run-scheduled-tasks.mjs --task=portfolio-digest",
     "cron:weekly-calibration": "node scripts/run-scheduled-tasks.mjs --task=weekly-calibration",
     "cron:all": "node scripts/run-scheduled-tasks.mjs --task=all",
     "daemon:keepalive": "node scripts/keepalive-daemon.mjs",

@@ -939,6 +939,150 @@ const ROUTE_META = {
     title: 'Win Either Half Predictions & Half Splits | PredictPro',
     description: 'Favorite Win Either Half predictions computed from independent 1H and 2H Poisson win matrices to insure against late conceding variance.',
   },
+  '/uae-pro-league-predictions': {
+    title: 'UAE Pro League Predictions & xG Odds | PredictPro',
+    description: 'UAE ADNOC Pro League football predictions for Al-Ain, Shabab Al-Ahli, and Al-Wasl featuring rolling xG differentials and Over 2.5 picks.',
+  },
+  '/qatar-stars-league-predictions': {
+    title: 'Qatar Stars League Predictions & xG | PredictPro',
+    description: 'Qatar Stars League (QSL) predictions for Al-Sadd, Al-Duhail, and Al-Gharafa with Bivariate Poisson Over 2.5 Goals and BTTS edges.',
+  },
+  '/afc-world-cup-qualifiers-predictions': {
+    title: 'AFC World Cup Qualifiers Predictions | PredictPro',
+    description: 'Asian AFC World Cup Qualifiers predictions adjusting international travel fatigue, host edge, and clean sheet xGA across qualifying groups.',
+  },
+  '/ecuador-ligapro-predictions': {
+    title: 'Ecuador LigaPro Predictions & Altitude xG | PredictPro',
+    description: 'Ecuador LigaPro Serie A predictions pricing Quito 2,850m altitude boosts for Independiente del Valle, LDU Quito, and Barcelona SC.',
+  },
+  '/uruguay-primera-predictions': {
+    title: 'Uruguay Primera División Predictions | PredictPro',
+    description: 'Uruguayan Primera División predictions for Peñarol and Nacional modeling Under 2.5 defensive discipline and home clean sheet Poisson odds.',
+  },
+  '/peru-liga-1-predictions': {
+    title: 'Peru Liga 1 Predictions & Altitude xG | PredictPro',
+    description: 'Peruvian Liga 1 Te Apuesto predictions featuring Cusco high-altitude host boosts, Universitario, Alianza Lima, and Sporting Cristal xG.',
+  },
+  '/concacaf-nations-league-predictions': {
+    title: 'CONCACAF Nations League Predictions | PredictPro',
+    description: 'CONCACAF Nations League predictions across USA, Mexico, Canada, and Caribbean ties backed by international Elo ratings and xG models.',
+  },
+  '/finnish-veikkausliiga-predictions': {
+    title: 'Finnish Veikkausliiga Predictions & xG | PredictPro',
+    description: 'Finnish Veikkausliiga summer league predictions for HJK Helsinki, KuPS, and Ilves calibrated for artificial turf tempo and BTTS props.',
+  },
+  '/irish-premier-division-predictions': {
+    title: 'Irish Premier Division Predictions | PredictPro',
+    description: 'League of Ireland Premier Division predictions for Shamrock Rovers, Shelbourne, and St Patrick’s modeling Under 2.5 and home 1X edges.',
+  },
+  '/slovak-nike-liga-predictions': {
+    title: 'Slovak Niké Liga Predictions & xG | PredictPro',
+    description: 'Slovak Niké Liga football predictions featuring Slovan Bratislava, Spartak Trnava, and MŠK Žilina xG and Win & Over 1.5 combo models.',
+  },
+  '/first-team-to-score-predictions': {
+    title: 'First Team to Score Predictions & Poisson | PredictPro',
+    description: 'First Team to Score predictions computed from competing home and away goal hazard ratios and zero-score stalemate probabilities.',
+  },
+  '/highest-scoring-half-predictions': {
+    title: 'Highest Scoring Half Predictions (44/56) | PredictPro',
+    description: 'Highest Scoring Half predictions modeling independent 44% first-half vs 56% second-half Bivariate Poisson distributions across live matches.',
+  },
+  '/early-goal-15-minutes-predictions': {
+    title: "Early Goal 1'–15' Window Predictions | PredictPro",
+    description: 'Early Goal 1 to 15 minutes football predictions derived from exponential opening-quarter hazard scaling and high-press team xG tempo.',
+  },
+  '/late-goal-75-90-predictions': {
+    title: "Late Goal 76'–90+' Window Predictions | PredictPro",
+    description: 'Late Goal 76 to 90+ minutes predictions isolating trailing-chase tactical urgency, stamina decay, and late stoppage-time goal spikes.',
+  },
+  '/goal-in-both-halves-predictions': {
+    title: 'Goal in Both Halves Predictions & xG | PredictPro',
+    description: 'Goal in Both Halves predictions ranking high-tempo fixtures via joint 1st-half and 2nd-half Poisson scoring probability thresholds.',
+  },
+  '/odd-even-goals-predictions': {
+    title: 'Odd or Even Total Goals Skellam Picks | PredictPro',
+    description: 'Odd or Even total match goals predictions computed analytically using exact hyperbolic Skellam Poisson parity probabilities.',
+  },
+  '/in-play-repricer': {
+    title: 'Live Red-Card & Minute In-Play Re-Pricer | PredictPro',
+    description: 'Live minute decay, scoreline chase, and red-card dismissal Bivariate Poisson re-pricer with Fair Cash-Out Equity Audit and AI pivot.',
+  },
+  '/copa-do-brasil-predictions': {
+    title: 'Copa do Brasil Predictions & Knockout xG | PredictPro',
+    description: 'Copa do Brasil AI football predictions covering Flamengo, Palmeiras, Corinthians, Atlético-MG, and two-leg home/away knockout Bivariate Poisson odds.',
+  },
+  '/knvb-beker-predictions': {
+    title: 'KNVB Beker Cup Predictions & Over 2.5 xG | PredictPro',
+    description: 'Dutch KNVB Beker knockout cup predictions covering Ajax, PSV, Feyenoord, AZ Alkmaar, and FC Twente with 90-minute 1X2 and Over 2.5 Poisson goals.',
+  },
+  '/taca-de-portugal-predictions': {
+    title: 'Taça de Portugal Cup Predictions & xG | PredictPro',
+    description: 'Portuguese Taça de Portugal knockout cup predictions covering Benfica, Porto, Sporting CP, and Braga with cup-rotation xG and Under/Over 2.5 odds.',
+  },
+  '/copa-argentina-predictions': {
+    title: 'Copa Argentina AI Predictions & Cup Odds | PredictPro',
+    description: 'Copa Argentina neutral-venue knockout predictions for River Plate, Boca Juniors, Racing Club, and Vélez with Under 2.5 Poisson and penalty shootout risk.',
+  },
+  '/caf-confederation-cup-predictions': {
+    title: 'CAF Confederation Cup Predictions & xG | PredictPro',
+    description: 'CAF Confederation Cup AI predictions covering Zamalek, RS Berkane, USM Alger, and Pyramids FC with African home-fortress xG and Clean Sheet edges.',
+  },
+  '/liga-portugal-2-predictions': {
+    title: 'Liga Portugal 2 Predictions & Under 2.5 | PredictPro',
+    description: 'Portuguese Liga Portugal 2 (Segunda Liga) AI predictions covering Leixões, Penafiel, Paços de Ferreira, and Académico Viseu with Under 2.5 Poisson xG.',
+  },
+  '/belgian-challenger-pro-league-predictions': {
+    title: 'Belgian Challenger Pro League Picks & xG | PredictPro',
+    description: 'Belgian Challenger Pro League (1B) football predictions for SK Beveren, Zulte Waregem, and RWDM featuring Over 2.5 Goals, BTTS Yes, and 1X2 edges.',
+  },
+  '/japanese-j2-league-predictions': {
+    title: 'Japan J2 League Predictions & BTTS xG | PredictPro',
+    description: 'Japanese Meiji Yasuda J2 League football predictions for JEF United Chiba, Montedio Yamagata, and Vegalta Sendai with early-kickoff xG and Over 2.5.',
+  },
+  '/scottish-league-cup-predictions': {
+    title: 'Scottish League Cup Predictions & xG | PredictPro',
+    description: 'Scottish League Cup (Premier Sports Cup) predictions covering Celtic, Rangers, Aberdeen, Hearts, and Kilmarnock with Over 2.5 and Asian Handicap xG.',
+  },
+  '/paraguayan-primera-division-predictions': {
+    title: 'Paraguay Primera División Picks & xG | PredictPro',
+    description: 'Paraguayan Primera División football predictions for Cerro Porteño, Club Olimpia, and Libertad with Asunción humidity tempo and 1X2 Poisson models.',
+  },
+  '/asian-handicap-minus-0-25-predictions': {
+    title: 'Asian Handicap -0.25 Predictions & Value | PredictPro',
+    description: 'Quarter-ball Asian Handicap -0.25 predictions splitting half on -0.5 Win and half on 0.0 Draw No Bet refund using exact Bivariate Poisson win spreads.',
+  },
+  '/asian-handicap-minus-0-75-predictions': {
+    title: 'Asian Handicap -0.75 Predictions & Edges | PredictPro',
+    description: 'Asian Handicap -0.75 predictions balancing 1-goal half-win returns and 2+ goal full payouts via 6x6 Bivariate Poisson margin differentials and xG.',
+  },
+  '/asian-handicap-plus-0-25-predictions': {
+    title: 'Asian Handicap +0.25 Underdog Value Tips | PredictPro',
+    description: 'Quarter-ball Asian Handicap +0.25 home and road underdog picks capturing Draw half-wins and upset full payouts where Poisson suppresses favorite bias.',
+  },
+  '/home-over-2-5-goals-predictions': {
+    title: 'Home Team Over 2.5 Goals Predictions | PredictPro',
+    description: 'High-odds Home Team Over 2.5 Goals predictions isolating dominant home attacks (2.10+ npxG) facing leaky away defenses via Poisson λ_home ≥ 3 tails.',
+  },
+  '/winning-margin-1-goal-predictions': {
+    title: 'Winning Margin Exactly 1 Goal Picks | PredictPro',
+    description: 'Exact 1-Goal Winning Margin predictions summing Bivariate Poisson matrix diagonals (1-0, 2-1, 3-2, 0-1, 1-2) for high-yield tactical value spots.',
+  },
+  '/away-under-0-5-goals-predictions': {
+    title: 'Away Under 0.5 Goals (Home Clean Sheet) | PredictPro',
+    description: 'Away Team Under 0.5 Goals predictions identifying elite home clean-sheet lockouts where Poisson e^(-λ_away) shutout probability exceeds 48% to 60%.',
+  },
+  '/clv-calibration-auditor': {
+    title: 'Historical CLV & Brier Calibration Auditor | PredictPro',
+    description: 'Interactive CLV and Brier Score calibration auditor measuring Brier Skill Score (BSS), reliability deciles, log-loss, and Gemini portfolio diagnostics.',
+  },
+  '/ah-dutching-lab': {
+    title: 'Asian Handicap & Score Dutching Lab | PredictPro',
+    description: 'Interactive 5x5 Bivariate Poisson Correct Score Dutching lab paired with quarter-ball Asian Handicap (-0.25/-0.75/+0.25) hedges and Bet Slip export.',
+  },
+  '/lineup-shock-analyzer': {
+    title: 'AI Lineup Shock & Tactical Delta Analyzer | PredictPro',
+    description: 'Quantify 1X2, BTTS, Over 2.5, and Asian Handicap odds swings from confirmed XI absences, tactical formation shifts, PPDA changes, and Gemini review.',
+  },
 };
 
 function clampTitle(raw) {
@@ -1007,6 +1151,16 @@ const BLOG_TITLE_MAP = {
   'first-half-second-half-split-poisson-goals-guide': '1H vs 2H Split Poisson Goals Strategy | PredictPro',
   'eliminating-correlated-legs-multi-bet-accumulators': 'Eliminating Correlated Legs in Accumulators | PredictPro',
   'player-prop-xg-per-90-goalscorer-valuation-guide': 'Player Prop xG/90 Goalscorer Valuation Guide',
+  'time-of-goal-1-15-and-76-90-poisson-curves-guide': "Time-of-Goal 1'-15' & 76'-90+' Poisson Curves",
+  'highest-scoring-half-and-odd-even-parity-math': 'Highest Scoring Half & Odd/Even Parity | PredictPro',
+  'in-play-red-card-repricing-and-cashout-equity-guide': 'In-Play Red-Card Re-Pricing & Cash-Out Audit',
+  'matchday-portfolio-diversification-kelly-telegram-guide': 'Matchday Portfolio, Kelly & Telegram Alerts Guide',
+  'mena-andean-altitude-and-nordic-summer-xg-guide': 'MENA, Andean Altitude & Nordic xG | PredictPro',
+  'quarter-ball-asian-handicap-minus-025-075-math': 'Quarter-Ball Asian Handicap Math: -0.25, -0.75 & +0.25',
+  'brier-score-and-clv-calibration-auditing-guide': 'Brier Score, Log-Loss & CLV Calibration Guide | PredictPro',
+  'correct-score-dutching-with-asian-handicap-hedge': 'Correct Score Dutching & AH Hedge Lab Guide | PredictPro',
+  'starting-xi-lineup-shock-and-ppda-tactical-deltas': 'Starting XI Lineup Shock & PPDA Tactical Deltas Guide',
+  'global-cup-knockouts-and-emerging-tier2-xg-guide': 'Global Cup Knockouts & Emerging Tier-2 xG Guide',
 };
 
 function deriveMetaForPath(routePath) {
@@ -1523,6 +1677,16 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
       { name: 'First-Half vs Second-Half Split Poisson Goals Guide', path: '/blog/first-half-second-half-split-poisson-goals-guide' },
       { name: 'Eliminating Correlated Legs in Multi-Bet Accumulators', path: '/blog/eliminating-correlated-legs-multi-bet-accumulators' },
       { name: 'Player Prop xG/90 & Anytime Goalscorer Valuation', path: '/blog/player-prop-xg-per-90-goalscorer-valuation-guide' },
+      { name: "Time-of-Goal 1'-15' & 76'-90+' Poisson Curves", path: '/blog/time-of-goal-1-15-and-76-90-poisson-curves-guide' },
+      { name: 'Highest Scoring Half & Odd/Even Parity Math', path: '/blog/highest-scoring-half-and-odd-even-parity-math' },
+      { name: 'In-Play Red-Card Re-Pricing & Cash-Out Equity', path: '/blog/in-play-red-card-repricing-and-cashout-equity-guide' },
+      { name: 'Matchday Portfolio Diversification & Telegram Tiers', path: '/blog/matchday-portfolio-diversification-kelly-telegram-guide' },
+      { name: 'MENA, Andean Altitude & Nordic Summer xG Calibration', path: '/blog/mena-andean-altitude-and-nordic-summer-xg-guide' },
+      { name: 'Quarter-Ball Asian Handicap Math (-0.25, -0.75, +0.25)', path: '/blog/quarter-ball-asian-handicap-minus-025-075-math' },
+      { name: 'Brier Score, Log-Loss & CLV Calibration Guide', path: '/blog/brier-score-and-clv-calibration-auditing-guide' },
+      { name: 'Correct Score Dutching with Asian Handicap Hedges', path: '/blog/correct-score-dutching-with-asian-handicap-hedge' },
+      { name: 'Starting XI Lineup Shock & PPDA Tactical Deltas', path: '/blog/starting-xi-lineup-shock-and-ppda-tactical-deltas' },
+      { name: 'Global Cup Knockouts & Emerging Tier-2 xG Guide', path: '/blog/global-cup-knockouts-and-emerging-tier2-xg-guide' },
     ];
     graph.push({
       '@type': 'ItemList',
@@ -1587,6 +1751,26 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
       { name: 'Romanian Liga 1', path: '/romanian-liga-1-predictions' },
       { name: 'FIFA Club World Cup', path: '/club-world-cup-predictions' },
       { name: 'CONCACAF Champions Cup', path: '/concacaf-champions-cup-predictions' },
+      { name: 'UAE ADNOC Pro League', path: '/uae-pro-league-predictions' },
+      { name: 'Qatar Stars League', path: '/qatar-stars-league-predictions' },
+      { name: 'AFC World Cup Qualifiers', path: '/afc-world-cup-qualifiers-predictions' },
+      { name: 'Ecuador LigaPro Serie A', path: '/ecuador-ligapro-predictions' },
+      { name: 'Uruguay Primera División', path: '/uruguay-primera-predictions' },
+      { name: 'Peru Liga 1', path: '/peru-liga-1-predictions' },
+      { name: 'CONCACAF Nations League', path: '/concacaf-nations-league-predictions' },
+      { name: 'Finnish Veikkausliiga', path: '/finnish-veikkausliiga-predictions' },
+      { name: 'Irish Premier Division', path: '/irish-premier-division-predictions' },
+      { name: 'Slovak Niké Liga', path: '/slovak-nike-liga-predictions' },
+      { name: 'Brazil Copa do Brasil', path: '/copa-do-brasil-predictions' },
+      { name: 'Dutch KNVB Beker Cup', path: '/knvb-beker-predictions' },
+      { name: 'Portuguese Taça de Portugal', path: '/taca-de-portugal-predictions' },
+      { name: 'Copa Argentina', path: '/copa-argentina-predictions' },
+      { name: 'CAF Confederation Cup', path: '/caf-confederation-cup-predictions' },
+      { name: 'Liga Portugal 2', path: '/liga-portugal-2-predictions' },
+      { name: 'Belgian Challenger Pro League', path: '/belgian-challenger-pro-league-predictions' },
+      { name: 'Japanese J2 League', path: '/japanese-j2-league-predictions' },
+      { name: 'Scottish League Cup', path: '/scottish-league-cup-predictions' },
+      { name: 'Paraguayan Primera División', path: '/paraguayan-primera-division-predictions' },
     ];
     graph.push({
       '@type': 'ItemList',
@@ -1729,10 +1913,10 @@ function classifyPrerenderRoute(routePath) {
   if (routePath.startsWith('/teams/') && routePath !== '/teams') return 'teams';
   if (routePath.startsWith('/players/') && routePath !== '/players') return 'players';
   if (routePath.startsWith('/blog/') && routePath !== '/blog') return 'blog';
-  if (routePath.includes('-predictions') && !/(best-bets|today|tomorrow|weekend|over-|under-|btts|double-chance|draw|halftime|sure-win|corners|cards|asian-handicap|asian-goal-lines|win-to-nil|clean-sheet|first-half|second-half|team-over|exact-2-3|win-either-half|handicap|both-teams|anytime|rollover|daily-2-odds|2-odds|5-odds|bet-builder|both-halves|midweek-jackpot|jackpot|referee-stats|in-play|shots-on-target|score-draw|winning-margin|home-win|away-win|win-and-over|home-over|away-over|multigoals)/.test(routePath)) {
+  if (routePath.includes('-predictions') && !/(best-bets|today|tomorrow|weekend|over-|under-|btts|double-chance|draw|halftime|sure-win|corners|cards|asian-handicap|asian-goal-lines|win-to-nil|clean-sheet|first-half|second-half|team-over|exact-2-3|win-either-half|handicap|both-teams|anytime|rollover|daily-2-odds|2-odds|5-odds|bet-builder|both-halves|midweek-jackpot|jackpot|referee-stats|in-play|shots-on-target|score-draw|winning-margin|home-win|away-win|win-and-over|home-over|away-over|away-under|multigoals|first-team-to-score|highest-scoring-half|early-goal-15-minutes|late-goal-75-90|goal-in-both-halves|odd-even-goals)/.test(routePath)) {
     return 'leagues';
   }
-  if (/calculator|converter|scanner|simulator|builder|studio|tracker|finder|multiview|telemetry|matrix|challenge|pools|widgets|screener/.test(routePath)) {
+  if (/calculator|converter|scanner|simulator|builder|studio|tracker|finder|multiview|telemetry|matrix|challenge|pools|widgets|screener|repricer|auditor|dutching-lab|shock-analyzer/.test(routePath)) {
     return 'tools';
   }
   return 'core';

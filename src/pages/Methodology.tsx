@@ -82,8 +82,8 @@ export default function Methodology() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <SEO
-        title="AI Football Prediction Methodology: Poisson & xG Science"
-        description="Learn how PredictPro uses Expected Goals (xG), Poisson distributions, and +EV mathematical models to generate transparent football predictions."
+        title="Football Analytics Methodology: Poisson & Expected Goals (xG)"
+        description="Learn how PredictPro uses Expected Goals (xG), Poisson distributions, and empirical calibration models to generate transparent football intelligence."
         canonical="/methodology"
       />
       <Navbar />
@@ -93,13 +93,13 @@ export default function Methodology() {
         <div className="mb-10 text-center max-w-3xl mx-auto">
           <Badge variant="outline" className="mb-3 border-primary/30 text-primary px-3 py-1 font-semibold">
             <ShieldCheck className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-            Open & Auditable Analytics
+            Open &amp; Auditable Analytics
           </Badge>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4">
-            PredictPro Prediction Methodology
+            PredictPro Intelligence Methodology
           </h1>
           <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
-            We reject the black-box approach of standard tipster websites. Our platform combines quantitative expected goals (xG) statistics, Poisson probability modeling, and market price inefficiency detection (+EV) to generate objective, high-probability football intelligence.
+            We reject opaque black-box forecasts. Our platform combines quantitative Expected Goals (xG) telemetry, bivariate Poisson probability modeling, and empirical Brier calibration to explain football performance objectively.
           </p>
         </div>
 
@@ -134,9 +134,9 @@ export default function Methodology() {
               <div className="w-10 h-10 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center mb-3">
                 <TrendingUp className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h2 className="font-bold text-base mb-1">3. +EV Edge Detection</h2>
+              <h2 className="font-bold text-base mb-1">3. Empirical Calibration</h2>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Compares our simulated probabilities against bookmaker implied odds to flag market inefficiencies where probability exceeds quoted price.
+                Audits projected outcome probabilities against completed final scores using Brier Score and Log Loss curves to expose calibration drift.
               </p>
             </CardContent>
           </Card>
@@ -146,9 +146,9 @@ export default function Methodology() {
               <div className="w-10 h-10 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center mb-3">
                 <Brain className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h2 className="font-bold text-base mb-1">4. Gemini Reasoning</h2>
+              <h2 className="font-bold text-base mb-1">4. Tactical Explanations</h2>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Translates dense multivariate statistics into natural, transparent explanations so users understand exactly why a pick was selected.
+                Translates multivariate attacking and defensive metrics into plain-language match intelligence grounded in verifiable feed data.
               </p>
             </CardContent>
           </Card>
@@ -164,7 +164,7 @@ export default function Methodology() {
                   Interactive Poisson Simulation Laboratory
                 </CardTitle>
                 <CardDescription className="text-sm">
-                  Adjust expected goals (xG) to see the mathematical model simulate 1X2 win probability, fair odds, and scoreline frequencies in real time.
+                  Adjust expected goals (xG) to see the mathematical model simulate 1X2 win probability, goal distribution, and scoreline frequencies in real time.
                 </CardDescription>
               </div>
               <Badge className="bg-primary/20 text-primary border-primary/30">Live Mathematical Engine</Badge>
@@ -226,19 +226,19 @@ export default function Methodology() {
             {/* Simulation Results Grid */}
             <div className="grid sm:grid-cols-3 gap-3">
               <div className="p-4 rounded-xl bg-background border text-center">
-                <div className="text-xs text-muted-foreground font-semibold uppercase">Home Win (1)</div>
+                <div className="text-xs text-muted-foreground font-semibold uppercase">Home Win Probability</div>
                 <div className="text-2xl font-black text-primary mt-1">{simulationResults.homeWin}%</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Fair Odds: <b className="text-foreground">{simulationResults.fairHomeOdds}</b></div>
+                <div className="text-xs text-muted-foreground mt-0.5">Model Share: <b className="text-foreground">{simulationResults.homeWin} / 100 sims</b></div>
               </div>
               <div className="p-4 rounded-xl bg-background border text-center">
-                <div className="text-xs text-muted-foreground font-semibold uppercase">Draw (X)</div>
+                <div className="text-xs text-muted-foreground font-semibold uppercase">Draw Probability</div>
                 <div className="text-2xl font-black text-amber-500 mt-1">{simulationResults.draw}%</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Fair Odds: <b className="text-foreground">{simulationResults.fairDrawOdds}</b></div>
+                <div className="text-xs text-muted-foreground mt-0.5">Model Share: <b className="text-foreground">{simulationResults.draw} / 100 sims</b></div>
               </div>
               <div className="p-4 rounded-xl bg-background border text-center">
-                <div className="text-xs text-muted-foreground font-semibold uppercase">Away Win (2)</div>
+                <div className="text-xs text-muted-foreground font-semibold uppercase">Away Win Probability</div>
                 <div className="text-2xl font-black text-blue-500 mt-1">{simulationResults.awayWin}%</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Fair Odds: <b className="text-foreground">{simulationResults.fairAwayOdds}</b></div>
+                <div className="text-xs text-muted-foreground mt-0.5">Model Share: <b className="text-foreground">{simulationResults.awayWin} / 100 sims</b></div>
               </div>
             </div>
 
@@ -300,18 +300,18 @@ export default function Methodology() {
           <section className="space-y-3">
             <h2 className="text-2xl font-bold flex items-center gap-2">
               <Scale className="h-6 w-6 text-primary" aria-hidden="true" />
-              2. Positive Expected Value (+EV) Filtering
+              2. Bivariate Scoreline Probability Matrix
             </h2>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              We never recommend a prediction solely because a team is favored to win. A 60% probability pick priced at 1.40 odds (-EV) is a mathematically losing proposition over time. We only publish picks that satisfy positive expected value:
+              Rather than outputting binary labels, PredictPro evaluates the full 6×6 goal matrix (0–5 goals per side) using independent and covariance-adjusted Poisson rates to quantify Home Win, Draw, Away Win, and total goal intervals honestly.
             </p>
             <div className="p-4 rounded-xl bg-muted/30 border text-xs font-mono leading-relaxed overflow-x-auto">
               <code>
-                Expected Value (EV) = (Model_Probability × Decimal_Odds) - 1 &gt; +0.045 (+4.5% Edge)
+                P(Home = h, Away = a) = [e^(-λ_home) × (λ_home^h / h!)] × [e^(-λ_away) × (λ_away^a / a!)]
               </code>
             </div>
             <p className="text-xs text-muted-foreground">
-              By enforcing a minimum +4.5% edge over market implied probability, our users trade with mathematical asymmetric upside.
+              Every probability distribution sums transparently across all scorelines so users can inspect tail outcomes alongside the median projection.
             </p>
           </section>
 
@@ -319,23 +319,23 @@ export default function Methodology() {
           <section className="space-y-3">
             <h2 className="text-2xl font-bold flex items-center gap-2">
               <AlertTriangle className="h-6 w-6 text-amber-500" aria-hidden="true" />
-              3. Limitations, Variance & Bankroll Management
+              3. Statistical Uncertainty &amp; Data Boundaries
             </h2>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              Football is an inherently low-scoring game subject to chaotic events (early red cards, referee penalties, severe weather conditions). No model can guarantee a 100% win rate. We strongly advocate strict bankroll discipline using the fractional Kelly Criterion:
+              Football is a low-scoring sport shaped by irreducible variance — early red cards, tactical substitutions, referee decisions, injuries, and pitch weather. No statistical model predicts outcomes with certainty. When upstream telemetry fields are missing, PredictPro marks them explicitly as unavailable rather than inventing synthetic values.
             </p>
             <div className="grid sm:grid-cols-3 gap-3 pt-2">
               <div className="p-3.5 rounded-lg border bg-background text-center">
-                <div className="font-bold text-sm text-green-600 dark:text-green-400">Conservative Profile</div>
-                <div className="text-xs text-muted-foreground mt-1">1% – 2% of total bankroll per pick. Ideal for steady capital growth.</div>
+                <div className="font-bold text-sm text-emerald-500">Sample Size Honesty</div>
+                <div className="text-xs text-muted-foreground mt-1">Calibration curves only render when at least 10 settled fixtures exist in the ledger.</div>
               </div>
               <div className="p-3.5 rounded-lg border bg-background text-center">
-                <div className="font-bold text-sm text-primary">Balanced Profile</div>
-                <div className="text-xs text-muted-foreground mt-1">2.5% – 3.5% per single pick with 70%+ confidence score.</div>
+                <div className="font-bold text-sm text-primary">Explicit Gaps</div>
+                <div className="text-xs text-muted-foreground mt-1">Missing xG, shots, or lineups display “Unavailable in feed” without synthetic estimation.</div>
               </div>
               <div className="p-3.5 rounded-lg border bg-background text-center">
-                <div className="font-bold text-sm text-amber-600 dark:text-amber-400">Aggressive Profile</div>
-                <div className="text-xs text-muted-foreground mt-1">Max 5% stake per selection. High-yield multi-leg accumulators.</div>
+                <div className="font-bold text-sm text-amber-500">Educational Scope</div>
+                <div className="text-xs text-muted-foreground mt-1">Strictly designed for tactical football analysis and probabilistic literacy.</div>
               </div>
             </div>
           </section>
@@ -344,22 +344,22 @@ export default function Methodology() {
         {/* Call to Actions */}
         <div className="p-6 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h3 className="text-lg font-bold">Ready to Explore Verified Results?</h3>
+            <h3 className="text-lg font-bold">Ready to Inspect Model Calibration?</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Inspect our permanent historical archive with opening odds and win/loss verification.
+              Explore live empirical calibration metrics, Brier scores, and completed match logs.
             </p>
           </div>
           <div className="flex gap-2 flex-wrap">
-            <Link to="/archive">
-              <Button className="gap-1.5" aria-label="View Results Archive">
+            <Link to="/model-transparency">
+              <Button className="gap-1.5" aria-label="View Model Transparency">
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Prediction Archive
+                Model Transparency
               </Button>
             </Link>
-            <Link to="/predict">
-              <Button variant="outline" className="gap-1.5" aria-label="Run Prediction Model">
+            <Link to="/match-centre">
+              <Button variant="outline" className="gap-1.5" aria-label="Open Match Centre">
                 <Flame className="h-4 w-4" aria-hidden="true" />
-                Run Model
+                Match Centre
               </Button>
             </Link>
           </div>

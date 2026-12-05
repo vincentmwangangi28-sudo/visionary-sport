@@ -18,7 +18,7 @@ const VALUES = [
   { icon: Brain, title: "Data-Driven Science", desc: "Every match forecast is computed using Expected Goals (xG), team strength vectors, and historical head-to-head telemetry." },
   { icon: Shield, title: "Audited Transparency", desc: "We publish full confidence scores, mathematical reasoning, and a permanent settled results archive for complete accountability." },
   { icon: Globe, title: "Global Coverage", desc: "40+ leagues across 6 continents — from the English Premier League and Champions League to KPL, MLS, and AFCON." },
-  { icon: TrendingUp, title: "Probability Education", desc: "Our interactive Poisson and Kelly Criterion calculators help football fans understand implied probabilities and variance." },
+  { icon: TrendingUp, title: "Probability Education", desc: "Our interactive Poisson and expected goals labs help football fans understand implied probabilities, shot quality, and variance." },
   { icon: Users, title: "Analyst Community", desc: "Community match discussions, accuracy leaderboards, and transparent consensus polls alongside algorithmic models." },
   { icon: Zap, title: "Real-Time Updates", desc: "Live match scores, confirmed starting XI lineups, and injury impact alerts refreshed continuously on matchdays." },
 ];
@@ -117,21 +117,21 @@ export default function About() {
                 <Link to="/cookies" className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold">
                   <Shield className="h-3.5 w-3.5" /> Cookie Policy
                 </Link>
-                <Link to="/responsible-gaming" className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> 18+ Responsible Gaming Policy
+                <Link to="/educational-disclaimer" className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold">
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Educational Disclaimer
                 </Link>
               </div>
             </CardContent>
           </Card>
         </section>
 
-        {/* Informational & 18+ Notice */}
+        {/* Informational & Educational Notice */}
         <section className="bg-amber-500/10 border-y border-amber-500/20 py-8">
           <div className="container mx-auto px-4 max-w-3xl text-center">
             <Shield className="h-8 w-8 text-amber-600 mx-auto mb-3" />
-            <h3 className="font-bold text-lg mb-2">Informational Sports Statistics &amp; 18+ Responsibility</h3>
+            <h3 className="font-bold text-lg mb-2">Educational Football Analytics Notice</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              PredictPro is an independent statistical research publication and is <strong>NOT</strong> a bookmaker or gambling operator. All match projections are strictly for informational and analytical purposes. Past statistical performance never guarantees future outcomes. Please engage responsibly (18+ Only). Free confidential support: <strong className="text-foreground">BeGambleAware.org (0808 8020 133)</strong> &bull; <strong className="text-foreground">Kenya: 0800 722 200</strong>.
+              PredictPro Intelligence is an independent statistical research and sports education publication. We are <strong>NOT</strong> a bookmaker or gambling operator and do not provide wagering services. All statistical models carry inherent uncertainty and are presented strictly for analytical and educational research.
             </p>
           </div>
         </section>

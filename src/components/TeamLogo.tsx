@@ -3,6 +3,11 @@ import {
   resolveTeamIdentity,
   markLogoUrlFailed,
 } from '@/services/teamLogos';
+import {
+  isAssetUrlFailed,
+  isValidImageAssetUrl,
+  markAssetUrlFailed,
+} from '@/services/imageAssets';
 
 export interface TeamLogoProps {
   team?: string;
@@ -20,16 +25,16 @@ export interface TeamLogoProps {
 }
 
 const SIZE_MAP: Record<string, { container: string; img: string; text: string; dim: number }> = {
-  xs: { container: 'w-5 h-5 rounded-md p-0.5', img: 'w-3.5 h-3.5', text: 'text-[8px]', dim: 14 },
-  sm: { container: 'w-7 h-7 rounded-lg p-0.5', img: 'w-5 h-5', text: 'text-[10px]', dim: 20 },
-  md: { container: 'w-9 h-9 rounded-xl p-1', img: 'w-6.5 h-6.5', text: 'text-xs', dim: 26 },
-  lg: { container: 'w-12 h-12 rounded-xl p-1.5', img: 'w-8.5 h-8.5', text: 'text-sm font-bold', dim: 34 },
-  xl: { container: 'w-16 h-16 rounded-2xl p-2', img: 'w-11 h-11', text: 'text-base font-black', dim: 44 },
+  xs: { container: 'w-5 h-5 rounded-md p-0.5', img: 'w-4 h-4', text: 'text-[8px]', dim: 16 },
+  sm: { container: 'w-7 h-7 rounded-lg p-0.5', img: 'w-5.5 h-5.5', text: 'text-[10px]', dim: 22 },
+  md: { container: 'w-9 h-9 rounded-xl p-1', img: 'w-7 h-7', text: 'text-xs', dim: 28 },
+  lg: { container: 'w-12 h-12 rounded-xl p-1.5', img: 'w-9 h-9', text: 'text-sm font-bold', dim: 36 },
+  xl: { container: 'w-16 h-16 rounded-2xl p-2', img: 'w-12 h-12', text: 'text-base font-black', dim: 48 },
 };
 
 /**
  * Strips `/combiner/i?img=` from ESPN CDN URLs because `a.espncdn.com/robots.txt`
- * disallows `/combiner/`, which causes Googlebot URL Inspection to report "Other error" on images.
+ * disallows `/combiner/`, which causes crawlers to report errors on images.
  */
 export function sanitizeLogoCdnUrl(rawUrl: string | null | undefined): string | null {
   if (!rawUrl) return null;
@@ -44,7 +49,7 @@ export function sanitizeLogoCdnUrl(rawUrl: string | null | undefined): string | 
   } catch {
     // ignore malformed URL
   }
-  return rawUrl;
+  return rawUrl.startsWith('http://') ? `https://${rawUrl.slice(7)}` : rawUrl;
 }
 
 export interface TeamJerseyBadgeProps {
@@ -71,7 +76,6 @@ export const TeamJerseyBadge: React.FC<TeamJerseyBadgeProps> = memo(
         title={`${identity.name} Official Kit (${identity.primaryColor})`}
       >
         <svg viewBox="0 0 36 36" className="w-full h-full drop-shadow-2xs" aria-hidden="true">
-          {/* Main Jersey Body & Sleeves */}
           <path
             d="M11 5 L5 9 L8 15 L11 13 L11 31 L25 31 L25 13 L28 15 L31 9 L25 5 L21 8 L15 8 Z"
             fill={identity.primaryColor}
@@ -100,9 +104,7 @@ export const TeamJerseyBadge: React.FC<TeamJerseyBadgeProps> = memo(
           {identity.kitPattern === 'sash' && (
             <polygon points="12,8 16,8 24,30 20,30" fill={identity.secondaryColor} opacity="0.9" />
           )}
-          {/* Collar Trim */}
           <polygon points="14,5 18,9.5 22,5" fill={identity.accentColor} />
-          {/* Number or Short Code */}
           <text
             x="18"
             y="22.5"
@@ -141,22 +143,30 @@ export const TeamLogo: React.FC<TeamLogoProps> = memo(({
   const [loaded, setLoaded] = useState(false);
 
   const identity = resolveTeamIdentity(team, leagueId ?? league, logoUrl);
-  const isLocalAsset = Boolean(
-    logoUrl && (logoUrl.startsWith('/') || logoUrl.startsWith('data:'))
-  );
+  const candidateUrl = sanitizeLogoCdnUrl(logoUrl || identity.logoUrl);
   const resolvedUrl =
-    !badgeOnly && variant === 'crest' && !imageError && isLocalAsset && logoUrl
-      ? sanitizeLogoCdnUrl(logoUrl)
+    !badgeOnly &&
+    variant === 'crest' &&
+    !imageError &&
+    candidateUrl &&
+    isValidImageAssetUrl(candidateUrl) &&
+    !isAssetUrlFailed(candidateUrl)
+      ? candidateUrl
       : null;
 
   const sizeConfig = typeof size === 'number'
     ? {
-        container: `w-[${size}px] h-[${size}px] rounded-lg p-1`,
-        img: `w-[${size - 8}px] h-[${size - 8}px]`,
+        container: 'rounded-lg p-1',
+        img: '',
         text: 'text-xs',
-        dim: Math.max(12, size - 8),
+        dim: Math.max(12, size - 6),
       }
     : SIZE_MAP[size] || SIZE_MAP.md;
+
+  const customContainerStyle =
+    typeof size === 'number' ? { width: `${size}px`, height: `${size}px` } : undefined;
+  const customImgStyle =
+    typeof size === 'number' ? { width: `${Math.max(12, size - 6)}px`, height: `${Math.max(12, size - 6)}px` } : undefined;
 
   if (variant === 'jersey') {
     const jerseySize = size === 'lg' || size === 'xl' ? 'md' : size === 'sm' ? 'sm' : 'xs';
@@ -174,11 +184,19 @@ export const TeamLogo: React.FC<TeamLogoProps> = memo(({
 
   const logoElement = resolvedUrl ? (
     <div
-      className={`relative inline-flex items-center justify-center flex-shrink-0 select-none overflow-hidden transition-all duration-200 bg-card/90 dark:bg-zinc-900 border border-border/60 dark:border-zinc-800 shadow-2xs ring-1 ring-black/5 dark:ring-white/5 ${
-        sizeConfig.container
-      } ${className}`}
+      className={`relative inline-flex items-center justify-center flex-shrink-0 select-none overflow-hidden transition-all duration-200 bg-white/[0.04] dark:bg-[#101820]/90 border border-border/60 dark:border-white/10 shadow-2xs ${sizeConfig.container} ${className}`}
+      style={customContainerStyle}
       title={identity.name}
     >
+      {!loaded && (
+        <span
+          className="absolute inset-0 flex items-center justify-center font-mono font-bold text-[9px] opacity-60"
+          style={{ color: identity.textColor }}
+          aria-hidden="true"
+        >
+          {identity.shortName.slice(0, 3)}
+        </span>
+      )}
       <img
         src={resolvedUrl}
         alt={alt || `${identity.name} crest`}
@@ -187,12 +205,14 @@ export const TeamLogo: React.FC<TeamLogoProps> = memo(({
         width={sizeConfig.dim}
         height={sizeConfig.dim}
         referrerPolicy="no-referrer"
+        style={customImgStyle}
         className={`object-contain transition-opacity duration-200 ${
-          loaded ? 'opacity-100' : 'opacity-85'
+          loaded ? 'opacity-100' : 'opacity-0'
         } ${sizeConfig.img}`}
         onLoad={() => setLoaded(true)}
         onError={() => {
           markLogoUrlFailed(team, resolvedUrl);
+          markAssetUrlFailed(resolvedUrl);
           setImageError(true);
         }}
       />
@@ -203,6 +223,7 @@ export const TeamLogo: React.FC<TeamLogoProps> = memo(({
         sizeConfig.container
       } ${sizeConfig.text} font-mono leading-none ${className}`}
       style={{
+        ...customContainerStyle,
         backgroundColor: bgColor,
         color: identity.textColor,
       }}
@@ -226,4 +247,3 @@ export const TeamLogo: React.FC<TeamLogoProps> = memo(({
 });
 
 TeamLogo.displayName = 'TeamLogo';
-

@@ -557,6 +557,16 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           'turkish 1. lig',
           'scottish championship',
           'romanian liga 1',
+          'uae pro league',
+          'qatar stars league',
+          'afc world cup qualifiers',
+          'ecuador ligapro',
+          'uruguay primera division',
+          'peru liga 1',
+          'concacaf nations league',
+          'finnish veikkausliiga',
+          'irish premier division',
+          'slovak nike liga',
         ];
         const settledStandings = await Promise.allSettled(
           leaguesToSync.map((league) => handleFootballRequest({ type: 'standings', league }))
@@ -1042,6 +1052,76 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
         };
       }
 
+      case 'portfolio-digest': {
+        const [{ handleFootballRequest }, { buildDeterministicPortfolioCandidates, handlePortfolioDigest }, { handleTelegramRequest }] =
+          await Promise.all([
+            import('./footballHandler.ts'),
+            import('./portfolioDigestHandler.ts'),
+            import('./telegramHandler.ts'),
+          ]);
+
+        const upcomingRes: any = await handleFootballRequest({ type: 'upcoming' });
+        const upcomingList = Array.isArray(upcomingRes?.fixtures)
+          ? upcomingRes.fixtures
+          : Array.isArray(upcomingRes?.matches)
+            ? upcomingRes.matches
+            : [];
+        const candidates = buildDeterministicPortfolioCandidates(upcomingList);
+
+        if (!process.env.GEMINI_API_KEY?.trim()) {
+          return {
+            success: true,
+            job: 'portfolio-digest',
+            schedule: '15 7 * * * (Daily at 07:15 UTC)',
+            status: 'candidates_evaluated_missing_gemini_api_key',
+            executedAt,
+            durationMs: Date.now() - start,
+            data: {
+              portfolioGenerated: false,
+              telegramDispatched: false,
+              candidatesEvaluated: candidates.length,
+              topCandidate: candidates[0] || null,
+            },
+          };
+        }
+
+        const portfolioRes = await handlePortfolioDigest({ candidates });
+        if (portfolioRes.status !== 200 || !('bankerTier' in portfolioRes.body)) {
+          return {
+            success: false,
+            job: 'portfolio-digest',
+            schedule: '15 7 * * * (Daily at 07:15 UTC)',
+            status: `http_${portfolioRes.status}`,
+            executedAt,
+            durationMs: Date.now() - start,
+            error: ('error' in portfolioRes.body && portfolioRes.body.error) || 'Failed to build portfolio digest',
+          };
+        }
+
+        const telegramRes = await handleTelegramRequest({
+          action: 'send_portfolio_digest',
+          portfolioDigest: portfolioRes.body as unknown as Record<string, any>,
+        });
+
+        return {
+          success: true,
+          job: 'portfolio-digest',
+          schedule: '15 7 * * * (Daily at 07:15 UTC)',
+          status: 'generated_and_dispatched',
+          executedAt,
+          durationMs: Date.now() - start,
+          data: {
+            portfolioGenerated: true,
+            headline: portfolioRes.body.headline,
+            candidatesEvaluated: portfolioRes.body.candidatesEvaluated,
+            recommendedKellyUnits: portfolioRes.body.recommendedKellyUnits,
+            telegramDispatched: Boolean(telegramRes?.success),
+            telegramSimulated: Boolean(telegramRes?.simulated),
+            model: 'gemini-4-hydrogen',
+          },
+        };
+      }
+
       case 'all':
       case 'cron-all': {
         const tasksToRun = [
@@ -1056,6 +1136,7 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           'referee-props',
           'gemini-prewarm',
           'daily-briefing',
+          'portfolio-digest',
           'weekly-calibration',
         ];
         const subResults: Record<string, any> = {};

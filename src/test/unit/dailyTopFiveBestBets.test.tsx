@@ -250,17 +250,17 @@ describe('Daily Top 5 Best Bets (Bivariate Poisson Model)', () => {
     ).toBe(true);
   });
 
-  it('renders Daily Top 5 Best Bets on the homepage section with market/confidence filters and Add Pick interaction', () => {
+  it('renders Featured Matchday Probabilities on the homepage section with metric/threshold filters and analytics modal inspection', () => {
     renderDailyTop5();
 
-    expect(screen.getByRole('heading', { name: /Daily Top 5 Best Bets/i })).toBeInTheDocument();
-    expect(screen.getAllByText(/Poisson Conf\./i)).toHaveLength(5);
+    expect(screen.getByRole('heading', { name: /Featured Matchday Probabilities/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/Poisson est\./i)).toHaveLength(5);
 
-    const goalsBtn = screen.getByRole('button', { name: /Goals & BTTS/i });
+    const goalsBtn = screen.getByRole('button', { name: /Goal Expectancy/i });
     fireEvent.click(goalsBtn);
     expect(goalsBtn).toHaveAttribute('aria-pressed', 'true');
 
-    const oneX2Btn = screen.getByRole('button', { name: /1X2 Result/i });
+    const oneX2Btn = screen.getByRole('button', { name: /Match Result \(1X2\)/i });
     fireEvent.click(oneX2Btn);
     expect(oneX2Btn).toHaveAttribute('aria-pressed', 'true');
 
@@ -271,9 +271,9 @@ describe('Daily Top 5 Best Bets (Bivariate Poisson Model)', () => {
     const conf65Btn = screen.getByRole('button', { name: /65%\+/i });
     fireEvent.click(conf65Btn);
 
-    const addButtons = screen.getAllByRole('button', { name: /Add Pick/i });
-    expect(addButtons.length).toBeGreaterThan(0);
-    fireEvent.click(addButtons[0]);
-    expect(screen.getAllByRole('button', { name: /In Slip/i }).length).toBeGreaterThanOrEqual(1);
+    const inspectButtons = screen.getAllByRole('button', { name: /Inspect Bivariate Poisson analytics/i });
+    expect(inspectButtons.length).toBeGreaterThan(0);
+    const analysisLinks = screen.getAllByRole('link', { name: /Match Analysis/i });
+    expect(analysisLinks.length).toBeGreaterThan(0);
   });
 });

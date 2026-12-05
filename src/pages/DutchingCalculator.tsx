@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -83,6 +84,15 @@ export default function DutchingCalculator() {
           <p className="text-muted-foreground text-sm sm:text-base max-w-3xl">
             Professional Correct Score bettors rarely back a single scoreline. By <strong>Dutching 3 or 4 Poisson-favored scorelines</strong> (such as 1-0, 2-0, and 2-1), this calculator divides your stake proportionally so you earn the exact same profit regardless of which scoreline hits.
           </p>
+          <div className="mt-4">
+            <Link
+              to="/ah-dutching-lab"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-indigo-400/40 bg-indigo-500/15 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25 transition-colors whitespace-nowrap"
+            >
+              <Scale className="w-3.5 h-3.5" aria-hidden="true" />
+              Try 5×5 Poisson Score + Quarter-Ball Asian Hedge Lab
+            </Link>
+          </div>
         </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

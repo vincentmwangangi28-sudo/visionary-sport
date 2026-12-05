@@ -473,14 +473,50 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
       '/players/sophia-smith',
     ];
 
+    const phase5CanonicalRoutes = [
+      '/uae-pro-league-predictions',
+      '/qatar-stars-league-predictions',
+      '/afc-world-cup-qualifiers-predictions',
+      '/ecuador-ligapro-predictions',
+      '/uruguay-primera-predictions',
+      '/peru-liga-1-predictions',
+      '/concacaf-nations-league-predictions',
+      '/finnish-veikkausliiga-predictions',
+      '/irish-premier-division-predictions',
+      '/slovak-nike-liga-predictions',
+      '/first-team-to-score-predictions',
+      '/highest-scoring-half-predictions',
+      '/early-goal-15-minutes-predictions',
+      '/late-goal-75-90-predictions',
+      '/goal-in-both-halves-predictions',
+      '/odd-even-goals-predictions',
+      '/in-play-repricer',
+    ];
+
+    const phase5BlogAndTeamRoutes = [
+      '/blog/time-of-goal-1-15-and-76-90-poisson-curves-guide',
+      '/blog/highest-scoring-half-and-odd-even-parity-math',
+      '/blog/in-play-red-card-repricing-and-cashout-equity-guide',
+      '/blog/matchday-portfolio-diversification-kelly-telegram-guide',
+      '/blog/mena-andean-altitude-and-nordic-summer-xg-guide',
+      '/teams/al-ain',
+      '/teams/al-sadd',
+      '/teams/independiente-del-valle',
+      '/teams/hjk-helsinki',
+      '/teams/shamrock-rovers',
+      '/teams/slovan-bratislava',
+    ];
+
     for (const route of [
       ...newCanonicalRoutes,
       ...phase2CanonicalRoutes,
       ...phase3CanonicalRoutes,
       ...phase4CanonicalRoutes,
+      ...phase5CanonicalRoutes,
       ...newBlogAndTeamRoutes,
       ...phase3DerbyAndBlogAndTeamRoutes,
       ...phase4BlogAndPlayerRoutes,
+      ...phase5BlogAndTeamRoutes,
     ]) {
       const payload = await resolveRouteSeoPayload(route, 'https://www.predictpro.guru');
       expect(payload.title.length).toBeGreaterThanOrEqual(20);
@@ -497,7 +533,12 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
     for (const playerSlug of TOP_INDEXED_PLAYER_SLUGS) {
       expect(sitemapPaths.has(`/players/${playerSlug}`)).toBe(true);
     }
-    for (const route of [...phase4CanonicalRoutes, ...phase4BlogAndPlayerRoutes]) {
+    for (const route of [
+      ...phase4CanonicalRoutes,
+      ...phase4BlogAndPlayerRoutes,
+      ...phase5CanonicalRoutes,
+      ...phase5BlogAndTeamRoutes,
+    ]) {
       expect(sitemapPaths.has(route)).toBe(true);
     }
 
@@ -516,7 +557,9 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
       ...phase2CanonicalRoutes,
       ...phase3CanonicalRoutes,
       ...phase4CanonicalRoutes,
+      ...phase5CanonicalRoutes,
       ...phase4BlogAndPlayerRoutes,
+      ...phase5BlogAndTeamRoutes,
     ]) {
       expect(redirectSources.has(route)).toBe(false);
     }

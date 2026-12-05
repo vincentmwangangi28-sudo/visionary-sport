@@ -32,6 +32,7 @@ import { normalizeTeamName } from '@/services/predictionStorage';
 import { TeamFormTrendsChart } from '@/components/TeamFormTrendsChart';
 import { LeagueTableStats, AdvancedSortField } from '@/components/LeagueTableStats';
 import { TeamLogo } from '@/components/TeamLogo';
+import { CompetitionLogo } from '@/components/CompetitionLogo';
 import { toast } from 'sonner';
 
 const FormBit = ({ r }: { r: string }) => (
@@ -387,7 +388,7 @@ export default function Standings() {
                 onClick={() => selectLeague(lg)}
                 className="text-xs gap-1.5 h-8 whitespace-nowrap"
               >
-                <span aria-hidden="true">{lg.flag}</span>
+                <CompetitionLogo league={lg.id} size="xs" />
                 <span>{lg.name}</span>
               </Button>
             ))}
@@ -539,7 +540,7 @@ export default function Standings() {
           <CardHeader className="py-3 px-4 border-b bg-muted/20">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="text-base font-bold flex items-center gap-2">
-                <span>{league.flag}</span>
+                <CompetitionLogo league={league.id} size="md" />
                 <span>{league.name}</span>
                 <span className="text-xs font-normal text-muted-foreground">
                   · {league.season || '2025/2026'} ·{' '}

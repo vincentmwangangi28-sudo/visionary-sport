@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Prediction, getPrediction, getConfidence, getAnalysis } from '@/types/prediction';
 import { TeamLogo, TeamJerseyBadge } from '@/components/TeamLogo';
+import { CompetitionLogo } from '@/components/CompetitionLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { resolveTeamIdentity } from '@/services/teamLogos';
 import {
@@ -8,12 +9,11 @@ import {
   PredictionCompactSkeleton,
   PredictionCondensedSkeleton,
 } from '@/components/PredictionCardSkeleton';
-import { Pin, ArrowRight, Plus, Check } from 'lucide-react';
+import { Pin, ArrowRight, BarChart3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useMemo, memo, Suspense } from 'react';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
-import { useBetSlip } from '@/hooks/useBetSlip';
 import { hapticService } from '@/services/hapticService';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 
@@ -48,9 +48,8 @@ interface Props {
 }
 
 export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoading = false }: Props) => {
-  const { formatKickoff, getKickoffRelative, formatOdds, isProbabilitiesMode, t } = useUserPreferences();
+  const { formatKickoff, getKickoffRelative, t } = useUserPreferences();
   const { isLeaguePinned, togglePinLeague, isTeamPinned, togglePinTeam } = usePinnedFavorites();
-  const { selections, addSelection } = useBetSlip();
   const [showAnalytics, setShowAnalytics] = useState(false);
 
   const outcome = getPrediction(p);
@@ -59,33 +58,6 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
   const relativeKickoff = getKickoffRelative(p.match_date);
   const matchSlug = formatMatchSlug(p.home_team, p.away_team, p.match_date);
   const matchUrl = `/predict/${matchSlug}`;
-  const matchTitle = `${p.home_team} vs ${p.away_team}`;
-
-  const isMarketInSlip = (marketLabel: string) =>
-    selections.some((s) => s.match === matchTitle && s.market === marketLabel);
-
-  const handleAddMarketToSlip = (
-    e: React.MouseEvent,
-    marketLabel: string,
-    oddsVal: number | null | undefined
-  ) => {
-    e.stopPropagation();
-    hapticService.selection();
-    const resolvedOdds = oddsVal && oddsVal > 1 ? oddsVal : marketLabel === 'Draw' ? 3.30 : 1.90;
-    addSelection({
-      matchId: p.id,
-      match: matchTitle,
-      homeTeam: p.home_team,
-      awayTeam: p.away_team,
-      league: p.league,
-      matchDate: p.match_date,
-      market: marketLabel,
-      odds: resolvedOdds,
-      confidence,
-    });
-    const msg = `Added ${p.home_team} vs ${p.away_team} (${marketLabel} @${resolvedOdds.toFixed(2)}) to Bet Slip`;
-    import('sonner').then(({ toast }) => toast.success(msg)).catch(() => {});
-  };
 
   const winProbabilities = useMemo(() => {
     const raw = p as Record<string, any>;
@@ -102,17 +74,6 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
       };
     }
 
-    const h = p.home_odds && p.home_odds > 1 ? 1 / p.home_odds : 0;
-    const d = p.draw_odds && p.draw_odds > 1 ? 1 / p.draw_odds : 0;
-    const a = p.away_odds && p.away_odds > 1 ? 1 / p.away_odds : 0;
-    const total = h + d + a;
-    if (total > 0) {
-      const home = Math.round((h / total) * 100);
-      const draw = Math.round((d / total) * 100);
-      const away = Math.max(0, 100 - home - draw);
-      return { home, draw, away };
-    }
-
     const isHome = outcome.includes('Home');
     const isAway = outcome.includes('Away');
     if (isHome) return { home: Math.max(52, confidence), draw: 25, away: Math.max(10, 100 - Math.max(52, confidence) - 25) };
@@ -121,12 +82,20 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
   }, [p, outcome, confidence]);
 
   const teamStats = useMemo(() => {
-    const totalExpectedGoals = p.over_under_line ? Number(p.over_under_line) + 0.15 : 2.65;
-    const homeShare = winProbabilities.home / Math.max(1, winProbabilities.home + winProbabilities.away);
-    const homeXg = Number(Math.max(0.55, totalExpectedGoals * homeShare).toFixed(2));
-    const awayXg = Number(Math.max(0.45, totalExpectedGoals * (1 - homeShare)).toFixed(2));
+    const raw = p as Record<string, any>;
+    const meta = (raw.metadata as Record<string, any>) || {};
+    const rawHomeXg = raw.expected_home_goals ?? raw.home_xg ?? meta.home_xg;
+    const rawAwayXg = raw.expected_away_goals ?? raw.away_xg ?? meta.away_xg;
+
+    const homeXg = rawHomeXg != null && Number.isFinite(Number(rawHomeXg))
+      ? Number(rawHomeXg).toFixed(2)
+      : null;
+    const awayXg = rawAwayXg != null && Number.isFinite(Number(rawAwayXg))
+      ? Number(rawAwayXg).toFixed(2)
+      : null;
+
     return { homeXg, awayXg };
-  }, [p.over_under_line, winProbabilities.home, winProbabilities.away]);
+  }, [p]);
 
   const homeIdentity = useMemo(
     () => resolveTeamIdentity(p.home_team, p.league, p.home_logo),
@@ -160,7 +129,12 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
     return <PredictionCardSkeleton />;
   }
 
-  // 1. Condensed Single-Line Row
+  const openAnalytics = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    hapticService.selection();
+    setShowAnalytics(true);
+  };
+
   if (viewMode === 'condensed') {
     return (
       <>
@@ -191,30 +165,26 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
 
           <div className="grid grid-cols-3 gap-1.5 w-[156px] sm:w-[168px] font-mono tabular-nums">
             {[
-              { label: 'Home Win', key: '1', prob: winProbabilities.home, odds: p.home_odds ?? 1.95 },
-              { label: 'Draw', key: 'X', prob: winProbabilities.draw, odds: p.draw_odds ?? 3.30 },
-              { label: 'Away Win', key: '2', prob: winProbabilities.away, odds: p.away_odds ?? 2.85 },
-            ].map(({ label, key, prob, odds }) => {
+              { label: 'Home Win', key: '1', prob: winProbabilities.home },
+              { label: 'Draw', key: 'X', prob: winProbabilities.draw },
+              { label: 'Away Win', key: '2', prob: winProbabilities.away },
+            ].map(({ label, key, prob }) => {
               const favored = outcome === label;
-              const inSlip = isMarketInSlip(label);
-              const displayedVal = isProbabilitiesMode ? `${prob}%` : formatOdds(odds);
               return (
                 <button
                   type="button"
                   key={key}
-                  aria-pressed={inSlip}
-                  aria-label={`${displayedVal} — ${inSlip ? 'Remove' : 'Add'} ${p.home_team} vs ${p.away_team} ${label} (@${Number(odds).toFixed(2)})`}
-                  onClick={(e) => handleAddMarketToSlip(e, label, odds)}
+                  aria-pressed={favored}
+                  aria-label={`${key} ${prob}% model probability for ${p.home_team} vs ${p.away_team} ${label}`}
+                  onClick={openAnalytics}
                   className={`py-1 rounded text-center text-[11px] border transition-all select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
-                    inSlip
-                      ? 'bg-emerald-700 text-white border-emerald-700 font-bold'
-                      : favored
+                    favored
                       ? 'bg-primary/10 text-primary border-primary/30 font-bold hover:bg-primary/20'
                       : 'bg-muted/40 border-border text-foreground font-medium hover:bg-muted'
                   }`}
-                  title={`Click to add ${label} to Bet Slip`}
+                  title={`Inspect ${label} statistical model`}
                 >
-                  {displayedVal}
+                  {prob}%
                 </button>
               );
             })}
@@ -230,7 +200,6 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
     );
   }
 
-  // 2. Default Aligned Tabular Match Row with 1-Click Add to Bet Slip
   if (viewMode === 'compact') {
     return (
       <>
@@ -242,7 +211,6 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
           }}
           className="px-4 py-3 bg-card hover:bg-muted/30 transition-all duration-200 ease-out hover:scale-[1.01] hover:shadow-xs animate-card-reveal cursor-pointer grid grid-cols-1 sm:grid-cols-[64px_1fr_130px_168px] items-center gap-3"
         >
-          {/* Column 1: Kickoff Time, Date & 1-Click Pin */}
           <div className="flex sm:flex-col items-center sm:items-start justify-between sm:justify-center gap-2 sm:gap-0.5 font-mono tabular-nums sm:border-r sm:border-border/60 sm:pr-3">
             <div className="flex items-center gap-1.5">
               <button
@@ -259,7 +227,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                   togglePinTeam(p.home_team);
                 }}
                 className="p-1.5 -m-1.5 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
-                title={isTeamPinned(p.home_team) ? 'Unpin match' : 'Pin match to Pinned ★ filter'}
+                title={isTeamPinned(p.home_team) ? 'Unpin match' : 'Pin match'}
               >
                 <Pin
                   className={`h-3 w-3 ${isTeamPinned(p.home_team) ? 'fill-primary text-primary' : ''}`}
@@ -282,7 +250,6 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
             </span>
           </div>
 
-          {/* Column 2: Clubs, Official Crests, Jersey Kits & Expected Goals (xG) */}
           <div className="min-w-0 space-y-1.5">
             <div className="flex items-center justify-between gap-3">
               <Link
@@ -297,7 +264,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                 </span>
               </Link>
               <span className="font-mono tabular-nums text-xs text-muted-foreground shrink-0">
-                {teamStats.homeXg} xG
+                {teamStats.homeXg ? `${teamStats.homeXg} xG` : '—'}
               </span>
             </div>
 
@@ -314,11 +281,10 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                 </span>
               </Link>
               <span className="font-mono tabular-nums text-xs text-muted-foreground shrink-0">
-                {teamStats.awayXg} xG
+                {teamStats.awayXg ? `${teamStats.awayXg} xG` : '—'}
               </span>
             </div>
 
-            {/* Subtle 3-Way Probability Balance Bar */}
             <div className="flex items-center gap-2 pt-0.5" aria-hidden="true">
               <div className="h-1 flex-1 rounded-full overflow-hidden flex bg-muted">
                 <div className="h-full bg-primary/80" style={{ width: `${winProbabilities.home}%` }} />
@@ -331,11 +297,10 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
             </div>
           </div>
 
-          {/* Column 3: AI Pick, Confidence & Star Player Headshots */}
           <div className="hidden sm:flex items-center justify-end gap-2.5 pr-2">
             <div
               className="flex items-center -space-x-1.5 shrink-0"
-              title={`Key Matchup: ${homeIdentity.starPlayer.name} vs ${awayIdentity.starPlayer.name}`}
+              title={`Key Players: ${homeIdentity.starPlayer.name} vs ${awayIdentity.starPlayer.name}`}
             >
               <PlayerAvatar
                 name={homeIdentity.starPlayer.name}
@@ -357,42 +322,37 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                 {displayOutcome}
               </span>
               <span className="text-[11px] font-mono tabular-nums text-primary font-semibold mt-0.5">
-                {confidence}% conf.
+                {confidence}% model
               </span>
             </div>
           </div>
 
-          {/* Column 4: Interactive 1 · X · 2 Odds Buttons (Click to Add to Bet Slip) */}
           <div className="grid grid-cols-3 gap-1.5 w-full sm:w-[168px] font-mono tabular-nums">
             {[
-              { label: 'Home Win', key: '1', prob: winProbabilities.home, odds: p.home_odds ?? 1.95 },
-              { label: 'Draw', key: 'X', prob: winProbabilities.draw, odds: p.draw_odds ?? 3.30 },
-              { label: 'Away Win', key: '2', prob: winProbabilities.away, odds: p.away_odds ?? 2.85 },
-            ].map(({ label, key, prob, odds }) => {
+              { label: 'Home Win', key: '1', prob: winProbabilities.home },
+              { label: 'Draw', key: 'X', prob: winProbabilities.draw },
+              { label: 'Away Win', key: '2', prob: winProbabilities.away },
+            ].map(({ label, key, prob }) => {
               const isFavored = outcome === label;
-              const inSlip = isMarketInSlip(label);
-              const displayedVal = isProbabilitiesMode ? `${prob}%` : formatOdds(odds);
               return (
                 <button
                   type="button"
                   key={key}
-                  aria-pressed={inSlip}
-                  aria-label={`${key} ${displayedVal} — ${inSlip ? 'In Bet Slip:' : 'Add'} ${p.home_team} vs ${p.away_team} ${label} (@${Number(odds).toFixed(2)})`}
-                  onClick={(e) => handleAddMarketToSlip(e, label, odds)}
+                  aria-pressed={isFavored}
+                  aria-label={`${key} ${prob}% probability for ${p.home_team} vs ${p.away_team} ${label}`}
+                  onClick={openAnalytics}
                   className={`h-9 rounded-md text-xs border flex flex-col items-center justify-center transition-all select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
-                    inSlip
-                      ? 'bg-emerald-700 text-white border-emerald-700 font-bold shadow-sm'
-                      : isFavored
+                    isFavored
                       ? 'bg-primary/10 hover:bg-primary/20 border-primary/35 text-primary font-bold'
                       : 'bg-muted/40 hover:bg-muted border-border text-foreground font-medium'
                   }`}
-                  title={`Add ${label} (@${Number(odds).toFixed(2)}) to Bet Slip`}
+                  title={`Inspect ${label} statistical model`}
                 >
-                  <span className={`text-[9px] leading-none ${inSlip ? 'text-white' : 'text-muted-foreground'}`}>
+                  <span className="text-[9px] leading-none text-muted-foreground">
                     {key}
                   </span>
                   <span className="text-[11px] leading-tight mt-0.5">
-                    {displayedVal}
+                    {prob}%
                   </span>
                 </button>
               );
@@ -409,11 +369,6 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
     );
   }
 
-  // 3. Detailed Card View
-  const recommendedOdds =
-    outcome === 'Away Win' ? p.away_odds ?? 2.65 : outcome === 'Draw' ? p.draw_odds ?? 3.30 : p.home_odds ?? 1.85;
-  const recommendedInSlip = isMarketInSlip(outcome);
-
   return (
     <>
       <Card
@@ -426,7 +381,8 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
       >
         <CardHeader className="pb-3 pt-4 px-4 space-y-3">
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-            <div className="flex items-center gap-1.5 min-w-0 truncate">
+            <div className="flex items-center gap-2 min-w-0 truncate">
+              <CompetitionLogo league={p.league} size="xs" />
               <span className="font-semibold text-foreground truncate">{p.league}</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono tabular-nums text-[11px] shrink-0">
@@ -457,9 +413,6 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                     match_date: p.match_date,
                     prediction: outcome,
                     confidence,
-                    home_odds: p.home_odds,
-                    draw_odds: p.draw_odds,
-                    away_odds: p.away_odds,
                   }}
                   variant="icon"
                 />
@@ -475,7 +428,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                 <span className="font-semibold text-sm text-foreground truncate">{p.home_team}</span>
               </div>
               <span className="font-mono tabular-nums text-xs text-muted-foreground shrink-0">
-                {teamStats.homeXg} xG
+                {teamStats.homeXg ? `${teamStats.homeXg} xG` : 'xG —'}
               </span>
             </div>
 
@@ -486,12 +439,11 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                 <span className="font-semibold text-sm text-foreground truncate">{p.away_team}</span>
               </div>
               <span className="font-mono tabular-nums text-xs text-muted-foreground shrink-0">
-                {teamStats.awayXg} xG
+                {teamStats.awayXg ? `${teamStats.awayXg} xG` : 'xG —'}
               </span>
             </div>
           </div>
 
-          {/* Key Player Matchup Strip */}
           <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2 text-[11px]">
             <div className="flex items-center gap-1.5 min-w-0">
               <PlayerAvatar
@@ -504,15 +456,9 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
               <span className="font-medium text-foreground truncate">
                 {homeIdentity.starPlayer.name}
               </span>
-              <span className="font-mono tabular-nums text-[10px] text-muted-foreground shrink-0">
-                ({homeIdentity.starPlayer.xgPer90} xG)
-              </span>
             </div>
             <span className="text-[10px] font-mono text-muted-foreground shrink-0">vs</span>
             <div className="flex items-center gap-1.5 min-w-0 justify-end">
-              <span className="font-mono tabular-nums text-[10px] text-muted-foreground shrink-0">
-                ({awayIdentity.starPlayer.xgPer90} xG)
-              </span>
               <span className="font-medium text-foreground truncate">
                 {awayIdentity.starPlayer.name}
               </span>
@@ -531,10 +477,10 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
           <div className="pt-2.5 border-t border-border/70 space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="text-muted-foreground">
-                Model Pick: <strong className="text-foreground font-semibold">{displayOutcome}</strong>
+                Statistical Lean: <strong className="text-foreground font-semibold">{displayOutcome}</strong>
               </span>
               <span className="font-mono tabular-nums font-semibold text-primary">
-                {confidence}% conf.
+                {confidence}% model
               </span>
             </div>
             <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-muted" aria-hidden="true">
@@ -546,32 +492,28 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
 
           <div className="grid grid-cols-3 gap-1.5 font-mono tabular-nums" onClick={(e) => e.stopPropagation()}>
             {[
-              { label: 'Home Win', key: '1', prob: winProbabilities.home, odds: p.home_odds ?? 1.95 },
-              { label: 'Draw', key: 'X', prob: winProbabilities.draw, odds: p.draw_odds ?? 3.30 },
-              { label: 'Away Win', key: '2', prob: winProbabilities.away, odds: p.away_odds ?? 2.85 },
-            ].map(({ label, key, prob, odds }) => {
+              { label: 'Home Win', key: '1', prob: winProbabilities.home },
+              { label: 'Draw', key: 'X', prob: winProbabilities.draw },
+              { label: 'Away Win', key: '2', prob: winProbabilities.away },
+            ].map(({ label, key, prob }) => {
               const favored = outcome === label;
-              const inSlip = isMarketInSlip(label);
-              const displayedVal = isProbabilitiesMode ? `${prob}%` : formatOdds(odds);
               return (
                 <button
                   type="button"
                   key={label}
-                  aria-pressed={inSlip}
-                  aria-label={`${key} ${displayedVal} — ${inSlip ? 'In Bet Slip:' : 'Add'} ${p.home_team} vs ${p.away_team} ${label} (@${Number(odds).toFixed(2)})`}
-                  onClick={(e) => handleAddMarketToSlip(e, label, odds)}
+                  aria-pressed={favored}
+                  aria-label={`${key} ${prob}% probability for ${p.home_team} vs ${p.away_team} ${label}`}
+                  onClick={openAnalytics}
                   className={`min-h-[36px] py-1 px-2.5 rounded-md border text-xs flex items-center justify-between transition-all select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
-                    inSlip
-                      ? 'bg-emerald-700 text-white border-emerald-700 font-bold'
-                      : favored
+                    favored
                       ? 'bg-primary/10 border-primary/35 text-primary font-bold hover:bg-primary/20'
                       : 'bg-muted/40 hover:bg-muted border-border text-foreground'
                   }`}
-                  title={`Add ${label} to Bet Slip`}
+                  title={`Inspect ${label} statistical model`}
                 >
-                  <span className={inSlip ? 'text-white' : 'text-muted-foreground'}>{key}</span>
+                  <span className="text-muted-foreground">{key}</span>
                   <span className="font-semibold">
-                    {displayedVal}
+                    {prob}%
                   </span>
                 </button>
               );
@@ -588,23 +530,17 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                aria-pressed={recommendedInSlip}
-                aria-label={`${recommendedInSlip ? 'In Slip' : '+ Bet Slip'} — ${p.home_team} vs ${p.away_team} (${outcome})`}
-                onClick={(e) => handleAddMarketToSlip(e, outcome, recommendedOdds)}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition-all select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
-                  recommendedInSlip
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-primary/10 hover:bg-primary/20 text-primary'
-                }`}
+                onClick={openAnalytics}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-primary/10 hover:bg-primary/20 text-primary transition-all select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
               >
-                {recommendedInSlip ? <Check className="h-3 w-3" aria-hidden="true" /> : <Plus className="h-3 w-3" aria-hidden="true" />}
-                <span>{recommendedInSlip ? 'In Slip' : '+ Bet Slip'}</span>
+                <BarChart3 className="h-3 w-3" aria-hidden="true" />
+                <span>Inspect Stats</span>
               </button>
               <Link
                 to={matchUrl}
                 className="font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors"
               >
-                <span>Preview</span>
+                <span>Match Analysis</span>
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
               </Link>
             </div>

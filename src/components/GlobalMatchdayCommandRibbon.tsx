@@ -232,24 +232,24 @@ export const GlobalMatchdayCommandRibbon: React.FC = () => {
         <div className="hidden lg:flex items-center gap-1.5 shrink-0 pl-2 border-l border-border">
           <Link
             to="/live"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold text-rose-900 dark:text-rose-200 hover:bg-rose-500/10 transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 transition-colors"
           >
             <Radio className="h-3 w-3 animate-pulse" aria-hidden="true" />
-            <span>2D Live Center</span>
+            <span>Live Centre</span>
           </Link>
           <Link
-            to="/community-slips"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold text-emerald-950 dark:text-emerald-200 hover:bg-emerald-500/10 transition-colors"
+            to="/match-centre"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold text-foreground hover:bg-muted transition-colors"
           >
             <Users className="h-3 w-3" aria-hidden="true" />
-            <span>Copy Slips</span>
+            <span>Match Centre</span>
           </Link>
           <Link
-            to="/pick-em-challenge"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold text-amber-950 dark:text-amber-200 hover:bg-amber-500/10 transition-colors"
+            to="/football-explorer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 transition-colors"
           >
             <Trophy className="h-3 w-3" aria-hidden="true" />
-            <span>Pick&apos;em</span>
+            <span>Competitions</span>
           </Link>
         </div>
       </div>

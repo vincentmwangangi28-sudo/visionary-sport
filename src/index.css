@@ -41,6 +41,10 @@
 
     --radius: 0.5rem;
 
+    /* Gold broadcast highlight (#F5B942) */
+    --gold: 40 90% 61%;
+    --gold-foreground: 222 47% 8%;
+
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 222 47% 11%;
     --sidebar-primary: 142 82% 20%;
@@ -52,46 +56,77 @@
   }
 
   .dark {
-    /* Deep stadium floodlight slate canvas (#0B0F17) */
-    --background: 222 38% 7%;
-    --foreground: 210 25% 96%;
+    /* PredictPro Intelligence Phase 2 Palette: Main Background #080D12 */
+    --background: 210 38% 5%;
+    --foreground: 0 0% 100%;
 
-    /* Elevated dark slate match cards (#131A26) */
-    --card: 220 32% 11%;
-    --card-foreground: 210 25% 96%;
+    /* Secondary Background #101820 & Card Background #141E27 */
+    --card: 209 32% 12%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 220 32% 11%;
-    --popover-foreground: 210 25% 96%;
+    --popover: 210 33% 9%;
+    --popover-foreground: 0 0% 100%;
 
-    /* Floodlight Pitch Green (#22D35E) in dark mode */
-    --primary: 142 72% 48%;
-    --primary-foreground: 222 47% 6%;
+    /* Primary Emerald Broadcast Accent (#16C784) */
+    --primary: 157 80% 43%;
+    --primary-foreground: 210 38% 5%;
 
-    --secondary: 218 25% 16%;
-    --secondary-foreground: 210 20% 94%;
+    /* Gold Broadcast Accent (#F5B942) */
+    --gold: 40 90% 61%;
+    --gold-foreground: 210 38% 5%;
 
-    --muted: 218 25% 15%;
-    --muted-foreground: 215 20% 72%;
+    --secondary: 210 33% 9%;
+    --secondary-foreground: 0 0% 100%;
 
-    --accent: 142 50% 16%;
-    --accent-foreground: 142 72% 68%;
+    --muted: 210 33% 9%;
+    --muted-foreground: 212 16% 70%;
 
-    --destructive: 0 72% 42%;
+    --accent: 157 58% 13%;
+    --accent-foreground: 157 80% 58%;
+
+    --destructive: 0 72% 46%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 218 22% 19%;
-    --input: 218 22% 19%;
-    --ring: 142 72% 48%;
+    --border: 210 26% 18%;
+    --input: 210 26% 18%;
+    --ring: 157 80% 43%;
 
-    --sidebar-background: 220 32% 10%;
-    --sidebar-foreground: 210 20% 94%;
-    --sidebar-primary: 142 72% 48%;
-    --sidebar-primary-foreground: 222 47% 6%;
-    --sidebar-accent: 218 25% 15%;
-    --sidebar-accent-foreground: 210 20% 94%;
-    --sidebar-border: 218 22% 19%;
-    --sidebar-ring: 142 72% 48%;
+    --sidebar-background: 210 33% 9%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 157 80% 43%;
+    --sidebar-primary-foreground: 210 38% 5%;
+    --sidebar-accent: 209 32% 12%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 210 26% 18%;
+    --sidebar-ring: 157 80% 43%;
   }
+}
+
+/* Broadcast Analytics Utilities */
+.broadcast-hero-bg {
+  background:
+    radial-gradient(ellipse 80% 60% at 75% 15%, rgba(22, 199, 132, 0.12), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 15% 85%, rgba(245, 185, 66, 0.08), transparent 55%),
+    hsl(var(--card));
+}
+
+.broadcast-stadium-scrim {
+  background:
+    linear-gradient(90deg, rgba(8, 13, 18, 0.94) 0%, rgba(8, 13, 18, 0.84) 55%, rgba(8, 13, 18, 0.72) 100%),
+    linear-gradient(180deg, rgba(8, 13, 18, 0.45) 0%, rgba(8, 13, 18, 0.92) 100%);
+}
+
+.broadcast-card-surface {
+  background-color: #141E27;
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.broadcast-gold-text {
+  color: #F5B942;
+}
+
+.broadcast-emerald-text {
+  color: #16C784;
 }
 
 @layer base {

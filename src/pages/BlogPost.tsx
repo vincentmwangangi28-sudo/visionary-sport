@@ -1014,6 +1014,171 @@ Bookmakers frequently price **Anytime Goalscorer** and **Player Shots on Target 
 
 Launch the interactive **Player Prop Comparator** inside the **Player 10.0 Ratings** directory to benchmark any two attackers across Men's Top-5 leagues, CAF/KPL, and Women's Elite competitions.`
   },
+  "time-of-goal-1-15-and-76-90-poisson-curves-guide": {
+    title: "Time-of-Goal Poisson Curves: Early 1'–15' & Late 76'–90+' Goal Windows",
+    description: "Price Early Goal 1–15 minutes, Late Goal 76–90+, and First Team to Score markets using exponential time-window Poisson goal arrival curves.",
+    keywords: "early goal 15 minutes predictions, late goal 75 90 predictions, time of goal poisson curve, first team to score",
+    category: "Markets", readTime: "7 min", date: "2026-12-04",
+    content: `## Non-Uniform Goal Arrival Intensity Across 90 Minutes
+
+Standard match models assume goals arrive uniformly across 90 minutes, yet empirical telemetry shows roughly **13.5%** of goals occur in minutes ` + "`" + `1'–15'` + "`" + ` while **24.5%** fall inside minutes ` + "`" + `76'–90+'` + "`" + ` due to fatigue, tactical substitutions, and trailing-team chase states.
+
+## Pricing Early Goal (1'–15') & Late Goal (76'–90+') Props
+
+- **Early 15-Minute Hazard:** Scaling total match lambda ` + "`" + `λ_total × 0.135` + "`" + ` gives ` + "`" + `P(Early Goal) = 1 - exp(-λ_early)` + "`" + `. High-pressing sides push opening 15-minute goal probability above **36%** vs a typical 2.20 market price.
+- **Late 76'–90+' Surge:** Applying ` + "`" + `λ_total × 0.245` + "`" + ` captures injury-time transitions when matches sit within a 1-goal margin.
+- **First Team to Score (1st Goal):** Competing hazard rates ` + "`" + `λ_H / (λ_H + λ_A)` + "`" + ` adjusted by ` + "`" + `1 - P(0-0)` + "`" + ` prevent overpaying for heavy favorites at tight ` + "`" + `1.35` + "`" + ` quotes.
+
+## Live Market Execution
+
+Compare live Poisson fair odds across dedicated market hubs for **Early Goal 1'–15'**, **Late Goal 76'–90+'**, and **First Team to Score**.`
+  },
+  "highest-scoring-half-and-odd-even-parity-math": {
+    title: "Highest Scoring Half (44/56 Split) & Skellam Odd/Even Goals Math",
+    description: "Calculate exact probabilities for Highest Scoring Half (2nd Half vs 1st Half vs Tie), Goal in Both Halves, and Odd/Even Total Goals.",
+    keywords: "highest scoring half predictions, odd even goals math, goal in both halves predictions, skellam parity football",
+    category: "Markets", readTime: "6 min", date: "2026-12-04",
+    content: `## Why the Second Half Outscores the First Half (~56% vs 44%)
+
+Across top-tier domestic and continental leagues, roughly **56%** of match goals occur after halftime while **44%** arrive in the opening 45 minutes. Modeling two independent Poisson random variables (` + "`" + `G1 ~ Poisson(0.44λ)` + "`" + ` and ` + "`" + `G2 ~ Poisson(0.56λ)` + "`" + `) produces exact probabilities for **2nd Half > 1st Half**, **1st Half > 2nd Half**, and **Equal Goals Tie**.
+
+## Exact Closed-Form Odd/Even Total Goals Formula
+
+Rather than guessing coin-flip parity, total goals ` + "`" + `N ~ Poisson(λ)` + "`" + ` admits an exact closed-form identity:
+
+- **Even Total Goals (` + "`" + `0, 2, 4, 6...` + "`" + `):** ` + "`" + `P(Even) = 0.5 × (1 + e^(-2λ))` + "`" + ` — notice that at low ` + "`" + `λ = 1.85` + "`" + `, Even goals exceed **51.2%**, beating standard 1.90 symmetrical pricing.
+- **Odd Total Goals (` + "`" + `1, 3, 5...` + "`" + `):** ` + "`" + `P(Odd) = 0.5 × (1 - e^(-2λ))` + "`" + ` approaches 50% only in high-event 3.4+ xG fixtures.
+- **Goal in Both Halves:** ` + "`" + `(1 - e^(-0.44λ)) × (1 - e^(-0.56λ))` + "`" + ` filters false high-xG matches driven solely by one team's late collapse.
+
+## Daily Quant Scans
+
+Inspect top daily selections on our **Highest Scoring Half**, **Goal in Both Halves**, and **Odd / Even Goals** hubs.`
+  },
+  "in-play-red-card-repricing-and-cashout-equity-guide": {
+    title: "In-Play Red-Card Re-Pricing & Fair Cash-Out Equity Auditing",
+    description: "Recompute conditional match win, Over/Under, and BTTS probabilities after red cards and time decay, then audit bookmaker cash-out haircuts.",
+    keywords: "in-play red card repricing, live cash out equity calculator, live poisson minute decay, tactical red card xg",
+    category: "Strategy", readTime: "7 min", date: "2026-12-04",
+    content: `## Conditional Time-Decay Poisson & Red-Card Asymmetry
+
+Pre-match odds become stale the moment the clock crosses ` + "`" + `30'` + "`" + ` or a dismissal reduces one side to 10 men. Using the **Live Minute & Red-Card In-Play Re-Pricer**, remaining expected goals scale by ` + "`" + `((90 - minute) / 90)^0.94` + "`" + ` before applying asymmetric red-card multipliers:
+
+- **10-Man Attack Penalty (` + "`" + `× 0.68` + "`" + `):** Dismissals immediately suppress progressive ball-carrying and counter-pressing intensity.
+- **11-Man Attack Surge (` + "`" + `× 1.38` + "`" + `):** Numeric superiority shifts field tilt and shot volume sharply in favor of the 11-player side.
+- **Trailing Chase Boost (` + "`" + `× 1.12` + "`" + `):** A side trailing by one goal accelerates tempo in the final 25 minutes, lifting both live scoring and counter-attack vulnerability.
+
+## Auditing Sportsbook Cash-Out Offers
+
+Bookmakers embed an average **8% to 15%** margin inside live Cash-Out buttons. Comparing the offered cash-out payout directly against ` + "`" + `Potential Payout × True Live Probability` + "`" + ` tells you mathematically whether to **Hold for +EV** or **Take Cash-Out**.`
+  },
+  "matchday-portfolio-diversification-kelly-telegram-guide": {
+    title: "Matchday Portfolio Diversification, Fractional Kelly & Telegram Tiers",
+    description: "Organize daily +EV bets into Bankers, Value Singles, and Goal Multipliers with 1-leg-per-fixture isolation and fractional Kelly discipline.",
+    keywords: "matchday portfolio betting, fractional kelly bankroll, uncorrelated legs portfolio, telegram football alerts",
+    category: "Strategy", readTime: "6 min", date: "2026-12-04",
+    content: `## Eliminating Correlated Risk Inside Daily Bet Portfolios
+
+Even positive-Expected-Value selections suffer severe drawdowns when bettors stack multiple legs from the same match or correlated high-variance markets on a single slip.
+
+## The 3-Tier Uncorrelated Matchday Framework
+
+- **Tier 1 — High-Probability Bankers (≥72% Model Win Rate):** Anchors daily bankroll turnover across low-variance ` + "`" + `1X` + "`" + ` or ` + "`" + `Over 1.5` + "`" + ` positions sized via conservative Quarter-Kelly.
+- **Tier 2 — +EV Value Singles (Positive Edge vs Closing Odds):** Standalone singles where true Poisson fair odds beat sportsbook decimal quotes by at least **+3.5%**.
+- **Tier 3 — Goal & BTTS Growth Multipliers:** Uncorrelated ` + "`" + `BTTS Yes` + "`" + ` or ` + "`" + `Over 2.5` + "`" + ` picks sourced across distinct competitions with **strictly 1 leg per fixture ID**.
+
+## Real-Time Delivery via AI Matchday Portfolio & Telegram
+
+Open the **AI Matchday Portfolio** drawer on our **Value Bets** page to synthesize structured 3-tier portfolios and broadcast crisp HTML alerts to Telegram.`
+  },
+  "mena-andean-altitude-and-nordic-summer-xg-guide": {
+    title: "MENA Pro Leagues, Andean Altitude & Nordic Summer xG Calibration",
+    description: "Calibrate Expected Goals for UAE Pro League, Qatar Stars League, Ecuador LigaPro high-altitude stadiums, and Finnish Veikkausliiga summer surfaces.",
+    keywords: "uae pro league predictions, qatar stars league xg, ecuador ligapro altitude, finnish veikkausliiga tips",
+    category: "Leagues", readTime: "7 min", date: "2026-12-04",
+    content: `## Pricing Asymmetric Attack & Environmental Edge Regions
+
+Mainstream European markets attract sharp liquidity early in the week, whereas **MENA domestic leagues**, **Andean South American divisions**, and **Nordic summer calendars** exhibit slower line corrections around travel, altitude, and pitch conditions.
+
+## Regional Quantitative Modifiers
+
+- **UAE Pro League & Qatar Stars League:** Star-heavy front lines create wide ` + "`" + `xG - xGA` + "`" + ` gaps between Al-Ain / Al-Sadd / Al-Duhail and bottom-half defenses, elevating **Over 2.5 Goals** and **Win & Over 1.5** value.
+- **Andean Altitude (Ecuador LigaPro & Peru Liga 1):** Hosting clubs in Quito (` + "`" + `2,850m` + "`" + ` — LDU Quito, Independiente del Valle) and Cusco sustain sharp late-match fitness edges (` + "`" + `76'–90+'` + "`" + `) over sea-level coastal visitors.
+- **Nordic & Central European Tiers (Veikkausliiga, Irish Premier, Slovak Niké Liga):** Artificial turf speed in Finland and summer scheduling in Ireland favor **Both Teams to Score** and **Home Win (1)** models against congested travel rosters.`
+  },
+  "quarter-ball-asian-handicap-minus-025-075-math": {
+    title: "Quarter-Ball Asian Handicap Math: Mastering -0.25, -0.75 & +0.25 Split Stakes",
+    description: "Calculate exact 50/50 split-stake returns across -0.25, -0.75, and +0.25 quarter-ball Asian Handicaps using Bivariate Poisson margin probabilities.",
+    keywords: "asian handicap -0.25 explained, asian handicap -0.75 math, quarter ball split stake, asian handicap +0.25 underdog value",
+    category: "Markets", readTime: "7 min", date: "2026-12-04",
+    content: `## How Quarter-Ball Asian Handicaps Eliminate Binary Variance
+
+Quarter-ball handicaps split your stake into two equal halves across adjacent half-goal and whole-goal lines. Instead of losing 100% on a draw or settling for compressed 1X2 odds, quarter lines price the exact probability mass of one-goal margins.
+
+## Exact Settlement Breakdown
+
+- **Home -0.25 (0 & -0.5 Split):** Half stake on Draw No Bet (0), half on Home Win (-0.5). A home victory pays **100% profit**, while a draw returns **50% of your stake** (` + "`" + `EV = P(Win)·(Odds - 1) - 0.5·P(Draw) - P(Loss)` + "`" + `).
+- **Home -0.75 (-0.5 & -1.0 Split):** A 2+ goal margin pays **100%**, a 1-goal win delivers a **50% half-win**, lowering variance when heavy favorites control xG without chasing late blowouts.
+- **Away +0.25 (0 & +0.5 Split):** Any away win pays **100%**, while a draw secures a **+50% half-win**. Ideal for compact mid-table sides hosting overrated favorites.`
+  },
+  "brier-score-and-clv-calibration-auditing-guide": {
+    title: "Brier Score, Log-Loss & Closing Line Value (CLV): Auditing True Model Edge",
+    description: "Evaluate predictive calibration with Brier Skill Score (BSS), probability reliability deciles, no-vig CLV beat rates, and fractional Kelly bankroll curves.",
+    keywords: "brier score football predictions, clv calibration audit, closing line value beat rate, fractional kelly validation",
+    category: "Strategy", readTime: "8 min", date: "2026-12-04",
+    content: `## Why Win Rate Alone Lies Over Small Samples
+
+A 65% hit rate at ` + "`" + `1.45` + "`" + ` decimal odds loses money, whereas a 44% hit rate at ` + "`" + `2.65` + "`" + ` generates +16.6% ROI. Institutional quant desks audit forecast quality using **proper scoring rules** and **no-vig Closing Line Value (CLV)** rather than raw streaks.
+
+## Three Core Calibration Benchmarks
+
+- **Brier Score & Skill Score (BSS):** Measures mean squared error ` + "`" + `(p - y)^2` + "`" + ` against actual match outcomes (` + "`" + `0` + "`" + ` or ` + "`" + `1` + "`" + `). A lower Brier score than bookmaker implied odds yields positive Brier Skill.
+- **Probability Decile Reliability:** Verified models hit ~60% when forecasting 60% and ~80% when forecasting 80% inside our **CLV Calibration Auditor**.
+- **Closing Line Value (CLV):** Consistently taking prices higher than the sharp no-vig closing line guarantees positive long-run mathematical expectation.`
+  },
+  "correct-score-dutching-with-asian-handicap-hedge": {
+    title: "Correct Score Dutching Paired with Quarter-Ball Asian Handicap Hedges",
+    description: "Pair proportional Bivariate Poisson Correct Score Dutching with a -0.25 or -0.75 Asian Handicap overlay to stabilize tail-outcome drawdowns.",
+    keywords: "correct score dutching hedge, asian handicap dutching lab, poisson score matrix dutching, multi score hedging",
+    category: "Strategy", readTime: "7 min", date: "2026-12-04",
+    content: `## Converting High-Variance Scorelines into Structured Payoffs
+
+Even the most likely football scoreline (` + "`" + `1-0` + "`" + ` or ` + "`" + `1-1` + "`" + `) rarely exceeds **12% to 15%** individual probability. Dutching the top 3 to 5 cells inside a 5×5 Bivariate Poisson grid captures **38% to 52%** total probability mass at equalized returns.
+
+## Adding the Quarter-Ball Asian Handicap Shield
+
+- **Allocate 75% to Core Scorelines:** Example: ` + "`" + `1-0` + "`" + `, ` + "`" + `2-0` + "`" + `, and ` + "`" + `2-1` + "`" + ` split via inverse-odds weights inside our **Dutching Lab**.
+- **Allocate 25% to Home AH -0.25 or -0.75:** If a late stoppage-time goal turns ` + "`" + `2-0` + "`" + ` into ` + "`" + `3-0` + "`" + ` or ` + "`" + `3-1` + "`" + `, the Asian Handicap hedge pays out in full, converting a total loss into a partial save or break-even outcome.`
+  },
+  "starting-xi-lineup-shock-and-ppda-tactical-deltas": {
+    title: "Starting XI Lineup Shock: Quantifying Missing Strikers & PPDA Tempo Shifts",
+    description: "Re-price match expected goals, 1X2 fair odds, and quarter-ball Asian Handicaps instantly when confirmed Starting XIs reveal missing starters or low-block setups.",
+    keywords: "starting xi lineup shock xg, football injury xg delta, ppda formation shift pricing, missing striker odds swing",
+    category: "Strategy", readTime: "6 min", date: "2026-12-04",
+    content: `## Pricing the 60-Minute Pre-Kickoff Information Window
+
+Official lineups drop 60 to 75 minutes before kickoff. Recreational markets often take 15 to 25 minutes to fully digest when a primary penalty-box finisher or deep-lying #6 ball-winner is unexpectedly benched.
+
+## Quantifying Positional Replacement Value (WAR)
+
+- **Primary Striker Out (` + "`" + `-0.28 xG` + "`" + `):** Suppresses high-value central box shot volume and lowers Over 2.5 goal probability.
+- **Starting Goalkeeper or Center-Back Out (` + "`" + `+0.25 to +0.31 xGA` + "`" + `):** Elevates opponent conversion rates on set pieces and transitional counter-attacks.
+- **PPDA Formation Shift:** Switching to a compact ` + "`" + `5-4-1` + "`" + ` low block scales both team lambdas downward (` + "`" + `× 0.84` + "`" + `), shifting edge cleanly toward Under 2.5 and Draw rebates.`
+  },
+  "global-cup-knockouts-and-emerging-tier2-xg-guide": {
+    title: "Global Cup Knockouts & Emerging Tier-2 Leagues: Pricing Asymmetric Motivation",
+    description: "Extract soft-market +EV edges across Copa do Brasil, KNVB Beker, Taça de Portugal, CAF Confederation Cup, Japan J2 League, and Paraguay Primera División.",
+    keywords: "copa do brasil predictions, knvb beker xg tips, j2 league over under stats, caf confederation cup home edge",
+    category: "Leagues", readTime: "7 min", date: "2026-12-04",
+    content: `## Why Emerging Tier-2 Divisions & Cup Ties Outperform Big-5 Markets
+
+Bookmaker limits and sharp syndicate syndication keep Premier League closing lines brutally efficient. By contrast, domestic knockout ties and secondary divisions systematically lag behind squad rotation, congestion, and travel fatigue inputs.
+
+## Regional Pricing Signals in Phase 6 Coverage
+
+- **Copa do Brasil, KNVB Beker & Taça de Portugal:** Aggregate advantage in two-legged knockouts suppresses chasing-side risk early while exploding late second-half xG after ` + "`" + `65'` + "`" + `.
+- **CAF Confederation Cup:** North African fortress venues (RS Berkane, Zamalek, USM Alger) sustain ` + "`" + `55%+` + "`" + ` clean-sheet rates, making **Away Under 0.5 Goals** and **Home AH -0.75** core angles.
+- **Liga Portugal 2, Belgian Challenger Pro & J2 League:** Promotion-chasing favorites paired with thin second-tier squad depth produce high-edge **Winning Margin 1 Goal** and **Over 2.5** splits.`
+  },
 };
 
 const INTERNAL_KEYWORD_LINKS: Array<{ phrase: RegExp; to: string; title: string }> = [
@@ -1325,6 +1490,16 @@ export default function BlogPost() {
     'first-half-second-half-split-poisson-goals-guide': 'First Half & Second Half Split Poisson Goals Guide',
     'eliminating-correlated-legs-multi-bet-accumulators': 'Eliminating Correlated Legs in Football Accumulators',
     'player-prop-xg-per-90-goalscorer-valuation-guide': 'Player Prop xG/90 & Goalscorer Valuation Guide',
+    'time-of-goal-1-15-and-76-90-poisson-curves-guide': "Time-of-Goal 1'-15' & 76'-90+' Poisson Curves Guide",
+    'highest-scoring-half-and-odd-even-parity-math': 'Highest Scoring Half & Odd/Even Parity Math Guide',
+    'in-play-red-card-repricing-and-cashout-equity-guide': 'In-Play Red-Card Re-Pricing & Cash-Out Audit Guide',
+    'matchday-portfolio-diversification-kelly-telegram-guide': 'Matchday Portfolio, Kelly & Telegram Alerts Guide',
+    'mena-andean-altitude-and-nordic-summer-xg-guide': 'MENA, Andean Altitude & Nordic Summer xG Guide',
+    'quarter-ball-asian-handicap-minus-025-075-math': 'Quarter-Ball Asian Handicap Math (-0.25 & -0.75)',
+    'brier-score-and-clv-calibration-auditing-guide': 'Brier Score & CLV Calibration Auditing Guide',
+    'correct-score-dutching-with-asian-handicap-hedge': 'Correct Score Dutching & Asian Handicap Hedge Guide',
+    'starting-xi-lineup-shock-and-ppda-tactical-deltas': 'Starting XI Lineup Shock & PPDA Delta Guide',
+    'global-cup-knockouts-and-emerging-tier2-xg-guide': 'Global Cup Knockouts & Tier-2 League xG Guide',
   };
   let seoTitle = (slug && BLOG_SEO_TITLES[slug]) || (
     post.title.length + 13 <= 60

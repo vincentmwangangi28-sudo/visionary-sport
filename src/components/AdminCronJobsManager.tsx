@@ -222,6 +222,16 @@ const CRON_JOBS: CronJobDef[] = [
     icon: Sparkles,
   },
   {
+    id: 'portfolio-digest',
+    name: 'AI Matchday Portfolio & Telegram Digest',
+    schedule: '15 7 * * *',
+    scheduleDescription: 'Daily at 07:15 UTC',
+    category: 'Marketing',
+    endpoint: '/api/portfolio-digest-cron',
+    description: 'Builds a 3-tier low-correlation betting portfolio via gemini-4-hydrogen with Fractional Kelly sizing and dispatches the formatted Telegram digest.',
+    icon: Send,
+  },
+  {
     id: 'weekly-calibration',
     name: 'Weekly Poisson Goal Calibration & Baseline Audit',
     schedule: '0 4 * * 0',
