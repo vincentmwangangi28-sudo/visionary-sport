@@ -180,7 +180,7 @@ export async function fetchActiveMatchesFromSupabaseRest(): Promise<
     const cutoffDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
     const [predsRes, matchesRes] = await Promise.all([
       fetch(
-        `${rawUrl}/rest/v1/predictions?select=home_team,away_team,league,match_date,prediction,predicted_outcome,confidence,confidence_score,home_win_probability,away_win_probability,status&match_date=gte.${cutoffDate}&order=match_date.desc&limit=250`,
+        `${rawUrl}/rest/v1/predictions?select=home_team,away_team,league,match_date,prediction,confidence,result&match_date=gte.${cutoffDate}&order=match_date.desc&limit=250`,
         { method: 'GET', headers, signal: controller.signal }
       ).catch(() => null),
       fetch(

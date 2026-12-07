@@ -1,4 +1,5 @@
 import { handleTelegramRequest, TelegramRequestPayload } from '../src/server/telegramHandler';
+import { verifyCronOrAdminHeaders, buildUnauthorizedResponse } from '../src/server/cronAuthGuard';
 
 export default async function handler(request: Request) {
   if (request.method === 'OPTIONS') {
@@ -7,9 +8,14 @@ export default async function handler(request: Request) {
       headers: {
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-cron-secret',
       },
     });
+  }
+
+  const authCheck = await verifyCronOrAdminHeaders(request.headers);
+  if (!authCheck.authorized) {
+    return buildUnauthorizedResponse(authCheck);
   }
 
   try {

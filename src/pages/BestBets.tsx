@@ -92,7 +92,7 @@ export default function BestBets() {
           .select('*')
           .gt('match_date', new Date().toISOString())
           .lte('match_date', nextWeek)
-          .eq('status', 'pending')
+          .is('result', null)
           .gte('confidence', minConf)
           .order('match_date', { ascending: true })
           .order('confidence', { ascending: false })

@@ -28,13 +28,15 @@ jobs:
 
       - name: 'Run Google Crawl Cron Script'
         env:
-          SITE_URL: 'https://predictpro.guru'
-          INDEXNOW_KEY: 'predictpro789xyz456indexnow'
+          SITE_URL: ${{ secrets.APP_URL || 'https://www.predictpro.guru' }}
+          INDEXNOW_KEY: '3qcm1kxwka5aghtkzahsphxgca1cyc6s'
         run: |
           node scripts/google-crawl-cron.mjs
 
       - name: 'Ping Googlebot & Sitemaps Endpoint'
         run: |
-          echo "Verifying Sitemap Reachability..."
-          curl -I -A "Googlebot/2.1 (+http://www.google.com/bot.html)" https://predictpro.guru/sitemap.xml || true
-          curl -I -A "Google-InspectionTool/1.0" https://predictpro.guru/robots.txt || true
+          TARGET="${{ secrets.APP_URL || 'https://www.predictpro.guru' }}"
+          TARGET="${TARGET%/}"
+          echo "Verifying Sitemap Reachability at $TARGET..."
+          curl -IL -A "Googlebot/2.1 (+http://www.google.com/bot.html)" "$TARGET/sitemap.xml" || true
+          curl -IL -A "Google-InspectionTool/1.0" "$TARGET/robots.txt" || true

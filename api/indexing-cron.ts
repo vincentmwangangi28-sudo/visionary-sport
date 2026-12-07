@@ -1,6 +1,8 @@
 // Netlify Scheduled / Serverless Function for Google Crawl & Search Engine Indexing Cron
 // Invoked on schedule: "0 */6 * * *"
 
+import { verifyCronOrAdminHeaders, buildUnauthorizedResponse } from '../src/server/cronAuthGuard';
+
 const BASE_URL = 'https://www.predictpro.guru';
 const INDEXNOW_KEY = '3qcm1kxwka5aghtkzahsphxgca1cyc6s';
 
@@ -310,9 +312,14 @@ export default async function handler(request: Request) {
       headers: {
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-cron-secret',
       },
     });
+  }
+
+  const authCheck = await verifyCronOrAdminHeaders(request.headers);
+  if (!authCheck.authorized) {
+    return buildUnauthorizedResponse(authCheck);
   }
 
   let indexNowStatus = 'skipped';

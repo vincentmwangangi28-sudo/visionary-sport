@@ -62,13 +62,12 @@ describe('API-Football Highlights Service', () => {
     });
   });
 
-  it('manages API-Football credentials in storage', () => {
+  it('never stores or exposes API-Football credentials in client storage', () => {
     expect(getApiFootballApiKey()).toBe('');
     saveApiFootballApiKey('test-api-football-key-12345');
-    expect(getApiFootballApiKey()).toBe('test-api-football-key-12345');
-
-    saveApiFootballApiKey('');
     expect(getApiFootballApiKey()).toBe('');
+    expect(localStorage.getItem('predictpro_api_football_key')).toBeNull();
+    expect(localStorage.getItem('predictpro_rapidapi_key')).toBeNull();
   });
 
   it('extracts iframe src from raw embed html', () => {

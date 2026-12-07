@@ -1,10 +1,60 @@
+# PredictPro Render Blueprint (Node.js Web Service + Phase 4 Autonomous Engine)
+# Upgraded from static hosting so all /api/* routes, protected cron endpoints,
+# Smart Live-Match Scheduler, and 24/7 health heartbeats run on Render.
+#
+# Cost & Plan Notes:
+# - Render Free Web Service spins down after 15 minutes without inbound HTTP traffic
+#   (ephemeral .data/ disk resets on spin-down; Supabase persistence stays intact).
+# - Pair with .github/workflows/keepalive-uptime-heartbeat.yml (every 5 min) or
+#   Render Starter ($7/mo) for continuous always-on operation.
+# - Native Render Cron Jobs (`type: cron`) require paid billing; we use the in-process
+#   Node scheduler + GitHub Actions + optional Supabase pg_cron to avoid extra paid crons.
+
 services:
   - type: web
     name: predictpro
-    runtime: static
+    runtime: node
     buildCommand: npm install && npm run build
-    staticPublishPath: ./dist
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SITE_URL
+        value: https://www.predictpro.guru
+      - key: ENABLE_INTERNAL_AUTOMATION_SCHEDULER
+        value: "true"
+      - key: ESPN_DAILY_BUDGET
+        value: "2500"
+      - key: API_FOOTBALL_DAILY_BUDGET
+        value: "90"
+      - key: FOOTBALL_DATA_DAILY_BUDGET
+        value: "200"
+      - key: GEMINI_DAILY_BUDGET
+        value: "120"
+      # Set sensitive secrets securely in Render Dashboard -> Environment
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: ALERT_WEBHOOK_URL
+        sync: false
+      - key: API_FOOTBALL_KEY
+        sync: false
+      - key: FOOTBALL_DATA_API_KEY
+        sync: false
+      - key: SPORTMONKS_API_KEY
+        sync: false

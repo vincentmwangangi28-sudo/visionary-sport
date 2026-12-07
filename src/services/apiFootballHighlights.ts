@@ -4,8 +4,7 @@
  * to provide dynamic official match video previews, goal clips, and recaps.
  */
 
-import { fetchRealtimeFinishedMatches } from '@/services/realtimeFootball';
-import { getCustomApiKey, saveCustomApiKey } from '@/services/realtimeFootball';
+import { fetchRealtimeFinishedMatches, saveCustomApiKey } from '@/services/realtimeFootball';
 
 export interface VideoClip {
   title: string;
@@ -62,50 +61,33 @@ let cachedHighlights: { timestamp: number; data: MatchVideoHighlight[] } | null 
 const CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes
 
 /**
- * Retrieves configured API-Football or RapidAPI key from storage or env.
+ * API-Football / RapidAPI keys are managed strictly server-side (/api/highlights).
  */
 export function getApiFootballApiKey(): string {
-  try {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem(STORAGE_KEY_API_FOOTBALL) || localStorage.getItem(STORAGE_KEY_RAPIDAPI);
-      if (stored && stored.trim().length > 0) return stored.trim();
-    }
-  } catch {}
-
-  const custom = getCustomApiKey('api_football') || getCustomApiKey('rapidapi');
-  if (custom && custom.trim().length > 0) return custom.trim();
-
-  const envKey = (import.meta as { env?: Record<string, string> }).env;
-  return envKey?.VITE_API_FOOTBALL_KEY || envKey?.VITE_RAPIDAPI_KEY || '';
+  return '';
 }
 
 /**
- * Saves custom API-Football key to localStorage and syncs with telemetry keys.
+ * Purges any legacy client-stored API-Football keys and invalidates highlights cache.
  */
-export function saveApiFootballApiKey(key: string): void {
-  const trimmed = key.trim();
+export function saveApiFootballApiKey(_key: string): void {
   try {
     if (typeof window !== 'undefined') {
-      if (trimmed) {
-        localStorage.setItem(STORAGE_KEY_API_FOOTBALL, trimmed);
-        localStorage.setItem(STORAGE_KEY_RAPIDAPI, trimmed);
-      } else {
-        localStorage.removeItem(STORAGE_KEY_API_FOOTBALL);
-        localStorage.removeItem(STORAGE_KEY_RAPIDAPI);
-      }
+      localStorage.removeItem(STORAGE_KEY_API_FOOTBALL);
+      localStorage.removeItem(STORAGE_KEY_RAPIDAPI);
     }
   } catch {}
 
-  saveCustomApiKey('api_football', trimmed);
-  saveCustomApiKey('rapidapi', trimmed);
-  cachedHighlights = null; // Invalidate cache on key change
+  saveCustomApiKey('api_football', '');
+  saveCustomApiKey('rapidapi', '');
+  cachedHighlights = null; // Invalidate cache
 }
 
 /**
- * Checks whether a custom API-Football key is configured.
+ * Server-side /api/highlights proxy manages API-Football credentials securely.
  */
 export function hasConfiguredApiFootballKey(): boolean {
-  return Boolean(getApiFootballApiKey());
+  return false;
 }
 
 /**
@@ -141,13 +123,11 @@ export function buildOfficialPreviewUrl(
 
 
 /**
- * Tests connection to the API-Football highlights endpoint with the provided or stored key.
+ * Tests connection to the server-side API-Football highlights proxy endpoint.
  */
-export async function testApiFootballHighlightsConnection(customKey?: string): Promise<ApiFootballConnectionResult> {
-  const key = (customKey || getApiFootballApiKey()).trim();
+export async function testApiFootballHighlightsConnection(_customKey?: string): Promise<ApiFootballConnectionResult> {
   const start = performance.now();
 
-  // Test via server proxy first if available
   try {
     const serverRes = await fetch('/api/highlights?limit=5');
     if (serverRes.ok) {
@@ -166,53 +146,9 @@ export async function testApiFootballHighlightsConnection(customKey?: string): P
     }
   } catch {}
 
-  // If custom API key provided, attempt direct RapidAPI / API-Football endpoint
-  if (key) {
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 4000);
-
-      const res = await fetch('https://api-football-v1.p.rapidapi.com/v3/fixtures?status=FT&last=10', {
-        headers: {
-          'X-RapidAPI-Key': key,
-          'X-RapidAPI-Host': 'api-football-v1.p.rapidapi.com',
-        },
-        signal: controller.signal,
-      });
-      clearTimeout(timeout);
-
-      const latency = Math.round(performance.now() - start);
-      if (res.ok) {
-        const json = await res.json();
-        const fixtures = json.response || [];
-        return {
-          success: true,
-          message: `API-Football endpoint authenticated successfully (${fixtures.length} completed fixtures synchronized).`,
-          latency,
-          count: fixtures.length,
-          source: 'api-football-v1.p.rapidapi.com',
-        };
-      } else {
-        const errJson = await res.json().catch(() => null);
-        return {
-          success: false,
-          message: errJson?.message || `API-Football returned status ${res.status}. Falling back to verified live match feeds.`,
-          latency,
-          source: 'api_football_error',
-        };
-      }
-    } catch {
-      return {
-        success: false,
-        message: 'Direct API-Football endpoint unreachable (timeout/CORS). Operating in seamless proxy mode.',
-        latency: Math.round(performance.now() - start),
-      };
-    }
-  }
-
   return {
     success: true,
-    message: 'API-Football Video Highlights feed active for live & recently completed matches.',
+    message: 'API-Football Video Highlights feed active via server proxy for live & recently completed matches.',
     latency: Math.round(performance.now() - start),
     count: 0,
     source: 'predictpro_live_highlights',
@@ -250,53 +186,7 @@ export async function fetchApiFootballHighlights(
     }
   } catch {}
 
-  // 2. Query direct API-Football if custom key exists and client wants direct data
-  const customKey = getApiFootballApiKey();
-  if (customKey && highlightsMap.size === 0) {
-    try {
-      const res = await fetch('https://api-football-v1.p.rapidapi.com/v3/fixtures?status=FT&last=15', {
-        headers: {
-          'X-RapidAPI-Key': customKey,
-          'X-RapidAPI-Host': 'api-football-v1.p.rapidapi.com',
-        },
-      });
-      if (res.ok) {
-        const json = await res.json();
-        const fixtures = json.response || [];
-        for (const f of fixtures) {
-          const home = f.teams?.home?.name;
-          const away = f.teams?.away?.name;
-          if (!home || !away) continue;
-          let comp = f.league?.name || 'Football Match';
-          if (comp.toLowerCase() === 'laliga') comp = 'La Liga';
-          const matchDate = f.fixture?.date || new Date().toISOString();
-          const id = `af-${f.fixture?.id || `${home}-${away}`}`;
-
-          highlightsMap.set(id, {
-            id,
-            title: `${home} ${f.goals?.home ?? ''} - ${f.goals?.away ?? ''} ${away} Official Highlights`,
-            competition: comp,
-            competitionLogo: f.league?.logo || null,
-            date: matchDate,
-            homeTeam: home,
-            awayTeam: away,
-            homeScore: f.goals?.home ?? null,
-            awayScore: f.goals?.away ?? null,
-            homeLogo: f.teams?.home?.logo || null,
-            awayLogo: f.teams?.away?.logo || null,
-            thumbnail: f.teams?.home?.logo || 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1200&q=80',
-            videoUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${home} vs ${away} highlights ${new Date(matchDate).getFullYear()}`)}`,
-            embedUrl: buildOfficialPreviewUrl(home, away, comp, new Date(matchDate).getFullYear()),
-            source: 'api_football',
-            duration: '08:30',
-            badge: 'API-Football Official',
-            venue: f.fixture?.venue?.name || undefined,
-            summary: `Official post-match footage from ${comp} between ${home} and ${away}.`,
-          });
-        }
-      }
-    } catch {}
-  }
+  // Direct API-Football authenticated calls occur strictly server-side inside /api/highlights.
 
   // 3. Enrich with real finished matches from realtime football service
   try {

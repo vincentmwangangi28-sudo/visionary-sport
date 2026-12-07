@@ -19,83 +19,48 @@ export const FREE_FOOTBALL_PRIMARY_HOST = RAPIDAPI_AVAILABLE_HOSTS[0];
 export const FREE_FOOTBALL_SECONDARY_HOST = RAPIDAPI_AVAILABLE_HOSTS[0];
 
 /**
- * Retrieves configured RapidAPI key from localStorage, environment, or default.
+ * External RapidAPI keys are strictly server-side (RAPIDAPI_KEY / FREE_FOOTBALL_API_KEY).
  */
 export function getFreeFootballApiKey(): string {
-  try {
-    if (typeof window !== 'undefined') {
-      const local = localStorage.getItem(STORAGE_KEY_FREE_FOOTBALL) || localStorage.getItem(STORAGE_KEY_RAPIDAPI);
-      if (local && local.trim().length > 0) return local.trim();
-    }
-  } catch {}
-
-  const envKey = (import.meta as { env?: Record<string, string> }).env;
-  return envKey?.VITE_FREE_FOOTBALL_API_KEY || envKey?.VITE_RAPIDAPI_KEY || '';
+  return '';
 }
 
 /**
- * Saves RapidAPI / Free Football key to localStorage.
+ * Purges any legacy RapidAPI / Free Football key from browser storage.
  */
-export function saveFreeFootballApiKey(key: string) {
+export function saveFreeFootballApiKey(_key: string) {
   try {
     if (typeof window !== 'undefined') {
-      const trimmed = key.trim();
-      localStorage.setItem(STORAGE_KEY_FREE_FOOTBALL, trimmed);
-      localStorage.setItem(STORAGE_KEY_RAPIDAPI, trimmed);
+      localStorage.removeItem(STORAGE_KEY_FREE_FOOTBALL);
+      localStorage.removeItem(STORAGE_KEY_RAPIDAPI);
     }
   } catch {
-    // Ignore storage write error
+    // Ignore storage error
   }
 }
 
 /**
- * Test connectivity against the RapidAPI Free Football Data Hub.
+ * Test connectivity via the server-side football proxy without exposing browser API keys.
  */
-export async function testFreeFootballConnection(customKey?: string): Promise<{ success: boolean; message: string; latency?: number; count?: number }> {
-  const key = (customKey || getFreeFootballApiKey()).trim();
-  if (!key) {
-    return { success: false, message: 'RapidAPI key is missing.' };
-  }
-
+export async function testFreeFootballConnection(_customKey?: string): Promise<{ success: boolean; message: string; latency?: number; count?: number }> {
   const start = performance.now();
-
-  for (const host of RAPIDAPI_AVAILABLE_HOSTS) {
-    if (isHostInCooldown(host)) continue;
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 3500);
-
-      const res = await fetch(`https://${host}/football-current-live`, {
-        signal: controller.signal,
-        headers: {
-          'x-rapidapi-host': host,
-          'x-rapidapi-key': key,
-          'Accept': 'application/json',
-        },
-      });
-      clearTimeout(timeout);
-
-      const elapsed = Math.round(performance.now() - start);
-      if (res.ok) {
-        const json = await res.json();
-        const liveMatches = json.response?.live || [];
-        return {
-          success: true,
-          message: `RapidAPI Live Football Data connected successfully via ${host} (${liveMatches.length} live games currently active).`,
-          latency: elapsed,
-          count: liveMatches.length,
-        };
-      } else if (res.status === 429 || res.status === 403 || res.status === 401) {
-        setHostCooldown(host, 600_000);
-      }
-    } catch {
-      setHostCooldown(host, 600_000);
+  try {
+    const res = await fetch('/api/engine?action=status', { signal: AbortSignal.timeout(3500) });
+    const elapsed = Math.round(performance.now() - start);
+    if (res.ok) {
+      return {
+        success: true,
+        message: 'Server-side football data engine is active (RapidAPI credentials remain server-side).',
+        latency: elapsed,
+      };
     }
+  } catch {
+    // Offline or unavailable
   }
 
   return {
     success: false,
-    message: 'RapidAPI Free Football stream in fallback mode. Standard deterministic & live algorithms active.',
+    message: 'RapidAPI credentials are managed server-side (RAPIDAPI_KEY). Standard server-side feeds active.',
   };
 }
 

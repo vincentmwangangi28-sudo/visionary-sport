@@ -1,14 +1,13 @@
 import { handleEngineRequest, verifyEngineAdminRequest } from '../src/server/footballDataEngine';
+import { buildTrustedCorsHeaders } from '../src/server/automationCors';
 
 export default async function handler(request: Request) {
+  const trustedCors = buildTrustedCorsHeaders(request.headers.get('origin'), 'GET, POST, OPTIONS');
+
   if (request.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-cron-secret',
-      },
+      headers: trustedCors,
     });
   }
 
@@ -33,8 +32,10 @@ export default async function handler(request: Request) {
     }
 
     const actionLower = String(params.action).toLowerCase();
+    const isPrivileged = actionLower === 'sync' || actionLower === 'data_control';
+
     // Protect admin data-control & manual DB sync behind CRON_SECRET or verified Vincent Mwangangi JWT
-    if (actionLower === 'sync' || actionLower === 'data_control') {
+    if (isPrivileged) {
       const authCheck = await verifyEngineAdminRequest({
         authorization: request.headers.get('authorization') || undefined,
         'x-cron-secret': request.headers.get('x-cron-secret') || undefined,
@@ -49,7 +50,8 @@ export default async function handler(request: Request) {
             status: authCheck.status,
             headers: {
               'Content-Type': 'application/json; charset=utf-8',
-              'Access-Control-Allow-Origin': '*',
+              'Cache-Control': 'no-store, max-age=0',
+              ...trustedCors,
             },
           }
         );
@@ -61,11 +63,11 @@ export default async function handler(request: Request) {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Access-Control-Allow-Origin': '*',
+        ...(isPrivileged ? trustedCors : { 'Access-Control-Allow-Origin': '*' }),
         'Cache-Control':
           actionLower === 'live'
             ? 'public, s-maxage=15, stale-while-revalidate=30'
-            : actionLower === 'data_control' || actionLower === 'sync'
+            : isPrivileged
             ? 'no-store'
             : 'public, s-maxage=90, stale-while-revalidate=240',
       },
@@ -77,7 +79,7 @@ export default async function handler(request: Request) {
         status: 500,
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
-          'Access-Control-Allow-Origin': '*',
+          ...trustedCors,
         },
       }
     );

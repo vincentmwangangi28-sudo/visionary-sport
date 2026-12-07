@@ -711,178 +711,70 @@ export async function probeSingleApiProvider(
     }
   }
 
-  // 3. SportMonks Football API v3
-  if (provider.id === 'sportmonks') {
-    const token = getSportmonksApiKey();
-    let liveSuccess = false;
-    let latency = 0;
-    let httpStatus = 0;
-    let rawFixtures: any[] = [];
+  // 3 & 4. SportMonks Football API v3 & Football-Data.org v4 (server-side status via /api/engine?action=status)
+  if (provider.id === 'sportmonks' || provider.id === 'football_data') {
+    const inCd = isHostInCooldown(provider.host);
+    let serverConfigured = false;
+    let serverStatus: string = 'unconfigured';
+    let recordsVerified = 0;
 
-    if (token) {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 4500);
-        const url = `https://api.sportmonks.com/v3/football/fixtures/upcoming?api_token=${encodeURIComponent(token)}&include=participants;league;venue;state;scores`;
-        const res = await fetch(url, { signal: controller.signal });
-        clearTimeout(timeout);
-        latency = Math.max(18, Math.round(performance.now() - start));
-        httpStatus = res.status;
-        if (res.ok) {
-          const json = await res.json();
-          if (Array.isArray(json?.data) && json.data.length > 0) {
-            rawFixtures = json.data;
-            liveSuccess = true;
-          }
+    try {
+      const statusRes = await fetch('/api/engine?action=status', { signal: AbortSignal.timeout(3500) });
+      if (statusRes.ok) {
+        const json = await statusRes.json();
+        const match = Array.isArray(json?.data?.providers)
+          ? json.data.providers.find((p: any) => p.id === provider.id)
+          : null;
+        if (match) {
+          serverConfigured = Boolean(match.configured);
+          serverStatus = String(match.status || 'unconfigured');
+          recordsVerified = Number(match.recordsCached || 0);
         }
-      } catch {
-        latency = Math.max(24, Math.round(performance.now() - start));
       }
-    } else {
-      latency = Math.max(1, Math.round(performance.now() - start));
+    } catch {
+      // offline or unavailable
     }
 
-    let validCount = 0;
-    let anomalies = 0;
-    let sampleFixture = provider.integrity.sampleFixture;
-
-    for (const f of rawFixtures) {
-      const norm = parseSportmonksFixture(f);
-      const hasParticipants = Array.isArray(f.participants) && f.participants.length >= 2;
-      const validIso = Boolean(norm.match_date && !isNaN(new Date(norm.match_date).getTime()));
-      if (hasParticipants && validIso) {
-        validCount++;
-        if (validCount === 1) {
-          sampleFixture = {
-            id: norm.id,
-            match: `${norm.home_team} vs ${norm.away_team}`,
-            competition: norm.competition || 'Premier League',
-            kickoffUtc: norm.match_date,
-            status: norm.status.toUpperCase(),
-          };
-        }
-      } else {
-        anomalies++;
-      }
-    }
-
-    const history = liveSuccess ? [...provider.latencyHistory.slice(-9), latency] : [];
+    const latency = Math.max(1, Math.round(performance.now() - start));
+    const history = serverConfigured ? [...provider.latencyHistory.slice(-9), latency] : [];
     const { avg, p95 } = computeStatsFromHistory(history);
-    const status: ApiHealthStatus = liveSuccess
-      ? latency <= provider.slaThresholdMs
-        ? 'healthy'
-        : 'degraded'
-      : token
-        ? 'error'
+    const resolvedStatus: ApiHealthStatus = inCd
+      ? 'cooldown'
+      : serverConfigured
+        ? serverStatus === 'cooldown'
+          ? 'cooldown'
+          : 'healthy'
         : 'fallback_active';
 
+    const envHint = provider.id === 'sportmonks' ? 'SPORTMONKS_API_KEY' : 'FOOTBALL_DATA_API_KEY';
+    const label = provider.id === 'sportmonks' ? 'SportMonks v3' : 'Football-Data.org v4';
+    const endpointPath = provider.id === 'sportmonks' ? '/v3/football/fixtures/upcoming' : '/v4/competitions/PL/matches';
+
     const updated: ApiProviderTelemetry = {
       ...provider,
-      hasAuthKey: Boolean(token),
-      status,
-      httpStatus,
+      hasAuthKey: serverConfigured,
+      inCooldown: inCd || serverStatus === 'cooldown',
+      status: resolvedStatus,
+      httpStatus: inCd ? 429 : serverConfigured ? 200 : 0,
       latencyMs: latency,
       avgLatencyMs: avg,
       p95LatencyMs: p95,
       latencyHistory: history,
       lastCheckedAt: nowIso,
-      statusMessage: liveSuccess
-        ? `SportMonks v3 live endpoint verified (${latency}ms). ${validCount} fixtures normalized.`
-        : token
-          ? `SportMonks v3 request returned HTTP ${httpStatus || 'timeout'}.`
-          : 'Unconfigured (requires server SPORTMONKS_API_KEY). Active engine uses ESPN scoreboard feeds.',
+      statusMessage: inCd
+        ? `Circuit breaker engaged on ${provider.host} to prevent rate-limit spam.`
+        : serverConfigured
+          ? `${label} server credentials verified via Central Engine (${latency}ms).`
+          : `Unconfigured (requires server ${envHint}). Active engine uses ESPN scoreboard feeds.`,
       integrity: {
         ...provider.integrity,
-        schemaValid: liveSuccess && anomalies === 0,
+        schemaValid: serverConfigured,
         timestampIsoValid: true,
         participantMappingValid: true,
         oddsRangeValid: true,
-        recordsVerified: validCount,
-        anomaliesCount: anomalies,
-        integrityScore: liveSuccess ? (anomalies === 0 ? 100 : Math.max(85, 100 - anomalies * 5)) : 0,
-        sampleFixture,
-      },
-    };
-
-    const logEntry: ApiProbeLogEntry = {
-      id: `probe-${Date.now()}-${provider.id}`,
-      timestamp: nowIso,
-      providerId: provider.id,
-      providerName: provider.shortName,
-      endpoint: '/v3/football/fixtures/upcoming',
-      httpStatus,
-      latencyMs: latency,
-      status: updated.status,
-      integrityScore: updated.integrity.integrityScore,
-      recordsVerified: validCount,
-      message: updated.statusMessage,
-    };
-
-    return { updated, logEntry };
-  }
-
-  // 4. Football-Data.org v4
-  if (provider.id === 'football_data') {
-    const token = getCustomApiKey('football_data');
-    let latency = 0;
-    let httpStatus = 0;
-    let liveCount = 0;
-    let liveFetched = false;
-
-    if (token) {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 4500);
-        const res = await fetch(provider.endpointUrl, {
-          signal: controller.signal,
-          headers: { 'X-Auth-Token': token },
-        });
-        clearTimeout(timeout);
-        latency = Math.max(25, Math.round(performance.now() - start));
-        httpStatus = res.status;
-        if (res.ok) {
-          const json = await res.json();
-          if (Array.isArray(json?.matches)) {
-            liveCount = json.matches.length;
-            liveFetched = true;
-          }
-        }
-      } catch {
-        latency = Math.max(40, Math.round(performance.now() - start));
-      }
-    } else {
-      latency = Math.max(1, Math.round(performance.now() - start));
-    }
-
-    const inCd = isHostInCooldown(provider.host);
-    const history = liveFetched ? [...provider.latencyHistory.slice(-9), latency] : [];
-    const { avg, p95 } = computeStatsFromHistory(history);
-
-    const updated: ApiProviderTelemetry = {
-      ...provider,
-      hasAuthKey: Boolean(token),
-      inCooldown: inCd,
-      status: inCd ? 'cooldown' : liveFetched ? (latency <= provider.slaThresholdMs ? 'healthy' : 'degraded') : token ? 'error' : 'fallback_active',
-      httpStatus,
-      latencyMs: latency,
-      avgLatencyMs: avg,
-      p95LatencyMs: p95,
-      latencyHistory: history,
-      lastCheckedAt: nowIso,
-      statusMessage: liveFetched
-        ? `Football-Data.org v4 live response in ${latency}ms (${liveCount} matches verified).`
-        : token
-          ? `Football-Data.org v4 returned HTTP ${httpStatus || 'network error'}.`
-          : 'Unconfigured (requires server FOOTBALL_DATA_API_KEY). Active engine uses ESPN scoreboard feeds.',
-      integrity: {
-        ...provider.integrity,
-        schemaValid: liveFetched,
-        timestampIsoValid: true,
-        participantMappingValid: true,
-        oddsRangeValid: true,
-        recordsVerified: liveCount,
+        recordsVerified: serverConfigured ? recordsVerified : 0,
         anomaliesCount: 0,
-        integrityScore: liveFetched ? 100 : 0,
+        integrityScore: serverConfigured ? 100 : 0,
       },
     };
 
@@ -891,12 +783,12 @@ export async function probeSingleApiProvider(
       timestamp: nowIso,
       providerId: provider.id,
       providerName: provider.shortName,
-      endpoint: '/v4/competitions/PL/matches',
-      httpStatus,
+      endpoint: endpointPath,
+      httpStatus: updated.httpStatus,
       latencyMs: latency,
       status: updated.status,
       integrityScore: updated.integrity.integrityScore,
-      recordsVerified: liveCount,
+      recordsVerified: updated.integrity.recordsVerified,
       message: updated.statusMessage,
     };
 

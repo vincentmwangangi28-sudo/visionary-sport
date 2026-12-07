@@ -374,78 +374,8 @@ function getServerEnv(key: string): string {
 export async function verifyEngineAdminRequest(
   headers: Record<string, string | string[] | undefined>
 ): Promise<{ authorized: boolean; actor: string; status: number; reason?: string }> {
-  const getHeader = (name: string): string => {
-    const val = headers[name] ?? headers[name.toLowerCase()];
-    if (Array.isArray(val)) return String(val[0] || '').trim();
-    return String(val || '').trim();
-  };
-
-  const cronSecret = getServerEnv('CRON_SECRET');
-  const providedCronSecret = getHeader('x-cron-secret');
-  const authHeader = getHeader('authorization');
-  const bearerToken = authHeader.replace(/^Bearer\s+/i, '').trim();
-
-  if (cronSecret && (providedCronSecret === cronSecret || bearerToken === cronSecret)) {
-    return { authorized: true, actor: 'cron_secret', status: 200 };
-  }
-
-  if (!bearerToken) {
-    return {
-      authorized: false,
-      actor: 'anonymous',
-      status: 401,
-      reason: 'Administrator authentication token or CRON_SECRET required.',
-    };
-  }
-
-  const supaUrl = getServerEnv('SUPABASE_URL') || getServerEnv('VITE_SUPABASE_URL');
-  const supaApiKey =
-    getServerEnv('VITE_SUPABASE_PUBLISHABLE_KEY') || getServerEnv('SUPABASE_SERVICE_ROLE_KEY');
-
-  if (!supaUrl || !supaApiKey) {
-    return {
-      authorized: false,
-      actor: 'unverified',
-      status: 403,
-      reason: 'Supabase server auth verification environment variables are not configured.',
-    };
-  }
-
-  try {
-    const res = await fetch(`${supaUrl.replace(/\/$/, '')}/auth/v1/user`, {
-      headers: {
-        apikey: supaApiKey,
-        Authorization: `Bearer ${bearerToken}`,
-        Accept: 'application/json',
-      },
-    });
-    if (!res.ok) {
-      return {
-        authorized: false,
-        actor: 'invalid_token',
-        status: 401,
-        reason: `Token verification failed (HTTP ${res.status}).`,
-      };
-    }
-    const userJson = (await res.json()) as { email?: string };
-    const email = String(userJson?.email || '').toLowerCase().trim();
-    if (email !== SOLE_ADMIN_EMAIL_LOWER) {
-      return {
-        authorized: false,
-        actor: email || 'non_admin',
-        status: 403,
-        reason: `Forbidden: Administrative access restricted exclusively to ${SOLE_ADMIN_EMAIL_LOWER}.`,
-      };
-    }
-    return { authorized: true, actor: email, status: 200 };
-  } catch (err: any) {
-    return {
-      authorized: false,
-      actor: 'verification_error',
-      status: 401,
-      reason: err?.message || 'Unable to verify administrator session.',
-    };
-  }
+  const { verifyCronOrAdminHeaders } = await import('./cronAuthGuard');
+  return verifyCronOrAdminHeaders(headers);
 }
 
 export function resolveCompetition(leagueInput?: string): CanonicalCompetition {

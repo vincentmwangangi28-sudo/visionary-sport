@@ -5,6 +5,7 @@ import {
   buildDynamicMatchesSitemapXml,
   resolveLiveMatchSlugs,
 } from '../src/server/seoPrerenderService.ts';
+import { verifyCronOrAdminHeaders, buildUnauthorizedResponse } from '../src/server/cronAuthGuard';
 
 const BASE_URL = process.env.SITE_URL || 'https://www.predictpro.guru';
 
@@ -17,9 +18,14 @@ export default async function handler(request: Request) {
       headers: {
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-cron-secret',
       },
     });
+  }
+
+  const authCheck = await verifyCronOrAdminHeaders(request.headers);
+  if (!authCheck.authorized) {
+    return buildUnauthorizedResponse(authCheck);
   }
 
   // Dynamically crawl active match slugs from Supabase and publish to /sitemap-matches.xml

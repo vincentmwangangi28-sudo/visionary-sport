@@ -37,6 +37,7 @@ import {
 import { toast } from 'sonner';
 import { useMatchSync } from '@/hooks/useMatchSync';
 import { useSiteKeepalive } from '@/hooks/useSiteKeepalive';
+import { useAuth } from '@/hooks/useAuth';
 import { Switch } from '@/components/ui/switch';
 
 interface CronJobDef {
@@ -260,10 +261,21 @@ interface ExecutionLog {
 }
 
 export function AdminCronJobsManager() {
+  const { session } = useAuth();
   const [runningMap, setRunningMap] = useState<Record<string, boolean>>({});
   const [logsMap, setLogsMap] = useState<Record<string, ExecutionLog>>({});
   const [runningAll, setRunningAll] = useState(false);
   const matchSync = useMatchSync();
+
+  const buildAuthHeaders = useCallback(
+    (includeJson = false): Record<string, string> => {
+      const headers: Record<string, string> = {};
+      if (includeJson) headers['Content-Type'] = 'application/json';
+      if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`;
+      return headers;
+    },
+    [session?.access_token]
+  );
 
   // Autonomous Daemon status state
   const [schedulerStatus, setSchedulerStatus] = useState<any>(null);
@@ -334,25 +346,31 @@ SELECT cron.schedule(
   };
 
   const fetchSchedulerStatus = useCallback(async () => {
+    if (!session?.access_token) return;
     try {
-      const res = await fetch('/api/cron-status');
+      const res = await fetch('/api/cron-status', {
+        headers: buildAuthHeaders(false),
+      });
       if (res.ok) {
         const data = await res.json();
         setSchedulerStatus(data);
       }
     } catch {}
-  }, []);
+  }, [session?.access_token, buildAuthHeaders]);
 
   const fetchTgConfig = useCallback(async () => {
+    if (!session?.access_token) return;
     try {
-      const res = await fetch('/api/telegram-config');
+      const res = await fetch('/api/telegram-config', {
+        headers: buildAuthHeaders(false),
+      });
       if (res.ok) {
         const data = await res.json();
         setTgConfig(data);
         if (data.chatId) setChatIdInput(data.chatId);
       }
     } catch {}
-  }, []);
+  }, [session?.access_token, buildAuthHeaders]);
 
   useEffect(() => {
     fetchSchedulerStatus();
@@ -366,7 +384,7 @@ SELECT cron.schedule(
     try {
       const res = await fetch('/api/cron-runner', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildAuthHeaders(true),
         body: JSON.stringify({ action: start ? 'start' : 'stop' }),
       });
       if (res.ok) {
@@ -387,7 +405,7 @@ SELECT cron.schedule(
     try {
       const res = await fetch('/api/cron-runner', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildAuthHeaders(true),
         body: JSON.stringify({ action: 'health_check' }),
       });
       const data = await res.json();
@@ -420,7 +438,7 @@ SELECT cron.schedule(
     try {
       const res = await fetch('/api/telegram-config', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildAuthHeaders(true),
         body: JSON.stringify({
           botToken: botTokenInput.trim() || undefined,
           channel: chatIdInput.trim(),
@@ -446,7 +464,7 @@ SELECT cron.schedule(
     try {
       const res = await fetch('/api/telegram-broadcast', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildAuthHeaders(true),
         body: JSON.stringify({
           action: 'send_banker',
           channel: chatIdInput.trim(),
@@ -485,7 +503,7 @@ SELECT cron.schedule(
     try {
       const res = await fetch(job.endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildAuthHeaders(true),
       });
 
       const data = await res.json().catch(() => null);

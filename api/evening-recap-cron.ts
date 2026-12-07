@@ -2,6 +2,7 @@
 // Invoked on schedule: "0 22 * * *" (Daily at 22:00 PM UTC)
 
 import { handleTelegramRequest } from '../src/server/telegramHandler';
+import { verifyCronOrAdminHeaders, buildUnauthorizedResponse } from '../src/server/cronAuthGuard';
 
 export default async function handler(request: Request) {
   const now = new Date().toISOString();
@@ -15,6 +16,11 @@ export default async function handler(request: Request) {
         'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-cron-secret',
       },
     });
+  }
+
+  const authCheck = await verifyCronOrAdminHeaders(request.headers);
+  if (!authCheck.authorized) {
+    return buildUnauthorizedResponse(authCheck);
   }
 
   let status = 'skipped';

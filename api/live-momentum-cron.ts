@@ -2,6 +2,7 @@
 // Invoked on schedule: "*/10 * * * *" (Every 10 Minutes)
 
 import { handleFootballRequest } from '../src/server/footballHandler';
+import { verifyCronOrAdminHeaders, buildUnauthorizedResponse } from '../src/server/cronAuthGuard';
 
 export default async function handler(request: Request) {
   const now = new Date().toISOString();
@@ -15,6 +16,11 @@ export default async function handler(request: Request) {
         'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-cron-secret',
       },
     });
+  }
+
+  const authCheck = await verifyCronOrAdminHeaders(request.headers);
+  if (!authCheck.authorized) {
+    return buildUnauthorizedResponse(authCheck);
   }
 
   let liveCount = 0;

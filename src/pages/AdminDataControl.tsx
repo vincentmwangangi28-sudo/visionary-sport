@@ -233,6 +233,12 @@ export default function AdminDataControl() {
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> Admin Dashboard
               </Link>
+              <Link
+                to="/admin/automation"
+                className="inline-flex items-center gap-1 text-xs text-[#94A3B8] hover:text-[#16C784]"
+              >
+                · Automation Console
+              </Link>
               <Badge className="bg-[#16C784]/15 text-[#16C784] border-[#16C784]/30 text-xs gap-1">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 {PRIMARY_ADMIN_NAME} (Sole Admin)

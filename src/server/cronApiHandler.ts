@@ -48,6 +48,44 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
     .toLowerCase();
 
   try {
+    // Delegate Phase 4 Automation Engine jobs & unified ticks directly
+    const { AUTOMATION_JOB_DEFINITIONS, getAutomationEngine } = await import('./automationEngine.ts');
+    const normalizedJobId = cleanTask.replace(/^automation-/, '');
+    if (normalizedJobId === 'tick' || cleanTask === 'automation') {
+      const dueLogs = await getAutomationEngine().runDueJobsTick();
+      const hb = await getAutomationEngine().recordSystemHeartbeat('cron_tick');
+      return {
+        success: true,
+        job: 'automation-tick',
+        schedule: 'unified_tick',
+        status: `executed_${dueLogs.length}_due_jobs_${hb.overallStatus}`,
+        executedAt,
+        durationMs: Date.now() - start,
+        data: {
+          dueJobsExecuted: dueLogs.length,
+          logs: dueLogs,
+          heartbeat: hb,
+        },
+      };
+    }
+
+    const matchedAutoJob = AUTOMATION_JOB_DEFINITIONS.find((j) => j.id === normalizedJobId);
+    if (matchedAutoJob) {
+      const log = await getAutomationEngine().executeJob(matchedAutoJob.id, {
+        trigger: 'cron_endpoint',
+      });
+      return {
+        success: log.status !== 'error',
+        job: matchedAutoJob.id,
+        schedule: matchedAutoJob.schedule,
+        status: log.status,
+        executedAt,
+        durationMs: log.durationMs,
+        data: log,
+        error: log.errorMessage || undefined,
+      };
+    }
+
     switch (cleanTask) {
       case 'sync-live-fixtures':
       case 'sync-fixtures':

@@ -16,25 +16,13 @@ const SPORTSCORE_STORAGE_KEY = 'predictpro_sportscore_key';
 const SPORTSCORE_HOST = 'sportscore6.p.rapidapi.com';
 
 export function getSportscoreApiKey(): string {
-  try {
-    if (typeof window !== 'undefined') {
-      const local = localStorage.getItem(SPORTSCORE_STORAGE_KEY);
-      if (local && local.trim().length > 0) return local.trim();
-    }
-  } catch {}
-
-  const envKey = (import.meta as { env?: Record<string, string> }).env;
-  return envKey?.VITE_SPORTSCORE_KEY || '';
+  return '';
 }
 
-export function saveSportscoreApiKey(key: string): void {
+export function saveSportscoreApiKey(_key: string): void {
   try {
     if (typeof window !== 'undefined') {
-      if (key && key.trim().length > 0) {
-        localStorage.setItem(SPORTSCORE_STORAGE_KEY, key.trim());
-      } else {
-        localStorage.removeItem(SPORTSCORE_STORAGE_KEY);
-      }
+      localStorage.removeItem(SPORTSCORE_STORAGE_KEY);
     }
   } catch {}
 }

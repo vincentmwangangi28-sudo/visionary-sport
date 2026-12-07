@@ -1684,6 +1684,10 @@
   ],
   "crons": [
     {
+      "path": "/api/automation-cron?job=tick",
+      "schedule": "*/5 * * * *"
+    },
+    {
       "path": "/api/sync-live-fixtures-cron",
       "schedule": "*/5 * * * *"
     },

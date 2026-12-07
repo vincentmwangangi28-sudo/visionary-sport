@@ -37,7 +37,7 @@ export default function Statistics() {
 
       if (data.length === 0) {
         try {
-          const { data: dbData } = await supabase.from('predictions').select('league, prediction, predicted_outcome, confidence, confidence_score');
+          const { data: dbData } = await supabase.from('predictions').select('league, prediction, confidence');
           if (dbData && dbData.length > 0) {
             data = dbData;
           }

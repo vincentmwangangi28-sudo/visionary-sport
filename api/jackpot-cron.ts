@@ -3,6 +3,7 @@
 // Schedule: Every 15 minutes ("*/15 * * * *") + Matchday & Post-Match Event Triggers
 
 import { handleDirectJackpotFetch } from '../src/server/jackpotDirectHandler';
+import { verifyCronOrAdminHeaders, buildUnauthorizedResponse } from '../src/server/cronAuthGuard';
 
 const SUPABASE_BASE_URL = process.env.SUPABASE_URL || '';
 const IS_CUSTOM_SUPABASE = Boolean(
@@ -23,6 +24,11 @@ export default async function handler(request: Request) {
         'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-cron-secret',
       },
     });
+  }
+
+  const authCheck = await verifyCronOrAdminHeaders(request.headers);
+  if (!authCheck.authorized) {
+    return buildUnauthorizedResponse(authCheck);
   }
 
   const startMs = Date.now();

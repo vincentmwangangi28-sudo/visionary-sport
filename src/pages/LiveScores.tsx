@@ -368,12 +368,18 @@ export default function LiveScores() {
     }
   };
 
+  const autoDispatchRef = React.useRef(autoDispatchLiveScoreChanges);
+  autoDispatchRef.current = autoDispatchLiveScoreChanges;
+
   useEffect(() => {
     if (liveEngineResp?.meta?.timestamp || allFixturesResp?.meta?.timestamp) {
       setLastSyncTime(new Date());
     }
+  }, [liveEngineResp?.meta?.timestamp, allFixturesResp?.meta?.timestamp]);
+
+  useEffect(() => {
     if (matches.length > 0) {
-      autoDispatchLiveScoreChanges(
+      autoDispatchRef.current(
         matches
           .filter((m) => m.status === 'live' || m.status === 'halftime' || m.status === 'finished')
           .map((m) => ({
@@ -388,7 +394,7 @@ export default function LiveScores() {
           }))
       );
     }
-  }, [matches, liveEngineResp?.meta?.timestamp, allFixturesResp?.meta?.timestamp, autoDispatchLiveScoreChanges]);
+  }, [matches]);
 
   // Honest stats mapper: zero charCodeAt fabrication!
   const getMatchStats = React.useCallback(

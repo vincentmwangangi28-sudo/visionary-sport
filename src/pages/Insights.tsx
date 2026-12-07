@@ -43,7 +43,7 @@ export default function Insights() {
           try {
             const { data: dbPreds } = await supabase
               .from('predictions')
-              .select('league, prediction, predicted_outcome, confidence, confidence_score, is_premium, match_date')
+              .select('league, prediction, confidence, is_premium, match_date')
               .gt('match_date', new Date().toISOString())
               .order('match_date', { ascending: true })
               .limit(60);

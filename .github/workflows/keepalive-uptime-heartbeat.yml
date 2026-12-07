@@ -9,7 +9,7 @@ on:
       target_url:
         description: 'Custom URL to ping (optional)'
         required: false
-        default: 'https://predictpro.guru'
+        default: 'https://www.predictpro.guru'
 
 jobs:
   keepalive-ping:
@@ -18,29 +18,37 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - name: 'Ping PredictPro Health & Cron Status Endpoints'
+      - name: 'Ping PredictPro Render Health & Automation Tick Endpoints'
         run: |
-          TARGET="${{ github.event.inputs.target_url || secrets.APP_URL || 'https://predictpro.guru' }}"
+          TARGET="${{ github.event.inputs.target_url || secrets.APP_URL || 'https://www.predictpro.guru' }}"
+          TARGET="${TARGET%/}"
           echo "Pinging live instance at: $TARGET at $(date -u)"
 
-          # 1. Ping Health endpoint
-          HTTP_HEALTH=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$TARGET/api/health" || echo "failed")
+          # 1. Ping Health endpoint (45s timeout allows Render Free cold-start wake-up)
+          HTTP_HEALTH=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 45 "$TARGET/api/health" || echo "failed")
           echo "Health endpoint response: HTTP $HTTP_HEALTH"
 
-          # 2. Ping Cron Status to ensure daemon heartbeat is alive
-          HTTP_CRON=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$TARGET/api/cron-status" || echo "failed")
-          echo "Cron Status response: HTTP $HTTP_CRON"
+          # 2. Ping protected Cron Status & Phase 4 Automation Tick when CRON_SECRET is set
+          if [ -n "${{ secrets.CRON_SECRET }}" ]; then
+            HTTP_CRON=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" "$TARGET/api/cron-status" || echo "failed")
+            echo "Protected Cron Status response: HTTP $HTTP_CRON"
+            HTTP_AUTO=$(curl -s -o /dev/null -w "%{http_code}" --max-time 45 -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" "$TARGET/api/automation-cron?job=tick" || echo "failed")
+            echo "Protected Automation Tick response: HTTP $HTTP_AUTO"
+          else
+            HTTP_CRON="skipped_missing_cron_secret"
+            echo "CRON_SECRET GitHub secret not set; skipping protected cron endpoints."
+          fi
 
-          # 3. Optional ping to Dev/Cloud Run URL if configured
+          # 3. Optional ping to Render / Dev secondary URL if configured
           if [ -n "${{ secrets.DEV_APP_URL }}" ]; then
-            echo "Pinging Dev instance..."
-            curl -s -o /dev/null -w "%{http_code}" --max-time 15 "${{ secrets.DEV_APP_URL }}/api/health" || true
+            echo "Pinging secondary/Render URL..."
+            curl -sL -o /dev/null -w "%{http_code}" --max-time 30 "${{ secrets.DEV_APP_URL }}/api/health" || true
           fi
 
           if [ "$HTTP_HEALTH" = "200" ] || [ "$HTTP_CRON" = "200" ]; then
             echo "✅ PredictPro is live, healthy, and autonomous daemon is running."
           else
             echo "⚠️ Health ping returned HTTP $HTTP_HEALTH. Retrying once..."
-            sleep 3
-            curl -s -f --max-time 15 "$TARGET/api/health" || true
+            sleep 5
+            curl -sL -f --max-time 45 "$TARGET/api/health" || true
           fi

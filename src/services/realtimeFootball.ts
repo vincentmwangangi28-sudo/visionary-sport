@@ -545,48 +545,16 @@ export interface RealtimeMatchResult {
   lastUpdated: string;
 }
 
-// Helper to get custom API keys from env or localStorage
-export function getCustomApiKey(type: 'api_football' | 'football_data' | 'rapidapi' | 'sofascore' | 'livescore' | 'free_football' | 'bet365' | 'football_prediction'): string | null {
-  try {
-    if (typeof window !== 'undefined') {
-      const local = localStorage.getItem(`predictpro_${type}_key`);
-      if (local && local.trim().length > 0) return local.trim();
-    }
-  } catch {}
-
-  const envKey = (import.meta as { env?: Record<string, string> }).env;
-  if (type === 'api_football') {
-    return envKey?.VITE_API_FOOTBALL_KEY || null;
-  }
-  if (type === 'football_data') {
-    return envKey?.VITE_FOOTBALL_DATA_TOKEN || null;
-  }
-  // NOTE (2026-09-05): the hardcoded fallback key below is only ever subscribed
-  // to the "free-api-live-football-data-cheaper-version" RapidAPI product -
-  // confirmed directly against RapidAPI. It has never worked for the official
-  // API-Football product, sofascore, livescore6, bet365data, or
-  // football-prediction-api (all confirmed 403/429 in production logs), so it
-  // must not be silently reused as their fallback - that only guarantees wasted
-  // requests and error-log spam for every single visitor. Each of those needs
-  // its own real, explicitly-configured key (env var or localStorage) before
-  // it will ever be attempted.
-  if (type === 'free_football') {
-    return envKey?.VITE_FREE_FOOTBALL_API_KEY || envKey?.VITE_RAPIDAPI_KEY || null;
-  }
-  if (type === 'rapidapi' || type === 'sofascore' || type === 'livescore' || type === 'bet365' || type === 'football_prediction') {
-    return envKey?.VITE_RAPIDAPI_KEY || null;
-  }
+// External provider API keys are managed strictly server-side (/api/engine, /api/football, /api/highlights).
+// Client code must never read VITE_* provider secrets or persist API keys in localStorage.
+export function getCustomApiKey(_type: 'api_football' | 'football_data' | 'rapidapi' | 'sofascore' | 'livescore' | 'free_football' | 'bet365' | 'football_prediction'): string | null {
   return null;
 }
 
-export function saveCustomApiKey(type: 'api_football' | 'football_data' | 'rapidapi' | 'sofascore' | 'livescore' | 'free_football' | 'bet365' | 'football_prediction', key: string) {
+export function saveCustomApiKey(type: 'api_football' | 'football_data' | 'rapidapi' | 'sofascore' | 'livescore' | 'free_football' | 'bet365' | 'football_prediction', _key: string) {
   try {
     if (typeof window !== 'undefined') {
-      if (key && key.trim().length > 0) {
-        localStorage.setItem(`predictpro_${type}_key`, key.trim());
-      } else {
-        localStorage.removeItem(`predictpro_${type}_key`);
-      }
+      localStorage.removeItem(`predictpro_${type}_key`);
     }
   } catch {}
 }

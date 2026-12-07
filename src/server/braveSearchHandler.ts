@@ -72,11 +72,7 @@ let lastKnownRemainingPerSec: number | undefined = 1;
 let lastKnownRemainingMonthly: number | undefined = undefined;
 
 function resolveBraveApiKey(): string {
-  return (
-    process.env.BRAVE_SEARCH_API_KEY ||
-    process.env.VITE_BRAVE_SEARCH_API_KEY ||
-    ''
-  ).trim();
+  return (process.env.BRAVE_SEARCH_API_KEY || '').trim();
 }
 
 function sleep(ms: number): Promise<void> {

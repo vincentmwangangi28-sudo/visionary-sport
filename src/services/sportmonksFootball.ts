@@ -7,29 +7,17 @@ import {
   getSavedPrediction 
 } from '@/services/predictionStorage';
 
-// Sportmonks API Token storage & retrieval
+// Sportmonks API Token is strictly server-side (SPORTMONKS_API_KEY via /api/engine).
 const SPORTMONKS_STORAGE_KEY = 'predictpro_sportmonks_key';
 
 export function getSportmonksApiKey(): string | null {
-  try {
-    if (typeof window !== 'undefined') {
-      const local = localStorage.getItem(SPORTMONKS_STORAGE_KEY);
-      if (local && local.trim().length > 0) return local.trim();
-    }
-  } catch {}
-
-  const envKey = (import.meta as { env?: Record<string, string> }).env;
-  return envKey?.VITE_SPORTMONKS_API_KEY || envKey?.SPORTMONKS_API_TOKEN || null;
+  return null;
 }
 
-export function saveSportmonksApiKey(key: string): void {
+export function saveSportmonksApiKey(_key: string): void {
   try {
     if (typeof window !== 'undefined') {
-      if (key && key.trim().length > 0) {
-        localStorage.setItem(SPORTMONKS_STORAGE_KEY, key.trim());
-      } else {
-        localStorage.removeItem(SPORTMONKS_STORAGE_KEY);
-      }
+      localStorage.removeItem(SPORTMONKS_STORAGE_KEY);
     }
   } catch {}
 }

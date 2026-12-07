@@ -76,6 +76,7 @@ const MatchPredictor    = lazyWithRetry(() => import("./pages/MatchPredictor"));
 const BestBets          = lazyWithRetry(() => import("./pages/BestBets"));
 const AdminDashboard    = lazyWithRetry(() => import("./pages/AdminDashboard"));
 const AdminDataControl  = lazyWithRetry(() => import("./pages/AdminDataControl"));
+const AdminAutomation   = lazyWithRetry(() => import("./pages/AdminAutomation"));
 const NotFound          = lazyWithRetry(() => import("./pages/NotFound"));
 const OtherSports       = lazyWithRetry(() => import("./pages/OtherSports"));
 const Statistics        = lazyWithRetry(() => import("./pages/Statistics"));
@@ -783,6 +784,7 @@ const App = () => (
                             <Route path="/performance"   element={<RouteBoundary component={Performance} />} />
                             <Route path="/shop"          element={<Navigate to="/" replace />} />
                             <Route path="/rewards"       element={<Navigate to="/" replace />} />
+                            <Route path="/admin/automation" element={<RouteBoundary component={AdminAutomation} isProtected adminOnly />} />
                             <Route path="/admin/data-control" element={<RouteBoundary component={AdminDataControl} isProtected adminOnly />} />
                             <Route path="/admin"         element={<RouteBoundary component={AdminDashboard} />} />
                             <Route path="/admin-dashboard" element={<RouteBoundary component={AdminDashboard} />} />

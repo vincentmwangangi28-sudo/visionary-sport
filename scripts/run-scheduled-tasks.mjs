@@ -111,7 +111,7 @@ async function dispatchTelegramMessageDirect(message) {
   try {
     const localRes = await fetch('http://localhost:3000/api/telegram-broadcast', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getHeaders(),
       body: JSON.stringify({ action: 'broadcast', parse_mode: 'HTML', message }),
     });
     if (localRes.ok) {
@@ -199,7 +199,7 @@ async function runJackpotEngine() {
   try {
     const res = await fetch(`${targetHost}/api/jackpot-cron?action=all`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getHeaders(),
     });
     if (res.ok) {
       const data = await res.json();
@@ -318,7 +318,7 @@ async function runBookingCodesSync() {
   console.log('🎟️ [13/15] Syncing Bookmaker Booking Codes (SportyBet, 1xBet, Bet9ja, SportPesa, Betika)...');
   const targetHost = process.env.SITE_URL || 'http://localhost:3000';
   try {
-    const res = await fetch(`${targetHost}/api/booking-codes-cron`, { method: 'POST' });
+    const res = await fetch(`${targetHost}/api/booking-codes-cron`, { method: 'POST', headers: getHeaders() });
     const data = await res.json().catch(() => null);
     console.log(`✅ Booking Codes Sync status: HTTP ${res.status}`);
     return { success: res.ok, status: res.status, data };
@@ -332,7 +332,7 @@ async function runLiveMomentumScan() {
   console.log("🔥 [14/15] Scanning In-Play Momentum & 70'-89' Late-Goal Alerts...");
   const targetHost = process.env.SITE_URL || 'http://localhost:3000';
   try {
-    const res = await fetch(`${targetHost}/api/live-momentum-cron`, { method: 'POST' });
+    const res = await fetch(`${targetHost}/api/live-momentum-cron`, { method: 'POST', headers: getHeaders() });
     const data = await res.json().catch(() => null);
     console.log(`✅ Live Momentum Scan status: HTTP ${res.status}`);
     return { success: res.ok, status: res.status, data };
@@ -346,7 +346,7 @@ async function runRefereePropsSync() {
   console.log('⚖️ [15/15] Syncing Referee Assignments, Corners & Cards Prop Matrix...');
   const targetHost = process.env.SITE_URL || 'http://localhost:3000';
   try {
-    const res = await fetch(`${targetHost}/api/referee-props-cron`, { method: 'POST' });
+    const res = await fetch(`${targetHost}/api/referee-props-cron`, { method: 'POST', headers: getHeaders() });
     const data = await res.json().catch(() => null);
     console.log(`✅ Referee Props Sync status: HTTP ${res.status}`);
     return { success: res.ok, status: res.status, data };
@@ -360,7 +360,7 @@ async function runGeminiPrewarm() {
   console.log('🤖 [16/17] Running Gemini Pre-Match & Post-Match Briefing Prewarm...');
   const targetHost = process.env.SITE_URL || 'http://localhost:3000';
   try {
-    const res = await fetch(`${targetHost}/api/gemini-prewarm-cron`, { method: 'POST' });
+    const res = await fetch(`${targetHost}/api/gemini-prewarm-cron`, { method: 'POST', headers: getHeaders() });
     const data = await res.json().catch(() => null);
     console.log(`✅ Gemini Prewarm status: HTTP ${res.status}`, data?.status || 'OK');
     return { success: res.ok, status: res.status, data };
@@ -374,7 +374,7 @@ async function runDailyBriefing() {
   console.log('📰 [17/17] Generating AI Daily Matchday Briefing & Sharp Alerts...');
   const targetHost = process.env.SITE_URL || 'http://localhost:3000';
   try {
-    const res = await fetch(`${targetHost}/api/daily-briefing-cron`, { method: 'POST' });
+    const res = await fetch(`${targetHost}/api/daily-briefing-cron`, { method: 'POST', headers: getHeaders() });
     const data = await res.json().catch(() => null);
     console.log(`✅ Daily Briefing status: HTTP ${res.status}`, data?.status || 'OK');
     return { success: res.ok, status: res.status, data };
@@ -388,7 +388,7 @@ async function runWeeklyCalibration() {
   console.log('📐 [18/18] Running Weekly Poisson Goal Calibration & Baseline Audit...');
   const targetHost = process.env.SITE_URL || 'http://localhost:3000';
   try {
-    const res = await fetch(`${targetHost}/api/weekly-calibration-cron`, { method: 'POST' });
+    const res = await fetch(`${targetHost}/api/weekly-calibration-cron`, { method: 'POST', headers: getHeaders() });
     const data = await res.json().catch(() => null);
     console.log(`✅ Weekly Calibration status: HTTP ${res.status}`, data?.status || 'OK');
     return { success: res.ok, status: res.status, data };
@@ -402,7 +402,7 @@ async function runPortfolioDigest() {
   console.log('📊 [19/19] Generating AI Matchday 3-Tier Portfolio & Telegram Digest...');
   const targetHost = process.env.SITE_URL || 'http://localhost:3000';
   try {
-    const res = await fetch(`${targetHost}/api/portfolio-digest-cron`, { method: 'POST' });
+    const res = await fetch(`${targetHost}/api/portfolio-digest-cron`, { method: 'POST', headers: getHeaders() });
     const data = await res.json().catch(() => null);
     console.log(`✅ Portfolio Digest status: HTTP ${res.status}`, data?.status || 'OK');
     return { success: res.ok, status: res.status, data };

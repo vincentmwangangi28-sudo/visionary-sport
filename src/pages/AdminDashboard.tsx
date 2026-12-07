@@ -360,6 +360,17 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-2">
+            <Link to="/admin/automation">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5 text-xs px-2.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
+              >
+                <Activity className="h-3.5 w-3.5" />
+                <span>Automation Ops</span>
+              </Button>
+            </Link>
             <Link to="/admin/data-control">
               <Button
                 type="button"

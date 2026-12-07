@@ -1,6 +1,8 @@
 // Vercel Serverless / Edge Function: Settle Prediction Results Cron
 // Invoked on schedule: "*/30 * * * *" (Every 30 Minutes)
 
+import { verifyCronOrAdminHeaders, buildUnauthorizedResponse } from '../src/server/cronAuthGuard';
+
 const SUPABASE_BASE_URL = process.env.SUPABASE_URL || '';
 const IS_CUSTOM_SUPABASE = Boolean(
   SUPABASE_BASE_URL &&
@@ -23,17 +25,11 @@ export default async function handler(request: Request) {
     });
   }
 
-  const cronSecret = process.env.CRON_SECRET;
-  const authHeader = request.headers.get('authorization') || '';
-  const headerSecret = request.headers.get('x-cron-secret') || '';
-
-  // Validate cron secret if provided in environment
-  if (cronSecret && headerSecret !== cronSecret && !authHeader.includes(cronSecret)) {
-    const isVercelCron = request.headers.get('user-agent')?.includes('vercel-cron');
-    if (!isVercelCron) {
-      console.warn('Unauthorized cron invocation attempt');
-    }
+  const authCheck = await verifyCronOrAdminHeaders(request.headers);
+  if (!authCheck.authorized) {
+    return buildUnauthorizedResponse(authCheck);
   }
+  const cronSecret = process.env.CRON_SECRET;
 
   let settleStatus = 'settled_edge_cache';
   let settleResult: any = null;

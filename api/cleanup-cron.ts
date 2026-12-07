@@ -1,6 +1,8 @@
 // Vercel Serverless / Edge Function: Database Hygiene & Stale Matches Cleanup Cron
 // Invoked on schedule: "0 3 * * 1" (Every Monday at 03:00 AM UTC)
 
+import { verifyCronOrAdminHeaders, buildUnauthorizedResponse } from '../src/server/cronAuthGuard';
+
 const SUPABASE_BASE_URL = process.env.SUPABASE_URL || '';
 const IS_CUSTOM_SUPABASE = Boolean(
   SUPABASE_BASE_URL &&
@@ -20,6 +22,11 @@ export default async function handler(request: Request) {
         'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-cron-secret',
       },
     });
+  }
+
+  const authCheck = await verifyCronOrAdminHeaders(request.headers);
+  if (!authCheck.authorized) {
+    return buildUnauthorizedResponse(authCheck);
   }
 
   let cleanupStatus = 'completed';

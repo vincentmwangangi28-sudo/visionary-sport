@@ -129,25 +129,36 @@ export const PastResultsArchive = () => {
       try {
         const { data } = await supabase
           .from('predictions')
-          .select('id, home_team, away_team, league, match_date, predicted_outcome, prediction, result, final_score')
+          .select('id, home_team, away_team, league, match_date, prediction, result')
           .not('result', 'is', null)
           .order('match_date', { ascending: false })
           .limit(30);
 
         if (data && data.length > 0) {
           resolved = data.map((r: any) => {
-            const parts = String(r.final_score || '2 - 1').split('-').map((s: string) => parseInt(s.trim(), 10) || 0);
+            const scoreMatch = String(r.result || '').match(/(\d+)\s*[-:]\s*(\d+)/);
+            const hScore = scoreMatch ? parseInt(scoreMatch[1], 10) : null;
+            const aScore = scoreMatch ? parseInt(scoreMatch[2], 10) : null;
+            const predLabel = r.prediction || '';
+            const derivedOutcome =
+              hScore !== null && aScore !== null
+                ? hScore > aScore
+                  ? 'Home Win'
+                  : aScore > hScore
+                    ? 'Away Win'
+                    : 'Draw'
+                : String(r.result || '');
             return {
               id: r.id,
               home_team: r.home_team,
               away_team: r.away_team,
               league: r.league,
               match_date: r.match_date,
-              predicted_outcome: r.predicted_outcome || r.prediction,
-              final_score: r.final_score,
-              home_score: parts[0] ?? 2,
-              away_score: parts[1] ?? 1,
-              won: r.result === (r.predicted_outcome || r.prediction),
+              predicted_outcome: predLabel,
+              final_score: scoreMatch ? `${hScore} - ${aScore}` : undefined,
+              home_score: hScore ?? undefined,
+              away_score: aScore ?? undefined,
+              won: Boolean(predLabel && derivedOutcome && (r.result === predLabel || derivedOutcome === predLabel)),
             };
           });
         }

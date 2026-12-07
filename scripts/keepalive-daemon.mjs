@@ -54,9 +54,13 @@ async function ping() {
     let jackpotStatus = 'standby';
     if (pingCount % 5 === 1) {
       try {
+        const headers = { 'X-Keepalive-Agent': 'PredictPro-CLI-Daemon/2.5' };
+        if (process.env.CRON_SECRET) {
+          headers['x-cron-secret'] = process.env.CRON_SECRET;
+        }
         const jpRes = await fetch(`${TARGET_URL}/api/jackpot-cron?action=all`, {
           method: 'POST',
-          headers: { 'X-Keepalive-Agent': 'PredictPro-CLI-Daemon/2.5' },
+          headers,
         }).catch(() => null);
         jackpotStatus = jpRes ? `cron_http_${jpRes.status}` : 'offline';
       } catch (jpErr) {

@@ -2,6 +2,7 @@
 // Invoked on schedule: "15 7 * * *" (Daily at 07:15 UTC)
 
 import { handleCronTask } from '../src/server/cronApiHandler';
+import { verifyCronOrAdminHeaders, buildUnauthorizedResponse } from '../src/server/cronAuthGuard';
 
 export default async function handler(request: Request) {
   if (request.method === 'OPTIONS') {
@@ -13,6 +14,11 @@ export default async function handler(request: Request) {
         'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-cron-secret',
       },
     });
+  }
+
+  const authCheck = await verifyCronOrAdminHeaders(request.headers);
+  if (!authCheck.authorized) {
+    return buildUnauthorizedResponse(authCheck);
   }
 
   const result = await handleCronTask('portfolio-digest');

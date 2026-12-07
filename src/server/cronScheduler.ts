@@ -13,6 +13,7 @@
 import fs from 'fs';
 import path from 'path';
 import { handleCronTask } from './cronApiHandler.ts';
+import { getAutomationEngine } from './automationEngine.ts';
 
 export interface ScheduledJobConfig {
   id: string;
@@ -403,6 +404,16 @@ class AutonomousCronScheduler {
       ));
       return next.toISOString();
     }
+    if (config.id === 'sync-live-fixtures') {
+      try {
+        const smart = getAutomationEngine().getOverviewSnapshot().smartLiveScheduler;
+        if (smart?.recommendedPollIntervalMs && Number.isFinite(smart.recommendedPollIntervalMs)) {
+          return new Date(now.getTime() + smart.recommendedPollIntervalMs).toISOString();
+        }
+      } catch {
+        // fallback to default interval
+      }
+    }
     return new Date(now.getTime() + config.intervalMs).toISOString();
   }
 
@@ -650,6 +661,9 @@ class AutonomousCronScheduler {
         this.runJob(def.id).catch(() => {});
       }
     }
+
+    // Run due Phase 4 Central Automation Engine jobs inside the same unified scheduler tick
+    getAutomationEngine().runDueJobsTick().catch(() => {});
   }
 
   private async performKeepalivePing() {
@@ -683,25 +697,30 @@ class AutonomousCronScheduler {
         }).catch(() => {});
       }
 
-      // Direct lightweight database query on predictions table to keep Supabase free tier unpaused
-      const supabaseUrl = process.env.SUPABASE_URL || 'https://bhgjlhgevyggkhyytulv.supabase.co';
+      // Direct lightweight database heartbeat only when Supabase credentials are configured
+      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
       const serviceKey =
         process.env.SUPABASE_SERVICE_ROLE_KEY ||
         process.env.SUPABASE_ANON_KEY ||
+        process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
         process.env.VITE_SUPABASE_ANON_KEY ||
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJoZ2psaGdldnlnZ2toeXl0dWx2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NzYzNzksImV4cCI6MjA5MzI1MjM3OX0.2Ol0F5WXfWD-T3rqeWwHQ4VCFaqKyaGXIfU3urNn5nQ';
-      fetch(`${supabaseUrl}/rest/v1/predictions?select=id&limit=1`, {
-        headers: {
-          'apikey': serviceKey,
-          'Authorization': `Bearer ${serviceKey}`,
-        },
-      })
-        .then((r) => {
-          this.lastSupabaseStatus = r.ok ? 'active_unpaused' : `http_${r.status}`;
+        '';
+      if (!supabaseUrl || !serviceKey) {
+        this.lastSupabaseStatus = 'unconfigured_in_env';
+      } else {
+        fetch(`${supabaseUrl.replace(/\/$/, '')}/rest/v1/predictions?select=id&limit=1`, {
+          headers: {
+            'apikey': serviceKey,
+            'Authorization': `Bearer ${serviceKey}`,
+          },
         })
-        .catch((err) => {
-          this.lastSupabaseStatus = `err_${err.message}`;
-        });
+          .then((r) => {
+            this.lastSupabaseStatus = r.ok ? 'active_unpaused' : `http_${r.status}`;
+          })
+          .catch((err) => {
+            this.lastSupabaseStatus = `err_${err.message}`;
+          });
+      }
     } catch (err: any) {
       this.lastKeepaliveStatus = `ping_error: ${err.message}`;
     }

@@ -50,13 +50,12 @@ export async function handleHighlightsRequest(forceRefresh: boolean = false): Pr
 
   const items: ServerHighlightItem[] = [];
 
-  // Check if RapidAPI / API-Football key is available in process.env
+  // Check if RapidAPI / API-Football key is available in server process.env
   const envObj = typeof process !== 'undefined' && process.env ? process.env : {};
   const apiKey =
     envObj.API_FOOTBALL_KEY ||
-    envObj.VITE_API_FOOTBALL_KEY ||
     envObj.RAPIDAPI_KEY ||
-    envObj.VITE_RAPIDAPI_KEY ||
+    envObj.X_RAPIDAPI_KEY ||
     '';
 
   if (apiKey) {

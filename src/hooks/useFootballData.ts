@@ -10,7 +10,6 @@ import {
   setHostCooldown
 } from '@/services/realtimeFootball';
 import {
-  getSportmonksApiKey,
   fetchSportmonksLiveScores,
   fetchSportmonksPredictions,
   fetchSportmonksSeasonStandings,
@@ -74,7 +73,7 @@ export async function validateFootballApiResponse(res: Response, endpoint: strin
         provider,
         endpoint,
         timestamp: new Date().toISOString(),
-        guidance: 'Verify that your API keys (e.g. VITE_API_FOOTBALL_KEY, VITE_RAPIDAPI_KEY, VITE_SPORTMONKS_API_KEY) are active, valid, and have permissions for this endpoint.'
+        guidance: 'Verify that server-side API keys (API_FOOTBALL_KEY, RAPIDAPI_KEY, SPORTMONKS_API_KEY) are configured on the backend.'
       }
     );
 
@@ -104,84 +103,18 @@ export interface SportmonksDiagnostic {
 }
 
 /**
- * Diagnostic check to verify that the required environment variable
- * 'VITE_SPORTMONKS_API_KEY' is properly loaded and defined before attempting fetch requests.
+ * Diagnostic reporting confirming SportMonks credentials remain strictly server-side
+ * (configured via server-only SPORTMONKS_API_KEY and proxied through /api/engine).
  */
 export function checkSportmonksEnvDiagnostic(): SportmonksDiagnostic {
-  const envKey = (import.meta as { env?: Record<string, string> }).env?.VITE_SPORTMONKS_API_KEY;
-  const legacyEnvToken = (import.meta as { env?: Record<string, string> }).env?.SPORTMONKS_API_TOKEN;
-  
-  let localStoredKey: string | null = null;
-  try {
-    if (typeof window !== 'undefined') {
-      localStoredKey = localStorage.getItem('predictpro_sportmonks_key');
-    }
-  } catch {
-    // Ignore storage access error
-  }
-
   const timestamp = new Date().toISOString();
-
-  // 1. Primary check: VITE_SPORTMONKS_API_KEY from environment
-  if (envKey !== undefined) {
-    if (typeof envKey === 'string' && envKey.trim().length > 0) {
-      const sanitized = envKey.trim();
-      return {
-        isConfigured: true,
-        hasEnvKey: true,
-        keyLength: sanitized.length,
-        source: 'env',
-        status: 'valid',
-        message: `[Diagnostic: PASS] VITE_SPORTMONKS_API_KEY is properly loaded and defined (length: ${sanitized.length}).`,
-        checkedAt: timestamp,
-      };
-    } else {
-      console.warn('[Sportmonks Diagnostic: WARN] VITE_SPORTMONKS_API_KEY is defined in environment but is empty.');
-      return {
-        isConfigured: false,
-        hasEnvKey: true,
-        keyLength: 0,
-        source: 'none',
-        status: 'empty',
-        message: '[Diagnostic: EMPTY] VITE_SPORTMONKS_API_KEY is present in environment but contains an empty string.',
-        checkedAt: timestamp,
-      };
-    }
-  }
-
-  // 2. Secondary fallback token sources
-  if (legacyEnvToken && legacyEnvToken.trim().length > 0) {
-    return {
-      isConfigured: true,
-      hasEnvKey: false,
-      keyLength: legacyEnvToken.trim().length,
-      source: 'env',
-      status: 'valid',
-      message: '[Diagnostic: PASS] SPORTMONKS_API_TOKEN fallback is loaded and defined.',
-      checkedAt: timestamp,
-    };
-  }
-
-  if (localStoredKey && localStoredKey.trim().length > 0) {
-    return {
-      isConfigured: true,
-      hasEnvKey: false,
-      keyLength: localStoredKey.trim().length,
-      source: 'localStorage',
-      status: 'valid',
-      message: '[Diagnostic: PASS] Sportmonks key loaded from client localStorage.',
-      checkedAt: timestamp,
-    };
-  }
-
-  // 3. Neither environment variable nor fallback is defined
   return {
     isConfigured: false,
     hasEnvKey: false,
     keyLength: 0,
     source: 'none',
     status: 'missing',
-    message: '[Diagnostic: NOT CONFIGURED] VITE_SPORTMONKS_API_KEY is not defined in import.meta.env. Utilizing unified live sports feeds.',
+    message: '[Diagnostic: SERVER-ONLY] SportMonks tokens are stored strictly on the server (SPORTMONKS_API_KEY). Utilizing unified live sports feeds via /api/engine.',
     checkedAt: timestamp,
   };
 }
@@ -261,7 +194,7 @@ function excludeOutdatedMatches(list: Prediction[]): Prediction[] {
 
 // 1. Fetch live fixtures from Sportmonks / API-Football / RapidAPI / Live Scoreboard Feed
 async function fetchLiveFixturesQuery(leagueId?: number | string): Promise<ApiFootballLiveFixture[]> {
-  // 1. Diagnostic check: verify VITE_SPORTMONKS_API_KEY is properly loaded and defined before attempting fetch
+  // 1. Check server-side SportMonks diagnostic state (browser never executes token-gated calls directly)
   const sportmonksDiagnostic = checkSportmonksEnvDiagnostic();
   if (sportmonksDiagnostic.isConfigured) {
     try {
@@ -548,7 +481,7 @@ async function fetchUpcomingFixturesQuery(league?: string, _daysAhead: number = 
     console.warn('[useFootballData] SportScore predictions fetch warning:', err);
   }
   
-  // Diagnostic check: verify VITE_SPORTMONKS_API_KEY before querying Sportmonks predictions
+  // Check server-side SportMonks diagnostic state
   const sportmonksDiagnostic = checkSportmonksEnvDiagnostic();
   let sportmonksPredictions: Prediction[] = [];
   if (sportmonksDiagnostic.isConfigured) {
@@ -624,7 +557,7 @@ async function fetchStandingsQuery(leagueId: number, season?: number): Promise<{
     console.warn('[useFootballData] Realtime standings table fallback:', e);
   }
 
-  // 2. Diagnostic check: verify VITE_SPORTMONKS_API_KEY before querying Sportmonks Season Standings
+  // 2. Check server-side SportMonks diagnostic state
   const sportmonksDiagnostic = checkSportmonksEnvDiagnostic();
   if (sportmonksDiagnostic.isConfigured) {
     const sportmonksCfg = SPORTMONKS_LEAGUE_CONFIGS[leagueId];
