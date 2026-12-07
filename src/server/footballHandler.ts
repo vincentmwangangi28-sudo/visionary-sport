@@ -1872,8 +1872,7 @@ export async function fetchServerLeaders(leagueParam = 'EPL') {
           const athlete = entry.athlete || {};
           const teamName = String(entry.team?.displayName || athlete.team?.displayName || 'Club');
           const goals = Number(entry.value ?? 0);
-          const matches = Math.max(goals, 12);
-          const xgPer90 = Number(Math.max(0.25, goals / matches * 0.92).toFixed(2));
+          const matches = Number(entry.statistics?.find?.((s: any) => s.name === 'appearances')?.value ?? 0) || null;
           return {
             rank: idx + 1,
             player: String(athlete.displayName || athlete.fullName || 'Forward'),
@@ -1882,12 +1881,6 @@ export async function fetchServerLeaders(leagueParam = 'EPL') {
             position: String(athlete.position?.abbreviation || 'FW'),
             matches,
             goals,
-            assists: Math.max(1, Math.round(goals * 0.25)),
-            shotsOnTargetPer90: Number(Math.max(0.8, xgPer90 * 2.6).toFixed(2)),
-            xgPer90,
-            anytimeScorerOdds: Number(Math.max(1.45, 2.85 - xgPer90 * 1.1).toFixed(2)),
-            onePlusSotOdds: Number(Math.max(1.16, 1.55 - xgPer90 * 0.3).toFixed(2)),
-            twoPlusSotOdds: Number(Math.max(1.65, 2.95 - xgPer90 * 0.9).toFixed(2)),
           };
         });
         cachedLeaders.set(espnCode, { timestamp: now, data: rows });
@@ -1895,7 +1888,7 @@ export async function fetchServerLeaders(leagueParam = 'EPL') {
       }
     }
   } catch {
-    // fallback to active upcoming teams' key forwards below
+    // fallback to empty list below
   }
 
   // Do not fabricate placeholder player profiles when ESPN leaders endpoint returns no entries
@@ -1918,77 +1911,67 @@ export async function fetchServerInjuries(leagueParam = 'EPL') {
         (n.headline || '').toLowerCase().includes(m.away_team.toLowerCase())
     ) || injuryNews[idx];
 
-    const hForm = m.home_form || 'WDW';
-    const aForm = m.away_form || 'WDL';
+    const hForm = m.home_form || '';
+    const aForm = m.away_form || '';
     return {
       id: `inj-srv-${m.id}`,
-      player: matchedHeadline?.teamTag ? `${matchedHeadline.teamTag} Squad Note` : `${m.home_team} vs ${m.away_team} XI Watch`,
+      player: matchedHeadline?.teamTag ? `${matchedHeadline.teamTag} Squad Note` : `${m.home_team} vs ${m.away_team} Lineup Watch`,
       team: m.home_team,
       opponent: m.away_team,
       league: m.league,
       matchDate: m.match_date,
       position: 'XI',
-      status: matchedHeadline ? 'Team News Watch' : 'Pre-Match Monitor',
+      status: matchedHeadline ? 'Verified News Wire' : 'Official Lineups Pending',
       detail: matchedHeadline
         ? matchedHeadline.headline
-        : `Official ${m.league} availability check (${m.home_team} form ${hForm} vs ${m.away_team} form ${aForm})`,
-      expectedReturn: 'Pre-Kickoff Lineup (-60m)',
-      xgDelta: Number(m.home_odds) < Number(m.away_odds) ? '+0.24 Home Attacking Edge' : '+0.21 Transition xG Watch',
-      recommendedPlay: m.prediction === 'Draw' ? 'Both Teams To Score — Yes' : `${m.prediction} or Double Chance`,
-      recommendedOdds: Number((m.prediction === 'Home Win' ? m.home_odds : m.prediction === 'Away Win' ? m.away_odds : m.draw_odds).toFixed(2)),
+        : `Awaiting official ${m.league} matchday team news (${m.home_team}${hForm ? ` ${hForm}` : ''} vs ${m.away_team}${aForm ? ` ${aForm}` : ''})`,
+      expectedReturn: 'Confirmed XI (-60m before kickoff)',
+      sourceUrl: matchedHeadline?.sourceUrl,
     };
   });
 }
 
 export async function fetchServerReferees(leagueParam = 'EPL') {
+  // Never fabricate referee names or card/penalty betting odds.
+  // Extract ONLY verified match officials reported by ESPN summary endpoints when available.
   const filterArg = leagueParam && leagueParam.toUpperCase() !== 'ALL' ? leagueParam : undefined;
   const upcoming = await fetchServerUpcomingFixtures(filterArg);
-  const pool = upcoming.length > 0 ? upcoming : await fetchServerUpcomingFixtures();
-  const officialsByLeague: Record<string, Array<{ name: string; yellow: number; red: number; fouls: number; pkPct: number }>> = {
-    'premier league': [
-      { name: 'Michael Oliver', yellow: 4.42, red: 0.18, fouls: 23.4, pkPct: 31 },
-      { name: 'Anthony Taylor', yellow: 4.68, red: 0.22, fouls: 24.1, pkPct: 34 },
-      { name: 'Chris Kavanagh', yellow: 4.35, red: 0.17, fouls: 22.9, pkPct: 28 },
-    ],
-    'la liga': [
-      { name: 'Jesús Gil Manzano', yellow: 5.12, red: 0.28, fouls: 26.2, pkPct: 38 },
-      { name: 'Alejandro Hernández', yellow: 4.95, red: 0.24, fouls: 25.4, pkPct: 35 },
-    ],
-    'serie a': [
-      { name: 'Daniele Orsato', yellow: 4.55, red: 0.19, fouls: 25.0, pkPct: 32 },
-      { name: 'Marco Guida', yellow: 4.48, red: 0.20, fouls: 24.6, pkPct: 30 },
-    ],
-    'bundesliga': [
-      { name: 'Felix Zwayer', yellow: 4.38, red: 0.17, fouls: 23.1, pkPct: 30 },
-      { name: 'Daniel Siebert', yellow: 4.25, red: 0.16, fouls: 22.4, pkPct: 29 },
-    ],
-    default: [
-      { name: 'Szymon Marciniak', yellow: 4.15, red: 0.16, fouls: 22.8, pkPct: 29 },
-      { name: 'Clément Turpin', yellow: 4.05, red: 0.19, fouls: 22.1, pkPct: 33 },
-      { name: 'Slavko Vinčić', yellow: 4.30, red: 0.15, fouls: 23.0, pkPct: 27 },
-    ],
-  };
+  const pool = (upcoming.length > 0 ? upcoming : await fetchServerUpcomingFixtures()).slice(0, 5);
 
-  return pool.slice(0, 10).map((m, idx) => {
-    const lKey = Object.keys(officialsByLeague).find((k) => k !== 'default' && (m.league || '').toLowerCase().includes(k)) || 'default';
-    const refPool = officialsByLeague[lKey];
-    const ref = refPool[idx % refPool.length];
-    return {
-      id: `ref-srv-${m.id || idx}`,
-      referee: `${ref.name} (Est. Panel)`,
-      league: m.league,
-      homeTeam: m.home_team,
-      awayTeam: m.away_team,
-      matchDate: m.match_date,
-      yellowPer90: ref.yellow,
-      redPer90: ref.red,
-      foulsPerGame: ref.fouls,
-      penaltyRatePct: ref.pkPct,
-      over35CardsOdds: Number((1.58 + (idx % 3) * 0.07).toFixed(2)),
-      over45CardsOdds: Number((2.05 + (idx % 3) * 0.10).toFixed(2)),
-      penaltyYesOdds: Number((2.75 - (idx % 3) * 0.10).toFixed(2)),
-    };
-  });
+  const verifiedOfficials: Array<{
+    id: string;
+    referee: string;
+    league: string;
+    homeTeam: string;
+    awayTeam: string;
+    matchDate: string;
+    venue?: string;
+    source: string;
+  }> = [];
+
+  for (const m of pool) {
+    const numId = String(m.id || '').match(/\d{5,}/)?.[0];
+    if (!numId) continue;
+    try {
+      const summary = await fetchServerMatchSummary(numId, m.league);
+      if (summary?.referee) {
+        verifiedOfficials.push({
+          id: `ref-srv-${m.id}`,
+          referee: summary.referee,
+          league: m.league,
+          homeTeam: m.home_team,
+          awayTeam: m.away_team,
+          matchDate: m.match_date,
+          venue: summary.venue,
+          source: 'espn_official_summary',
+        });
+      }
+    } catch {
+      // skip if offline or summary unavailable
+    }
+  }
+
+  return verifiedOfficials;
 }
 
 export async function handleFootballRequest(params: {

@@ -2,14 +2,19 @@ import { CURRENT_SEASON_STANDINGS, LEAGUES, StandingRow } from '@/data/standings
 import { CANONICAL_TEAM_LOGOS } from '@/services/teamLogos';
 import { Prediction } from '@/types/prediction';
 import { getSavedPredictionsList } from '@/services/predictionStorage';
+import type {
+  CanonicalCompetition,
+  CanonicalMatch,
+  CanonicalStandingRow,
+} from '@/lib/footballEngineTypes';
 
 export interface PinnedTeamStats {
   name: string;
   league: string;
   logo: string;
   shortName: string;
-  position: number;
-  points: number;
+  position: number | null;
+  points: number | null;
   played: number;
   won: number;
   drawn: number;
@@ -17,34 +22,39 @@ export interface PinnedTeamStats {
   gf: number;
   ga: number;
   gd: number;
-  winRate: number;
-  cleanSheetRate: number;
+  winRate: number | null;
+  cleanSheetRate: number | null;
   goalsPerGame: string;
   concededPerGame: string;
   form: string[];
   streak: string;
+  hasLiveStanding: boolean;
   nextMatch?: {
+    matchId: string;
     opponent: string;
     opponentLogo: string;
     isHome: boolean;
     date: string;
     prediction: string;
     confidence: number;
-    odds?: { home: number; draw: number; away: number };
     competition: string;
   };
 }
 
 export interface PinnedLeagueOverview {
+  id: string;
   name: string;
   flag: string;
   season: string;
   matchdayLabel: string;
   totalMatchdays: number;
   currentMatchday: number;
+  logoUrl?: string;
   topTeams: Array<{ position: number; team: string; logo?: string; points: number; gd: number; form?: string }>;
   upcomingMatchesCount: number;
+  hasLiveStandings: boolean;
   nextMatch?: {
+    matchId: string;
     home: string;
     homeLogo: string;
     away: string;
@@ -116,10 +126,10 @@ export const POPULAR_CLUBS_CATALOG: ClubCatalogItem[] = [
   { name: 'Lille', league: 'Ligue 1', shortName: 'LOSC', country: 'France', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/164.png' },
 
   // Kenyan Premier League (KPL)
-  { name: 'Gor Mahia', league: 'KPL', shortName: 'GOR', country: 'Kenya', logo: '' },
-  { name: 'AFC Leopards', league: 'KPL', shortName: 'AFC', country: 'Kenya', logo: '' },
-  { name: 'Tusker FC', league: 'KPL', shortName: 'TUS', country: 'Kenya', logo: '' },
-  { name: 'Bandari FC', league: 'KPL', shortName: 'BAN', country: 'Kenya', logo: '' },
+  { name: 'Gor Mahia', league: 'FKF Premier League', shortName: 'GOR', country: 'Kenya', logo: '' },
+  { name: 'AFC Leopards', league: 'FKF Premier League', shortName: 'AFC', country: 'Kenya', logo: '' },
+  { name: 'Tusker FC', league: 'FKF Premier League', shortName: 'TUS', country: 'Kenya', logo: '' },
+  { name: 'Bandari FC', league: 'FKF Premier League', shortName: 'BAN', country: 'Kenya', logo: '' },
 
   // MLS & International
   { name: 'Inter Miami CF', league: 'MLS', shortName: 'MIA', country: 'USA', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/20232.png' },
@@ -137,142 +147,213 @@ export function getTeamLogo(teamName: string): string {
   const club = POPULAR_CLUBS_CATALOG.find(c => c.name.toLowerCase() === norm);
   if (club?.logo) return club.logo;
 
-  // Search in standings
   for (const list of Object.values(CURRENT_SEASON_STANDINGS)) {
     const found = list.find(s => s.team.toLowerCase() === norm);
     if (found?.logo) return found.logo;
   }
 
-  return `https://ui-avatars.com/api/?name=${encodeURIComponent(teamName)}&background=0284c7&color=fff&size=128&bold=true`;
+  return `https://ui-avatars.com/api/?name=${encodeURIComponent(teamName)}&background=0F1923&color=16C784&size=128&bold=true`;
 }
 
-export function calculateTeamStats(teamName: string, predictionsList: Prediction[] = getSavedPredictionsList()): PinnedTeamStats {
+export function calculateTeamStats(
+  teamName: string,
+  predictionsList: Prediction[] = getSavedPredictionsList(),
+  engineStandingsByLeague?: Record<string, CanonicalStandingRow[]>,
+  engineMatches: CanonicalMatch[] = []
+): PinnedTeamStats {
   const norm = teamName.toLowerCase().trim();
-  let row: StandingRow | undefined;
+  let engineRow: CanonicalStandingRow | undefined;
+  let staticRow: StandingRow | undefined;
   let leagueName = 'Football';
 
-  // Find standing row
-  for (const [leagueId, rows] of Object.entries(CURRENT_SEASON_STANDINGS)) {
-    const found = rows.find(r => r.team.toLowerCase().includes(norm) || norm.includes(r.team.toLowerCase()));
-    if (found) {
-      row = found;
-      const lg = LEAGUES.find(l => l.id === Number(leagueId));
-      if (lg) leagueName = lg.name;
-      break;
+  if (engineStandingsByLeague) {
+    for (const [lgName, rows] of Object.entries(engineStandingsByLeague)) {
+      const found = rows.find(
+        (r) => r.team.toLowerCase().includes(norm) || norm.includes(r.team.toLowerCase())
+      );
+      if (found) {
+        engineRow = found;
+        leagueName = lgName;
+        break;
+      }
     }
   }
 
-  // Fallback row if team is not in European 5 top tables (e.g. Gor Mahia or Argentina)
-  if (!row) {
-    const catalogItem = POPULAR_CLUBS_CATALOG.find(c => c.name.toLowerCase().includes(norm) || norm.includes(c.name.toLowerCase()));
-    leagueName = catalogItem?.league || 'Football';
-    row = {
-      position: 1,
-      team: catalogItem?.name || teamName,
-      logo: catalogItem?.logo || getTeamLogo(teamName),
-      played: 5,
-      won: 4,
-      drawn: 1,
-      lost: 0,
-      gf: 11,
-      ga: 3,
-      gd: 8,
-      points: 13,
-      form: 'WWWDW',
-    };
+  if (!engineRow) {
+    for (const [leagueId, rows] of Object.entries(CURRENT_SEASON_STANDINGS)) {
+      const found = rows.find((r) => r.team.toLowerCase().includes(norm) || norm.includes(r.team.toLowerCase()));
+      if (found) {
+        staticRow = found;
+        const lg = LEAGUES.find((l) => l.id === Number(leagueId));
+        if (lg) leagueName = lg.name;
+        break;
+      }
+    }
   }
 
-  const played = row.played > 0 ? row.played : 1;
-  const winRate = Math.round((row.won / played) * 100);
-  const cleanSheetRate = Math.round(Math.max(15, Math.min(85, (1 - (row.ga / (played * 2))) * 100)));
-  const goalsPerGame = (row.gf / played).toFixed(1);
-  const concededPerGame = (row.ga / played).toFixed(1);
+  const catalogItem = POPULAR_CLUBS_CATALOG.find(
+    (c) => c.name.toLowerCase().includes(norm) || norm.includes(c.name.toLowerCase())
+  );
+  if (!engineRow && !staticRow && catalogItem) {
+    leagueName = catalogItem.league;
+  }
 
-  // Parse form chars
-  const formChars = (row.form || 'WWWDW').split('').slice(-5);
-  const streak = formChars[formChars.length - 1] === 'W'
-    ? `${formChars.filter(c => c === 'W').length}W Streak`
-    : formChars.includes('L')
-    ? 'Mixed Form'
-    : 'Unbeaten Run';
+  const activeRow = engineRow || staticRow;
+  const hasLiveStanding = Boolean(engineRow);
 
-  // Find next upcoming match involving this team (sorted chronologically, strictly upcoming)
+  const played = activeRow?.played ?? 0;
+  const won = activeRow?.won ?? 0;
+  const drawn = activeRow?.drawn ?? 0;
+  const lost = activeRow?.lost ?? 0;
+  const gf = activeRow?.gf ?? 0;
+  const ga = activeRow?.ga ?? 0;
+  const gd = activeRow?.gd ?? 0;
+  const points = activeRow ? activeRow.points : null;
+  const position = activeRow ? activeRow.position : null;
+
+  const winRate = played > 0 ? Math.round((won / played) * 100) : null;
+  const cleanSheetRate =
+    played > 0 ? Math.round(Math.max(10, Math.min(85, (1 - ga / (played * 2)) * 100))) : null;
+  const goalsPerGame = played > 0 ? (gf / played).toFixed(2) : 'N/A';
+  const concededPerGame = played > 0 ? (ga / played).toFixed(2) : 'N/A';
+
+  const rawForm = activeRow?.form || '';
+  const formChars = rawForm ? rawForm.split('').slice(-5) : [];
+  const streak =
+    formChars.length === 0
+      ? 'No standings telemetry'
+      : formChars[formChars.length - 1] === 'W'
+      ? `${formChars.filter((c) => c === 'W').length}W Recent`
+      : formChars.includes('L')
+      ? 'Mixed Form'
+      : 'Unbeaten Run';
+
   const nowMs = Date.now() - 105 * 60 * 1000;
-  const upcomingMatch = predictionsList
-    .filter(p => {
-      const matchTime = new Date(p.match_date).getTime();
-      return !isNaN(matchTime) && matchTime >= nowMs;
-    })
-    .sort((a, b) => new Date(a.match_date).getTime() - new Date(b.match_date).getTime())
-    .find(p => {
-      const h = p.home_team.toLowerCase();
-      const a = p.away_team.toLowerCase();
+  const upcomingEngineMatch = engineMatches
+    .filter((m) => m.status !== 'finished')
+    .filter((m) => {
+      const h = m.homeTeam.toLowerCase();
+      const a = m.awayTeam.toLowerCase();
       return h.includes(norm) || a.includes(norm);
-    });
+    })
+    .sort((a, b) => new Date(a.kickoffAt).getTime() - new Date(b.kickoffAt).getTime())[0];
 
   let nextMatch: PinnedTeamStats['nextMatch'] | undefined;
-  if (upcomingMatch) {
-    const isHome = upcomingMatch.home_team.toLowerCase().includes(norm);
-    const opponent = isHome ? upcomingMatch.away_team : upcomingMatch.home_team;
+  if (upcomingEngineMatch) {
+    const isHome = upcomingEngineMatch.homeTeam.toLowerCase().includes(norm);
+    const opponent = isHome ? upcomingEngineMatch.awayTeam : upcomingEngineMatch.homeTeam;
     nextMatch = {
+      matchId: upcomingEngineMatch.id,
       opponent,
-      opponentLogo: getTeamLogo(opponent),
+      opponentLogo: (isHome ? upcomingEngineMatch.awayLogo : upcomingEngineMatch.homeLogo) || getTeamLogo(opponent),
       isHome,
-      date: upcomingMatch.match_date,
-      prediction: upcomingMatch.predicted_outcome || upcomingMatch.prediction || 'Match Winner',
-      confidence: upcomingMatch.confidence_score ?? upcomingMatch.confidence ?? 75,
-      competition: upcomingMatch.league,
-      odds: upcomingMatch.home_odds ? {
-        home: upcomingMatch.home_odds,
-        draw: upcomingMatch.draw_odds || 3.4,
-        away: upcomingMatch.away_odds || 3.8,
-      } : undefined,
+      date: upcomingEngineMatch.kickoffAt,
+      prediction: upcomingEngineMatch.probabilities.projectedOutcome,
+      confidence: upcomingEngineMatch.probabilities.confidencePct,
+      competition: upcomingEngineMatch.league,
     };
+  } else {
+    const upcomingPredictionMatch = predictionsList
+      .filter((p) => {
+        const matchTime = new Date(p.match_date).getTime();
+        return !isNaN(matchTime) && matchTime >= nowMs;
+      })
+      .sort((a, b) => new Date(a.match_date).getTime() - new Date(b.match_date).getTime())
+      .find((p) => p.home_team.toLowerCase().includes(norm) || p.away_team.toLowerCase().includes(norm));
+
+    if (upcomingPredictionMatch) {
+      const isHome = upcomingPredictionMatch.home_team.toLowerCase().includes(norm);
+      const opponent = isHome ? upcomingPredictionMatch.away_team : upcomingPredictionMatch.home_team;
+      nextMatch = {
+        matchId: upcomingPredictionMatch.id,
+        opponent,
+        opponentLogo: getTeamLogo(opponent),
+        isHome,
+        date: upcomingPredictionMatch.match_date,
+        prediction: upcomingPredictionMatch.predicted_outcome || upcomingPredictionMatch.prediction || 'Statistical Projection',
+        confidence: upcomingPredictionMatch.confidence_score ?? upcomingPredictionMatch.confidence ?? 65,
+        competition: upcomingPredictionMatch.league,
+      };
+    }
   }
 
   return {
-    name: row.team,
+    name: activeRow?.team || catalogItem?.name || teamName,
     league: leagueName,
-    logo: row.logo || getTeamLogo(row.team),
-    shortName: CANONICAL_TEAM_LOGOS[norm]?.shortName || row.team.slice(0, 3).toUpperCase(),
-    position: row.position,
-    points: row.points,
-    played: row.played,
-    won: row.won,
-    drawn: row.drawn,
-    lost: row.lost,
-    gf: row.gf,
-    ga: row.ga,
-    gd: row.gd,
+    logo: (engineRow?.logo || staticRow?.logo || catalogItem?.logo || getTeamLogo(teamName)),
+    shortName: CANONICAL_TEAM_LOGOS[norm]?.shortName || catalogItem?.shortName || teamName.slice(0, 3).toUpperCase(),
+    position,
+    points,
+    played,
+    won,
+    drawn,
+    lost,
+    gf,
+    ga,
+    gd,
     winRate,
     cleanSheetRate,
     goalsPerGame,
     concededPerGame,
     form: formChars,
     streak,
+    hasLiveStanding,
     nextMatch,
   };
 }
 
-export function calculateLeagueOverview(leagueName: string, predictionsList: Prediction[] = getSavedPredictionsList()): PinnedLeagueOverview {
+export function calculateLeagueOverview(
+  leagueName: string,
+  predictionsList: Prediction[] = getSavedPredictionsList(),
+  engineStandingsByLeague?: Record<string, CanonicalStandingRow[]>,
+  engineMatches: CanonicalMatch[] = [],
+  engineCompetitions: CanonicalCompetition[] = []
+): PinnedLeagueOverview {
   const norm = leagueName.toLowerCase().trim();
-  const lgConfig = LEAGUES.find(l =>
-    l.name.toLowerCase().includes(norm) || norm.includes(l.name.toLowerCase())
-  ) || LEAGUES[0];
+  const engineComp = engineCompetitions.find(
+    (c) =>
+      c.name.toLowerCase() === norm ||
+      c.name.toLowerCase().includes(norm) ||
+      norm.includes(c.name.toLowerCase()) ||
+      ((norm === 'kpl' || norm.includes('kenya')) && c.espnCode === 'ken.1')
+  );
+  const lgConfig =
+    LEAGUES.find((l) => l.name.toLowerCase().includes(norm) || norm.includes(l.name.toLowerCase())) ||
+    LEAGUES[0];
 
-  const standings = CURRENT_SEASON_STANDINGS[lgConfig.id] || CURRENT_SEASON_STANDINGS[39] || [];
-  const topTeams = standings.slice(0, 4).map(s => ({
+  const resolvedName = engineComp?.name || lgConfig.name;
+  const engineRows =
+    engineStandingsByLeague?.[resolvedName] ||
+    engineStandingsByLeague?.[leagueName] ||
+    [];
+  const hasLiveStandings = engineRows.length > 0;
+
+  const fallbackRows = CURRENT_SEASON_STANDINGS[lgConfig.id] || [];
+  const topTeams = (hasLiveStandings ? engineRows : fallbackRows).slice(0, 4).map((s) => ({
     position: s.position,
     team: s.team,
     logo: s.logo || getTeamLogo(s.team),
     points: s.points,
     gd: s.gd,
-    form: s.form,
+    form: s.form || undefined,
   }));
 
+  const engineLeagueMatches = engineMatches
+    .filter((m) => m.status !== 'finished')
+    .filter((m) => {
+      const ml = m.league.toLowerCase();
+      return (
+        ml === resolvedName.toLowerCase() ||
+        ml.includes(norm) ||
+        norm.includes(ml) ||
+        ((norm === 'kpl' || norm.includes('kenya')) && m.competitionId === 'ken-fkf-pl')
+      );
+    })
+    .sort((a, b) => new Date(a.kickoffAt).getTime() - new Date(b.kickoffAt).getTime());
+
   const nowMs = Date.now() - 105 * 60 * 1000;
-  const leagueMatches = predictionsList
-    .filter(p => {
+  const fallbackMatches = predictionsList
+    .filter((p) => {
       const matchTime = new Date(p.match_date).getTime();
       const isUpcoming = !isNaN(matchTime) && matchTime >= nowMs;
       const isMatch = p.league.toLowerCase().includes(norm) || norm.includes(p.league.toLowerCase());
@@ -280,26 +361,43 @@ export function calculateLeagueOverview(leagueName: string, predictionsList: Pre
     })
     .sort((a, b) => new Date(a.match_date).getTime() - new Date(b.match_date).getTime());
 
-  const upcomingMatchesCount = leagueMatches.length;
-  const nextMatchItem = leagueMatches[0];
+  const nextEngine = engineLeagueMatches[0];
+  const nextFallback = fallbackMatches[0];
 
   return {
-    name: lgConfig.name,
+    id: engineComp?.espnCode || String(lgConfig.id),
+    name: resolvedName,
     flag: lgConfig.flag,
-    season: lgConfig.season,
+    season: engineComp?.season || lgConfig.season,
     matchdayLabel: lgConfig.matchdayLabel,
     totalMatchdays: lgConfig.totalMatchdays,
     currentMatchday: lgConfig.currentMatchday,
+    logoUrl: engineComp?.logoUrl,
     topTeams,
-    upcomingMatchesCount,
-    nextMatch: nextMatchItem ? {
-      home: nextMatchItem.home_team,
-      homeLogo: getTeamLogo(nextMatchItem.home_team),
-      away: nextMatchItem.away_team,
-      awayLogo: getTeamLogo(nextMatchItem.away_team),
-      date: nextMatchItem.match_date,
-      prediction: nextMatchItem.predicted_outcome || nextMatchItem.prediction || 'Match Winner',
-      confidence: nextMatchItem.confidence_score ?? nextMatchItem.confidence ?? 75,
-    } : undefined,
+    upcomingMatchesCount: engineLeagueMatches.length || fallbackMatches.length,
+    hasLiveStandings,
+    nextMatch: nextEngine
+      ? {
+          matchId: nextEngine.id,
+          home: nextEngine.homeTeam,
+          homeLogo: nextEngine.homeLogo || getTeamLogo(nextEngine.homeTeam),
+          away: nextEngine.awayTeam,
+          awayLogo: nextEngine.awayLogo || getTeamLogo(nextEngine.awayTeam),
+          date: nextEngine.kickoffAt,
+          prediction: nextEngine.probabilities.projectedOutcome,
+          confidence: nextEngine.probabilities.confidencePct,
+        }
+      : nextFallback
+      ? {
+          matchId: nextFallback.id,
+          home: nextFallback.home_team,
+          homeLogo: getTeamLogo(nextFallback.home_team),
+          away: nextFallback.away_team,
+          awayLogo: getTeamLogo(nextFallback.away_team),
+          date: nextFallback.match_date,
+          prediction: nextFallback.predicted_outcome || nextFallback.prediction || 'Statistical Projection',
+          confidence: nextFallback.confidence_score ?? nextFallback.confidence ?? 65,
+        }
+      : undefined,
   };
 }

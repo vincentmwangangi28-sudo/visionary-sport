@@ -642,6 +642,82 @@ function cronTasksPlugin(): Plugin {
           }
         }
 
+        if (url === "/api/engine") {
+          const runEngine = async (bodyParams: Record<string, any> = {}) => {
+            try {
+              const parsedUrl = new URL(req.url || "/api/engine", "http://localhost");
+              const action = String(bodyParams.action || parsedUrl.searchParams.get("action") || parsedUrl.searchParams.get("type") || "status");
+              const league = bodyParams.league || parsedUrl.searchParams.get("league") || parsedUrl.searchParams.get("leagueCode") || undefined;
+              const region = bodyParams.region || parsedUrl.searchParams.get("region") || undefined;
+              const status = (bodyParams.status || parsedUrl.searchParams.get("status") as any) || undefined;
+              const eventId = bodyParams.eventId || parsedUrl.searchParams.get("eventId") || undefined;
+              const team = bodyParams.team || parsedUrl.searchParams.get("team") || undefined;
+              const player = bodyParams.player || parsedUrl.searchParams.get("player") || undefined;
+              const query = bodyParams.query || parsedUrl.searchParams.get("query") || parsedUrl.searchParams.get("q") || undefined;
+              const date = bodyParams.date || parsedUrl.searchParams.get("date") || undefined;
+              const limitParam = bodyParams.limit ?? parsedUrl.searchParams.get("limit");
+              const limit = limitParam ? Number(limitParam) : undefined;
+
+              const { handleEngineRequest, verifyEngineAdminRequest } = await import("./src/server/footballDataEngine.ts");
+              const actionLower = action.toLowerCase();
+              if (actionLower === "sync" || actionLower === "data_control") {
+                const authCheck = await verifyEngineAdminRequest(req.headers || {});
+                if (!authCheck.authorized) {
+                  res.setHeader("Content-Type", "application/json; charset=utf-8");
+                  res.setHeader("Access-Control-Allow-Origin", "*");
+                  res.statusCode = authCheck.status;
+                  res.end(JSON.stringify({ success: false, error: authCheck.reason || "Unauthorized" }));
+                  return;
+                }
+              }
+
+              const data = await handleEngineRequest({
+                action,
+                league,
+                region,
+                status,
+                eventId,
+                team,
+                player,
+                query,
+                date,
+                limit,
+              });
+              res.setHeader("Content-Type", "application/json; charset=utf-8");
+              res.setHeader("Access-Control-Allow-Origin", "*");
+              res.statusCode = 200;
+              res.end(JSON.stringify(data));
+            } catch (err: any) {
+              res.setHeader("Content-Type", "application/json; charset=utf-8");
+              res.statusCode = 500;
+              res.end(JSON.stringify({ success: false, error: err?.message || "Central Football Data Engine error" }));
+            }
+          };
+
+          if (req.method === "OPTIONS") {
+            res.statusCode = 204;
+            res.setHeader("Access-Control-Allow-Origin", "*");
+            res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+            res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-cron-secret");
+            res.end();
+            return;
+          }
+
+          if (req.method === "POST") {
+            let body = "";
+            req.on("data", (c: any) => { body += c; });
+            req.on("end", async () => {
+              let parsedBody = {};
+              try { parsedBody = JSON.parse(body || "{}"); } catch {}
+              await runEngine(parsedBody);
+            });
+            return;
+          }
+
+          await runEngine();
+          return;
+        }
+
         if (url === "/api/football") {
           try {
             const parsedUrl = new URL(req.url || "", "http://localhost");

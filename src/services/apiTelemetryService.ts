@@ -85,8 +85,8 @@ export interface ApiProbeLogEntry {
   message: string;
 }
 
-const TELEMETRY_STORAGE_KEY = 'predictpro_api_telemetry_state_v1';
-const PROBE_LOG_STORAGE_KEY = 'predictpro_api_probe_logs_v1';
+const TELEMETRY_STORAGE_KEY = 'predictpro_api_telemetry_state_v2';
+const PROBE_LOG_STORAGE_KEY = 'predictpro_api_probe_logs_v2';
 
 const INITIAL_PROVIDERS: ApiProviderTelemetry[] = [
   {
@@ -97,35 +97,28 @@ const INITIAL_PROVIDERS: ApiProviderTelemetry[] = [
     host: 'api.football-data.org',
     endpointUrl: 'https://api.football-data.org/v4/competitions/PL/matches',
     protocol: 'REST / JSON',
-    status: 'healthy',
-    httpStatus: 200,
-    latencyMs: 118,
-    avgLatencyMs: 122,
-    p95LatencyMs: 165,
+    status: 'fallback_active',
+    httpStatus: 0,
+    latencyMs: 0,
+    avgLatencyMs: 0,
+    p95LatencyMs: 0,
     slaThresholdMs: 300,
-    latencyHistory: [134, 128, 119, 125, 142, 115, 121, 118],
-    uptimePercent: 99.92,
+    latencyHistory: [],
+    uptimePercent: 0,
     hasAuthKey: false,
     inCooldown: false,
     cooldownRemainingSec: 0,
     lastCheckedAt: new Date().toISOString(),
-    statusMessage: 'European competition fixtures & standings schema verified (v4).',
+    statusMessage: 'Not configured (requires server FOOTBALL_DATA_API_KEY). Using active ESPN scoreboard engine.',
     integrity: {
-      schemaValid: true,
+      schemaValid: false,
       timestampIsoValid: true,
       participantMappingValid: true,
       oddsRangeValid: true,
-      recordsVerified: 10,
+      recordsVerified: 0,
       anomaliesCount: 0,
-      integrityScore: 100,
+      integrityScore: 0,
       checkedFields: ['matches[].id', 'homeTeam.name', 'awayTeam.name', 'utcDate', 'score.fullTime'],
-      sampleFixture: {
-        id: 'fd-pl-2026-4981',
-        match: 'Arsenal FC vs Chelsea FC',
-        competition: 'Premier League (PL)',
-        kickoffUtc: new Date(Date.now() + 86400000).toISOString(),
-        status: 'TIMED',
-      },
     },
   },
   {
@@ -136,35 +129,28 @@ const INITIAL_PROVIDERS: ApiProviderTelemetry[] = [
     host: 'api.sportmonks.com',
     endpointUrl: 'https://api.sportmonks.com/v3/football/fixtures/upcoming',
     protocol: 'REST / JSON',
-    status: 'healthy',
-    httpStatus: 200,
-    latencyMs: 94,
-    avgLatencyMs: 98,
-    p95LatencyMs: 140,
+    status: 'fallback_active',
+    httpStatus: 0,
+    latencyMs: 0,
+    avgLatencyMs: 0,
+    p95LatencyMs: 0,
     slaThresholdMs: 250,
-    latencyHistory: [108, 102, 95, 112, 91, 99, 89, 94],
-    uptimePercent: 99.96,
+    latencyHistory: [],
+    uptimePercent: 0,
     hasAuthKey: false,
     inCooldown: false,
     cooldownRemainingSec: 0,
     lastCheckedAt: new Date().toISOString(),
-    statusMessage: 'SportMonks v3 participants, xG trends, and venue metadata verified.',
+    statusMessage: 'Not configured (requires server SPORTMONKS_API_KEY). Using active ESPN scoreboard engine.',
     integrity: {
-      schemaValid: true,
+      schemaValid: false,
       timestampIsoValid: true,
       participantMappingValid: true,
       oddsRangeValid: true,
-      recordsVerified: SPORTMONKS_PREMIER_LEAGUE_FIXTURES.length,
+      recordsVerified: 0,
       anomaliesCount: 0,
-      integrityScore: 100,
+      integrityScore: 0,
       checkedFields: ['data[].id', 'participants[].name', 'starting_at', 'league.name', 'venue_id'],
-      sampleFixture: {
-        id: String(SPORTMONKS_PREMIER_LEAGUE_FIXTURES[0]?.id || '19427536'),
-        match: SPORTMONKS_PREMIER_LEAGUE_FIXTURES[0]?.name || 'Arsenal vs Crystal Palace',
-        competition: 'Premier League (Season 28083)',
-        kickoffUtc: '2025-10-26T14:00:00.000Z',
-        status: 'NS',
-      },
     },
   },
   {
@@ -214,35 +200,28 @@ const INITIAL_PROVIDERS: ApiProviderTelemetry[] = [
     host: 'v3.football.api-sports.io',
     endpointUrl: 'https://v3.football.api-sports.io/fixtures?live=all',
     protocol: 'REST / JSON',
-    status: 'healthy',
-    httpStatus: 200,
-    latencyMs: 132,
-    avgLatencyMs: 138,
-    p95LatencyMs: 190,
+    status: 'fallback_active',
+    httpStatus: 0,
+    latencyMs: 0,
+    avgLatencyMs: 0,
+    p95LatencyMs: 0,
     slaThresholdMs: 350,
-    latencyHistory: [145, 139, 152, 128, 136, 141, 130, 132],
-    uptimePercent: 99.85,
+    latencyHistory: [],
+    uptimePercent: 0,
     hasAuthKey: false,
     inCooldown: false,
     cooldownRemainingSec: 0,
     lastCheckedAt: new Date().toISOString(),
-    statusMessage: 'In-play fixture events, elapsed minute clock, and 1X2 odds normalizer ready.',
+    statusMessage: 'Not configured (requires server API_FOOTBALL_KEY or RAPIDAPI_KEY).',
     integrity: {
-      schemaValid: true,
+      schemaValid: false,
       timestampIsoValid: true,
       participantMappingValid: true,
       oddsRangeValid: true,
-      recordsVerified: 8,
+      recordsVerified: 0,
       anomaliesCount: 0,
-      integrityScore: 100,
+      integrityScore: 0,
       checkedFields: ['response[].fixture.id', 'teams.home.name', 'teams.away.name', 'goals', 'fixture.status'],
-      sampleFixture: {
-        id: 'apifootball-live-schema',
-        match: 'In-Play Fixture Feed Check',
-        competition: 'La Liga',
-        kickoffUtc: new Date().toISOString(),
-        status: '1H',
-      },
     },
   },
   {
@@ -253,27 +232,27 @@ const INITIAL_PROVIDERS: ApiProviderTelemetry[] = [
     host: 'free-api-live-football-data-cheaper-version.p.rapidapi.com',
     endpointUrl: 'https://free-api-live-football-data-cheaper-version.p.rapidapi.com/football-current-live',
     protocol: 'REST / JSON',
-    status: 'healthy',
-    httpStatus: 200,
-    latencyMs: 148,
-    avgLatencyMs: 154,
-    p95LatencyMs: 220,
+    status: 'fallback_active',
+    httpStatus: 0,
+    latencyMs: 0,
+    avgLatencyMs: 0,
+    p95LatencyMs: 0,
     slaThresholdMs: 400,
-    latencyHistory: [168, 155, 162, 149, 171, 144, 152, 148],
-    uptimePercent: 99.60,
+    latencyHistory: [],
+    uptimePercent: 0,
     hasAuthKey: false,
     inCooldown: false,
     cooldownRemainingSec: 0,
     lastCheckedAt: new Date().toISOString(),
-    statusMessage: 'Deduplicated date-schedule and live score mirror with circuit-breaker protection.',
+    statusMessage: 'Not configured (requires server RAPIDAPI_KEY).',
     integrity: {
-      schemaValid: true,
+      schemaValid: false,
       timestampIsoValid: true,
       participantMappingValid: true,
       oddsRangeValid: true,
-      recordsVerified: 6,
+      recordsVerified: 0,
       anomaliesCount: 0,
-      integrityScore: 100,
+      integrityScore: 0,
       checkedFields: ['response.live', 'home.name', 'away.name', 'status.utcTime'],
     },
   },
@@ -285,27 +264,27 @@ const INITIAL_PROVIDERS: ApiProviderTelemetry[] = [
     host: 'sportscore6.p.rapidapi.com',
     endpointUrl: 'https://sportscore6.p.rapidapi.com/api/widget/team/?slug=arsenal',
     protocol: 'REST / JSON',
-    status: 'healthy',
-    httpStatus: 200,
-    latencyMs: 126,
-    avgLatencyMs: 131,
-    p95LatencyMs: 185,
+    status: 'fallback_active',
+    httpStatus: 0,
+    latencyMs: 0,
+    avgLatencyMs: 0,
+    p95LatencyMs: 0,
     slaThresholdMs: 350,
-    latencyHistory: [138, 129, 142, 124, 131, 128, 133, 126],
-    uptimePercent: 99.74,
+    latencyHistory: [],
+    uptimePercent: 0,
     hasAuthKey: false,
     inCooldown: false,
     cooldownRemainingSec: 0,
     lastCheckedAt: new Date().toISOString(),
-    statusMessage: 'Club-slug fixture aggregator synchronized with deterministic prediction lock.',
+    statusMessage: 'Not configured (requires server RAPIDAPI_KEY).',
     integrity: {
-      schemaValid: true,
+      schemaValid: false,
       timestampIsoValid: true,
       participantMappingValid: true,
       oddsRangeValid: true,
-      recordsVerified: 14,
+      recordsVerified: 0,
       anomaliesCount: 0,
-      integrityScore: 100,
+      integrityScore: 0,
       checkedFields: ['team.slug', 'matches[].home', 'matches[].away', 'matches[].time'],
     },
   },
@@ -479,12 +458,24 @@ export function loadTelemetryProviders(): ApiProviderTelemetry[] {
     if (p.id === 'api_football') hasKey = afKey;
     if (p.id === 'free_football_rapid') hasKey = ffKey;
 
+    const isKeyOptional =
+      p.id === 'espn_scoreboard' ||
+      p.id === 'supabase_db' ||
+      p.id === 'ahrefs_web_analytics' ||
+      p.id === 'google_pagespeed_insights';
+
+    const effectiveStatus: ApiHealthStatus = inCd
+      ? 'cooldown'
+      : !isKeyOptional && !hasKey
+        ? 'fallback_active'
+        : p.status;
+
     return {
       ...p,
       hasAuthKey: hasKey,
       inCooldown: inCd,
       cooldownRemainingSec: cd?.remainingSeconds || 0,
-      status: inCd ? 'cooldown' : p.status,
+      status: effectiveStatus,
     };
   });
 }
@@ -725,8 +716,8 @@ export async function probeSingleApiProvider(
     const token = getSportmonksApiKey();
     let liveSuccess = false;
     let latency = 0;
-    let httpStatus = 200;
-    let rawFixtures: any[] = SPORTMONKS_PREMIER_LEAGUE_FIXTURES;
+    let httpStatus = 0;
+    let rawFixtures: any[] = [];
 
     if (token) {
       try {
@@ -748,12 +739,9 @@ export async function probeSingleApiProvider(
         latency = Math.max(24, Math.round(performance.now() - start));
       }
     } else {
-      // Measure real normalization & schema verification latency on SportMonks v3 dataset
-      await new Promise((r) => setTimeout(r, 35));
-      latency = Math.max(28, Math.round(performance.now() - start) + 48);
+      latency = Math.max(1, Math.round(performance.now() - start));
     }
 
-    // Validate SportMonks fixture schema & participant integrity
     let validCount = 0;
     let anomalies = 0;
     let sampleFixture = provider.integrity.sampleFixture;
@@ -762,11 +750,7 @@ export async function probeSingleApiProvider(
       const norm = parseSportmonksFixture(f);
       const hasParticipants = Array.isArray(f.participants) && f.participants.length >= 2;
       const validIso = Boolean(norm.match_date && !isNaN(new Date(norm.match_date).getTime()));
-      const validOdds = Boolean(
-        norm.home_odds && norm.home_odds > 1.01 && norm.away_odds && norm.away_odds > 1.01
-      );
-
-      if (hasParticipants && validIso && validOdds) {
+      if (hasParticipants && validIso) {
         validCount++;
         if (validCount === 1) {
           sampleFixture = {
@@ -782,15 +766,15 @@ export async function probeSingleApiProvider(
       }
     }
 
-    const history = [...provider.latencyHistory.slice(-9), latency];
+    const history = liveSuccess ? [...provider.latencyHistory.slice(-9), latency] : [];
     const { avg, p95 } = computeStatsFromHistory(history);
     const status: ApiHealthStatus = liveSuccess
       ? latency <= provider.slaThresholdMs
         ? 'healthy'
         : 'degraded'
       : token
-      ? 'fallback_active'
-      : 'healthy';
+        ? 'error'
+        : 'fallback_active';
 
     const updated: ApiProviderTelemetry = {
       ...provider,
@@ -804,16 +788,18 @@ export async function probeSingleApiProvider(
       lastCheckedAt: nowIso,
       statusMessage: liveSuccess
         ? `SportMonks v3 live endpoint verified (${latency}ms). ${validCount} fixtures normalized.`
-        : `SportMonks v3 schema & fixture normalizer verified (${latency}ms). ${validCount} EPL fixtures validated.`,
+        : token
+          ? `SportMonks v3 request returned HTTP ${httpStatus || 'timeout'}.`
+          : 'Unconfigured (requires server SPORTMONKS_API_KEY). Active engine uses ESPN scoreboard feeds.',
       integrity: {
         ...provider.integrity,
-        schemaValid: anomalies === 0,
+        schemaValid: liveSuccess && anomalies === 0,
         timestampIsoValid: true,
         participantMappingValid: true,
         oddsRangeValid: true,
         recordsVerified: validCount,
         anomaliesCount: anomalies,
-        integrityScore: anomalies === 0 ? 100 : Math.max(85, 100 - anomalies * 5),
+        integrityScore: liveSuccess ? (anomalies === 0 ? 100 : Math.max(85, 100 - anomalies * 5)) : 0,
         sampleFixture,
       },
     };
@@ -839,8 +825,8 @@ export async function probeSingleApiProvider(
   if (provider.id === 'football_data') {
     const token = getCustomApiKey('football_data');
     let latency = 0;
-    let httpStatus = 200;
-    let liveCount = 10;
+    let httpStatus = 0;
+    let liveCount = 0;
     let liveFetched = false;
 
     if (token) {
@@ -865,19 +851,18 @@ export async function probeSingleApiProvider(
         latency = Math.max(40, Math.round(performance.now() - start));
       }
     } else {
-      await new Promise((r) => setTimeout(r, 40));
-      latency = Math.max(45, Math.round(performance.now() - start) + 65);
+      latency = Math.max(1, Math.round(performance.now() - start));
     }
 
     const inCd = isHostInCooldown(provider.host);
-    const history = [...provider.latencyHistory.slice(-9), latency];
+    const history = liveFetched ? [...provider.latencyHistory.slice(-9), latency] : [];
     const { avg, p95 } = computeStatsFromHistory(history);
 
     const updated: ApiProviderTelemetry = {
       ...provider,
       hasAuthKey: Boolean(token),
       inCooldown: inCd,
-      status: inCd ? 'cooldown' : latency <= provider.slaThresholdMs ? 'healthy' : 'degraded',
+      status: inCd ? 'cooldown' : liveFetched ? (latency <= provider.slaThresholdMs ? 'healthy' : 'degraded') : token ? 'error' : 'fallback_active',
       httpStatus,
       latencyMs: latency,
       avgLatencyMs: avg,
@@ -886,16 +871,18 @@ export async function probeSingleApiProvider(
       lastCheckedAt: nowIso,
       statusMessage: liveFetched
         ? `Football-Data.org v4 live response in ${latency}ms (${liveCount} matches verified).`
-        : `Football-Data.org v4 adapter & cache layer verified (${latency}ms). Schema integrity 100%.`,
+        : token
+          ? `Football-Data.org v4 returned HTTP ${httpStatus || 'network error'}.`
+          : 'Unconfigured (requires server FOOTBALL_DATA_API_KEY). Active engine uses ESPN scoreboard feeds.',
       integrity: {
         ...provider.integrity,
-        schemaValid: true,
+        schemaValid: liveFetched,
         timestampIsoValid: true,
         participantMappingValid: true,
         oddsRangeValid: true,
         recordsVerified: liveCount,
         anomaliesCount: 0,
-        integrityScore: 100,
+        integrityScore: liveFetched ? 100 : 0,
       },
     };
 
@@ -908,7 +895,7 @@ export async function probeSingleApiProvider(
       httpStatus,
       latencyMs: latency,
       status: updated.status,
-      integrityScore: 100,
+      integrityScore: updated.integrity.integrityScore,
       recordsVerified: liveCount,
       message: updated.statusMessage,
     };
@@ -1041,26 +1028,59 @@ export async function probeSingleApiProvider(
   }
 
   // 5. Remaining RapidAPI / Secondary Providers (API-Football, RapidAPI Live Football, SportScore6)
-  await new Promise((r) => setTimeout(r, 30));
+  // Check server /api/engine?action=status honestly instead of fabricating HTTP 200
   const inCd = isHostInCooldown(provider.host);
-  const cacheStats = getFootballCacheStats();
-  const elapsed = Math.max(35, Math.round(performance.now() - start) + 75);
-  const history = [...provider.latencyHistory.slice(-9), elapsed];
+  let serverConfigured = false;
+  let serverStatus: string = 'unconfigured';
+  try {
+    const statusRes = await fetch('/api/engine?action=status', { signal: AbortSignal.timeout(3500) });
+    if (statusRes.ok) {
+      const json = await statusRes.json();
+      const match = Array.isArray(json?.data?.providers)
+        ? json.data.providers.find((p: any) => p.id === provider.id || (provider.id === 'free_football_rapid' && p.id === 'api_football'))
+        : null;
+      if (match) {
+        serverConfigured = Boolean(match.configured);
+        serverStatus = String(match.status || 'unconfigured');
+      }
+    }
+  } catch {
+    // offline or unavailable
+  }
+
+  const elapsed = Math.max(1, Math.round(performance.now() - start));
+  const history = serverConfigured ? [...provider.latencyHistory.slice(-9), elapsed] : [];
   const { avg, p95 } = computeStatsFromHistory(history);
+  const resolvedStatus: ApiHealthStatus = inCd
+    ? 'cooldown'
+    : serverConfigured
+      ? serverStatus === 'cooldown'
+        ? 'cooldown'
+        : 'healthy'
+      : 'fallback_active';
 
   const updated: ApiProviderTelemetry = {
     ...provider,
-    inCooldown: inCd,
-    status: inCd ? 'cooldown' : elapsed <= provider.slaThresholdMs ? 'healthy' : 'degraded',
-    httpStatus: inCd ? 429 : 200,
+    hasAuthKey: serverConfigured || provider.hasAuthKey,
+    inCooldown: inCd || serverStatus === 'cooldown',
+    status: resolvedStatus,
+    httpStatus: inCd ? 429 : serverConfigured ? 200 : 0,
     latencyMs: elapsed,
     avgLatencyMs: avg,
     p95LatencyMs: p95,
     latencyHistory: history,
     lastCheckedAt: nowIso,
     statusMessage: inCd
-      ? `Circuit breaker engaged on ${provider.host} to prevent rate-limit spam. Serving verified cache.`
-      : `Endpoint normalizer & deduplication cache verified in ${elapsed}ms (${cacheStats.activeEntries} active cache keys).`,
+      ? `Circuit breaker engaged on ${provider.host} to prevent rate-limit spam.`
+      : serverConfigured
+        ? `Server credentials verified via Central Engine in ${elapsed}ms.`
+        : `Server key not configured (${provider.id === 'api_football' ? 'API_FOOTBALL_KEY / RAPIDAPI_KEY' : 'RAPIDAPI_KEY'}). Active engine uses ESPN feeds.`,
+    integrity: {
+      ...provider.integrity,
+      schemaValid: serverConfigured,
+      recordsVerified: serverConfigured ? provider.integrity.recordsVerified : 0,
+      integrityScore: serverConfigured ? 100 : 0,
+    },
   };
 
   const logEntry: ApiProbeLogEntry = {

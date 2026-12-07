@@ -5,38 +5,37 @@ import { SEO } from '@/components/SEO';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { usePersonalizedDashboard } from '@/hooks/usePersonalizedDashboard';
-import { useBetSlip } from '@/hooks/useBetSlip';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { PinnedTeamCard } from '@/components/PinnedTeamCard';
 import { PinnedLeagueCard } from '@/components/PinnedLeagueCard';
 import { PinSelectionModal } from '@/components/PinSelectionModal';
-import { useAutomatedAlerts } from '@/hooks/useAutomatedAlerts';
 import { TeamLogo } from '@/components/TeamLogo';
 import { Link } from 'react-router-dom';
 import {
   Pin,
   Shield,
   Trophy,
-  SlidersHorizontal,
   Calendar,
   Sparkles,
   Plus,
   PlusCircle,
-  TrendingUp,
   UserCheck,
   LogIn,
   Layers,
-  Flame,
-  ArrowRight,
   Activity,
-  CheckCircle2,
   ChevronRight,
-  RefreshCw,
   BellRing,
-  Radio,
-  Send,
+  Bookmark,
+  BookmarkCheck,
+  History,
+  Users,
+  Trash2,
+  ExternalLink,
+  CloudOff,
+  CheckCircle2,
 } from 'lucide-react';
 import { ForecastCalibrationPortfolio } from '@/components/ForecastCalibrationPortfolio';
 
@@ -44,99 +43,125 @@ export default function PersonalizedDashboard() {
   const {
     isAuthenticated,
     user,
+    syncStatus,
     pinnedLeagues,
     pinnedTeams,
+    favoritePlayers,
+    savedMatches,
+    recentlyViewed,
+    notificationPreferences,
     pinnedTeamStatsList,
     pinnedLeagueOverviews,
+    favoritePlayerProfiles,
     personalizedMatches,
+    isMatchSaved,
+    toggleSaveMatch,
+    toggleFavoritePlayer,
+    updateNotificationPreferences,
     unpinLeague,
     unpinTeam,
-    resetPins,
   } = usePersonalizedDashboard();
 
-  const { addSelection } = useBetSlip();
-  const { formatOdds, formatKickoff, getKickoffRelative } = useUserPreferences();
-  const {
-    config: alertConfig,
-    permission: pushPermission,
-    testAlert,
-    enableBrowserPush,
-  } = useAutomatedAlerts();
+  const { formatKickoff } = useUserPreferences();
   const [modalOpen, setModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'all' | 'teams' | 'leagues' | 'matches'>('all');
+  const [activeTab, setActiveTab] = useState<
+    'overview' | 'teams' | 'players' | 'leagues' | 'saved' | 'history'
+  >('overview');
 
-  // Display user name or fallback
   const displayName =
     user?.user_metadata?.full_name ||
     user?.user_metadata?.name ||
     user?.email?.split('@')[0] ||
-    'Pro Bettor';
+    'Football Researcher';
 
   return (
-    <div className="min-h-screen bg-background flex flex-col justify-between">
+    <div className="min-h-screen bg-[#080D12] text-[#F1F5F9] flex flex-col justify-between">
       <SEO
-        title="Personalized AI Football Predictions & Custom Feed"
-        description="Your tailored football dashboard. Pin your preferred leagues, track real-time club form, clean sheets, and receive AI prediction alerts for your favorite teams."
-        keywords="personalized football dashboard, pinned leagues, team stats tracker, football form guide, AI match predictions favorite teams"
+        title="Personal Research Workspace | PredictPro Intelligence"
+        description="Your private PredictPro Intelligence dashboard: favourite clubs, players, competitions, saved matches, recently viewed research pages, and notification preferences."
+        keywords="personalized football analytics, favourite clubs tracker, player watchlist, saved matches, PredictPro Intelligence"
       />
 
       <Navbar />
 
-      <main className="container mx-auto px-3 sm:px-4 py-20 pb-24 md:pb-12 max-w-7xl flex-1">
-        {/* HERO / WELCOME HEADER */}
-        <div className="mb-6 rounded-2xl border border-border/80 bg-gradient-to-br from-card via-card to-muted/40 p-5 sm:p-7 shadow-sm">
+      <main
+        id="main-content"
+        className="container mx-auto px-3 sm:px-4 py-20 pb-24 md:pb-12 max-w-7xl flex-1 space-y-6"
+      >
+        {/* HERO / WORKSPACE HEADER */}
+        <section className="rounded-2xl border border-[#1E2B38] bg-gradient-to-br from-[#101820] via-[#101820] to-[#141E27] p-5 sm:p-7">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge
                   variant="secondary"
-                  className="text-xs font-semibold px-2.5 py-1 gap-1.5 bg-primary/10 text-primary border-primary/20"
+                  className="text-xs font-semibold px-2.5 py-1 gap-1.5 bg-[#16C784]/15 text-[#16C784] border border-[#16C784]/30"
                 >
-                  <Pin className="h-3.5 w-3.5 fill-primary/30" />
-                  Personalized Command Center
+                  <Pin className="h-3.5 w-3.5" />
+                  Personal Research Workspace
                 </Badge>
 
                 {isAuthenticated ? (
-                  <Badge
-                    variant="outline"
-                    className="text-xs gap-1 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 bg-emerald-500/5"
-                  >
-                    <UserCheck className="h-3.5 w-3.5" />
-                    Cloud Synced ({user?.email})
-                  </Badge>
+                  syncStatus === 'cloud_synced' ? (
+                    <Badge
+                      variant="outline"
+                      className="text-xs gap-1 text-[#16C784] border-[#16C784]/30 bg-[#16C784]/10"
+                    >
+                      <UserCheck className="h-3.5 w-3.5" />
+                      Account Synced ({user?.email})
+                    </Badge>
+                  ) : syncStatus === 'sync_error' ? (
+                    <Badge
+                      variant="outline"
+                      className="text-xs gap-1 text-[#F5B942] border-[#F5B942]/30 bg-[#F5B942]/10"
+                    >
+                      <CloudOff className="h-3.5 w-3.5" />
+                      Local Fallback ({user?.email})
+                    </Badge>
+                  ) : (
+                    <Badge
+                      variant="outline"
+                      className="text-xs gap-1 text-sky-400 border-sky-500/30 bg-sky-500/10"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Private Workspace ({user?.email})
+                    </Badge>
+                  )
                 ) : (
                   <Badge
                     variant="outline"
-                    className="text-xs gap-1 text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/5"
+                    className="text-xs gap-1 text-[#F5B942] border-[#F5B942]/30 bg-[#F5B942]/10"
                   >
                     Guest Preview Mode
                   </Badge>
                 )}
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#F1F5F9]">
                 Welcome back, {displayName}
               </h1>
 
-              <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-                Your custom match headquarters with quick access to your pinned leagues, club form
-                analytics, and tailor-made AI prediction insights.
+              <p className="text-xs sm:text-sm text-[#94A3B8] max-w-2xl leading-relaxed">
+                Track your favourite clubs, players, and competitions powered by the Central Football
+                Data Engine, with private saved fixtures, research history, and notification rules.
               </p>
             </div>
 
-            {/* Quick Action Buttons */}
             <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap flex-shrink-0">
               <Button
                 onClick={() => setModalOpen(true)}
-                className="gap-2 font-bold text-xs sm:text-sm shadow-sm"
+                className="gap-2 font-bold text-xs sm:text-sm bg-[#16C784] text-[#080D12] hover:bg-[#16C784]/90"
               >
                 <Pin className="h-4 w-4" />
-                Customize Pins
+                Manage Favourites
               </Button>
 
               {!isAuthenticated && (
                 <Link to="/auth">
-                  <Button variant="outline" className="gap-2 text-xs sm:text-sm">
+                  <Button
+                    variant="outline"
+                    className="gap-2 text-xs sm:text-sm border-[#1E2B38] bg-[#141E27] text-[#F1F5F9] hover:bg-[#1E2B38]"
+                  >
                     <LogIn className="h-4 w-4" />
                     Sign In to Sync
                   </Button>
@@ -145,167 +170,153 @@ export default function PersonalizedDashboard() {
             </div>
           </div>
 
-          {/* Guest notice banner */}
           {!isAuthenticated && (
-            <div className="mt-5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-foreground">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-amber-500 flex-shrink-0" />
+            <div className="mt-5 p-3 rounded-xl bg-[#F5B942]/10 border border-[#F5B942]/30 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-[#F1F5F9]">
+                <Sparkles className="h-4 w-4 text-[#F5B942] flex-shrink-0" />
                 <span>
-                  <strong>Tip:</strong> Create a free account to permanently sync your pinned
-                  leagues and team stats across all your phones and laptops.
+                  <strong>Account Sync:</strong> Sign in or create a free account to sync your
+                  favourite teams, players, saved matches, and alert settings privately to your
+                  profile.
                 </span>
               </div>
               <Link to="/auth">
-                <Button size="sm" variant="outline" className="h-7 text-xs font-semibold whitespace-nowrap">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs font-semibold whitespace-nowrap border-[#F5B942]/40 text-[#F5B942]"
+                >
                   Sign In Now
                 </Button>
               </Link>
             </div>
           )}
 
-          {/* Quick Stats Badges Bar */}
-          <div className="mt-5 pt-4 border-t border-border/50 grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-background/80 border border-border/40">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
+          {/* 4-KPI WORKSPACE STRIP */}
+          <div className="mt-5 pt-4 border-t border-[#1E2B38] grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-[#0B1219] border border-[#1E2B38]">
+              <div className="p-2 rounded-lg bg-[#16C784]/15 text-[#16C784]">
                 <Shield className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-[10px] uppercase font-bold text-muted-foreground">Pinned Clubs</p>
-                <p className="text-base font-black text-foreground">{pinnedTeams.length} Selected</p>
+                <p className="text-[10px] uppercase font-bold text-[#94A3B8]">Favourite Clubs</p>
+                <p className="text-base font-black font-mono text-[#F1F5F9]">{pinnedTeams.length}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-background/80 border border-border/40">
-              <div className="p-2 rounded-lg bg-amber-500/10 text-amber-500">
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-[#0B1219] border border-[#1E2B38]">
+              <div className="p-2 rounded-lg bg-sky-500/15 text-sky-400">
+                <Users className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-[10px] uppercase font-bold text-[#94A3B8]">Favourite Players</p>
+                <p className="text-base font-black font-mono text-[#F1F5F9]">{favoritePlayers.length}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-[#0B1219] border border-[#1E2B38]">
+              <div className="p-2 rounded-lg bg-[#F5B942]/15 text-[#F5B942]">
                 <Trophy className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-[10px] uppercase font-bold text-muted-foreground">Pinned Leagues</p>
-                <p className="text-base font-black text-foreground">{pinnedLeagues.length} Selected</p>
+                <p className="text-[10px] uppercase font-bold text-[#94A3B8]">Competitions</p>
+                <p className="text-base font-black font-mono text-[#F1F5F9]">{pinnedLeagues.length}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-background/80 border border-border/40">
-              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-500">
-                <Activity className="h-4 w-4" />
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-[#0B1219] border border-[#1E2B38]">
+              <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400">
+                <Bookmark className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-[10px] uppercase font-bold text-muted-foreground">Tailored Matches</p>
-                <p className="text-base font-black text-foreground">{personalizedMatches.length} Upcoming</p>
+                <p className="text-[10px] uppercase font-bold text-[#94A3B8]">Saved Matches</p>
+                <p className="text-base font-black font-mono text-[#F1F5F9]">{savedMatches.length}</p>
               </div>
-            </div>
-
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-background/80 border border-border/40">
-              <div>
-                <p className="text-[10px] uppercase font-bold text-muted-foreground">Shortcuts</p>
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(true)}
-                  className="text-xs font-bold text-primary hover:underline block text-left"
-                >
-                  Manage Pins &rarr;
-                </button>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setModalOpen(true)}
-                className="h-8 w-8 text-primary"
-                title="Add More Pins"
-                aria-label="Add More Pins to Dashboard"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-              </Button>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* AUTOMATED ALERTS STATUS & CONTROLS */}
-        <div className="mb-6 rounded-xl border border-border/70 bg-card p-3.5 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+        {/* NOTIFICATION PREFERENCES PANEL */}
+        <section className="rounded-xl border border-[#1E2B38] bg-[#101820] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-lg bg-[#16C784]/15 text-[#16C784] shrink-0">
               <BellRing className="h-5 w-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-extrabold text-sm text-foreground">
-                  Automated Matchday Alerts Active
-                </span>
-                <Badge
-                  variant="outline"
-                  className={
-                    pushPermission === 'granted'
-                      ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10 text-[10px] font-bold'
-                      : 'text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10 text-[10px] font-bold'
-                  }
-                >
-                  {pushPermission === 'granted' ? 'Native Push Active' : 'In-App Feed Active'}
-                </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Monitoring {pinnedTeams.length} clubs &amp; {pinnedLeagues.length} tournaments. Kickoff alerts fire {alertConfig.kickoffLeadMinutes}m prior, plus {alertConfig.minConfidenceThreshold}%+ high-confidence model forecasts.
+              <h2 className="font-bold text-sm text-[#F1F5F9]">Notification Preferences</h2>
+              <p className="text-xs text-[#94A3B8] mt-0.5">
+                Per-account alert settings scoped exclusively to your private user preferences.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 self-end md:self-auto">
-            {pushPermission !== 'granted' && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={enableBrowserPush}
-                className="h-8 text-xs font-bold gap-1 text-primary border-primary/30 hover:bg-primary/10"
-              >
-                <Radio className="h-3 w-3 animate-pulse" />
-                Enable Push
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => testAlert('pinned_club')}
-              className="h-8 text-xs font-semibold gap-1.5"
-              title="Dispatches a test match alert to verify push and in-app feed"
-            >
-              <Send className="h-3 w-3" />
-              Test Alert
-            </Button>
-            <Link to="/preferences">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 text-xs font-semibold text-muted-foreground hover:text-foreground"
-                title="Configure alert rules, thresholds, and lead times"
-              >
-                Rules &rarr;
-              </Button>
-            </Link>
-          </div>
-        </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-[#141E27] border border-[#1E2B38] text-xs cursor-pointer">
+              <span className="font-medium text-[#F1F5F9]">Match Kickoff Alerts</span>
+              <Switch
+                aria-label="Match Kickoff Alerts"
+                checked={notificationPreferences.matchKickoff}
+                onCheckedChange={(checked) =>
+                  updateNotificationPreferences({ matchKickoff: checked })
+                }
+              />
+            </label>
 
-        {/* DASHBOARD VIEWS NAVIGATION */}
+            <label className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-[#141E27] border border-[#1E2B38] text-xs cursor-pointer">
+              <span className="font-medium text-[#F1F5F9]">Goal &amp; Live Events</span>
+              <Switch
+                aria-label="Goal and Live Events"
+                checked={notificationPreferences.goalAlerts}
+                onCheckedChange={(checked) =>
+                  updateNotificationPreferences({ goalAlerts: checked })
+                }
+              />
+            </label>
+
+            <label className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-[#141E27] border border-[#1E2B38] text-xs cursor-pointer">
+              <span className="font-medium text-[#F1F5F9]">Weekly Research Digest</span>
+              <Switch
+                aria-label="Weekly Research Digest"
+                checked={notificationPreferences.weeklyResearchDigest}
+                onCheckedChange={(checked) =>
+                  updateNotificationPreferences({ weeklyResearchDigest: checked })
+                }
+              />
+            </label>
+          </div>
+        </section>
+
+        {/* WORKSPACE TABS */}
         <Tabs
           value={activeTab}
           onValueChange={(v) => setActiveTab(v as typeof activeTab)}
           className="space-y-6"
         >
-          <div className="flex items-center justify-between gap-3 flex-wrap border-b pb-2">
-            <TabsList className="h-10 p-1 bg-muted/60">
-              <TabsTrigger value="all" className="text-xs font-semibold gap-1.5 px-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap border-b border-[#1E2B38] pb-2">
+            <TabsList className="h-auto flex-wrap p-1 bg-[#101820] border border-[#1E2B38]">
+              <TabsTrigger value="overview" className="text-xs font-semibold gap-1.5 px-3 py-1.5">
                 <Layers className="h-3.5 w-3.5" />
-                All Pinned
+                Overview
               </TabsTrigger>
-              <TabsTrigger value="teams" className="text-xs font-semibold gap-1.5 px-3">
+              <TabsTrigger value="teams" className="text-xs font-semibold gap-1.5 px-3 py-1.5">
                 <Shield className="h-3.5 w-3.5" />
-                Team Stats ({pinnedTeams.length})
+                Clubs ({pinnedTeams.length})
               </TabsTrigger>
-              <TabsTrigger value="leagues" className="text-xs font-semibold gap-1.5 px-3">
+              <TabsTrigger value="players" className="text-xs font-semibold gap-1.5 px-3 py-1.5">
+                <Users className="h-3.5 w-3.5" />
+                Players ({favoritePlayers.length})
+              </TabsTrigger>
+              <TabsTrigger value="leagues" className="text-xs font-semibold gap-1.5 px-3 py-1.5">
                 <Trophy className="h-3.5 w-3.5" />
-                Leagues ({pinnedLeagues.length})
+                Competitions ({pinnedLeagues.length})
               </TabsTrigger>
-              <TabsTrigger value="matches" className="text-xs font-semibold gap-1.5 px-3">
-                <Calendar className="h-3.5 w-3.5" />
-                Personalized Matches ({personalizedMatches.length})
+              <TabsTrigger value="saved" className="text-xs font-semibold gap-1.5 px-3 py-1.5">
+                <Bookmark className="h-3.5 w-3.5" />
+                Saved Matches ({savedMatches.length})
+              </TabsTrigger>
+              <TabsTrigger value="history" className="text-xs font-semibold gap-1.5 px-3 py-1.5">
+                <History className="h-3.5 w-3.5" />
+                Recently Viewed ({recentlyViewed.length})
               </TabsTrigger>
             </TabsList>
 
@@ -313,27 +324,27 @@ export default function PersonalizedDashboard() {
               variant="outline"
               size="sm"
               onClick={() => setModalOpen(true)}
-              className="text-xs h-8 gap-1.5"
+              className="text-xs h-8 gap-1.5 border-[#1E2B38] bg-[#101820] text-[#F1F5F9] hover:border-[#16C784]"
             >
-              <PlusCircle className="h-3.5 w-3.5 text-primary" />
-              Add Clubs or Leagues
+              <PlusCircle className="h-3.5 w-3.5 text-[#16C784]" />
+              Add Clubs, Players or Leagues
             </Button>
           </div>
 
-          {/* TAB 1: ALL PINNED (OVERVIEW) */}
-          <TabsContent value="all" className="space-y-8 mt-0">
-            {/* PINNED TEAMS SECTION */}
+          {/* TAB 1: OVERVIEW */}
+          <TabsContent value="overview" className="space-y-8 mt-0">
+            {/* PINNED CLUBS */}
             <section className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Shield className="h-5 w-5 text-primary" />
-                  <h2 className="text-lg font-bold text-foreground">Pinned Club Performance</h2>
+                  <Shield className="h-5 w-5 text-[#16C784]" />
+                  <h2 className="text-lg font-bold">Favourite Clubs Performance</h2>
                 </div>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setModalOpen(true)}
-                  className="text-xs text-primary hover:text-primary gap-1"
+                  className="text-xs text-[#16C784] hover:text-[#16C784] gap-1"
                 >
                   <Plus className="h-3.5 w-3.5" /> Add Club
                 </Button>
@@ -346,38 +357,37 @@ export default function PersonalizedDashboard() {
                   ))}
                 </div>
               ) : (
-                <Card className="p-8 text-center border-dashed">
-                  <Shield className="h-10 w-10 mx-auto text-muted-foreground/50 mb-3" />
+                <Card className="p-8 text-center border-dashed border-[#1E2B38] bg-[#101820]">
+                  <Shield className="h-10 w-10 mx-auto text-[#94A3B8]/50 mb-3" />
                   <h3 className="font-bold text-sm">No Clubs Pinned Yet</h3>
-                  <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
-                    Pin your favorite football clubs to track their win rate, clean sheets, and next AI
-                    match projections.
+                  <p className="text-xs text-[#94A3B8] mt-1 max-w-sm mx-auto">
+                    Pin your favourite football clubs to track table standings, goals per match, and upcoming fixtures.
                   </p>
                   <Button
                     size="sm"
                     onClick={() => setModalOpen(true)}
-                    className="mt-4 gap-1.5 text-xs"
+                    className="mt-4 gap-1.5 text-xs bg-[#16C784] text-[#080D12] font-bold"
                   >
-                    <Plus className="h-3.5 w-3.5" /> Select Favorite Clubs
+                    <Plus className="h-3.5 w-3.5" /> Select Favourite Clubs
                   </Button>
                 </Card>
               )}
             </section>
 
-            {/* PINNED LEAGUES SECTION */}
+            {/* PINNED COMPETITIONS */}
             <section className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-amber-500" />
-                  <h2 className="text-lg font-bold text-foreground">Pinned Leagues Snapshot</h2>
+                  <Trophy className="h-5 w-5 text-[#F5B942]" />
+                  <h2 className="text-lg font-bold">Favourite Competitions Snapshot</h2>
                 </div>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setModalOpen(true)}
-                  className="text-xs text-primary hover:text-primary gap-1"
+                  className="text-xs text-[#16C784] hover:text-[#16C784] gap-1"
                 >
-                  <Plus className="h-3.5 w-3.5" /> Add League
+                  <Plus className="h-3.5 w-3.5" /> Add Competition
                 </Button>
               </div>
 
@@ -388,146 +398,185 @@ export default function PersonalizedDashboard() {
                   ))}
                 </div>
               ) : (
-                <Card className="p-8 text-center border-dashed">
-                  <Trophy className="h-10 w-10 mx-auto text-muted-foreground/50 mb-3" />
-                  <h3 className="font-bold text-sm">No Leagues Pinned Yet</h3>
-                  <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
-                    Pin competitions like the Premier League, Champions League, La Liga or KPL for quick
-                    table & fixture tracking.
+                <Card className="p-8 text-center border-dashed border-[#1E2B38] bg-[#101820]">
+                  <Trophy className="h-10 w-10 mx-auto text-[#94A3B8]/50 mb-3" />
+                  <h3 className="font-bold text-sm">No Competitions Pinned Yet</h3>
+                  <p className="text-xs text-[#94A3B8] mt-1 max-w-sm mx-auto">
+                    Pin leagues like Premier League, Champions League, La Liga, or FKF Premier League.
                   </p>
                   <Button
                     size="sm"
                     onClick={() => setModalOpen(true)}
-                    className="mt-4 gap-1.5 text-xs"
+                    className="mt-4 gap-1.5 text-xs bg-[#16C784] text-[#080D12] font-bold"
                   >
-                    <Plus className="h-3.5 w-3.5" /> Select Favorite Leagues
+                    <Plus className="h-3.5 w-3.5" /> Select Competitions
                   </Button>
                 </Card>
               )}
             </section>
 
-            {/* PERSONALIZED MATCH FEED PREVIEW */}
+            {/* PERSONALIZED MATCH FEED */}
             <section className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-primary" />
-                  <h2 className="text-lg font-bold text-foreground">
-                    Matches for Your Pinned Selections ({personalizedMatches.length})
+                  <Activity className="h-5 w-5 text-[#16C784]" />
+                  <h2 className="text-lg font-bold">
+                    Tailored Match Feed ({personalizedMatches.length})
                   </h2>
                 </div>
                 <Link
-                  to="/"
-                  className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+                  to="/live-centre"
+                  className="text-xs font-semibold text-[#16C784] hover:underline flex items-center gap-1"
                 >
-                  Explore All Daily AI Football Predictions &amp; Odds <ChevronRight className="h-3.5 w-3.5" />
+                  Open Live Football Centre <ChevronRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
 
               {personalizedMatches.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {personalizedMatches.slice(0, 6).map((match) => (
-                    <div
-                      key={match.id}
-                      className="p-4 rounded-xl border border-border/70 bg-card hover:border-primary/50 transition-all duration-200 ease-out hover:scale-[1.015] hover:-translate-y-0.5 hover:shadow-md animate-card-reveal flex flex-col justify-between gap-3"
-                    >
-                      <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-foreground">{match.league}</span>
-                          {match.isPinnedTeamMatch && (
-                            <Badge className="text-[9px] px-1.5 py-0 bg-primary/15 text-primary border-primary/30">
-                              Pinned Team
+                  {personalizedMatches.slice(0, 6).map((match) => {
+                    const saved = isMatchSaved(match.id);
+                    return (
+                      <div
+                        key={match.id}
+                        className="p-4 rounded-xl border border-[#1E2B38] bg-[#101820] hover:border-[#16C784]/50 transition-all flex flex-col justify-between gap-3"
+                      >
+                        <div className="flex items-center justify-between text-xs text-[#94A3B8]">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-[#F1F5F9]">{match.league}</span>
+                            {match.isPinnedTeamMatch && (
+                              <Badge className="text-[9px] px-1.5 py-0 bg-[#16C784]/15 text-[#16C784] border-[#16C784]/30">
+                                Favourite Club
+                              </Badge>
+                            )}
+                            {match.isPinnedLeagueMatch && !match.isPinnedTeamMatch && (
+                              <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-[#1E2B38] text-[#94A3B8]">
+                                Favourite League
+                              </Badge>
+                            )}
+                          </div>
+                          <span>
+                            {formatKickoff(match.match_date, { includeDate: true, includeWeekday: false })}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <TeamLogo
+                              teamName={match.home_team}
+                              logoUrl={match.homeLogo}
+                              className="w-7 h-7 object-contain"
+                            />
+                            <span className="font-bold text-xs sm:text-sm truncate">
+                              {match.home_team}
+                            </span>
+                          </div>
+                          <span className="text-xs font-bold text-[#94A3B8] px-2 font-mono">
+                            {match.status === 'live'
+                              ? `${match.homeScore ?? 0}-${match.awayScore ?? 0}`
+                              : 'VS'}
+                          </span>
+                          <div className="flex items-center gap-2 min-w-0 justify-end">
+                            <span className="font-bold text-xs sm:text-sm truncate text-right">
+                              {match.away_team}
+                            </span>
+                            <TeamLogo
+                              teamName={match.away_team}
+                              logoUrl={match.awayLogo}
+                              className="w-7 h-7 object-contain"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="pt-2 border-t border-[#1E2B38] flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <Badge className="text-[10px] font-semibold bg-[#16C784]/15 text-[#16C784] border border-[#16C784]/30">
+                              {match.predicted_outcome || match.prediction || 'Statistical Outlook'}
                             </Badge>
-                          )}
-                          {match.isPinnedLeagueMatch && !match.isPinnedTeamMatch && (
-                            <Badge variant="outline" className="text-[9px] px-1.5 py-0">
-                              Pinned League
-                            </Badge>
-                          )}
-                        </div>
-                        <span>
-                          {formatKickoff(match.match_date, { includeDate: true, includeWeekday: false })}
-                        </span>
-                      </div>
+                            <span className="text-[10px] text-[#94A3B8] font-mono">
+                              {match.confidence_score ?? match.confidence ?? 65}% Prob
+                            </span>
+                          </div>
 
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <TeamLogo teamName={match.home_team} className="w-7 h-7 object-contain" />
-                          <span className="font-bold text-xs sm:text-sm truncate">
-                            {match.home_team}
-                          </span>
-                        </div>
-                        <span className="text-xs font-bold text-muted-foreground px-2">VS</span>
-                        <div className="flex items-center gap-2 min-w-0 justify-end">
-                          <span className="font-bold text-xs sm:text-sm truncate text-right">
-                            {match.away_team}
-                          </span>
-                          <TeamLogo teamName={match.away_team} className="w-7 h-7 object-contain" />
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() =>
+                                toggleSaveMatch({
+                                  matchId: match.id,
+                                  homeTeam: match.home_team,
+                                  awayTeam: match.away_team,
+                                  league: match.league,
+                                  kickoffAt: match.match_date,
+                                })
+                              }
+                              className={`h-7 px-2.5 text-[10px] font-semibold gap-1 border-[#1E2B38] ${
+                                saved
+                                  ? 'bg-[#16C784]/15 text-[#16C784] border-[#16C784]/40'
+                                  : 'bg-[#141E27] text-[#F1F5F9]'
+                              }`}
+                            >
+                              {saved ? (
+                                <>
+                                  <BookmarkCheck className="h-3 w-3" /> Saved
+                                </>
+                              ) : (
+                                <>
+                                  <Bookmark className="h-3 w-3" /> Save Match
+                                </>
+                              )}
+                            </Button>
+
+                            <Link to={`/match-centre?match=${encodeURIComponent(match.id)}`}>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 px-2 text-[10px] text-[#16C784]"
+                              >
+                                Analyse &rarr;
+                              </Button>
+                            </Link>
+                          </div>
                         </div>
                       </div>
-
-                      <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
-                          <Badge className="text-[10px] font-semibold bg-primary text-primary-foreground">
-                            {match.predicted_outcome || match.prediction || 'Match Winner'}
-                          </Badge>
-                          <span className="text-[10px] text-muted-foreground">
-                            {match.confidence_score ?? match.confidence ?? 75}% Conf
-                          </span>
-                        </div>
-
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() =>
-                            addSelection({
-                              match: `${match.home_team} vs ${match.away_team}`,
-                              homeTeam: match.home_team,
-                              awayTeam: match.away_team,
-                              league: match.league,
-                              market: match.predicted_outcome || match.prediction || 'Match Winner',
-                              odds: match.home_odds || 1.85,
-                              confidence: match.confidence_score ?? match.confidence ?? 75,
-                            })
-                          }
-                          className="h-7 px-2.5 text-[10px] font-semibold gap-1"
-                        >
-                          <PlusCircle className="h-3 w-3 text-primary" />
-                          Add ({formatOdds(match.home_odds || 1.85)})
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
-                <Card className="p-8 text-center border-dashed">
-                  <Calendar className="h-10 w-10 mx-auto text-muted-foreground/50 mb-3" />
-                  <p className="text-xs text-muted-foreground">
-                    No upcoming fixtures found for your current pinned selections right now.
+                <Card className="p-8 text-center border-dashed border-[#1E2B38] bg-[#101820]">
+                  <Calendar className="h-10 w-10 mx-auto text-[#94A3B8]/50 mb-3" />
+                  <p className="text-xs text-[#94A3B8]">
+                    No upcoming fixtures found for your current favourite selections right now.
                   </p>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => setModalOpen(true)}
-                    className="mt-3 text-xs"
+                    className="mt-3 text-xs border-[#1E2B38] bg-[#141E27] text-[#F1F5F9]"
                   >
-                    Pin More Clubs or Leagues
+                    Pin More Clubs or Competitions
                   </Button>
                 </Card>
               )}
             </section>
           </TabsContent>
 
-          {/* TAB 2: TEAMS ONLY */}
+          {/* TAB 2: CLUBS */}
           <TabsContent value="teams" className="space-y-4 mt-0">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold">Pinned Club Stats Tracker</h2>
-                <p className="text-xs text-muted-foreground">
-                  Form guides, win rates, clean sheet frequency, and tactical metrics.
+                <h2 className="text-lg font-bold">Favourite Club Stats Tracker</h2>
+                <p className="text-xs text-[#94A3B8]">
+                  Standings positions, goal averages, and upcoming fixtures from the Central Engine.
                 </p>
               </div>
-              <Button size="sm" onClick={() => setModalOpen(true)} className="gap-1.5 text-xs">
-                <Plus className="h-3.5 w-3.5" /> Pin More Clubs
+              <Button
+                size="sm"
+                onClick={() => setModalOpen(true)}
+                className="gap-1.5 text-xs bg-[#16C784] text-[#080D12] font-bold"
+              >
+                <Plus className="h-3.5 w-3.5" /> Pin Clubs
               </Button>
             </div>
 
@@ -538,30 +587,145 @@ export default function PersonalizedDashboard() {
                 ))}
               </div>
             ) : (
-              <Card className="p-12 text-center border-dashed">
-                <Shield className="h-12 w-12 mx-auto text-muted-foreground/40 mb-3" />
-                <h3 className="font-bold text-sm">No Clubs Pinned Yet</h3>
-                <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
-                  Click below to pin your favorite teams and track their detailed statistics.
-                </p>
-                <Button size="sm" onClick={() => setModalOpen(true)} className="mt-4 text-xs">
+              <Card className="p-12 text-center border-dashed border-[#1E2B38] bg-[#101820]">
+                <Shield className="h-12 w-12 mx-auto text-[#94A3B8]/40 mb-3" />
+                <h3 className="font-bold text-sm">No Favourite Clubs Selected</h3>
+                <Button
+                  size="sm"
+                  onClick={() => setModalOpen(true)}
+                  className="mt-4 text-xs bg-[#16C784] text-[#080D12] font-bold"
+                >
                   Choose Clubs
                 </Button>
               </Card>
             )}
           </TabsContent>
 
-          {/* TAB 3: LEAGUES ONLY */}
+          {/* TAB 3: PLAYERS */}
+          <TabsContent value="players" className="space-y-4 mt-0">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h2 className="text-lg font-bold">Favourite Players Watchlist</h2>
+                <p className="text-xs text-[#94A3B8]">
+                  Verified match-event goals and appearances for your tracked players.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Link to="/player-centre">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1.5 text-xs border-[#1E2B38] bg-[#141E27] text-[#F1F5F9]"
+                  >
+                    Explore Player Centre <ExternalLink className="h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+                <Button
+                  size="sm"
+                  onClick={() => setModalOpen(true)}
+                  className="gap-1.5 text-xs bg-[#16C784] text-[#080D12] font-bold"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add Players
+                </Button>
+              </div>
+            </div>
+
+            {favoritePlayerProfiles.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {favoritePlayerProfiles.map(({ name, profile }) => (
+                  <Card
+                    key={name}
+                    className="border-[#1E2B38] bg-[#101820] text-[#F1F5F9]"
+                  >
+                    <CardContent className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <Link
+                            to={`/player-centre?query=${encodeURIComponent(name)}`}
+                            className="font-bold text-sm hover:text-[#16C784]"
+                          >
+                            {name}
+                          </Link>
+                          <p className="text-xs text-[#94A3B8]">
+                            {profile
+                              ? `${profile.team} • ${profile.league}`
+                              : 'Outside recent match-event cache'}
+                          </p>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => toggleFavoritePlayer(name)}
+                          aria-label={`Remove ${name}`}
+                          className="h-7 w-7 text-[#94A3B8] hover:text-rose-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+
+                      {profile ? (
+                        <div className="grid grid-cols-3 gap-2 text-center">
+                          <div className="p-2 rounded-lg bg-[#0B1219] border border-[#1E2B38]">
+                            <span className="text-[10px] text-[#94A3B8] block">Apps</span>
+                            <span className="font-mono font-bold text-sm">
+                              {profile.stats.appearances ?? '—'}
+                            </span>
+                          </div>
+                          <div className="p-2 rounded-lg bg-[#0B1219] border border-[#1E2B38]">
+                            <span className="text-[10px] text-[#94A3B8] block">Goals</span>
+                            <span className="font-mono font-bold text-sm text-[#16C784]">
+                              {profile.stats.goals ?? '—'}
+                            </span>
+                          </div>
+                          <div className="p-2 rounded-lg bg-[#0B1219] border border-[#1E2B38]">
+                            <span className="text-[10px] text-[#94A3B8] block">Yellows</span>
+                            <span className="font-mono font-bold text-sm text-[#F5B942]">
+                              {profile.stats.yellowCards ?? '—'}
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-[11px] text-[#94A3B8]">
+                          Open Player Centre to search season statistics when API-Football is active.
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card className="p-10 text-center border-dashed border-[#1E2B38] bg-[#101820]">
+                <Users className="h-10 w-10 mx-auto text-[#94A3B8]/40 mb-3" />
+                <h3 className="font-bold text-sm">No Favourite Players Tracked</h3>
+                <p className="text-xs text-[#94A3B8] mt-1 max-w-md mx-auto">
+                  Follow players observed in recent match events or from the Player Centre.
+                </p>
+                <Button
+                  size="sm"
+                  onClick={() => setModalOpen(true)}
+                  className="mt-4 text-xs bg-[#16C784] text-[#080D12] font-bold"
+                >
+                  Select Favourite Players
+                </Button>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* TAB 4: COMPETITIONS */}
           <TabsContent value="leagues" className="space-y-4 mt-0">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold">Pinned League Standings & Matchdays</h2>
-                <p className="text-xs text-muted-foreground">
-                  Track top clubs, goal differences, and matchday progression.
+                <h2 className="text-lg font-bold">Favourite Competition Tables</h2>
+                <p className="text-xs text-[#94A3B8]">
+                  Live league leaders, goal differences, and scheduled fixtures.
                 </p>
               </div>
-              <Button size="sm" onClick={() => setModalOpen(true)} className="gap-1.5 text-xs">
-                <Plus className="h-3.5 w-3.5" /> Pin More Leagues
+              <Button
+                size="sm"
+                onClick={() => setModalOpen(true)}
+                className="gap-1.5 text-xs bg-[#16C784] text-[#080D12] font-bold"
+              >
+                <Plus className="h-3.5 w-3.5" /> Pin Competitions
               </Button>
             </div>
 
@@ -572,127 +736,138 @@ export default function PersonalizedDashboard() {
                 ))}
               </div>
             ) : (
-              <Card className="p-12 text-center border-dashed">
-                <Trophy className="h-12 w-12 mx-auto text-muted-foreground/40 mb-3" />
-                <h3 className="font-bold text-sm">No Leagues Pinned Yet</h3>
-                <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
-                  Pin competitions to monitor league standings and upcoming rounds.
-                </p>
-                <Button size="sm" onClick={() => setModalOpen(true)} className="mt-4 text-xs">
-                  Choose Leagues
+              <Card className="p-12 text-center border-dashed border-[#1E2B38] bg-[#101820]">
+                <Trophy className="h-12 w-12 mx-auto text-[#94A3B8]/40 mb-3" />
+                <h3 className="font-bold text-sm">No Competitions Pinned</h3>
+                <Button
+                  size="sm"
+                  onClick={() => setModalOpen(true)}
+                  className="mt-4 text-xs bg-[#16C784] text-[#080D12] font-bold"
+                >
+                  Choose Competitions
                 </Button>
               </Card>
             )}
           </TabsContent>
 
-          {/* TAB 4: PERSONALIZED MATCHES FEED */}
-          <TabsContent value="matches" className="space-y-4 mt-0">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold">Your Custom Match Schedule</h2>
-                <p className="text-xs text-muted-foreground">
-                  Filtered exclusively to matches involving your pinned clubs or pinned leagues.
-                </p>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => setModalOpen(true)} className="text-xs">
-                Manage Pinned Items
-              </Button>
+          {/* TAB 5: SAVED MATCHES */}
+          <TabsContent value="saved" className="space-y-4 mt-0">
+            <div>
+              <h2 className="text-lg font-bold">Saved Research Fixtures</h2>
+              <p className="text-xs text-[#94A3B8]">
+                Matches bookmarked for statistical study in Match Centre.
+              </p>
             </div>
 
-            {personalizedMatches.length > 0 ? (
+            {savedMatches.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {personalizedMatches.map((match) => (
-                  <div
-                    key={match.id}
-                    className="p-4 rounded-xl border border-border/70 bg-card hover:border-primary/50 transition-all flex flex-col justify-between gap-3"
-                  >
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-foreground">{match.league}</span>
-                        {match.isPinnedTeamMatch && (
-                          <Badge className="text-[9px] px-1.5 py-0 bg-primary/15 text-primary border-primary/30">
-                            Pinned Team
-                          </Badge>
-                        )}
-                        {match.isPinnedLeagueMatch && !match.isPinnedTeamMatch && (
-                          <Badge variant="outline" className="text-[9px] px-1.5 py-0">
-                            Pinned League
-                          </Badge>
-                        )}
+                {savedMatches.map((item) => (
+                  <Card key={item.matchId} className="border-[#1E2B38] bg-[#101820] text-[#F1F5F9]">
+                    <CardContent className="p-4 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-[#16C784] font-semibold">{item.league}</p>
+                        <p className="text-sm font-bold truncate">
+                          {item.homeTeam} vs {item.awayTeam}
+                        </p>
+                        <p className="text-[11px] text-[#94A3B8]">
+                          {formatKickoff(item.kickoffAt, { includeDate: true, includeWeekday: false })}
+                        </p>
                       </div>
-                      <span>
-                        {formatKickoff(match.match_date, { includeDate: true, includeWeekday: false })}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <TeamLogo teamName={match.home_team} className="w-8 h-8 object-contain" />
-                        <span className="font-bold text-sm truncate">{match.home_team}</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Link to={`/match-centre?match=${encodeURIComponent(item.matchId)}`}>
+                          <Button
+                            size="sm"
+                            className="h-8 text-xs bg-[#16C784] text-[#080D12] font-bold"
+                          >
+                            Open Match
+                          </Button>
+                        </Link>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Remove saved match ${item.homeTeam} vs ${item.awayTeam}`}
+                          onClick={() => toggleSaveMatch(item)}
+                          className="h-8 w-8 text-[#94A3B8] hover:text-rose-400"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
-                      <span className="text-xs font-bold text-muted-foreground px-2">VS</span>
-                      <div className="flex items-center gap-2 min-w-0 justify-end">
-                        <span className="font-bold text-sm truncate text-right">{match.away_team}</span>
-                        <TeamLogo teamName={match.away_team} className="w-8 h-8 object-contain" />
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <Badge className="text-[10px] font-semibold bg-primary text-primary-foreground">
-                          {match.predicted_outcome || match.prediction || 'Match Winner'}
-                        </Badge>
-                        <span className="text-[10px] text-muted-foreground">
-                          {match.confidence_score ?? match.confidence ?? 75}% Conf
-                        </span>
-                      </div>
-
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          addSelection({
-                            match: `${match.home_team} vs ${match.away_team}`,
-                            homeTeam: match.home_team,
-                            awayTeam: match.away_team,
-                            league: match.league,
-                            market: match.predicted_outcome || match.prediction || 'Match Winner',
-                            odds: match.home_odds || 1.85,
-                            confidence: match.confidence_score ?? match.confidence ?? 75,
-                          })
-                        }
-                        className="h-7 px-2.5 text-[10px] font-semibold gap-1"
-                      >
-                        <PlusCircle className="h-3 w-3 text-primary" />
-                        Add to Slip ({formatOdds(match.home_odds || 1.85)})
-                      </Button>
-                    </div>
-                  </div>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
             ) : (
-              <Card className="p-12 text-center border-dashed">
-                <Calendar className="h-12 w-12 mx-auto text-muted-foreground/40 mb-3" />
-                <h3 className="font-bold text-sm">No Upcoming Matches for Pinned Items</h3>
-                <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
-                  Try pinning more clubs or leagues to expand your personalized schedule feed.
+              <Card className="p-10 text-center border-dashed border-[#1E2B38] bg-[#101820]">
+                <Bookmark className="h-10 w-10 mx-auto text-[#94A3B8]/40 mb-3" />
+                <h3 className="font-bold text-sm">No Saved Matches Yet</h3>
+                <p className="text-xs text-[#94A3B8] mt-1 max-w-md mx-auto">
+                  Click &ldquo;Save Match&rdquo; on any fixture in your tailored feed to keep it ready for analysis.
                 </p>
-                <Button size="sm" onClick={() => setModalOpen(true)} className="mt-4 text-xs">
-                  Pin More Items
-                </Button>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* TAB 6: RECENTLY VIEWED */}
+          <TabsContent value="history" className="space-y-4 mt-0">
+            <div>
+              <h2 className="text-lg font-bold">Recently Viewed Pages</h2>
+              <p className="text-xs text-[#94A3B8]">
+                Quick return links to your recent Match Centre, Team, Player, and Model evaluations.
+              </p>
+            </div>
+
+            {recentlyViewed.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {recentlyViewed.map((entry) => (
+                  <Link
+                    key={`${entry.path}-${entry.viewedAt}`}
+                    to={entry.path}
+                    className="p-3.5 rounded-xl border border-[#1E2B38] bg-[#101820] hover:border-[#16C784]/50 transition-colors flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] uppercase border-[#1E2B38] text-[#16C784] mb-1"
+                      >
+                        {entry.category}
+                      </Badge>
+                      <p className="text-xs font-bold truncate text-[#F1F5F9]">{entry.label}</p>
+                      <p className="text-[10px] text-[#94A3B8] truncate font-mono">{entry.path}</p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-[#94A3B8] shrink-0" />
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <Card className="p-10 text-center border-dashed border-[#1E2B38] bg-[#101820]">
+                <History className="h-10 w-10 mx-auto text-[#94A3B8]/40 mb-3" />
+                <h3 className="font-bold text-sm">No Research History Recorded Yet</h3>
+                <p className="text-xs text-[#94A3B8] mt-1 max-w-md mx-auto">
+                  Visit Match Centre, Teams, Player Centre, Football Explorer, or Model Transparency to build your quick-return trail.
+                </p>
               </Card>
             )}
           </TabsContent>
         </Tabs>
 
-        <div className="mt-8">
+        <div className="mt-8 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-[#94A3B8] uppercase tracking-wider">
+              Model Verification Quick View
+            </h2>
+            <Link
+              to="/model-transparency"
+              className="text-xs font-semibold text-[#16C784] hover:underline"
+            >
+              Full Model Evaluation Ledger &rarr;
+            </Link>
+          </div>
           <ForecastCalibrationPortfolio />
         </div>
       </main>
 
       <Footer />
 
-      {/* Pin Selection Modal */}
       <PinSelectionModal open={modalOpen} onOpenChange={setModalOpen} />
     </div>
   );

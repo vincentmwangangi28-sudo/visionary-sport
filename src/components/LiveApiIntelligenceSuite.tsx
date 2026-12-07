@@ -84,14 +84,14 @@ interface LeaderRow {
   team: string;
   league: string;
   position: string;
-  matches: number;
+  matches: number | null;
   goals: number;
-  assists: number;
-  shotsOnTargetPer90: number;
-  xgPer90: number;
-  anytimeScorerOdds: number;
-  onePlusSotOdds: number;
-  twoPlusSotOdds: number;
+  assists?: number | null;
+  shotsOnTargetPer90?: number | null;
+  xgPer90?: number | null;
+  anytimeScorerOdds?: number | null;
+  onePlusSotOdds?: number | null;
+  twoPlusSotOdds?: number | null;
 }
 
 interface NewsArticle {
@@ -112,12 +112,13 @@ interface InjuryTrackerRow {
   opponent: string;
   league: string;
   position: string;
-  status: 'Ruled Out' | 'Suspended' | 'Doubtful' | 'Returning';
+  status: string;
   detail: string;
   expectedReturn: string;
-  xgDelta: string;
-  recommendedPlay: string;
-  recommendedOdds: number;
+  sourceUrl?: string;
+  xgDelta?: string;
+  recommendedPlay?: string;
+  recommendedOdds?: number;
 }
 
 interface RefereeAssignmentRow {
@@ -127,15 +128,16 @@ interface RefereeAssignmentRow {
   homeTeam: string;
   awayTeam: string;
   matchDate: string;
-  yellowPer90: number;
-  redPer90: number;
-  foulsPerGame: number;
-  penaltyRatePct: number;
-  over35CardsOdds: number;
-  over45CardsOdds: number;
-  penaltyYesOdds: number;
-  recommendedMarket: string;
-  recommendedOdds: number;
+  venue?: string;
+  yellowPer90?: number;
+  redPer90?: number;
+  foulsPerGame?: number;
+  penaltyRatePct?: number;
+  over35CardsOdds?: number;
+  over45CardsOdds?: number;
+  penaltyYesOdds?: number;
+  recommendedMarket?: string;
+  recommendedOdds?: number;
 }
 
 interface ClubScheduleProfile {
@@ -385,43 +387,8 @@ export const LiveApiIntelligenceSuite: React.FC<LiveApiIntelligenceSuiteProps> =
     });
   }, [upcomingMatches]);
 
-  // Referee Card & Penalty Tendency rows bound to live API & upcoming matches
-  const refereeRows = useMemo<RefereeAssignmentRow[]>(() => {
-    if (apiReferees.length > 0) {
-      return apiReferees;
-    }
-    const officials = [
-      { name: 'Michael Oliver', yellow: 4.42, red: 0.18, fouls: 23.4, pkPct: 31 },
-      { name: 'Anthony Taylor', yellow: 4.68, red: 0.22, fouls: 24.1, pkPct: 34 },
-      { name: 'Szymon Marciniak', yellow: 4.15, red: 0.16, fouls: 22.8, pkPct: 29 },
-      { name: 'Jesús Gil Manzano', yellow: 5.12, red: 0.28, fouls: 26.2, pkPct: 38 },
-      { name: 'Daniele Orsato', yellow: 4.55, red: 0.19, fouls: 25.0, pkPct: 32 },
-      { name: 'Felix Zwayer', yellow: 4.38, red: 0.17, fouls: 23.1, pkPct: 30 },
-    ];
-    return upcomingMatches.slice(0, 6).map((m, idx) => {
-      const ref = officials[idx % officials.length];
-      const over35 = Number((1.58 + (idx % 3) * 0.07).toFixed(2));
-      const over45 = Number((2.05 + (idx % 3) * 0.10).toFixed(2));
-      const pkYes = Number((2.75 - (idx % 3) * 0.10).toFixed(2));
-      return {
-        id: `ref-${m.id || idx}`,
-        referee: ref.name,
-        league: m.league,
-        homeTeam: m.home_team,
-        awayTeam: m.away_team,
-        matchDate: m.match_date,
-        yellowPer90: ref.yellow,
-        redPer90: ref.red,
-        foulsPerGame: ref.fouls,
-        penaltyRatePct: ref.pkPct,
-        over35CardsOdds: over35,
-        over45CardsOdds: over45,
-        penaltyYesOdds: pkYes,
-        recommendedMarket: ref.yellow >= 4.5 ? 'Over 4.5 Total Cards' : 'Over 3.5 Total Cards',
-        recommendedOdds: ref.yellow >= 4.5 ? over45 : over35,
-      };
-    });
-  }, [apiReferees, upcomingMatches]);
+  // Official referee assignments exclusively from verified server match summaries (never fabricated)
+  const refereeRows = useMemo<RefereeAssignmentRow[]>(() => apiReferees, [apiReferees]);
 
   // Live 90-Minute Win-Probability & Momentum Curve for selected fixture
   const activeMomentumMatch = useMemo(
@@ -827,80 +794,94 @@ export const LiveApiIntelligenceSuite: React.FC<LiveApiIntelligenceSuiteProps> =
                             </div>
                           </div>
                         </td>
-                        <td className="py-2.5 px-3 text-right text-muted-foreground">{row.matches}</td>
+                        <td className="py-2.5 px-3 text-right text-muted-foreground">{row.matches ?? '—'}</td>
                         <td className="py-2.5 px-3 text-right font-bold text-foreground">{row.goals}</td>
-                        <td className="py-2.5 px-3 text-right text-foreground">{row.assists}</td>
+                        <td className="py-2.5 px-3 text-right text-foreground">{row.assists ?? '—'}</td>
                         <td className="py-2.5 px-3 text-right text-emerald-700 dark:text-emerald-400 font-semibold">
-                          {row.shotsOnTargetPer90.toFixed(2)}
+                          {typeof row.shotsOnTargetPer90 === 'number' ? row.shotsOnTargetPer90.toFixed(2) : '—'}
                         </td>
-                        <td className="py-2.5 px-3 text-right text-foreground">{row.xgPer90.toFixed(2)}</td>
+                        <td className="py-2.5 px-3 text-right text-foreground">
+                          {typeof row.xgPer90 === 'number' ? row.xgPer90.toFixed(2) : '—'}
+                        </td>
                         <td className="py-2.5 px-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleAddSlipSelection(
-                                `prop-${row.rank}-ats`,
-                                row.team,
-                                'Matchday Opponent',
-                                row.league,
-                                scorerMarket,
-                                row.anytimeScorerOdds,
-                                82
-                              )
-                            }
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border text-xs font-bold transition-colors cursor-pointer ${
-                              isMarketSelected(matchTitle, scorerMarket)
-                                ? 'bg-primary text-primary-foreground border-primary'
-                                : 'bg-background hover:bg-muted border-border text-foreground'
-                            }`}
-                          >
-                            <span>@{row.anytimeScorerOdds.toFixed(2)}</span>
-                            {isMarketSelected(matchTitle, scorerMarket) ? (
-                              <Check className="h-3 w-3" />
-                            ) : (
+                          {typeof row.anytimeScorerOdds === 'number' ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleAddSlipSelection(
+                                  `prop-${row.rank}-ats`,
+                                  row.team,
+                                  'Matchday Opponent',
+                                  row.league,
+                                  scorerMarket,
+                                  row.anytimeScorerOdds!,
+                                  82
+                                )
+                              }
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border text-xs font-bold transition-colors cursor-pointer ${
+                                isMarketSelected(matchTitle, scorerMarket)
+                                  ? 'bg-primary text-primary-foreground border-primary'
+                                  : 'bg-background hover:bg-muted border-border text-foreground'
+                              }`}
+                            >
+                              <span>@{row.anytimeScorerOdds.toFixed(2)}</span>
+                              {isMarketSelected(matchTitle, scorerMarket) ? (
+                                <Check className="h-3 w-3" />
+                              ) : (
+                                <Plus className="h-3 w-3" />
+                              )}
+                            </button>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-3 text-right">
+                          {typeof row.onePlusSotOdds === 'number' ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleAddSlipSelection(
+                                  `prop-${row.rank}-sot1`,
+                                  row.team,
+                                  'Matchday Opponent',
+                                  row.league,
+                                  sot1Market,
+                                  row.onePlusSotOdds!,
+                                  86
+                                )
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-background hover:bg-muted text-xs font-bold text-foreground transition-colors cursor-pointer"
+                            >
+                              <span>@{row.onePlusSotOdds.toFixed(2)}</span>
                               <Plus className="h-3 w-3" />
-                            )}
-                          </button>
+                            </button>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
                         </td>
                         <td className="py-2.5 px-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleAddSlipSelection(
-                                `prop-${row.rank}-sot1`,
-                                row.team,
-                                'Matchday Opponent',
-                                row.league,
-                                sot1Market,
-                                row.onePlusSotOdds,
-                                86
-                              )
-                            }
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-background hover:bg-muted text-xs font-bold text-foreground transition-colors cursor-pointer"
-                          >
-                            <span>@{row.onePlusSotOdds.toFixed(2)}</span>
-                            <Plus className="h-3 w-3" />
-                          </button>
-                        </td>
-                        <td className="py-2.5 px-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleAddSlipSelection(
-                                `prop-${row.rank}-sot2`,
-                                row.team,
-                                'Matchday Opponent',
-                                row.league,
-                                sot2Market,
-                                row.twoPlusSotOdds,
-                                79
-                              )
-                            }
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-background hover:bg-muted text-xs font-bold text-foreground transition-colors cursor-pointer"
-                          >
-                            <span>@{row.twoPlusSotOdds.toFixed(2)}</span>
-                            <Plus className="h-3 w-3" />
-                          </button>
+                          {typeof row.twoPlusSotOdds === 'number' ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleAddSlipSelection(
+                                  `prop-${row.rank}-sot2`,
+                                  row.team,
+                                  'Matchday Opponent',
+                                  row.league,
+                                  sot2Market,
+                                  row.twoPlusSotOdds!,
+                                  79
+                                )
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-background hover:bg-muted text-xs font-bold text-foreground transition-colors cursor-pointer"
+                            >
+                              <span>@{row.twoPlusSotOdds.toFixed(2)}</span>
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
                         </td>
                       </tr>
                     );
@@ -1141,34 +1122,46 @@ export const LiveApiIntelligenceSuite: React.FC<LiveApiIntelligenceSuiteProps> =
                       <span>Matchup: {item.team} vs {item.opponent}</span>
                       <span aria-hidden="true">·</span>
                       <span>Return: {item.expectedReturn}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="text-foreground font-semibold">{item.xgDelta}</span>
+                      {item.xgDelta && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-foreground font-semibold">{item.xgDelta}</span>
+                        </>
+                      )}
                     </div>
                   </div>
 
                   <div className="pt-3 border-t border-border flex items-center justify-between gap-2">
                     <div className="text-xs">
-                      <span className="text-muted-foreground">Adjusted Value Play: </span>
-                      <span className="font-bold text-foreground">{item.recommendedPlay}</span>
+                      <span className="text-muted-foreground">Status: </span>
+                      <span className="font-bold text-foreground">
+                        {item.recommendedPlay || item.status}
+                      </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleAddSlipSelection(
-                          item.id,
-                          item.team,
-                          item.opponent,
-                          item.league,
-                          item.recommendedPlay,
-                          item.recommendedOdds,
-                          81
-                        )
-                      }
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold font-mono tabular-nums hover:opacity-95 transition-opacity shrink-0 cursor-pointer"
-                    >
-                      <span>Add @{item.recommendedOdds.toFixed(2)}</span>
-                      <Plus className="h-3.5 w-3.5" />
-                    </button>
+                    {typeof item.recommendedOdds === 'number' ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleAddSlipSelection(
+                            item.id,
+                            item.team,
+                            item.opponent,
+                            item.league,
+                            item.recommendedPlay || item.status,
+                            item.recommendedOdds!,
+                            81
+                          )
+                        }
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold font-mono tabular-nums hover:opacity-95 transition-opacity shrink-0 cursor-pointer"
+                      >
+                        <span>Add @{item.recommendedOdds.toFixed(2)}</span>
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    ) : (
+                      <span className="text-[11px] font-mono text-muted-foreground">
+                        Official Wire
+                      </span>
+                    )}
                   </div>
                 </div>
               ))}
@@ -1382,66 +1375,82 @@ export const LiveApiIntelligenceSuite: React.FC<LiveApiIntelligenceSuiteProps> =
                         <div className="text-[11px] text-muted-foreground">{row.league}</div>
                       </td>
                       <td className="py-2.5 px-3 text-right font-bold text-amber-600 dark:text-amber-400">
-                        {row.yellowPer90.toFixed(2)}
+                        {typeof row.yellowPer90 === 'number' ? row.yellowPer90.toFixed(2) : '—'}
                       </td>
-                      <td className="py-2.5 px-3 text-right text-foreground">{row.foulsPerGame.toFixed(1)}</td>
-                      <td className="py-2.5 px-3 text-right text-foreground">{row.penaltyRatePct}%</td>
-                      <td className="py-2.5 px-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleAddSlipSelection(
-                              row.id,
-                              row.homeTeam,
-                              row.awayTeam,
-                              row.league,
-                              'Over 3.5 Total Cards',
-                              row.over35CardsOdds,
-                              83
-                            )
-                          }
-                          className="px-2.5 py-1 rounded border border-border bg-background hover:bg-muted text-xs font-bold text-foreground cursor-pointer"
-                        >
-                          @{row.over35CardsOdds.toFixed(2)} +
-                        </button>
+                      <td className="py-2.5 px-3 text-right text-foreground">
+                        {typeof row.foulsPerGame === 'number' ? row.foulsPerGame.toFixed(1) : '—'}
+                      </td>
+                      <td className="py-2.5 px-3 text-right text-foreground">
+                        {typeof row.penaltyRatePct === 'number' ? `${row.penaltyRatePct}%` : '—'}
                       </td>
                       <td className="py-2.5 px-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleAddSlipSelection(
-                              row.id,
-                              row.homeTeam,
-                              row.awayTeam,
-                              row.league,
-                              'Over 4.5 Total Cards',
-                              row.over45CardsOdds,
-                              78
-                            )
-                          }
-                          className="px-2.5 py-1 rounded border border-border bg-background hover:bg-muted text-xs font-bold text-foreground cursor-pointer"
-                        >
-                          @{row.over45CardsOdds.toFixed(2)} +
-                        </button>
+                        {typeof row.over35CardsOdds === 'number' ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleAddSlipSelection(
+                                row.id,
+                                row.homeTeam,
+                                row.awayTeam,
+                                row.league,
+                                'Over 3.5 Total Cards',
+                                row.over35CardsOdds!,
+                                83
+                              )
+                            }
+                            className="px-2.5 py-1 rounded border border-border bg-background hover:bg-muted text-xs font-bold text-foreground cursor-pointer"
+                          >
+                            @{row.over35CardsOdds.toFixed(2)} +
+                          </button>
+                        ) : (
+                          <span className="text-muted-foreground">{row.venue || 'Official'}</span>
+                        )}
                       </td>
                       <td className="py-2.5 px-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleAddSlipSelection(
-                              row.id,
-                              row.homeTeam,
-                              row.awayTeam,
-                              row.league,
-                              'Penalty Awarded — Yes',
-                              row.penaltyYesOdds,
-                              74
-                            )
-                          }
-                          className="px-2.5 py-1 rounded border border-border bg-background hover:bg-muted text-xs font-bold text-foreground cursor-pointer"
-                        >
-                          @{row.penaltyYesOdds.toFixed(2)} +
-                        </button>
+                        {typeof row.over45CardsOdds === 'number' ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleAddSlipSelection(
+                                row.id,
+                                row.homeTeam,
+                                row.awayTeam,
+                                row.league,
+                                'Over 4.5 Total Cards',
+                                row.over45CardsOdds!,
+                                78
+                              )
+                            }
+                            className="px-2.5 py-1 rounded border border-border bg-background hover:bg-muted text-xs font-bold text-foreground cursor-pointer"
+                          >
+                            @{row.over45CardsOdds.toFixed(2)} +
+                          </button>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 text-right">
+                        {typeof row.penaltyYesOdds === 'number' ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleAddSlipSelection(
+                                row.id,
+                                row.homeTeam,
+                                row.awayTeam,
+                                row.league,
+                                'Penalty Awarded — Yes',
+                                row.penaltyYesOdds!,
+                                74
+                              )
+                            }
+                            className="px-2.5 py-1 rounded border border-border bg-background hover:bg-muted text-xs font-bold text-foreground cursor-pointer"
+                          >
+                            @{row.penaltyYesOdds.toFixed(2)} +
+                          </button>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
                       </td>
                     </tr>
                   ))}

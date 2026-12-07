@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { TeamLogo } from '@/components/TeamLogo';
+import { CompetitionLogo } from '@/components/CompetitionLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { TeamProfileHeader } from '@/components/TeamProfileHeader';
 import { StatisticsCard } from '@/components/StatisticsCard';
@@ -15,26 +16,36 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
+  AlertCircle,
   ArrowLeftRight,
   Award,
   BarChart3,
   Calendar,
   ChevronRight,
-  Clock,
+  MapPin,
   Search,
   Shield,
+  TrendingUp,
 } from 'lucide-react';
 import { ELITE_PLAYER_DATABASE } from '@/pages/PlayerSearch';
 import { formatPlayerSlug } from '@/pages/PlayerProfilePage';
-import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
-import { fetchOfficialFinishedResults, OfficialFinishedMatch } from '@/services/autoSettlementService';
+import {
+  useEngineCompetitions,
+  useEnginePlayers,
+  useEngineStandings,
+  useEngineTeamProfile,
+} from '@/hooks/useFootballEngine';
+import {
+  slugifyEntity,
+  type CanonicalHistoricalRecord,
+  type CanonicalMatch,
+  type CanonicalStandingRow,
+} from '@/lib/footballEngineTypes';
 import {
   ARCHIVED_SEASON_STANDINGS,
   CURRENT_SEASON_STANDINGS,
   type StandingRow,
 } from '@/data/standingsData';
-import { usePredictions } from '@/hooks/usePredictions';
-import { Prediction } from '@/types/prediction';
 import {
   Bar,
   BarChart,
@@ -2101,36 +2112,25 @@ export const FEATURED_CLUB_PROFILES: ClubAnalyticsProfile[] = [
   ),
 ];
 
-function buildFallbackClubProfile(slug: string): ClubAnalyticsProfile {
-  const cleanName = slug
-    .replace(/-/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-  const seed = slug.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  return {
-    slug,
-    name: cleanName,
-    league: 'Global Football Division',
-    country: 'International',
-    elo: 1760 + (seed % 210),
-    xgFor90: Number((1.55 + (seed % 8) * 0.1).toFixed(2)),
-    xgAgainst90: Number((0.88 + (seed % 6) * 0.08).toFixed(2)),
-    poissonAttack: Number((1.18 + (seed % 6) * 0.06).toFixed(2)),
-    poissonDefense: Number((0.72 + (seed % 5) * 0.05).toFixed(2)),
-    cleanSheetPct: 38 + (seed % 18),
-    bttsPct: 48 + (seed % 20),
-    over25Pct: 52 + (seed % 22),
-    ppda: Number((8.5 + (seed % 7) * 0.3).toFixed(1)),
-    recentForm: [],
-    upcomingFixtures: [],
-  };
-}
-
-function getFdrBadgeClass(fdr: number): string {
-  if (fdr <= 2) return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
-  if (fdr === 3) return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30';
-  if (fdr === 4) return 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30';
-  return 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30';
-}
+const LEAGUE_TO_ESPN_CODE: Record<string, string> = {
+  'Premier League': 'eng.1',
+  'La Liga': 'esp.1',
+  'Serie A': 'ita.1',
+  Bundesliga: 'ger.1',
+  'Ligue 1': 'fra.1',
+  'UEFA Champions League': 'uefa.champions',
+  'UEFA Europa League': 'uefa.europa',
+  'UEFA Conference League': 'uefa.europa.conf',
+  'Kenya Premier League': 'ken.1',
+  'Kenyan Premier League': 'ken.1',
+  'Eredivisie': 'ned.1',
+  'Primeira Liga': 'por.1',
+  'Scottish Premiership': 'sco.1',
+  MLS: 'usa.1',
+  'Saudi Pro League': 'ksa.1',
+  'South Africa PSL': 'rsa.1',
+  'EFL Championship': 'eng.2',
+};
 
 function findClubStanding(
   teamName: string,
@@ -2148,106 +2148,103 @@ function findClubStanding(
   return null;
 }
 
+function summarizeMatchRecords(records: CanonicalHistoricalRecord[], teamName: string) {
+  const norm = normalizeClubName(teamName);
+  let played = 0;
+  let won = 0;
+  let drawn = 0;
+  let lost = 0;
+  let gf = 0;
+  let ga = 0;
+  let cleanSheets = 0;
+
+  for (const rec of records) {
+    const isHome = normalizeClubName(rec.homeTeam).includes(norm) || norm.includes(normalizeClubName(rec.homeTeam));
+    const goalsFor = isHome ? rec.homeScore : rec.awayScore;
+    const goalsAgainst = isHome ? rec.awayScore : rec.homeScore;
+    played += 1;
+    gf += goalsFor;
+    ga += goalsAgainst;
+    if (goalsAgainst === 0) cleanSheets += 1;
+    if (goalsFor > goalsAgainst) won += 1;
+    else if (goalsFor === goalsAgainst) drawn += 1;
+    else lost += 1;
+  }
+
+  return {
+    played,
+    won,
+    drawn,
+    lost,
+    gf,
+    ga,
+    cleanSheets,
+    gfAvg: played > 0 ? Number((gf / played).toFixed(2)) : null,
+    gaAvg: played > 0 ? Number((ga / played).toFixed(2)) : null,
+  };
+}
+
 export default function TeamAnalyticsHub() {
   const { teamSlug } = useParams<{ teamSlug?: string }>();
   const [searchQuery, setSearchQuery] = useState('');
   const [competitionFilter, setCompetitionFilter] = useState<string>('ALL');
   const [seasonFilter, setSeasonFilter] = useState<'2026/2027' | '2025/2026'>('2026/2027');
+  const [venueSplit, setVenueSplit] = useState<'all' | 'home' | 'away'>('all');
+  const [dateRangeLimit, setDateRangeLimit] = useState<'all' | '5' | '10'>('all');
   const [compareClubSlug, setCompareClubSlug] = useState<string>('manchester-city');
-  const { predictions: upcoming7d } = usePredictions(7);
-  const [liveUpcomingFixtures, setLiveUpcomingFixtures] = useState<Prediction[]>([]);
-  const [liveFinishedMatches, setLiveFinishedMatches] = useState<OfficialFinishedMatch[]>([]);
 
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const [upcoming, finished] = await Promise.all([
-          fetchRealtimeUpcomingFixtures(),
-          fetchOfficialFinishedResults(),
-        ]);
-        if (!mounted) return;
-        setLiveUpcomingFixtures(upcoming);
-        setLiveFinishedMatches(finished);
-      } catch {
-        // fallback to baseline club profile
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  const { data: competitionsRes } = useEngineCompetitions();
+  const engineCompetitions = useMemo(() => competitionsRes?.data || [], [competitionsRes]);
 
-  const availableCompetitions = useMemo(
-    () => Array.from(new Set(FEATURED_CLUB_PROFILES.map((c) => c.league))).sort(),
-    []
+  const baseCatalogClub = useMemo<ClubAnalyticsProfile | null>(() => {
+    if (!teamSlug) return FEATURED_CLUB_PROFILES[0];
+    const clean = slugifyEntity(teamSlug);
+    return (
+      FEATURED_CLUB_PROFILES.find(
+        (c) => slugifyEntity(c.slug) === clean || slugifyEntity(c.name) === clean
+      ) || null
+    );
+  }, [teamSlug]);
+
+  const queryTeamTarget = useMemo(() => {
+    if (baseCatalogClub) return baseCatalogClub.name;
+    if (teamSlug) return teamSlug.replace(/-/g, ' ');
+    return FEATURED_CLUB_PROFILES[0].name;
+  }, [baseCatalogClub, teamSlug]);
+
+  const queryLeagueHint = useMemo(() => {
+    if (baseCatalogClub) return LEAGUE_TO_ESPN_CODE[baseCatalogClub.league] || baseCatalogClub.league;
+    if (competitionFilter !== 'ALL') {
+      const matched = engineCompetitions.find(
+        (c) => c.name === competitionFilter || c.id === competitionFilter
+      );
+      return matched?.espnCode || LEAGUE_TO_ESPN_CODE[competitionFilter] || competitionFilter;
+    }
+    return undefined;
+  }, [baseCatalogClub, competitionFilter, engineCompetitions]);
+
+  const { data: teamProfileRes, isLoading: isTeamLoading } = useEngineTeamProfile(
+    queryTeamTarget,
+    queryLeagueHint
   );
+  const engineProfile = teamProfileRes?.data || null;
 
-  const activeClub = useMemo(() => {
-    const baseClub = !teamSlug
-      ? FEATURED_CLUB_PROFILES[0]
-      : FEATURED_CLUB_PROFILES.find((c) => c.slug.toLowerCase() === teamSlug.toLowerCase()) ||
-        buildFallbackClubProfile(teamSlug);
+  const resolvedTeamName = engineProfile?.name || baseCatalogClub?.name || queryTeamTarget;
+  const resolvedLeague = engineProfile?.league || baseCatalogClub?.league || 'International Football';
+  const resolvedCountry = engineProfile?.country || baseCatalogClub?.country || 'International';
+  const resolvedLogo = engineProfile?.logoUrl || null;
+  const resolvedCompetitionCode =
+    engineProfile?.competitionId ||
+    LEAGUE_TO_ESPN_CODE[resolvedLeague] ||
+    'eng.1';
 
-    const normClub = normalizeClubName(baseClub.name);
-    const mergedUpcoming = [...liveUpcomingFixtures, ...upcoming7d];
-    const seenFixtures = new Set<string>();
+  const { data: standingsRes } = useEngineStandings(resolvedCompetitionCode);
+  const { data: teamPlayersRes } = useEnginePlayers({
+    team: resolvedTeamName,
+    league: resolvedCompetitionCode,
+  });
 
-    const clubUpcoming = mergedUpcoming
-      .filter((m) => {
-        const key = `${normalizeClubName(m.home_team)}-${normalizeClubName(m.away_team)}`;
-        if (seenFixtures.has(key)) return false;
-        const matchesClub =
-          normalizeClubName(m.home_team).includes(normClub) ||
-          normalizeClubName(m.away_team).includes(normClub) ||
-          normClub.includes(normalizeClubName(m.home_team)) ||
-          normClub.includes(normalizeClubName(m.away_team));
-        if (matchesClub) seenFixtures.add(key);
-        return matchesClub;
-      })
-      .map((m) => {
-        const isHome =
-          normalizeClubName(m.home_team).includes(normClub) ||
-          normClub.includes(normalizeClubName(m.home_team));
-        const opponent = isHome ? m.away_team : m.home_team;
-        const winProb = isHome
-          ? Number(m.home_win_probability || 48)
-          : Number(m.away_win_probability || 38);
-        const fdr: 1 | 2 | 3 | 4 | 5 =
-          winProb >= 65 ? 2 : winProb >= 50 ? 3 : winProb >= 38 ? 4 : 5;
-        return {
-          opponent,
-          venue: (isHome ? 'H' : 'A') as 'H' | 'A',
-          fdr,
-          matchSlug: m.slug || `${baseClub.slug}-vs-${opponent.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-          projectedXg: isHome
-            ? `${baseClub.xgFor90.toFixed(2)} - 0.94`
-            : `1.12 - ${baseClub.xgFor90.toFixed(2)}`,
-          winProb,
-        };
-      });
-
-    const clubFinishedForm = liveFinishedMatches
-      .filter(
-        (m) =>
-          normalizeClubName(m.home_team).includes(normClub) ||
-          normalizeClubName(m.away_team).includes(normClub)
-      )
-      .map((m): 'W' | 'D' | 'L' => {
-        const isHome = normalizeClubName(m.home_team).includes(normClub);
-        const goalsFor = isHome ? m.home_score : m.away_score;
-        const goalsAgainst = isHome ? m.away_score : m.home_score;
-        return goalsFor > goalsAgainst ? 'W' : goalsFor < goalsAgainst ? 'L' : 'D';
-      });
-
-    return {
-      ...baseClub,
-      recentForm: [...clubFinishedForm, ...baseClub.recentForm].slice(0, 5),
-      upcomingFixtures: clubUpcoming.slice(0, 5),
-    };
-  }, [teamSlug, liveUpcomingFixtures, upcoming7d, liveFinishedMatches]);
-
-  const compareClub = useMemo(
+  const compareCatalogClub = useMemo(
     () =>
       FEATURED_CLUB_PROFILES.find((c) => c.slug === compareClubSlug) ||
       FEATURED_CLUB_PROFILES[1] ||
@@ -2255,500 +2252,1037 @@ export default function TeamAnalyticsHub() {
     [compareClubSlug]
   );
 
-  const activeStanding = useMemo(
-    () => findClubStanding(activeClub.name, seasonFilter),
-    [activeClub.name, seasonFilter]
+  const { data: compareEngineRes } = useEngineTeamProfile(
+    compareCatalogClub.name,
+    LEAGUE_TO_ESPN_CODE[compareCatalogClub.league] || compareCatalogClub.league
   );
-  const currentStanding = useMemo(
-    () => findClubStanding(activeClub.name, '2026/2027'),
-    [activeClub.name]
-  );
+  const compareEngineProfile = compareEngineRes?.data || null;
+
+  const availableCompetitions = useMemo(() => {
+    const names = new Set<string>(FEATURED_CLUB_PROFILES.map((c) => c.league));
+    for (const comp of engineCompetitions) {
+      names.add(comp.name);
+    }
+    return Array.from(names).sort();
+  }, [engineCompetitions]);
+
+  const activeStandingRow: CanonicalStandingRow | null = useMemo(() => {
+    if (seasonFilter === '2026/2027') {
+      if (engineProfile?.standing) return engineProfile.standing;
+      const rows = standingsRes?.data?.rows || [];
+      const norm = normalizeClubName(resolvedTeamName);
+      const liveHit = rows.find((r) => {
+        const n = normalizeClubName(r.team);
+        return n === norm || n.includes(norm) || norm.includes(n);
+      });
+      if (liveHit) return liveHit;
+    }
+    const localHit = findClubStanding(resolvedTeamName, seasonFilter);
+    if (!localHit) return null;
+    const r = localHit.row;
+    const played = Math.max(0, r.played);
+    return {
+      position: r.position,
+      teamId: slugifyEntity(r.team),
+      team: r.team,
+      logo: null,
+      played,
+      won: r.won,
+      drawn: r.drawn,
+      lost: r.lost,
+      gf: r.gf,
+      ga: r.ga,
+      gd: r.gf - r.ga,
+      points: r.points,
+      pointsPerGame: played > 0 ? Number((r.points / played).toFixed(2)) : 0,
+      goalsPerGame: played > 0 ? Number((r.gf / played).toFixed(2)) : 0,
+      concededPerGame: played > 0 ? Number((r.ga / played).toFixed(2)) : 0,
+      form: Array.isArray(r.form) ? r.form.join('') : String(r.form || ''),
+    };
+  }, [seasonFilter, engineProfile, standingsRes, resolvedTeamName]);
+
   const archivedStanding = useMemo(
-    () => findClubStanding(activeClub.name, '2025/2026'),
-    [activeClub.name]
+    () => findClubStanding(resolvedTeamName, '2025/2026'),
+    [resolvedTeamName]
+  );
+  const currentStandingLocal = useMemo(
+    () => findClubStanding(resolvedTeamName, '2026/2027'),
+    [resolvedTeamName]
   );
 
-  const comparisonChartData = useMemo(
-    () => [
-      { metric: 'xG / 90', [activeClub.name]: activeClub.xgFor90, [compareClub.name]: compareClub.xgFor90 },
-      { metric: 'xGA / 90', [activeClub.name]: activeClub.xgAgainst90, [compareClub.name]: compareClub.xgAgainst90 },
-      { metric: 'Poisson Attack α', [activeClub.name]: activeClub.poissonAttack, [compareClub.name]: compareClub.poissonAttack },
-      { metric: 'Poisson Defense β', [activeClub.name]: activeClub.poissonDefense, [compareClub.name]: compareClub.poissonDefense },
-    ],
-    [activeClub, compareClub]
-  );
-
-  const filteredClubs = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return FEATURED_CLUB_PROFILES.filter((c) => {
-      if (competitionFilter !== 'ALL' && c.league !== competitionFilter) return false;
-      if (!q) return true;
-      return (
-        c.name.toLowerCase().includes(q) ||
-        c.league.toLowerCase().includes(q) ||
-        c.country.toLowerCase().includes(q)
-      );
+  const filteredRecentMatches = useMemo(() => {
+    const base = engineProfile?.recentMatches || [];
+    const norm = normalizeClubName(resolvedTeamName);
+    const byVenue = base.filter((rec) => {
+      if (venueSplit === 'all') return true;
+      const isHome = normalizeClubName(rec.homeTeam).includes(norm) || norm.includes(normalizeClubName(rec.homeTeam));
+      return venueSplit === 'home' ? isHome : !isHome;
     });
-  }, [searchQuery, competitionFilter]);
+    if (dateRangeLimit === '5') return byVenue.slice(0, 5);
+    if (dateRangeLimit === '10') return byVenue.slice(0, 10);
+    return byVenue;
+  }, [engineProfile, resolvedTeamName, venueSplit, dateRangeLimit]);
+
+  const filteredUpcomingMatches = useMemo(() => {
+    const base: CanonicalMatch[] = [
+      ...(engineProfile?.liveMatches || []),
+      ...(engineProfile?.upcomingMatches || []),
+    ];
+    const norm = normalizeClubName(resolvedTeamName);
+    const byVenue = base.filter((m) => {
+      if (venueSplit === 'all') return true;
+      const isHome = normalizeClubName(m.homeTeam).includes(norm) || norm.includes(normalizeClubName(m.homeTeam));
+      return venueSplit === 'home' ? isHome : !isHome;
+    });
+    return byVenue.slice(0, 6);
+  }, [engineProfile, resolvedTeamName, venueSplit]);
+
+  const homeSplitSummary = useMemo(() => {
+    const base = engineProfile?.recentMatches || [];
+    const norm = normalizeClubName(resolvedTeamName);
+    const homeOnly = base.filter(
+      (rec) => normalizeClubName(rec.homeTeam).includes(norm) || norm.includes(normalizeClubName(rec.homeTeam))
+    );
+    return summarizeMatchRecords(homeOnly, resolvedTeamName);
+  }, [engineProfile, resolvedTeamName]);
+
+  const awaySplitSummary = useMemo(() => {
+    const base = engineProfile?.recentMatches || [];
+    const norm = normalizeClubName(resolvedTeamName);
+    const awayOnly = base.filter(
+      (rec) => !(normalizeClubName(rec.homeTeam).includes(norm) || norm.includes(normalizeClubName(rec.homeTeam)))
+    );
+    return summarizeMatchRecords(awayOnly, resolvedTeamName);
+  }, [engineProfile, resolvedTeamName]);
+
+  const activeSplitSummary = useMemo(
+    () => summarizeMatchRecords(filteredRecentMatches, resolvedTeamName),
+    [filteredRecentMatches, resolvedTeamName]
+  );
+
+  const scoringTrendChartData = useMemo(() => {
+    const norm = normalizeClubName(resolvedTeamName);
+    return [...filteredRecentMatches]
+      .slice(0, 8)
+      .reverse()
+      .map((rec) => {
+        const isHome =
+          normalizeClubName(rec.homeTeam).includes(norm) ||
+          norm.includes(normalizeClubName(rec.homeTeam));
+        const opponent = isHome ? rec.awayTeam : rec.homeTeam;
+        return {
+          fixture: `${isHome ? 'vs' : '@'} ${opponent.slice(0, 10)}`,
+          goalsScored: isHome ? rec.homeScore : rec.awayScore,
+          goalsConceded: isHome ? rec.awayScore : rec.homeScore,
+        };
+      });
+  }, [filteredRecentMatches, resolvedTeamName]);
+
+  const recentFormArray = useMemo(() => {
+    const formStr =
+      engineProfile?.derivedMetrics.recentForm ||
+      activeStandingRow?.form ||
+      '';
+    return formStr
+      .toUpperCase()
+      .replace(/[^WDL]/g, '')
+      .slice(0, 5)
+      .split('') as Array<'W' | 'D' | 'L'>;
+  }, [engineProfile, activeStandingRow]);
+
+  const comparisonMetrics = useMemo(() => {
+    const aPpg = activeStandingRow?.pointsPerGame ?? engineProfile?.derivedMetrics.pointsPerGame ?? null;
+    const bPpg = compareEngineProfile?.derivedMetrics.pointsPerGame ?? compareEngineProfile?.standing?.pointsPerGame ?? null;
+
+    const aGf =
+      activeStandingRow?.goalsPerGame ??
+      engineProfile?.derivedMetrics.goalsScoredPerMatch ??
+      baseCatalogClub?.xgFor90 ??
+      null;
+    const bGf =
+      compareEngineProfile?.standing?.goalsPerGame ??
+      compareEngineProfile?.derivedMetrics.goalsScoredPerMatch ??
+      compareCatalogClub.xgFor90;
+
+    const aGa =
+      activeStandingRow?.concededPerGame ??
+      engineProfile?.derivedMetrics.goalsConcededPerMatch ??
+      baseCatalogClub?.xgAgainst90 ??
+      null;
+    const bGa =
+      compareEngineProfile?.standing?.concededPerGame ??
+      compareEngineProfile?.derivedMetrics.goalsConcededPerMatch ??
+      compareCatalogClub.xgAgainst90;
+
+    const aWinRate =
+      activeStandingRow && activeStandingRow.played > 0
+        ? Math.round((activeStandingRow.won / activeStandingRow.played) * 100)
+        : engineProfile?.derivedMetrics.winRatePct ?? null;
+    const bWinRate =
+      compareEngineProfile?.standing && compareEngineProfile.standing.played > 0
+        ? Math.round((compareEngineProfile.standing.won / compareEngineProfile.standing.played) * 100)
+        : compareEngineProfile?.derivedMetrics.winRatePct ?? null;
+
+    return {
+      aPpg,
+      bPpg,
+      aGf,
+      bGf,
+      aGa,
+      bGa,
+      aWinRate,
+      bWinRate,
+    };
+  }, [activeStandingRow, engineProfile, baseCatalogClub, compareEngineProfile, compareCatalogClub]);
+
+  const comparisonChartData = useMemo(() => {
+    const teamA = resolvedTeamName;
+    const teamB = compareEngineProfile?.name || compareCatalogClub.name;
+    return [
+      {
+        metric: 'Points / Gm',
+        [teamA]: comparisonMetrics.aPpg ?? 0,
+        [teamB]: comparisonMetrics.bPpg ?? 0,
+      },
+      {
+        metric: 'GF / Gm',
+        [teamA]: comparisonMetrics.aGf ?? 0,
+        [teamB]: comparisonMetrics.bGf ?? 0,
+      },
+      {
+        metric: 'GA / Gm',
+        [teamA]: comparisonMetrics.aGa ?? 0,
+        [teamB]: comparisonMetrics.bGa ?? 0,
+      },
+    ];
+  }, [resolvedTeamName, compareEngineProfile, compareCatalogClub, comparisonMetrics]);
+
+  // Merge catalog clubs + active standings clubs so live KPL / EPL / global teams are directly clickable
+  const selectorClubs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const seen = new Set<string>();
+    const items: Array<{ slug: string; name: string; league: string; logoUrl?: string | null; badge?: string }> = [];
+
+    for (const row of standingsRes?.data?.rows || []) {
+      const sl = slugifyEntity(row.team);
+      if (seen.has(sl)) continue;
+      seen.add(sl);
+      items.push({
+        slug: sl,
+        name: row.team,
+        league: standingsRes?.data?.competition.name || resolvedLeague,
+        logoUrl: row.logo,
+        badge: `#${row.position}`,
+      });
+    }
+
+    for (const c of FEATURED_CLUB_PROFILES) {
+      const sl = slugifyEntity(c.slug);
+      if (seen.has(sl)) continue;
+      if (competitionFilter !== 'ALL' && c.league !== competitionFilter) continue;
+      seen.add(sl);
+      items.push({
+        slug: c.slug,
+        name: c.name,
+        league: c.league,
+        badge: `Elo ${c.elo}`,
+      });
+    }
+
+    return items.filter((item) => {
+      if (competitionFilter !== 'ALL' && item.league !== competitionFilter) return false;
+      if (!q) return true;
+      return item.name.toLowerCase().includes(q) || item.league.toLowerCase().includes(q);
+    });
+  }, [standingsRes, resolvedLeague, searchQuery, competitionFilter]);
 
   const clubKeyPlayers = useMemo(() => {
-    return ELITE_PLAYER_DATABASE.filter(
-      (p) => p.team.toLowerCase() === activeClub.name.toLowerCase()
-    );
-  }, [activeClub]);
+    const normTeam = normalizeClubName(resolvedTeamName);
+    const merged: Array<{
+      key: string;
+      id?: number;
+      name: string;
+      slug: string;
+      position: string;
+      roleTag: string;
+      photoUrl?: string | null;
+      jerseyNumber?: number;
+      rating?: number | null;
+      statSummary: string;
+    }> = [];
+    const seenSlugs = new Set<string>();
 
-  const goalTimingIntervals = useMemo(() => {
-    const seed = activeClub.elo % 17;
-    return [
-      { period: "0'–15'", pct: 12 + (seed % 4), label: 'Fast Start' },
-      { period: "16'–30'", pct: 15 + ((seed + 2) % 4), label: 'Build-up' },
-      { period: "31'–45+'", pct: 18 + ((seed + 1) % 5), label: '1H Surge' },
-      { period: "46'–60'", pct: 16 + ((seed + 3) % 4), label: 'Tactical Shift' },
-      { period: "61'–75'", pct: 17 + ((seed + 2) % 5), label: 'Sub Impact' },
-      { period: "76'–90+'", pct: 22 - (seed % 4), label: 'Late Pressure' },
-    ];
-  }, [activeClub]);
+    for (const ep of teamPlayersRes?.data || []) {
+      const s = ep.slug || formatPlayerSlug(ep.name);
+      if (seenSlugs.has(s)) continue;
+      seenSlugs.add(s);
+      const statParts: string[] = [];
+      if (ep.stats.goals !== null) statParts.push(`${ep.stats.goals}G`);
+      if (ep.stats.assists !== null) statParts.push(`${ep.stats.assists}A`);
+      if (ep.stats.appearances !== null) statParts.push(`${ep.stats.appearances} Apps`);
+      merged.push({
+        key: `eng-${ep.id}`,
+        name: ep.name,
+        slug: s,
+        position: ep.position || 'Squad Member',
+        roleTag: ep.source === 'api_football' ? 'Verified API Squad' : 'Live Match Event Record',
+        photoUrl: ep.photoUrl,
+        jerseyNumber: typeof ep.jerseyNumber === 'number' ? ep.jerseyNumber : undefined,
+        rating: ep.stats.rating,
+        statSummary: statParts.length > 0 ? statParts.join(' · ') : 'Verified Matchday Event',
+      });
+    }
 
-  const canonicalPath = teamSlug ? `/teams/${activeClub.slug}` : '/teams';
-  const clubTitleWithBrand = `${activeClub.name} Team Stats & xG | PredictPro`;
-  const clubTitle =
-    clubTitleWithBrand.length <= 60
-      ? clubTitleWithBrand
-      : `${activeClub.name} Team Intelligence`;
+    for (const p of ELITE_PLAYER_DATABASE) {
+      const pNorm = normalizeClubName(p.team);
+      if (!(pNorm === normTeam || pNorm.includes(normTeam) || normTeam.includes(pNorm))) continue;
+      const s = formatPlayerSlug(p.name);
+      if (seenSlugs.has(s)) continue;
+      seenSlugs.add(s);
+      merged.push({
+        key: `cat-${p.id}`,
+        id: p.id,
+        name: p.name,
+        slug: s,
+        position: p.position,
+        roleTag: p.roleTag,
+        photoUrl: p.photo,
+        jerseyNumber: p.jerseyNumber,
+        rating: p.rating,
+        statSummary: `${p.goals}G / ${p.assists}A · ${p.xgPer90} xG/90 · +${p.xaPer90} xA/90`,
+      });
+    }
+
+    return merged;
+  }, [resolvedTeamName, teamPlayersRes]);
+
+  const standingSnippet = useMemo(() => {
+    const rows = standingsRes?.data?.rows || [];
+    if (rows.length === 0) return [];
+    const norm = normalizeClubName(resolvedTeamName);
+    const idx = rows.findIndex((r) => {
+      const n = normalizeClubName(r.team);
+      return n === norm || n.includes(norm) || norm.includes(n);
+    });
+    if (idx === -1) return rows.slice(0, 6);
+    const start = Math.max(0, idx - 2);
+    return rows.slice(start, Math.min(rows.length, start + 6));
+  }, [standingsRes, resolvedTeamName]);
+
+  const canonicalSlug = baseCatalogClub?.slug || slugifyEntity(resolvedTeamName);
+  const canonicalPath = teamSlug ? `/teams/${canonicalSlug}` : '/teams';
+  const clubTitleWithBrand = `${resolvedTeamName} Team Stats & Standings | PredictPro`;
   const pageTitle = teamSlug
-    ? clubTitle
-    : 'Team Intelligence Profiles & Club Comparison | PredictPro';
-  const pageDesc = teamSlug
-    ? `${activeClub.name} (${activeClub.league}) statistical profile: ${activeClub.xgFor90} xG/90, ${activeClub.xgAgainst90} xGA/90, league standing, defensive metrics & two-team comparison.`
-    : 'Searchable football team profiles with league positions, goals scored and conceded, Expected Goals (xG/xGA), season trends, and side-by-side club comparison.';
+    ? clubTitleWithBrand.length <= 60
+      ? clubTitleWithBrand
+      : `${resolvedTeamName} Team Analytics`
+    : 'Team Performance Analytics & Club Comparison | PredictPro';
+  const pageDesc = `${resolvedTeamName} (${resolvedLeague}) performance analytics: live league position, points per game, goals scored/conceded, home vs away splits, squad roster & club comparison.`;
+
+  const notFoundCompletely =
+    Boolean(teamSlug) && !isTeamLoading && !baseCatalogClub && !engineProfile;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col justify-between">
+    <div className="min-h-screen bg-[#080D12] text-white flex flex-col justify-between">
       <SEO
         title={pageTitle}
         description={pageDesc.slice(0, 155)}
         canonical={canonicalPath}
-        keywords={`${activeClub.name} xG stats, ${activeClub.name} fixture difficulty rating, ${activeClub.name} poisson rating, club football analytics`}
+        keywords={`${resolvedTeamName} football stats, ${resolvedTeamName} standings, ${resolvedLeague} team analytics`}
       />
       <Navbar />
 
       <main className="container mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 pb-20 space-y-5" id="main-content">
         <Breadcrumbs
-          currentTitle={teamSlug ? `${activeClub.name} Analytics` : 'Club Analytics & FDR Hub'}
+          currentTitle={teamSlug ? `${resolvedTeamName} Analytics` : 'Team Performance Analytics'}
         />
 
-        {/* Broadcast Club Profile Header */}
-        <TeamProfileHeader
-          teamName={activeClub.name}
-          league={activeClub.league}
-          country={activeClub.country}
-          season={seasonFilter}
-          elo={activeClub.elo}
-          standingPosition={activeStanding?.row.position ?? null}
-          points={activeStanding?.row.points ?? null}
-          form={activeClub.recentForm}
-          rightSlot={
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                aria-label="Filter clubs by competition"
-                value={competitionFilter}
-                onChange={(e) => setCompetitionFilter(e.target.value)}
-                className="h-9 rounded-md border border-white/15 bg-[#141E27] text-white px-2.5 text-xs font-medium max-w-[190px]"
-              >
-                <option value="ALL">All Competitions ({availableCompetitions.length})</option>
-                {availableCompetitions.map((comp) => (
-                  <option key={comp} value={comp}>
-                    {comp}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                aria-label="Select season"
-                value={seasonFilter}
-                onChange={(e) => setSeasonFilter(e.target.value as '2026/2027' | '2025/2026')}
-                className="h-9 rounded-md border border-white/15 bg-[#141E27] text-white px-2.5 text-xs font-medium"
-              >
-                <option value="2026/2027">2026/2027 Season</option>
-                <option value="2025/2026">2025/2026 Archived</option>
-              </select>
-
-              <div className="w-full sm:w-56">
-                <div className="relative">
-                  <Search className="h-4 w-4 text-[#A7B2BE] absolute left-3 top-1/2 -translate-y-1/2" />
-                  <Input
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Filter clubs (Arsenal, Gor Mahia...)"
-                    className="pl-9 text-xs h-9 bg-[#141E27] border-white/15 text-white placeholder:text-[#A7B2BE]"
-                  />
-                </div>
-              </div>
-            </div>
-          }
-        />
-
-        {/* Club Selector Strip */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-          {filteredClubs.map((club) => {
-            const isCurrent = club.slug === activeClub.slug;
-            return (
-              <Link
-                key={club.slug}
-                to={`/teams/${club.slug}`}
-                className={`px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 ${
-                  isCurrent
-                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
-                    : 'bg-card hover:border-primary/40 text-foreground border-border/70'
-                }`}
-              >
-                <TeamLogo team={club.name} league={club.league} size="xs" />
-                <span>{club.name}</span>
-                <span className="font-mono text-[10px] opacity-75">{club.elo}</span>
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* 6 Core Statistical Metrics */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <StatisticsCard
-            label="Expected Goals / 90"
-            value={`${activeClub.xgFor90} xG`}
-            sublabel={`Attack α: ${activeClub.poissonAttack}`}
-            accent="emerald"
-          />
-          <StatisticsCard
-            label="xG Conceded / 90"
-            value={`${activeClub.xgAgainst90} xGA`}
-            sublabel={`Defense β: ${activeClub.poissonDefense}`}
-            accent="sky"
-          />
-          <StatisticsCard
-            label="Net xG Differential"
-            value={`${activeClub.xgFor90 - activeClub.xgAgainst90 >= 0 ? '+' : ''}${(
-              activeClub.xgFor90 - activeClub.xgAgainst90
-            ).toFixed(2)}`}
-            sublabel="Per 90 Minutes"
-            accent="emerald"
-          />
-          <StatisticsCard
-            label="Clean Sheet Rate"
-            value={`${activeClub.cleanSheetPct}%`}
-            sublabel="Defensive Solidity"
-            accent="neutral"
-          />
-          <StatisticsCard
-            label="Over 2.5 Goals Freq"
-            value={`${activeClub.over25Pct}%`}
-            sublabel={`BTTS: ${activeClub.bttsPct}%`}
-            accent="neutral"
-          />
-          <StatisticsCard
-            label="Pressing Index (PPDA)"
-            value={activeClub.ppda}
-            sublabel="Passes Allowed / Def Action"
-            accent="gold"
-          />
-        </div>
-
-        {/* League Standings Record & Season-by-Season Comparison */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <Card className="border-border/80 bg-card">
-            <CardHeader className="p-4 pb-2">
-              <CardTitle className="text-sm font-extrabold flex items-center gap-2">
-                <Shield className="h-4 w-4 text-[#16C784]" aria-hidden="true" />
-                <span>League Position, Record &amp; Splits ({seasonFilter})</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 pt-2 text-xs space-y-2">
-              {activeStanding ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono">
-                  <div className="rounded-lg bg-muted/40 p-2.5">
-                    <span className="text-[10px] font-sans text-muted-foreground block">Position</span>
-                    <span className="text-base font-black text-[#16C784]">#{activeStanding.row.position}</span>
-                  </div>
-                  <div className="rounded-lg bg-muted/40 p-2.5">
-                    <span className="text-[10px] font-sans text-muted-foreground block">Played / W-D-L</span>
-                    <span className="text-sm font-bold">
-                      {activeStanding.row.played} · {activeStanding.row.won}-{activeStanding.row.drawn}-{activeStanding.row.lost}
-                    </span>
-                  </div>
-                  <div className="rounded-lg bg-muted/40 p-2.5">
-                    <span className="text-[10px] font-sans text-muted-foreground block">GF / GA (Avg)</span>
-                    <span className="text-sm font-bold">
-                      {activeStanding.row.gf}/{activeStanding.row.ga} (
-                      {(activeStanding.row.gf / Math.max(1, activeStanding.row.played)).toFixed(2)})
-                    </span>
-                  </div>
-                  <div className="rounded-lg bg-muted/40 p-2.5">
-                    <span className="text-[10px] font-sans text-muted-foreground block">Points</span>
-                    <span className="text-base font-black text-[#F5B942]">{activeStanding.row.points}</span>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-muted-foreground">
-                  Official standings row unavailable for {activeClub.name} in {seasonFilter} table feed.
-                </p>
-              )}
-              <p className="text-[11px] text-muted-foreground">
-                Season-by-season comparison:{' '}
-                {currentStanding && archivedStanding
-                  ? `2026/27 #${currentStanding.row.position} (${(
-                      currentStanding.row.gf / Math.max(1, currentStanding.row.played)
-                    ).toFixed(2)} GF/gm) vs 2025/26 #${archivedStanding.row.position} (${(
-                      archivedStanding.row.gf / Math.max(1, archivedStanding.row.played)
-                    ).toFixed(2)} GF/gm)`
-                  : 'Historical archived season table not available for this club.'}
+        {notFoundCompletely ? (
+          <Card className="border-white/10 bg-[#141E27] text-white">
+            <CardContent className="p-8 text-center space-y-3">
+              <AlertCircle className="h-9 w-9 text-[#F5B942] mx-auto" />
+              <h1 className="text-xl font-extrabold">
+                No Live Standings or Fixture Record Found for &ldquo;{teamSlug}&rdquo;
+              </h1>
+              <p className="text-xs text-[#A7B2BE] max-w-lg mx-auto">
+                PredictPro does not invent synthetic Elo, expected goals, or match form when a club is absent from active provider feeds. Select an active club below to inspect verified metrics.
               </p>
+              <Link to="/teams">
+                <Button size="sm" className="bg-[#16C784] text-[#080D12] font-bold hover:bg-[#16C784]/90 mt-2">
+                  Return to Team Analytics Hub
+                </Button>
+              </Link>
             </CardContent>
           </Card>
+        ) : (
+          <>
+            {/* Broadcast Club Profile Header */}
+            <TeamProfileHeader
+              teamName={resolvedTeamName}
+              logoUrl={resolvedLogo}
+              league={resolvedLeague}
+              country={resolvedCountry}
+              season={seasonFilter}
+              elo={baseCatalogClub?.elo}
+              standingPosition={activeStandingRow?.position ?? null}
+              points={activeStandingRow?.points ?? null}
+              form={recentFormArray.length > 0 ? recentFormArray : null}
+              rightSlot={
+                <div className="flex flex-wrap items-center gap-2">
+                  {engineProfile?.venue && (
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[#A7B2BE] bg-[#141E27] border border-white/10 rounded-md px-2.5 h-9">
+                      <MapPin className="h-3.5 w-3.5 text-[#16C784]" />
+                      <span className="truncate max-w-[160px]">{engineProfile.venue}</span>
+                    </span>
+                  )}
 
-          {/* Two-Team Statistical Comparison */}
-          <Card className="border-border/80 bg-card">
-            <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between gap-2">
-              <CardTitle className="text-sm font-extrabold flex items-center gap-2">
-                <ArrowLeftRight className="h-4 w-4 text-[#F5B942]" aria-hidden="true" />
-                <span>Compare Two Teams</span>
-              </CardTitle>
-              <select
-                aria-label="Select second team to compare"
-                value={compareClub.slug}
-                onChange={(e) => setCompareClubSlug(e.target.value)}
-                className="h-8 rounded-md border border-border bg-background px-2 text-xs font-medium max-w-[180px]"
-              >
-                {FEATURED_CLUB_PROFILES.slice(0, 80).map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.name} ({c.league})
-                  </option>
-                ))}
-              </select>
-            </CardHeader>
-            <CardContent className="p-4 pt-2 space-y-4">
-              <MatchComparison
-                homeTeam={activeClub.name}
-                awayTeam={compareClub.name}
-                league={activeClub.league === compareClub.league ? activeClub.league : undefined}
-                metrics={[
-                  {
-                    label: 'xG / 90',
-                    homeValue: activeClub.xgFor90.toFixed(2),
-                    awayValue: compareClub.xgFor90.toFixed(2),
-                    homeSharePct:
-                      (activeClub.xgFor90 / Math.max(0.01, activeClub.xgFor90 + compareClub.xgFor90)) * 100,
-                  },
-                  {
-                    label: 'Clean Sheet %',
-                    homeValue: `${activeClub.cleanSheetPct}%`,
-                    awayValue: `${compareClub.cleanSheetPct}%`,
-                    homeSharePct:
-                      (activeClub.cleanSheetPct /
-                        Math.max(1, activeClub.cleanSheetPct + compareClub.cleanSheetPct)) *
-                      100,
-                  },
-                ]}
-              />
-              <div className="h-44 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={comparisonChartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="metric" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} />
-                    <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: 'hsl(var(--card))',
-                        borderColor: 'hsl(var(--border))',
-                        fontSize: '11px',
-                      }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: '11px' }} />
-                    <Bar dataKey={activeClub.name} fill="#16C784" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey={compareClub.name} fill="#F5B942" radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                  <select
+                    aria-label="Filter clubs by competition"
+                    value={competitionFilter}
+                    onChange={(e) => setCompetitionFilter(e.target.value)}
+                    className="h-9 rounded-md border border-white/15 bg-[#141E27] text-white px-2.5 text-xs font-medium max-w-[190px]"
+                  >
+                    <option value="ALL">All Competitions ({availableCompetitions.length})</option>
+                    {availableCompetitions.map((comp) => (
+                      <option key={comp} value={comp}>
+                        {comp}
+                      </option>
+                    ))}
+                  </select>
 
-        {/* 5-Match Fixture Difficulty Rating (FDR) Calendar */}
-        <Card className="border-border/80 bg-card">
-          <CardHeader className="p-5 pb-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <CardTitle className="text-lg font-black flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-primary" />
-                  {activeClub.name} — 5-Match Schedule &amp; Expected Goals Context
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  Fixture difficulty scale from 1 (Favorable Matchup) to 5 (Elite Opposition), weighted by opponent ELO and venue.
-                </CardDescription>
-              </div>
-              <FormIndicator form={activeClub.recentForm} emptyLabel="Awaiting live FT form" />
-            </div>
-          </CardHeader>
+                  <select
+                    aria-label="Select season"
+                    value={seasonFilter}
+                    onChange={(e) => setSeasonFilter(e.target.value as '2026/2027' | '2025/2026')}
+                    className="h-9 rounded-md border border-white/15 bg-[#141E27] text-white px-2.5 text-xs font-medium"
+                  >
+                    <option value="2026/2027">2026/2027 Live</option>
+                    <option value="2025/2026">2025/2026 Archived</option>
+                  </select>
 
-          <CardContent className="p-5 pt-2">
-            {activeClub.upcomingFixtures.length === 0 ? (
-              <div className="py-8 text-center text-xs text-muted-foreground border border-dashed rounded-xl">
-                No scheduled upcoming fixtures found for {activeClub.name} in the live 7-day feed.
-              </div>
-            ) : (
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-              {activeClub.upcomingFixtures.map((fix, i) => (
-                <div
-                  key={i}
-                  className="p-3.5 rounded-xl border border-border/70 bg-background/70 hover:border-primary/50 transition-all flex flex-col justify-between gap-3 group"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-1 mb-2">
-                      <Badge variant="outline" className="text-[10px] font-mono">
-                        GW+{i + 1} ({fix.venue})
-                      </Badge>
-                      <Badge variant="outline" className={`text-[10px] font-bold ${getFdrBadgeClass(fix.fdr)}`}>
-                        FDR {fix.fdr}/5
-                      </Badge>
+                  <div className="w-full sm:w-52">
+                    <div className="relative">
+                      <Search className="h-4 w-4 text-[#A7B2BE] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Input
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search clubs (Arsenal, Gor Mahia...)"
+                        className="pl-9 text-xs h-9 bg-[#141E27] border-white/15 text-white placeholder:text-[#A7B2BE]"
+                      />
                     </div>
-                    <Link
-                      to={`/predict/${fix.matchSlug}`}
-                      className="font-black text-sm text-foreground hover:text-primary transition-colors flex items-center gap-2"
-                    >
-                      <TeamLogo team={fix.opponent} league={activeClub.league} size="xs" />
-                      <span className="truncate">vs {fix.opponent}</span>
-                    </Link>
-                    <p className="text-[11px] text-muted-foreground font-mono mt-1">
-                      Proj xG: {fix.projectedXg}
-                    </p>
-                  </div>
-
-                  <div className="pt-2 border-t border-border/50 space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-muted-foreground">Model Win %:</span>
-                      <span className="font-mono font-black text-[#16C784]">
-                        {fix.winProb}%
-                      </span>
-                    </div>
-                    <Link
-                      to={`/predict/${fix.matchSlug}`}
-                      className="w-full h-7 rounded-md border border-border bg-card hover:bg-muted/60 text-[11px] font-semibold flex items-center justify-center gap-1 text-foreground transition-colors"
-                    >
-                      <span>Match Analysis</span>
-                      <ChevronRight className="h-3 w-3 text-muted-foreground" />
-                    </Link>
                   </div>
                 </div>
-              ))}
-            </div>
-            )}
-          </CardContent>
-        </Card>
+              }
+            />
 
-        {/* Key Squad Players & 15-Min Goal Timing Distribution */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <Card className="lg:col-span-7 border-border/80 bg-card">
-            <CardHeader className="p-5 pb-3 border-b border-border/60 flex flex-row items-center justify-between">
-              <div>
-                <CardTitle className="text-base font-black flex items-center gap-2">
-                  <Award className="h-4 w-4 text-primary" />
-                  {activeClub.name} — Verified Indexed Players
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  Players currently indexed in PredictPro’s verified player telemetry dataset for {activeClub.name}.
-                </CardDescription>
+            {/* Engine Limitations / Feed Coverage Disclosure */}
+            {engineProfile && engineProfile.limitations.length > 0 && (
+              <div
+                data-testid="team-limitations-banner"
+                className="rounded-xl border border-[#F5B942]/30 bg-[#101820] px-4 py-2.5 text-xs text-[#A7B2BE] flex items-start gap-2.5"
+              >
+                <AlertCircle className="h-4 w-4 text-[#F5B942] shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <span className="font-semibold text-white">Feed Coverage Notice:</span>{' '}
+                  <span>{engineProfile.limitations.join(' ')}</span>
+                </div>
               </div>
-              <Link to="/player-centre" className="text-xs font-bold text-[#16C784] hover:underline">
-                Player Centre →
-              </Link>
-            </CardHeader>
-            <CardContent className="p-5 space-y-3">
-              {clubKeyPlayers.length === 0 ? (
-                <p className="text-xs text-muted-foreground py-4">
-                  No individual player season telemetry is currently indexed for {activeClub.name} in this dataset.
-                </p>
-              ) : (
-                clubKeyPlayers.map((player) => {
-                  const slug = formatPlayerSlug(player.name);
-                  return (
-                    <div
-                      key={player.id}
-                      className="p-3.5 rounded-xl border border-border/70 bg-background/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <PlayerAvatar
-                          playerId={player.id}
-                          name={player.name}
-                          team={activeClub.name}
-                          photoUrl={player.photo}
-                          jerseyNumber={player.jerseyNumber}
-                          rating={player.rating}
-                          size="lg"
-                          showClubBadge
-                          showRatingBadge
+            )}
+
+            {/* Club Selector Strip */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+              {selectorClubs.slice(0, 60).map((club) => {
+                const isCurrent = slugifyEntity(club.slug) === slugifyEntity(resolvedTeamName) || club.slug === canonicalSlug;
+                return (
+                  <Link
+                    key={club.slug}
+                    to={`/teams/${club.slug}`}
+                    className={`px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 ${
+                      isCurrent
+                        ? 'bg-[#16C784] text-[#080D12] border-[#16C784]'
+                        : 'bg-[#141E27] hover:border-[#16C784]/50 text-white border-white/10'
+                    }`}
+                  >
+                    <TeamLogo team={club.name} logoUrl={club.logoUrl} league={club.league} size="xs" />
+                    <span>{club.name}</span>
+                    {club.badge && (
+                      <span className="font-mono text-[10px] opacity-75">{club.badge}</span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Venue Split & Sample Date Range Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#101820] px-4 py-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A7B2BE]">
+                  Venue Split:
+                </span>
+                {(
+                  [
+                    { id: 'all', label: 'All Matches' },
+                    { id: 'home', label: 'Home Only' },
+                    { id: 'away', label: 'Away Only' },
+                  ] as const
+                ).map((split) => (
+                  <button
+                    key={split.id}
+                    type="button"
+                    data-testid={`venue-filter-${split.id}`}
+                    onClick={() => setVenueSplit(split.id)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+                      venueSplit === split.id
+                        ? 'bg-[#16C784] text-[#080D12]'
+                        : 'bg-[#141E27] text-[#A7B2BE] hover:text-white border border-white/10'
+                    }`}
+                  >
+                    {split.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A7B2BE]">
+                  Sample Window:
+                </span>
+                {(
+                  [
+                    { id: 'all', label: 'Full Active Feed' },
+                    { id: '5', label: 'Last 5 Matches' },
+                    { id: '10', label: 'Last 10 Matches' },
+                  ] as const
+                ).map((win) => (
+                  <button
+                    key={win.id}
+                    type="button"
+                    data-testid={`range-filter-${win.id}`}
+                    onClick={() => setDateRangeLimit(win.id)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+                      dateRangeLimit === win.id
+                        ? 'bg-[#F5B942] text-[#080D12]'
+                        : 'bg-[#141E27] text-[#A7B2BE] hover:text-white border border-white/10'
+                    }`}
+                  >
+                    {win.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 6 Core Statistical Metrics */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <StatisticsCard
+                label="League Position"
+                value={activeStandingRow ? `#${activeStandingRow.position}` : 'Unavailable'}
+                sublabel={
+                  activeStandingRow
+                    ? `${activeStandingRow.points} pts · ${activeStandingRow.played} MP`
+                    : `${seasonFilter} table`
+                }
+                accent="emerald"
+                className="bg-[#141E27] border-white/10 text-white"
+              />
+              <StatisticsCard
+                label="Points / Match"
+                value={
+                  activeStandingRow
+                    ? `${activeStandingRow.pointsPerGame.toFixed(2)}`
+                    : 'Unavailable'
+                }
+                sublabel={
+                  activeStandingRow && activeStandingRow.played > 0
+                    ? `Win Rate: ${Math.round((activeStandingRow.won / activeStandingRow.played) * 100)}%`
+                    : 'Standings PPG'
+                }
+                accent="gold"
+                className="bg-[#141E27] border-white/10 text-white"
+              />
+              <StatisticsCard
+                label={venueSplit === 'all' ? 'Goals Scored / Match' : `${venueSplit.toUpperCase()} GF / Match`}
+                value={
+                  venueSplit !== 'all'
+                    ? activeSplitSummary.gfAvg !== null
+                      ? `${activeSplitSummary.gfAvg.toFixed(2)}`
+                      : 'Unavailable'
+                    : activeStandingRow
+                    ? `${activeStandingRow.goalsPerGame.toFixed(2)}`
+                    : 'Unavailable'
+                }
+                sublabel={
+                  baseCatalogClub
+                    ? `Catalog Ref xG/90: ${baseCatalogClub.xgFor90}`
+                    : `${activeStandingRow?.gf ?? activeSplitSummary.gf} Total Goals`
+                }
+                accent="emerald"
+                className="bg-[#141E27] border-white/10 text-white"
+              />
+              <StatisticsCard
+                label={venueSplit === 'all' ? 'Conceded / Match' : `${venueSplit.toUpperCase()} GA / Match`}
+                value={
+                  venueSplit !== 'all'
+                    ? activeSplitSummary.gaAvg !== null
+                      ? `${activeSplitSummary.gaAvg.toFixed(2)}`
+                      : 'Unavailable'
+                    : activeStandingRow
+                    ? `${activeStandingRow.concededPerGame.toFixed(2)}`
+                    : 'Unavailable'
+                }
+                sublabel={
+                  baseCatalogClub
+                    ? `Catalog Ref xGA/90: ${baseCatalogClub.xgAgainst90}`
+                    : `${activeStandingRow?.ga ?? activeSplitSummary.ga} Conceded`
+                }
+                accent="sky"
+                className="bg-[#141E27] border-white/10 text-white"
+              />
+              <StatisticsCard
+                label="Goal Difference"
+                value={
+                  activeStandingRow
+                    ? `${activeStandingRow.gd >= 0 ? '+' : ''}${activeStandingRow.gd}`
+                    : 'Unavailable'
+                }
+                sublabel={
+                  activeSplitSummary.played > 0
+                    ? `${activeSplitSummary.cleanSheets}/${activeSplitSummary.played} Recent CS`
+                    : 'Recent CS Unavailable'
+                }
+                accent="neutral"
+                className="bg-[#141E27] border-white/10 text-white"
+              />
+              <StatisticsCard
+                label="Benchmark Index"
+                value={baseCatalogClub ? `Elo ${baseCatalogClub.elo}` : 'Live Feed'}
+                sublabel={
+                  baseCatalogClub
+                    ? `PPDA ${baseCatalogClub.ppda} · CS ${baseCatalogClub.cleanSheetPct}%`
+                    : 'xG/PPDA Unavailable'
+                }
+                accent="gold"
+                className="bg-[#141E27] border-white/10 text-white"
+              />
+            </div>
+
+            {/* Standings Context + Home/Away Splits & Two-Team Comparison */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <Card className="border-white/10 bg-[#141E27] text-white">
+                <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between gap-2">
+                  <CardTitle className="text-sm font-extrabold flex items-center gap-2">
+                    <Shield className="h-4 w-4 text-[#16C784]" aria-hidden="true" />
+                    <span>Competition Table &amp; Home/Away Splits ({seasonFilter})</span>
+                  </CardTitle>
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#A7B2BE]">
+                    <CompetitionLogo league={resolvedLeague} size="xs" />
+                    <span className="truncate max-w-[140px]">{resolvedLeague}</span>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-4 pt-2 text-xs space-y-3">
+                  {activeStandingRow ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono tabular-nums">
+                      <div className="rounded-lg bg-[#101820] border border-white/5 p-2.5">
+                        <span className="text-[10px] font-sans text-[#A7B2BE] block">Position</span>
+                        <span className="text-base font-black text-[#16C784]">#{activeStandingRow.position}</span>
+                      </div>
+                      <div className="rounded-lg bg-[#101820] border border-white/5 p-2.5">
+                        <span className="text-[10px] font-sans text-[#A7B2BE] block">Played / W-D-L</span>
+                        <span className="text-sm font-bold">
+                          {activeStandingRow.played} · {activeStandingRow.won}-{activeStandingRow.drawn}-{activeStandingRow.lost}
+                        </span>
+                      </div>
+                      <div className="rounded-lg bg-[#101820] border border-white/5 p-2.5">
+                        <span className="text-[10px] font-sans text-[#A7B2BE] block">GF / GA (Diff)</span>
+                        <span className="text-sm font-bold">
+                          {activeStandingRow.gf}/{activeStandingRow.ga} ({activeStandingRow.gd >= 0 ? '+' : ''}
+                          {activeStandingRow.gd})
+                        </span>
+                      </div>
+                      <div className="rounded-lg bg-[#101820] border border-white/5 p-2.5">
+                        <span className="text-[10px] font-sans text-[#A7B2BE] block">Points</span>
+                        <span className="text-base font-black text-[#F5B942]">{activeStandingRow.points}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-[#A7B2BE]">
+                      Official standings row unavailable for {resolvedTeamName} in {seasonFilter} feed.
+                    </p>
+                  )}
+
+                  {/* Observed Home vs Away Splits from Recent Matches */}
+                  <div className="grid grid-cols-2 gap-2 pt-1 font-mono tabular-nums">
+                    <div className="rounded-lg bg-[#101820] border border-white/5 p-2.5">
+                      <span className="text-[10px] font-sans text-[#A7B2BE] block">Observed Home Sample</span>
+                      {homeSplitSummary.played > 0 ? (
+                        <span className="text-xs font-bold text-white">
+                          {homeSplitSummary.won}W-{homeSplitSummary.drawn}D-{homeSplitSummary.lost}L · {homeSplitSummary.gf}:{homeSplitSummary.ga} ({homeSplitSummary.played} GP)
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-sans text-[#A7B2BE]">Unavailable in recent window</span>
+                      )}
+                    </div>
+                    <div className="rounded-lg bg-[#101820] border border-white/5 p-2.5">
+                      <span className="text-[10px] font-sans text-[#A7B2BE] block">Observed Away Sample</span>
+                      {awaySplitSummary.played > 0 ? (
+                        <span className="text-xs font-bold text-white">
+                          {awaySplitSummary.won}W-{awaySplitSummary.drawn}D-{awaySplitSummary.lost}L · {awaySplitSummary.gf}:{awaySplitSummary.ga} ({awaySplitSummary.played} GP)
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-sans text-[#A7B2BE]">Unavailable in recent window</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Surrounding Standings Rows */}
+                  {standingSnippet.length > 0 && (
+                    <div className="overflow-x-auto rounded-lg border border-white/10 bg-[#101820]">
+                      <table className="w-full text-[11px] border-collapse">
+                        <thead>
+                          <tr className="border-b border-white/10 text-[#A7B2BE]">
+                            <th className="py-1.5 px-2.5 text-left">#</th>
+                            <th className="py-1.5 px-2 text-left">Club</th>
+                            <th className="py-1.5 px-2 text-right">MP</th>
+                            <th className="py-1.5 px-2 text-right">GD</th>
+                            <th className="py-1.5 px-2.5 text-right">Pts</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/5 font-mono tabular-nums">
+                          {standingSnippet.map((row) => {
+                            const isSelf = normalizeClubName(row.team) === normalizeClubName(resolvedTeamName);
+                            return (
+                              <tr key={row.teamId} className={isSelf ? 'bg-[#16C784]/15 text-white' : 'text-[#A7B2BE]'}>
+                                <td className="py-1.5 px-2.5 font-bold">{row.position}</td>
+                                <td className="py-1.5 px-2 font-sans">
+                                  <Link to={`/teams/${row.teamId}`} className="flex items-center gap-1.5 hover:text-[#16C784]">
+                                    <TeamLogo team={row.team} logoUrl={row.logo} league={resolvedLeague} size="xs" />
+                                    <span className="truncate font-semibold text-white">{row.team}</span>
+                                  </Link>
+                                </td>
+                                <td className="py-1.5 px-2 text-right">{row.played}</td>
+                                <td className="py-1.5 px-2 text-right">{row.gd >= 0 ? `+${row.gd}` : row.gd}</td>
+                                <td className="py-1.5 px-2.5 text-right font-bold text-[#F5B942]">{row.points}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  <p className="text-[11px] text-[#A7B2BE]">
+                    Historical comparison:{' '}
+                    {currentStandingLocal && archivedStanding
+                      ? `2026/27 #${currentStandingLocal.row.position} (${(
+                          currentStandingLocal.row.gf / Math.max(1, currentStandingLocal.row.played)
+                        ).toFixed(2)} GF/gm) vs 2025/26 #${archivedStanding.row.position} (${(
+                          archivedStanding.row.gf / Math.max(1, archivedStanding.row.played)
+                        ).toFixed(2)} GF/gm)`
+                      : 'Archived 2025/26 table row unavailable for this club.'}
+                  </p>
+                </CardContent>
+              </Card>
+
+              {/* Two-Team Statistical Comparison */}
+              <Card className="border-white/10 bg-[#141E27] text-white">
+                <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between gap-2">
+                  <CardTitle className="text-sm font-extrabold flex items-center gap-2">
+                    <ArrowLeftRight className="h-4 w-4 text-[#F5B942]" aria-hidden="true" />
+                    <span>Compare Two Teams</span>
+                  </CardTitle>
+                  <select
+                    aria-label="Select second team to compare"
+                    value={compareCatalogClub.slug}
+                    onChange={(e) => setCompareClubSlug(e.target.value)}
+                    className="h-8 rounded-md border border-white/15 bg-[#101820] text-white px-2 text-xs font-medium max-w-[190px]"
+                  >
+                    {FEATURED_CLUB_PROFILES.slice(0, 100).map((c) => (
+                      <option key={c.slug} value={c.slug}>
+                        {c.name} ({c.league})
+                      </option>
+                    ))}
+                  </select>
+                </CardHeader>
+                <CardContent className="p-4 pt-2 space-y-4">
+                  <MatchComparison
+                    homeTeam={resolvedTeamName}
+                    awayTeam={compareEngineProfile?.name || compareCatalogClub.name}
+                    homeLogo={resolvedLogo}
+                    awayLogo={compareEngineProfile?.logoUrl || null}
+                    league={resolvedLeague === compareCatalogClub.league ? resolvedLeague : undefined}
+                    className="bg-[#101820] border-white/10"
+                    metrics={[
+                      {
+                        label: 'Points / Match',
+                        homeValue: comparisonMetrics.aPpg !== null ? comparisonMetrics.aPpg.toFixed(2) : 'N/A',
+                        awayValue: comparisonMetrics.bPpg !== null ? comparisonMetrics.bPpg.toFixed(2) : 'N/A',
+                        homeSharePct:
+                          comparisonMetrics.aPpg !== null && comparisonMetrics.bPpg !== null
+                            ? (comparisonMetrics.aPpg / Math.max(0.01, comparisonMetrics.aPpg + comparisonMetrics.bPpg)) * 100
+                            : 50,
+                      },
+                      {
+                        label: 'Goals / Match',
+                        homeValue: comparisonMetrics.aGf !== null ? comparisonMetrics.aGf.toFixed(2) : 'N/A',
+                        awayValue: comparisonMetrics.bGf !== null ? comparisonMetrics.bGf.toFixed(2) : 'N/A',
+                        homeSharePct:
+                          comparisonMetrics.aGf !== null && comparisonMetrics.bGf !== null
+                            ? (comparisonMetrics.aGf / Math.max(0.01, comparisonMetrics.aGf + comparisonMetrics.bGf)) * 100
+                            : 50,
+                      },
+                      {
+                        label: 'Win Rate %',
+                        homeValue: comparisonMetrics.aWinRate !== null ? `${comparisonMetrics.aWinRate}%` : 'N/A',
+                        awayValue: comparisonMetrics.bWinRate !== null ? `${comparisonMetrics.bWinRate}%` : 'N/A',
+                        homeSharePct:
+                          comparisonMetrics.aWinRate !== null && comparisonMetrics.bWinRate !== null
+                            ? (comparisonMetrics.aWinRate / Math.max(1, comparisonMetrics.aWinRate + comparisonMetrics.bWinRate)) * 100
+                            : 50,
+                      },
+                    ]}
+                  />
+                  <div className="h-48 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={comparisonChartData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                        <XAxis dataKey="metric" tick={{ fontSize: 10, fill: '#A7B2BE' }} />
+                        <YAxis tick={{ fontSize: 10, fill: '#A7B2BE' }} />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: '#101820',
+                            borderColor: 'rgba(255,255,255,0.15)',
+                            color: '#FFFFFF',
+                            fontSize: '11px',
+                          }}
                         />
-                        <div className="min-w-0">
-                          <Link
-                            to={`/players/${slug}`}
-                            className="font-bold text-sm text-foreground hover:text-primary transition-colors block truncate"
-                          >
-                            {player.name}
-                          </Link>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {player.position} · {player.roleTag}
-                          </p>
-                          <p className="text-[11px] font-mono text-[#16C784] mt-0.5">
-                            {player.goals}G / {player.assists}A · {player.xgPer90} xG/90 · +{player.xaPer90} xA/90
-                          </p>
+                        <Legend wrapperStyle={{ fontSize: '11px', color: '#FFFFFF' }} />
+                        <Bar dataKey={resolvedTeamName} fill="#16C784" radius={[3, 3, 0, 0]} />
+                        <Bar
+                          dataKey={compareEngineProfile?.name || compareCatalogClub.name}
+                          fill="#F5B942"
+                          radius={[3, 3, 0, 0]}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Upcoming Fixtures & Live Match Centre Links */}
+            <Card className="border-white/10 bg-[#141E27] text-white">
+              <CardHeader className="p-5 pb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <CardTitle className="text-lg font-black flex items-center gap-2">
+                      <Calendar className="h-5 w-5 text-[#16C784]" />
+                      {resolvedTeamName} — Active &amp; Upcoming Schedule
+                    </CardTitle>
+                    <CardDescription className="text-xs text-[#A7B2BE]">
+                      Live and upcoming fixtures sourced from the Central Football Data Engine with bivariate Poisson probabilities.
+                    </CardDescription>
+                  </div>
+                  <FormIndicator form={recentFormArray} emptyLabel="Awaiting live FT form" />
+                </div>
+              </CardHeader>
+
+              <CardContent className="p-5 pt-2">
+                {filteredUpcomingMatches.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-[#A7B2BE] border border-dashed border-white/15 rounded-xl bg-[#101820]">
+                    No upcoming fixtures found for {resolvedTeamName} ({venueSplit} split) in the active provider schedule.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {filteredUpcomingMatches.map((fix) => {
+                      const norm = normalizeClubName(resolvedTeamName);
+                      const isHome = normalizeClubName(fix.homeTeam).includes(norm) || norm.includes(normalizeClubName(fix.homeTeam));
+                      const opponent = isHome ? fix.awayTeam : fix.homeTeam;
+                      const opponentLogo = isHome ? fix.awayLogo : fix.homeLogo;
+                      const winProb = isHome ? fix.probabilities.homeWinPct : fix.probabilities.awayWinPct;
+                      return (
+                        <div
+                          key={fix.id}
+                          className="p-3.5 rounded-xl border border-white/10 bg-[#101820] hover:border-[#16C784]/50 transition-all flex flex-col justify-between gap-3"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-1 mb-2">
+                              <Badge variant="outline" className="text-[10px] font-mono border-white/15 text-[#A7B2BE]">
+                                {isHome ? 'HOME' : 'AWAY'} · {fix.kickoffAt.slice(0, 10)}
+                              </Badge>
+                              <Badge variant="outline" className="text-[10px] font-mono border-[#16C784]/40 text-[#16C784]">
+                                {fix.status === 'live' ? `LIVE ${fix.minute || ''}'` : 'SCHEDULED'}
+                              </Badge>
+                            </div>
+                            <Link
+                              to={`/match-centre?id=${encodeURIComponent(fix.id)}`}
+                              className="font-black text-sm text-white hover:text-[#16C784] transition-colors flex items-center gap-2"
+                            >
+                              <TeamLogo team={opponent} logoUrl={opponentLogo} league={fix.league} size="xs" />
+                              <span className="truncate">{isHome ? 'vs' : '@'} {opponent}</span>
+                            </Link>
+                            <p className="text-[11px] text-[#A7B2BE] font-mono mt-1">
+                              Exp Goals: {fix.probabilities.expectedHomeGoals} – {fix.probabilities.expectedAwayGoals}
+                            </p>
+                          </div>
+
+                          <div className="pt-2 border-t border-white/10 space-y-2">
+                            <div className="flex items-center justify-between text-xs font-mono">
+                              <span className="font-sans text-[#A7B2BE]">Model Win %:</span>
+                              <span className="font-black text-[#16C784]">{winProb}%</span>
+                            </div>
+                            <Link
+                              to={`/match-centre?id=${encodeURIComponent(fix.id)}`}
+                              className="w-full h-7 rounded-md border border-white/15 bg-[#141E27] hover:border-[#16C784]/50 text-[11px] font-semibold flex items-center justify-center gap-1 text-white transition-colors"
+                            >
+                              <span>Open Match Centre</span>
+                              <ChevronRight className="h-3 w-3 text-[#16C784]" />
+                            </Link>
+                          </div>
                         </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Squad Players & Real Scoring/Defensive Match Trends */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <Card className="lg:col-span-6 border-white/10 bg-[#141E27] text-white">
+                <CardHeader className="p-5 pb-3 border-b border-white/10 flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle className="text-base font-black flex items-center gap-2">
+                      <Award className="h-4 w-4 text-[#16C784]" />
+                      {resolvedTeamName} — Verified Squad &amp; Event Players
+                    </CardTitle>
+                    <CardDescription className="text-xs text-[#A7B2BE]">
+                      Players resolved via Central Engine match events / API-Football and verified club records.
+                    </CardDescription>
+                  </div>
+                  <Link to="/player-centre" className="text-xs font-bold text-[#16C784] hover:underline">
+                    Player Centre →
+                  </Link>
+                </CardHeader>
+                <CardContent className="p-5 space-y-3">
+                  {clubKeyPlayers.length === 0 ? (
+                    <p className="text-xs text-[#A7B2BE] py-4">
+                      No verified individual player stats or match events are available for {resolvedTeamName} in the active feed.
+                    </p>
+                  ) : (
+                    clubKeyPlayers.map((player) => (
+                      <div
+                        key={player.key}
+                        className="p-3.5 rounded-xl border border-white/10 bg-[#101820] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <PlayerAvatar
+                            playerId={player.id}
+                            name={player.name}
+                            team={resolvedTeamName}
+                            photoUrl={player.photoUrl}
+                            jerseyNumber={player.jerseyNumber}
+                            rating={player.rating ?? undefined}
+                            size="lg"
+                            showClubBadge
+                            showRatingBadge={typeof player.rating === 'number'}
+                          />
+                          <div className="min-w-0">
+                            <Link
+                              to={`/players/${player.slug}?team=${encodeURIComponent(resolvedTeamName)}&league=${encodeURIComponent(resolvedLeague)}`}
+                              className="font-bold text-sm text-white hover:text-[#16C784] transition-colors block truncate"
+                            >
+                              {player.name}
+                            </Link>
+                            <p className="text-xs text-[#A7B2BE] truncate">
+                              {player.position} · {player.roleTag}
+                            </p>
+                            <p className="text-[11px] font-mono text-[#16C784] mt-0.5">{player.statSummary}</p>
+                          </div>
+                        </div>
+
+                        <Link
+                          to={`/players/${player.slug}?team=${encodeURIComponent(resolvedTeamName)}&league=${encodeURIComponent(resolvedLeague)}`}
+                          className="shrink-0"
+                        >
+                          <Button size="sm" variant="outline" className="h-8 text-xs font-bold gap-1.5 border-white/15 bg-[#141E27] text-white hover:border-[#16C784]">
+                            <BarChart3 className="h-3.5 w-3.5 text-[#16C784]" />
+                            Profile →
+                          </Button>
+                        </Link>
+                      </div>
+                    ))
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Scoring & Defensive Match Trend (Real Historical Matches) */}
+              <Card className="lg:col-span-6 border-white/10 bg-[#141E27] text-white">
+                <CardHeader className="p-5 pb-3 border-b border-white/10">
+                  <CardTitle className="text-base font-black flex items-center gap-2">
+                    <TrendingUp className="h-4 w-4 text-[#F5B942]" />
+                    Scoring &amp; Defensive Trends ({filteredRecentMatches.length} Matches)
+                  </CardTitle>
+                  <CardDescription className="text-xs text-[#A7B2BE]">
+                    Goals scored vs conceded from verified finished results ({venueSplit} split).
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="p-5 space-y-4">
+                  {scoringTrendChartData.length === 0 ? (
+                    <div className="py-8 text-center text-xs text-[#A7B2BE] border border-dashed border-white/15 rounded-xl bg-[#101820]">
+                      No recent finished match records available for {resolvedTeamName} in this sample window.
+                    </div>
+                  ) : (
+                    <>
+                      <div className="h-52 w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={scoringTrendChartData}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                            <XAxis dataKey="fixture" tick={{ fontSize: 10, fill: '#A7B2BE' }} />
+                            <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#A7B2BE' }} />
+                            <Tooltip
+                              contentStyle={{
+                                backgroundColor: '#101820',
+                                borderColor: 'rgba(255,255,255,0.15)',
+                                color: '#FFFFFF',
+                                fontSize: '11px',
+                              }}
+                            />
+                            <Legend wrapperStyle={{ fontSize: '11px' }} />
+                            <Bar dataKey="goalsScored" name="Goals Scored" fill="#16C784" radius={[3, 3, 0, 0]} />
+                            <Bar dataKey="goalsConceded" name="Goals Conceded" fill="#F5B942" radius={[3, 3, 0, 0]} />
+                          </BarChart>
+                        </ResponsiveContainer>
                       </div>
 
-                      <Link to={`/players/${slug}`} className="shrink-0">
-                        <Button size="sm" variant="outline" className="h-8 text-xs font-bold gap-1.5">
-                          <BarChart3 className="h-3.5 w-3.5 text-primary" />
-                          Player Profile →
-                        </Button>
-                      </Link>
-                    </div>
-                  );
-                })
-              )}
-            </CardContent>
-          </Card>
-
-          {/* 15-Minute Goal Timing Distribution */}
-          <Card className="lg:col-span-5 border-border/80 bg-card">
-            <CardHeader className="p-5 pb-3 border-b border-border/60">
-              <CardTitle className="text-base font-black flex items-center gap-2">
-                <Clock className="h-4 w-4 text-primary" />
-                15-Minute Goal Scoring Timing Profile
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Displays 15-minute goal distribution and second-half scoring intensity for {activeClub.name}.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-5 space-y-3">
-              {goalTimingIntervals.map((item) => (
-                <div key={item.period} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono font-bold text-foreground">
-                      {item.period}{' '}
-                      <span className="font-normal text-muted-foreground">({item.label})</span>
-                    </span>
-                    <span className="font-mono font-bold text-emerald-500">{item.pct}% of Goals</span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-emerald-500 transition-all"
-                      style={{ width: `${Math.min(100, item.pct * 3.5)}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </div>
+                      <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                        {filteredRecentMatches.slice(0, 6).map((rec) => (
+                          <Link
+                            key={rec.id}
+                            to={`/match-centre?id=${encodeURIComponent(rec.id)}`}
+                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#101820] border border-white/5 hover:border-[#16C784]/40 text-xs"
+                          >
+                            <span className="text-[10px] font-mono text-[#A7B2BE] shrink-0">{rec.date}</span>
+                            <div className="flex items-center gap-1.5 min-w-0 truncate font-semibold">
+                              <TeamLogo team={rec.homeTeam} logoUrl={rec.homeLogo} league={rec.competition} size="xs" />
+                              <span className="truncate">{rec.homeTeam}</span>
+                              <span className="font-mono text-[#16C784] px-1">
+                                {rec.homeScore}-{rec.awayScore}
+                              </span>
+                              <span className="truncate">{rec.awayTeam}</span>
+                              <TeamLogo team={rec.awayTeam} logoUrl={rec.awayLogo} league={rec.competition} size="xs" />
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </>
+        )}
       </main>
       <Footer />
     </div>
   );
 }
+
 

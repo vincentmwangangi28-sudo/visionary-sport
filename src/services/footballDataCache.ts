@@ -156,12 +156,13 @@ function isCacheablePayload(data: unknown): boolean {
   if (Array.isArray(data)) return data.length > 0;
   if (typeof data === 'object') {
     const obj = data as Record<string, unknown>;
-    if (obj.offline === true || obj.success === false) return false;
+    if (obj.offline === true || obj.success === false || obj.source === 'unavailable') return false;
     if (Array.isArray(obj.matches)) return obj.matches.length > 0;
     if (Array.isArray(obj.fixtures)) return obj.fixtures.length > 0;
     if (Array.isArray(obj.standings)) return obj.standings.length > 0;
     if (Array.isArray(obj.results)) return obj.results.length > 0;
     if (Array.isArray(obj.data)) return obj.data.length > 0;
+    if (Array.isArray(obj.rows)) return obj.rows.length > 0;
   }
   return true;
 }

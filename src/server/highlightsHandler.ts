@@ -232,9 +232,10 @@ export async function handleHighlightsRequest(forceRefresh: boolean = false): Pr
     data: items,
   };
 
+  const hasApiFootballItems = items.some((i) => i.source === 'api_football');
   return {
     success: true,
-    source: items.length > 0 ? (apiKey ? 'api_football_live' : 'espn_live_results') : 'none',
+    source: items.length > 0 ? (hasApiFootballItems ? 'api_football_live' : 'espn_live_results') : 'none',
     count: items.length,
     highlights: items,
     updatedAt: new Date().toISOString(),

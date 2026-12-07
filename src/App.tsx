@@ -1,8 +1,9 @@
 import "./App.css";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
-import { AuthProvider } from "@/hooks/useAuth";
+import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { recordAnalyticsPageVisit } from "@/hooks/usePinnedFavorites";
 import { UserPreferencesProvider } from "@/hooks/useUserPreferences";
 import { GeoRegionProvider } from "@/hooks/useGeoRegion";
 import { CurrencyProvider } from "@/hooks/useCurrency";
@@ -74,6 +75,7 @@ const LiveScores        = lazyWithRetry(() => import("./pages/LiveScores"));
 const MatchPredictor    = lazyWithRetry(() => import("./pages/MatchPredictor"));
 const BestBets          = lazyWithRetry(() => import("./pages/BestBets"));
 const AdminDashboard    = lazyWithRetry(() => import("./pages/AdminDashboard"));
+const AdminDataControl  = lazyWithRetry(() => import("./pages/AdminDataControl"));
 const NotFound          = lazyWithRetry(() => import("./pages/NotFound"));
 const OtherSports       = lazyWithRetry(() => import("./pages/OtherSports"));
 const Statistics        = lazyWithRetry(() => import("./pages/Statistics"));
@@ -548,6 +550,42 @@ const WebMCPInitializer: React.FC = () => {
   return null;
 };
 
+const TRACKED_ROUTE_LABELS: Array<{ prefix: string; label: string; category: 'match' | 'team' | 'player' | 'competition' | 'tool' }> = [
+  { prefix: '/match-centre', label: 'Match Centre Analytics', category: 'match' },
+  { prefix: '/live-centre', label: 'Live Football Centre', category: 'match' },
+  { prefix: '/teams', label: 'Team Performance Analytics', category: 'team' },
+  { prefix: '/player-centre', label: 'Player Performance Analytics', category: 'player' },
+  { prefix: '/football-explorer', label: 'Football Data Explorer', category: 'competition' },
+  { prefix: '/football-assistant', label: 'AI Research Assistant', category: 'tool' },
+  { prefix: '/model-transparency', label: 'Model Transparency Ledger', category: 'tool' },
+];
+
+const RouteHistoryTracker: React.FC = () => {
+  const location = useLocation();
+  const { user, session } = useAuth();
+
+  useEffect(() => {
+    const matched = TRACKED_ROUTE_LABELS.find((item) => location.pathname.startsWith(item.prefix));
+    if (!matched) return;
+    const searchParams = new URLSearchParams(location.search);
+    const focusParam =
+      searchParams.get('team') ||
+      searchParams.get('player') ||
+      searchParams.get('query') ||
+      searchParams.get('competition') ||
+      searchParams.get('match');
+    const label = focusParam ? `${matched.label}: ${focusParam}` : matched.label;
+    const fullPath = `${location.pathname}${location.search}`;
+    recordAnalyticsPageVisit(
+      { path: fullPath, label, category: matched.category },
+      user?.id,
+      Boolean(user?.id && session?.user?.id === user.id)
+    );
+  }, [location.pathname, location.search, user?.id, session?.user?.id]);
+
+  return null;
+};
+
 const OfflineBannerGate: React.FC = () => {
   const [shouldLoad, setShouldLoad] = useState(
     () => typeof navigator !== "undefined" && navigator.onLine === false
@@ -687,6 +725,7 @@ const App = () => (
                     <LocaleDetectionInitializer />
                     <SEOManagerInitializer />
                     <WebMCPInitializer />
+                    <RouteHistoryTracker />
                     <BetSlipProvider>
                       <a
                         href="#main-content"
@@ -720,6 +759,7 @@ const App = () => (
                             <Route path="/insights"      element={<RouteBoundary component={Insights} />} />
                             <Route path="/news"          element={<RouteBoundary component={News} />} />
                             <Route path="/live"          element={<RouteBoundary component={LiveScores} />} />
+                            <Route path="/live-centre"   element={<RouteBoundary component={LiveScores} />} />
                             <Route path="/value-bets"    element={<Navigate to="/model-transparency" replace />} />
                             <Route path="/streaks"       element={<RouteBoundary component={StreaksRadar} />} />
                             <Route path="/trends"        element={<Navigate to="/streaks" replace />} />
@@ -743,6 +783,7 @@ const App = () => (
                             <Route path="/performance"   element={<RouteBoundary component={Performance} />} />
                             <Route path="/shop"          element={<Navigate to="/" replace />} />
                             <Route path="/rewards"       element={<Navigate to="/" replace />} />
+                            <Route path="/admin/data-control" element={<RouteBoundary component={AdminDataControl} isProtected adminOnly />} />
                             <Route path="/admin"         element={<RouteBoundary component={AdminDashboard} />} />
                             <Route path="/admin-dashboard" element={<RouteBoundary component={AdminDashboard} />} />
                             <Route path="/admin-panel"   element={<RouteBoundary component={AdminDashboard} />} />

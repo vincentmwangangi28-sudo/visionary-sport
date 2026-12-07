@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -7,7 +7,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { callEdgeFn } from '@/lib/callEdgeFunction';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { TeamLogo } from '@/components/TeamLogo';
 import { CompetitionLogo } from '@/components/CompetitionLogo';
@@ -19,7 +18,15 @@ import {
   type PlayerRadarMetrics,
 } from '@/data/elitePlayers';
 export { ELITE_PLAYER_DATABASE, type PlayerProfile, type PlayerRadarMetrics };
-import { Prediction } from '@/types/prediction';
+import {
+  useEngineCompetitions,
+  useEngineFixtures,
+  useEnginePlayers,
+} from '@/hooks/useFootballEngine';
+import {
+  slugifyEntity,
+  type CanonicalPlayerProfile,
+} from '@/lib/footballEngineTypes';
 import {
   Search,
   User,
@@ -46,6 +53,8 @@ const POPULAR = [
 
 interface DisplayPlayer {
   id: number;
+  engineId?: string;
+  slug: string;
   name: string;
   nationality: string;
   position: PlayerProfile['position'] | string;
@@ -53,11 +62,14 @@ interface DisplayPlayer {
   age: number | null;
   team: string;
   league: string;
-  photo?: string;
+  photo?: string | null;
   jerseyNumber?: number;
   rating: number | null;
   goals: number | null;
   assists: number | null;
+  appearances: number | null;
+  minutes: number | null;
+  yellowCards: number | null;
   xgPer90: number | null;
   xaPer90: number | null;
   shotConversionPct: number | null;
@@ -67,51 +79,91 @@ interface DisplayPlayer {
   isCafStar?: boolean;
   isWomensStar?: boolean;
   telemetryVerified: boolean;
+  sourceLabel: 'Indexed Scouting' | 'API-Football Live' | 'Matchday Events';
+  limitations?: string[];
 }
 
 function toDisplayPlayer(p: PlayerProfile): DisplayPlayer {
   return {
-    ...p,
+    id: p.id,
+    slug: slugifyEntity(p.name),
+    name: p.name,
+    nationality: p.nationality,
+    position: p.position,
+    roleTag: p.roleTag,
+    age: p.age,
+    team: p.team,
+    league: p.league,
+    photo: p.photo,
+    jerseyNumber: p.jerseyNumber,
+    rating: p.rating,
+    goals: p.goals,
+    assists: p.assists,
+    appearances: null,
+    minutes: null,
+    yellowCards: null,
+    xgPer90: p.xgPer90,
+    xaPer90: p.xaPer90,
+    shotConversionPct: p.shotConversionPct,
+    progressiveCarriesPer90: p.progressiveCarriesPer90,
+    last5Ratings: p.last5Ratings,
+    radar: p.radar,
+    isCafStar: p.isCafStar,
+    isWomensStar: p.isWomensStar,
     telemetryVerified: true,
+    sourceLabel: 'Indexed Scouting',
   };
 }
 
-function mapExternalPlayer(raw: {
-  id: number;
-  name: string;
-  nationality?: string;
-  position?: string;
-  age?: number;
-  team?: string;
-  league?: string;
-  photo?: string;
-  rating?: number;
-}): DisplayPlayer {
+function mapEnginePlayer(ep: CanonicalPlayerProfile, idxFallback: number): DisplayPlayer {
   const existing = ELITE_PLAYER_DATABASE.find(
-    (p) => p.id === raw.id || p.name.toLowerCase() === raw.name.toLowerCase()
+    (p) => slugifyEntity(p.name) === slugifyEntity(ep.name)
   );
-  if (existing) return toDisplayPlayer(existing);
+  if (existing) {
+    const base = toDisplayPlayer(existing);
+    return {
+      ...base,
+      photo: ep.photoUrl || base.photo,
+      appearances: ep.stats.appearances ?? base.appearances,
+      minutes: ep.stats.minutes ?? base.minutes,
+      yellowCards: ep.stats.yellowCards ?? base.yellowCards,
+      sourceLabel: ep.source === 'api_football' ? 'API-Football Live' : base.sourceLabel,
+    };
+  }
 
+  const numericId = Number(ep.id);
   return {
-    id: raw.id,
-    name: raw.name,
-    nationality: raw.nationality || 'Unavailable',
-    position: raw.position || 'Unavailable',
-    roleTag: 'Directory Search Result',
-    age: typeof raw.age === 'number' ? raw.age : null,
-    team: raw.team || 'Club Unavailable',
-    league: raw.league || 'Competition Unavailable',
-    photo: raw.photo,
-    rating: typeof raw.rating === 'number' ? raw.rating : null,
-    goals: null,
-    assists: null,
+    id: Number.isFinite(numericId) && numericId > 0 ? numericId : 900_000 + idxFallback,
+    engineId: ep.id,
+    slug: ep.slug || slugifyEntity(ep.name),
+    name: ep.name,
+    nationality: ep.nationality || 'Unavailable',
+    position: ep.position || 'Unavailable',
+    roleTag:
+      ep.source === 'api_football'
+        ? 'Verified API-Football Player'
+        : 'Verified Matchday Event Player',
+    age: ep.age,
+    team: ep.team,
+    league: ep.league,
+    photo: ep.photoUrl,
+    jerseyNumber: typeof ep.jerseyNumber === 'number' ? ep.jerseyNumber : undefined,
+    rating: ep.stats.rating,
+    goals: ep.stats.goals,
+    assists: ep.stats.assists,
+    appearances: ep.stats.appearances,
+    minutes: ep.stats.minutes,
+    yellowCards: ep.stats.yellowCards,
     xgPer90: null,
     xaPer90: null,
     shotConversionPct: null,
     progressiveCarriesPer90: null,
     last5Ratings: [],
     radar: null,
+    isCafStar: /kenya|caf|africa|fkf|kpl|nigeria|egypt|morocco/i.test(ep.league),
     telemetryVerified: false,
+    sourceLabel: ep.source === 'api_football' ? 'API-Football Live' : 'Matchday Events',
+    limitations: ep.limitations,
   };
 }
 
@@ -124,7 +176,7 @@ const TacticalRadarSvg: React.FC<{
 }> = ({ primary, secondary }) => {
   if (!primary.radar) {
     return (
-      <div className="p-6 text-center text-xs text-muted-foreground">
+      <div className="p-6 text-center text-xs text-[#A7B2BE]">
         Percentile radar unavailable for {primary.name} in current dataset.
       </div>
     );
@@ -174,8 +226,7 @@ const TacticalRadarSvg: React.FC<{
             key={sIdx}
             points={ringPoints}
             fill="none"
-            stroke="currentColor"
-            className="text-border"
+            stroke="rgba(255,255,255,0.18)"
             strokeWidth="1"
             strokeDasharray={scale < 1 ? '2,2' : undefined}
           />
@@ -195,8 +246,7 @@ const TacticalRadarSvg: React.FC<{
               y1={cy}
               x2={x2}
               y2={y2}
-              stroke="currentColor"
-              className="text-border"
+              stroke="rgba(255,255,255,0.18)"
               strokeWidth="1"
             />
             <text
@@ -204,7 +254,9 @@ const TacticalRadarSvg: React.FC<{
               y={ly}
               textAnchor="middle"
               dominantBaseline="middle"
-              className="fill-muted-foreground text-[8px] font-semibold"
+              fill="#A7B2BE"
+              fontSize="8"
+              fontWeight="600"
             >
               {axis.label}
             </text>
@@ -235,6 +287,7 @@ interface MatchdayScorerItem {
   name: string;
   slug: string;
   team: string;
+  teamLogo: string | null;
   opponent: string;
   league: string;
   goalsCount: number;
@@ -245,142 +298,127 @@ interface MatchdayScorerItem {
 
 export default function PlayerSearch() {
   const initialPlayers = useMemo(() => ELITE_PLAYER_DATABASE.map(toDisplayPlayer), []);
-  const [query, setQuery] = useState('');
-  const [players, setPlayers] = useState<DisplayPlayer[]>(initialPlayers);
-  const [loading, setLoading] = useState(false);
-  const [searched, setSearched] = useState(false);
+  const [queryInput, setQueryInput] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
+  const [competitionFilter, setCompetitionFilter] = useState('ALL');
   const [positionFilter, setPositionFilter] = useState<
-    'all' | 'Attacker' | 'Midfielder' | 'caf' | 'womens'
+    'all' | 'Attacker' | 'Midfielder' | 'caf' | 'womens' | 'matchday'
   >('all');
   const [compareIds, setCompareIds] = useState<number[]>([1100, 278]);
   const [showCompareDrawer, setShowCompareDrawer] = useState(false);
-  const [matchdayScorers, setMatchdayScorers] = useState<MatchdayScorerItem[]>([]);
 
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const [liveRes, resultsRes] = await Promise.all([
-          fetch('/api/football?type=live').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-          fetch('/api/football?type=results').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        ]);
-        if (!mounted) return;
-        const allMatches: Prediction[] = [
-          ...(Array.isArray(liveRes?.predictions) ? liveRes.predictions : []),
-          ...(Array.isArray(resultsRes?.predictions) ? resultsRes.predictions : []),
-        ];
+  const { data: competitionsRes } = useEngineCompetitions();
+  const { data: fixturesRes } = useEngineFixtures({ status: 'all' });
+  const { data: enginePlayersRes, isLoading: isEnginePlayersLoading } = useEnginePlayers({
+    league: competitionFilter === 'ALL' ? undefined : competitionFilter,
+    query: submittedQuery || undefined,
+  });
 
-        const scorerMap = new Map<string, MatchdayScorerItem>();
-        for (const m of allMatches) {
-          if (!Array.isArray(m.match_events)) continue;
-          for (const ev of m.match_events) {
-            if (
-              (ev.type === 'goal' || ev.type === 'penalty') &&
-              ev.player &&
-              ev.player.trim().length > 2
-            ) {
-              const cleanName = ev.player.trim();
-              const slug = cleanName
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/(^-|-$)/g, '');
-              const club = ev.team === 'home' ? m.home_team : m.away_team;
-              const opp = ev.team === 'home' ? m.away_team : m.home_team;
-              const key = `${slug}_${club}`;
-              const existing = scorerMap.get(key);
-              if (existing) {
-                existing.goalsCount += 1;
-                if (ev.minute && !existing.minutes.includes(ev.minute)) {
-                  existing.minutes.push(ev.minute);
-                }
-              } else {
-                scorerMap.set(key, {
-                  name: cleanName,
-                  slug,
-                  team: club,
-                  opponent: opp,
-                  league: m.league || 'Official Match',
-                  goalsCount: 1,
-                  minutes: ev.minute ? [ev.minute] : ['Goal'],
-                  scoreline:
-                    typeof m.home_score === 'number' && typeof m.away_score === 'number'
-                      ? `${m.home_score}-${m.away_score}`
-                      : 'LIVE',
-                  isLive: m.status === 'live',
-                });
-              }
+  const competitions = useMemo(() => competitionsRes?.data || [], [competitionsRes]);
+
+  const matchdayScorers = useMemo(() => {
+    const allMatches = fixturesRes?.data || [];
+    const scorerMap = new Map<string, MatchdayScorerItem>();
+
+    for (const m of allMatches) {
+      if (m.status !== 'live' && m.status !== 'finished') continue;
+      for (const ev of m.events) {
+        if ((ev.type === 'goal' || ev.type === 'penalty') && ev.player && ev.player.trim().length > 2) {
+          const cleanName = ev.player.trim();
+          const slug = slugifyEntity(cleanName);
+          const club = ev.team === 'home' ? m.homeTeam : m.awayTeam;
+          const clubLogo = ev.team === 'home' ? m.homeLogo : m.awayLogo;
+          const opp = ev.team === 'home' ? m.awayTeam : m.homeTeam;
+          const key = `${slug}_${club}`;
+          const existing = scorerMap.get(key);
+          if (existing) {
+            existing.goalsCount += 1;
+            if (ev.minute && !existing.minutes.includes(ev.minute)) {
+              existing.minutes.push(ev.minute);
             }
+          } else {
+            scorerMap.set(key, {
+              name: cleanName,
+              slug,
+              team: club,
+              teamLogo: clubLogo,
+              opponent: opp,
+              league: m.league || 'Official Match',
+              goalsCount: 1,
+              minutes: ev.minute ? [ev.minute] : ['Goal'],
+              scoreline:
+                m.homeScore !== null && m.awayScore !== null
+                  ? `${m.homeScore}-${m.awayScore}`
+                  : 'LIVE',
+              isLive: m.status === 'live',
+            });
           }
         }
+      }
+    }
 
-        const extracted = Array.from(scorerMap.values())
-          .sort((a, b) => (b.isLive ? 1 : 0) - (a.isLive ? 1 : 0) || b.goalsCount - a.goalsCount)
-          .slice(0, 14);
+    return Array.from(scorerMap.values())
+      .sort((a, b) => (b.isLive ? 1 : 0) - (a.isLive ? 1 : 0) || b.goalsCount - a.goalsCount)
+      .slice(0, 14);
+  }, [fixturesRes]);
 
-        if (extracted.length > 0) {
-          setMatchdayScorers(extracted);
+  const combinedPlayers = useMemo(() => {
+    const engineMapped = (enginePlayersRes?.data || []).map((ep, idx) => mapEnginePlayer(ep, idx));
+    const qLower = submittedQuery.trim().toLowerCase();
+
+    const localFiltered = initialPlayers.filter((p) => {
+      if (competitionFilter !== 'ALL') {
+        const compObj = competitions.find((c) => c.id === competitionFilter);
+        const compName = compObj?.name.toLowerCase() || competitionFilter.toLowerCase();
+        if (
+          !p.league.toLowerCase().includes(compName) &&
+          !compName.includes(p.league.toLowerCase())
+        ) {
+          return false;
         }
-      } catch {
-        // ignore network hiccup
       }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const search = async (q: string) => {
-    const trimmed = q.trim();
-    if (!trimmed) {
-      setPlayers(initialPlayers);
-      setSearched(false);
-      return;
-    }
-    setQuery(trimmed);
-    setLoading(true);
-    setSearched(true);
-    try {
-      const data = await callEdgeFn('search-players', { query: trimmed });
-      const rawList = data?.players ?? data?.data?.players ?? [];
-      if (Array.isArray(rawList) && rawList.length > 0) {
-        setPlayers(rawList.map(mapExternalPlayer));
-      } else {
-        const lower = trimmed.toLowerCase();
-        const local = initialPlayers.filter(
-          (p) =>
-            p.name.toLowerCase().includes(lower) ||
-            p.team.toLowerCase().includes(lower) ||
-            p.league.toLowerCase().includes(lower) ||
-            p.nationality.toLowerCase().includes(lower)
-        );
-        setPlayers(local);
-      }
-    } catch {
-      const lower = trimmed.toLowerCase();
-      const local = initialPlayers.filter(
-        (p) =>
-          p.name.toLowerCase().includes(lower) ||
-          p.team.toLowerCase().includes(lower) ||
-          p.league.toLowerCase().includes(lower) ||
-          p.nationality.toLowerCase().includes(lower)
+      if (!qLower) return true;
+      return (
+        p.name.toLowerCase().includes(qLower) ||
+        p.team.toLowerCase().includes(qLower) ||
+        p.league.toLowerCase().includes(qLower) ||
+        p.nationality.toLowerCase().includes(qLower)
       );
-      setPlayers(local);
-    } finally {
-      setLoading(false);
+    });
+
+    const seenSlugs = new Set<string>();
+    const merged: DisplayPlayer[] = [];
+
+    for (const ep of engineMapped) {
+      if (seenSlugs.has(ep.slug)) continue;
+      seenSlugs.add(ep.slug);
+      merged.push(ep);
     }
-  };
+    for (const lp of localFiltered) {
+      if (seenSlugs.has(lp.slug)) continue;
+      seenSlugs.add(lp.slug);
+      merged.push(lp);
+    }
+
+    return merged;
+  }, [enginePlayersRes, initialPlayers, submittedQuery, competitionFilter, competitions]);
 
   const displayedPlayers = useMemo(() => {
-    return players.filter((p) => {
+    return combinedPlayers.filter((p) => {
       if (positionFilter === 'Attacker') return p.position === 'Attacker';
       if (positionFilter === 'Midfielder') return p.position === 'Midfielder';
       if (positionFilter === 'caf') return Boolean(p.isCafStar);
       if (positionFilter === 'womens') return Boolean(p.isWomensStar);
+      if (positionFilter === 'matchday') return p.sourceLabel !== 'Indexed Scouting';
       return true;
     });
-  }, [players, positionFilter]);
+  }, [combinedPlayers, positionFilter]);
+
+  const triggerSearch = (q: string) => {
+    const clean = q.trim();
+    setQueryInput(clean);
+    setSubmittedQuery(clean);
+  };
 
   const toggleComparePlayer = (id: number) => {
     setCompareIds((prev) => {
@@ -393,41 +431,47 @@ export default function PlayerSearch() {
 
   const comparedPlayers = useMemo(() => {
     return compareIds
-      .map((id) => players.find((p) => p.id === id) || initialPlayers.find((p) => p.id === id))
+      .map((id) => combinedPlayers.find((p) => p.id === id) || initialPlayers.find((p) => p.id === id))
       .filter((p): p is DisplayPlayer => Boolean(p));
-  }, [compareIds, players, initialPlayers]);
+  }, [compareIds, combinedPlayers, initialPlayers]);
+
+  const engineLimitations = enginePlayersRes?.limitations || [];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-[#080D12] text-white flex flex-col">
       <SEO
-        title="Player Intelligence Centre — xG, Assists & Scouting Analytics | PredictPro"
-        description={`Explore ${ELITE_PLAYER_DATABASE.length} indexed football player profiles with verified xG/90, xA/90, shot conversion, defensive pressing percentiles, and side-by-side comparison.`}
+        title="Player Intelligence Centre — Portraits, xG & Scouting | PredictPro"
+        description={`Explore ${ELITE_PLAYER_DATABASE.length}+ football player profiles with club crests, verified matchday events, xG/90, xA/90, and side-by-side radar comparison.`}
         keywords="football player intelligence, player xG per 90, expected assists football, player scouting radar, footballer analytics"
       />
       <Navbar />
       <main className="container mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 pb-20 flex-1 space-y-5">
-        {/* Clean Page Header & Action Bar */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-4">
+        {/* Clean Broadcast Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
-              <span className="text-primary font-semibold">Player Intelligence Centre</span>
+            <div className="flex items-center gap-2 text-xs text-[#A7B2BE] font-medium">
+              <span className="text-[#16C784] font-semibold">Player Intelligence Centre</span>
               <span>·</span>
-              <span>{ELITE_PLAYER_DATABASE.length} Indexed Profiles</span>
+              <span className="font-mono">{combinedPlayers.length} Profiles Active</span>
               <span>·</span>
-              <span className="font-mono">xG / xA &amp; Percentile Comparison</span>
+              <span className="font-mono">Verified Portraits &amp; Per-90 Metrics</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
-              Player Intelligence, Per-90 Metrics &amp; Radar Comparison
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+              Player Performance Analytics &amp; Scouting Radar
             </h1>
-            <p className="text-xs text-muted-foreground max-w-2xl">
-              Search indexed footballers and directory records across Expected Goals (xG/90), Expected Assists (xA/90), progression, defensive pressing, and recent performance trends. Missing fields from external feeds are explicitly marked as Unavailable.
+            <p className="text-xs text-[#A7B2BE] max-w-2xl">
+              Search indexed footballers and live Engine matchday players across Expected Goals (xG/90), Expected Assists (xA/90), club affiliations, and verified goal events. Unsupported provider fields are explicitly marked Unavailable.
             </p>
           </div>
           <Button
             variant={showCompareDrawer ? 'default' : 'outline'}
             size="sm"
             onClick={() => setShowCompareDrawer(!showCompareDrawer)}
-            className="gap-2 self-start md:self-auto font-bold whitespace-nowrap h-9 text-xs"
+            className={`gap-2 self-start md:self-auto font-bold whitespace-nowrap h-9 text-xs ${
+              showCompareDrawer
+                ? 'bg-[#16C784] text-[#080D12] hover:bg-[#16C784]/90'
+                : 'border-white/15 bg-[#141E27] text-white hover:border-[#16C784]'
+            }`}
             data-testid="toggle-player-compare-btn"
           >
             <ArrowLeftRight className="h-3.5 w-3.5" />
@@ -435,16 +479,24 @@ export default function PlayerSearch() {
           </Button>
         </div>
 
-        {/* Live & Recent Matchday Goalscorers (Verified Feed) */}
+        {/* Engine Feed Coverage Notice */}
+        {engineLimitations.length > 0 && (
+          <div className="rounded-xl border border-[#F5B942]/30 bg-[#101820] px-4 py-2.5 text-xs text-[#A7B2BE] flex items-start gap-2.5">
+            <Info className="h-4 w-4 text-[#F5B942] shrink-0 mt-0.5" />
+            <span>{engineLimitations.join(' ')}</span>
+          </div>
+        )}
+
+        {/* Live & Recent Matchday Goalscorers (Central Engine Verified Events) */}
         {matchdayScorers.length > 0 && (
-          <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2.5">
+          <div className="p-3.5 rounded-xl border border-[#16C784]/30 bg-[#101820] space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                <Activity className="h-3.5 w-3.5 text-emerald-500" />
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#16C784] flex items-center gap-1.5">
+                <Activity className="h-3.5 w-3.5 text-[#16C784]" />
                 Live &amp; Recent Matchday Goalscorers (Verified Match Events)
               </span>
-              <span className="text-[11px] text-muted-foreground font-mono">
-                Click any scorer to inspect their player intelligence profile
+              <span className="text-[11px] text-[#A7B2BE] font-mono">
+                Click any scorer to open their player intelligence profile
               </span>
             </div>
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -452,22 +504,25 @@ export default function PlayerSearch() {
                 <Link
                   key={`${sc.slug}-${sc.team}`}
                   to={`/players/${sc.slug}?team=${encodeURIComponent(sc.team)}&league=${encodeURIComponent(sc.league)}&goalsToday=${sc.goalsCount}&minutes=${encodeURIComponent(sc.minutes.join(','))}`}
-                  className="px-3 py-2 rounded-xl border border-border/80 bg-card hover:border-emerald-500/50 transition-all flex items-center gap-2.5 shrink-0"
+                  className="px-3 py-2 rounded-xl border border-white/10 bg-[#141E27] hover:border-[#16C784]/60 transition-all flex items-center gap-2.5 shrink-0"
                 >
                   <PlayerAvatar name={sc.name} team={sc.team} size="xs" showClubBadge />
                   <div className="text-xs">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-foreground">{sc.name}</span>
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-black">
+                      <span className="font-bold text-white">{sc.name}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#16C784]/20 text-[#16C784] font-mono text-[10px] font-black">
                         {sc.goalsCount > 1 ? `${sc.goalsCount}G` : sc.minutes[0]}
                       </span>
                       {sc.isLive && (
                         <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
                       )}
                     </div>
-                    <p className="text-[10px] text-muted-foreground font-mono">
-                      {sc.team} ({sc.scoreline}) vs {sc.opponent}
-                    </p>
+                    <div className="text-[10px] text-[#A7B2BE] font-mono flex items-center gap-1">
+                      <TeamLogo team={sc.team} logoUrl={sc.teamLogo} league={sc.league} size="xs" />
+                      <span>
+                        {sc.team} ({sc.scoreline}) vs {sc.opponent}
+                      </span>
+                    </div>
                   </div>
                 </Link>
               ))}
@@ -477,15 +532,15 @@ export default function PlayerSearch() {
 
         {/* Head-to-Head Player Comparison Matrix */}
         {showCompareDrawer && comparedPlayers.length > 0 && (
-          <Card className="border-primary/30 bg-card/95" data-testid="player-comparison-drawer">
+          <Card className="border-[#16C784]/40 bg-[#141E27] text-white" data-testid="player-comparison-drawer">
             <CardContent className="p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-border/60 pb-3">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div>
                   <h2 className="text-sm font-extrabold flex items-center gap-2">
-                    <ArrowLeftRight className="h-4 w-4 text-primary" />
+                    <ArrowLeftRight className="h-4 w-4 text-[#16C784]" />
                     <span>Head-to-Head Tactical Radar &amp; Per-90 Telemetry</span>
                   </h2>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-[#A7B2BE]">
                     Click &ldquo;Compare&rdquo; on any indexed player card below to update the comparison overlay.
                   </p>
                 </div>
@@ -493,7 +548,7 @@ export default function PlayerSearch() {
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowCompareDrawer(false)}
-                  className="h-7 px-2 text-xs"
+                  className="h-7 px-2 text-xs text-[#A7B2BE] hover:text-white"
                   aria-label="Close comparison drawer"
                 >
                   <X className="h-4 w-4" />
@@ -501,13 +556,13 @@ export default function PlayerSearch() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
-                <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-muted/20 border border-border/60">
+                <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-[#101820] border border-white/10">
                   <TacticalRadarSvg
                     primary={comparedPlayers[0]}
                     secondary={comparedPlayers[1] || null}
                   />
                   <div className="flex items-center gap-4 text-xs font-bold mt-2">
-                    <span className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+                    <span className="flex items-center gap-2 text-[#16C784]">
                       <PlayerAvatar
                         playerId={comparedPlayers[0].id}
                         name={comparedPlayers[0].name}
@@ -519,7 +574,7 @@ export default function PlayerSearch() {
                       <span>{comparedPlayers[0].name}</span>
                     </span>
                     {comparedPlayers[1] && (
-                      <span className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+                      <span className="flex items-center gap-2 text-[#F5B942]">
                         <PlayerAvatar
                           playerId={comparedPlayers[1].id}
                           name={comparedPlayers[1].name}
@@ -537,9 +592,9 @@ export default function PlayerSearch() {
                 <div className="lg:col-span-2 overflow-x-auto">
                   <table className="w-full text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-border/70 text-muted-foreground">
+                      <tr className="border-b border-white/10 text-[#A7B2BE]">
                         <th className="text-left py-2 font-semibold">Metric (Season / Per 90)</th>
-                        <th className="text-right py-2 font-extrabold text-emerald-600 dark:text-emerald-400">
+                        <th className="text-right py-2 font-extrabold text-[#16C784]">
                           <div className="inline-flex items-center justify-end gap-2">
                             <PlayerAvatar
                               playerId={comparedPlayers[0].id}
@@ -552,7 +607,7 @@ export default function PlayerSearch() {
                           </div>
                         </th>
                         {comparedPlayers[1] && (
-                          <th className="text-right py-2 font-extrabold text-amber-600 dark:text-amber-400">
+                          <th className="text-right py-2 font-extrabold text-[#F5B942]">
                             <div className="inline-flex items-center justify-end gap-2">
                               <PlayerAvatar
                                 playerId={comparedPlayers[1].id}
@@ -567,20 +622,20 @@ export default function PlayerSearch() {
                         )}
                       </tr>
                     </thead>
-                    <tbody className="font-mono tabular-nums divide-y divide-border/50">
+                    <tbody className="font-mono tabular-nums divide-y divide-white/10">
                       <tr>
-                        <td className="py-2 font-sans font-medium text-foreground">Season Index (10.0)</td>
-                        <td className="py-2 text-right font-black text-emerald-600 dark:text-emerald-400">
+                        <td className="py-2 font-sans font-medium text-white">Season Index (10.0)</td>
+                        <td className="py-2 text-right font-black text-[#16C784]">
                           {comparedPlayers[0].rating !== null ? comparedPlayers[0].rating.toFixed(1) : 'Unavailable'}
                         </td>
                         {comparedPlayers[1] && (
-                          <td className="py-2 text-right font-black text-amber-600 dark:text-amber-400">
+                          <td className="py-2 text-right font-black text-[#F5B942]">
                             {comparedPlayers[1].rating !== null ? comparedPlayers[1].rating.toFixed(1) : 'Unavailable'}
                           </td>
                         )}
                       </tr>
                       <tr>
-                        <td className="py-2 font-sans font-medium text-foreground">Goals + Assists (G+A)</td>
+                        <td className="py-2 font-sans font-medium text-white">Goals + Assists (G+A)</td>
                         <td className="py-2 text-right font-bold">
                           {comparedPlayers[0].goals !== null && comparedPlayers[0].assists !== null
                             ? `${comparedPlayers[0].goals}G · ${comparedPlayers[0].assists}A`
@@ -595,7 +650,7 @@ export default function PlayerSearch() {
                         )}
                       </tr>
                       <tr>
-                        <td className="py-2 font-sans font-medium text-foreground">Expected Goals per 90 (xG/90)</td>
+                        <td className="py-2 font-sans font-medium text-white">Expected Goals per 90 (xG/90)</td>
                         <td className="py-2 text-right font-bold">
                           {comparedPlayers[0].xgPer90 !== null ? comparedPlayers[0].xgPer90.toFixed(2) : 'Unavailable'}
                         </td>
@@ -606,7 +661,7 @@ export default function PlayerSearch() {
                         )}
                       </tr>
                       <tr>
-                        <td className="py-2 font-sans font-medium text-foreground">Expected Assists per 90 (xA/90)</td>
+                        <td className="py-2 font-sans font-medium text-white">Expected Assists per 90 (xA/90)</td>
                         <td className="py-2 text-right font-bold">
                           {comparedPlayers[0].xaPer90 !== null ? comparedPlayers[0].xaPer90.toFixed(2) : 'Unavailable'}
                         </td>
@@ -617,7 +672,7 @@ export default function PlayerSearch() {
                         )}
                       </tr>
                       <tr>
-                        <td className="py-2 font-sans font-medium text-foreground">Shot Conversion Rate (%)</td>
+                        <td className="py-2 font-sans font-medium text-white">Shot Conversion Rate (%)</td>
                         <td className="py-2 text-right font-bold">
                           {comparedPlayers[0].shotConversionPct !== null
                             ? `${comparedPlayers[0].shotConversionPct}%`
@@ -632,7 +687,7 @@ export default function PlayerSearch() {
                         )}
                       </tr>
                       <tr>
-                        <td className="py-2 font-sans font-medium text-foreground">Defensive Pressing Percentile</td>
+                        <td className="py-2 font-sans font-medium text-white">Defensive Pressing Percentile</td>
                         <td className="py-2 text-right font-bold">
                           {comparedPlayers[0].radar ? `${comparedPlayers[0].radar.pressingDefense}th` : 'Unavailable'}
                         </td>
@@ -643,10 +698,10 @@ export default function PlayerSearch() {
                         )}
                       </tr>
                       <tr>
-                        <td className="py-2 font-sans font-medium text-foreground">Minutes / Passing Accuracy</td>
-                        <td className="py-2 text-right text-muted-foreground font-sans">Unavailable in feed</td>
+                        <td className="py-2 font-sans font-medium text-white">Passing Accuracy</td>
+                        <td className="py-2 text-right text-[#A7B2BE] font-sans">Unavailable in feed</td>
                         {comparedPlayers[1] && (
-                          <td className="py-2 text-right text-muted-foreground font-sans">Unavailable in feed</td>
+                          <td className="py-2 text-right text-[#A7B2BE] font-sans">Unavailable in feed</td>
                         )}
                       </tr>
                     </tbody>
@@ -657,22 +712,35 @@ export default function PlayerSearch() {
           </Card>
         )}
 
-        {/* Search Input + Position / Region Filter Controls */}
-        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        {/* Search Input + Competition & Position Filters */}
+        <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
           <div className="flex gap-2 flex-1">
             <Input
               id="player-search-input"
-              placeholder="Search player name, club, or competition (e.g., Haaland, Salah, Saka, Gor Mahia)..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && search(query)}
-              className="text-sm"
+              placeholder="Search player name, club, or league (Haaland, Salah, Gor Mahia, Omala)..."
+              value={queryInput}
+              onChange={(e) => setQueryInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && triggerSearch(queryInput)}
+              className="text-sm bg-[#141E27] border-white/15 text-white placeholder:text-[#A7B2BE]"
               aria-label="Search football player by name"
             />
+            <select
+              aria-label="Filter players by competition"
+              value={competitionFilter}
+              onChange={(e) => setCompetitionFilter(e.target.value)}
+              className="h-10 rounded-md border border-white/15 bg-[#141E27] text-white px-2.5 text-xs font-medium max-w-[175px]"
+            >
+              <option value="ALL">All Leagues</option>
+              {competitions.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
             <Button
-              onClick={() => search(query)}
-              disabled={loading}
-              className="px-5 font-bold"
+              onClick={() => triggerSearch(queryInput)}
+              disabled={isEnginePlayersLoading}
+              className="px-5 font-bold bg-[#16C784] text-[#080D12] hover:bg-[#16C784]/90"
               aria-label="Search player database"
             >
               <Search className="h-4 w-4 mr-1.5" aria-hidden="true" />
@@ -681,17 +749,18 @@ export default function PlayerSearch() {
           </div>
 
           <div
-            className="flex items-center gap-1 p-1 bg-muted/50 rounded-lg border border-border/60 overflow-x-auto no-scrollbar"
+            className="flex items-center gap-1 p-1 bg-[#101820] rounded-lg border border-white/10 overflow-x-auto no-scrollbar"
             role="group"
             aria-label="Filter players by role"
           >
             {(
               [
-                { id: 'all', label: `All Indexed (${ELITE_PLAYER_DATABASE.length})` },
+                { id: 'all', label: `All (${combinedPlayers.length})` },
                 { id: 'Attacker', label: 'Forwards' },
                 { id: 'Midfielder', label: 'Midfielders' },
                 { id: 'caf', label: 'Africa / KPL' },
                 { id: 'womens', label: "Women's Elite" },
+                { id: 'matchday', label: 'Live Engine' },
               ] as const
             ).map((tab) => (
               <button
@@ -700,8 +769,8 @@ export default function PlayerSearch() {
                 onClick={() => setPositionFilter(tab.id)}
                 className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap ${
                   positionFilter === tab.id
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-[#16C784] text-[#080D12]'
+                    : 'text-[#A7B2BE] hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -717,31 +786,31 @@ export default function PlayerSearch() {
 
         {/* Quick Search Shortcuts */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="text-muted-foreground font-semibold flex items-center gap-1 mr-1">
-            <Star className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          <span className="text-[#A7B2BE] font-semibold flex items-center gap-1 mr-1">
+            <Star className="h-3.5 w-3.5 text-[#F5B942]" aria-hidden="true" />
             Featured Players:
           </span>
           {POPULAR.map((p) => (
             <button
               key={p}
               type="button"
-              onClick={() => search(p)}
+              onClick={() => triggerSearch(p)}
               aria-label={`Search player: ${p}`}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-muted/60 hover:bg-muted rounded-md text-xs font-medium border border-border/60 transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#141E27] hover:border-[#16C784]/50 text-white rounded-md text-xs font-medium border border-white/10 transition-colors"
             >
               <PlayerAvatar name={p} size="xs" showClubBadge={false} />
               <span>{p}</span>
             </button>
           ))}
-          {searched && (
+          {(submittedQuery || competitionFilter !== 'ALL') && (
             <button
               type="button"
               onClick={() => {
-                setQuery('');
-                setPlayers(initialPlayers);
-                setSearched(false);
+                setQueryInput('');
+                setSubmittedQuery('');
+                setCompetitionFilter('ALL');
               }}
-              className="px-2.5 py-1 text-xs font-bold text-primary hover:underline"
+              className="px-2.5 py-1 text-xs font-bold text-[#16C784] hover:underline"
             >
               Reset Filter
             </button>
@@ -749,15 +818,15 @@ export default function PlayerSearch() {
         </div>
 
         {/* Loading State */}
-        {loading && (
+        {isEnginePlayersLoading && displayedPlayers.length === 0 && (
           <div className="grid gap-4 md:grid-cols-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Card key={i}>
+              <Card key={i} className="bg-[#141E27] border-white/10">
                 <CardContent className="p-4 flex gap-3">
-                  <Skeleton className="w-14 h-14 rounded-full flex-shrink-0" />
+                  <Skeleton className="w-14 h-14 rounded-full flex-shrink-0 bg-white/10" />
                   <div className="flex-1 space-y-2">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-3 w-1/2" />
+                    <Skeleton className="h-4 w-3/4 bg-white/10" />
+                    <Skeleton className="h-3 w-1/2 bg-white/10" />
                   </div>
                 </CardContent>
               </Card>
@@ -766,47 +835,51 @@ export default function PlayerSearch() {
         )}
 
         {/* Empty State */}
-        {searched && !loading && displayedPlayers.length === 0 && (
-          <div className="text-center py-14 border rounded-xl bg-card">
-            <User className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
-            <p className="font-bold text-base">No players found for &ldquo;{query}&rdquo;</p>
-            <p className="text-xs text-muted-foreground mt-1 mb-4">
-              Try searching by surname, club name, or reset to view the indexed player profiles.
+        {!isEnginePlayersLoading && displayedPlayers.length === 0 && (
+          <div className="text-center py-14 border border-white/10 rounded-xl bg-[#141E27]">
+            <User className="h-10 w-10 mx-auto text-[#A7B2BE] mb-3" />
+            <p className="font-bold text-base">
+              No players found{submittedQuery ? ` for "${submittedQuery}"` : ''}
+            </p>
+            <p className="text-xs text-[#A7B2BE] mt-1 mb-4">
+              Try searching by surname, club name, or reset filters to view active player profiles.
             </p>
             <Button
               size="sm"
+              className="bg-[#16C784] text-[#080D12] font-bold hover:bg-[#16C784]/90"
               onClick={() => {
-                setQuery('');
-                setPlayers(initialPlayers);
-                setSearched(false);
+                setQueryInput('');
+                setSubmittedQuery('');
+                setCompetitionFilter('ALL');
+                setPositionFilter('all');
               }}
             >
-              Show Indexed Players
+              Show Active Players
             </Button>
           </div>
         )}
 
         {/* Player Cards Grid */}
-        {!loading && displayedPlayers.length > 0 && (
+        {displayedPlayers.length > 0 && (
           <div className="grid gap-4 md:grid-cols-2">
             {displayedPlayers.map((p) => {
               const isSelectedForCompare = compareIds.includes(p.id);
-              const playerSlug = p.name
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/(^-|-$)/g, '');
+              const detailLink =
+                p.telemetryVerified
+                  ? `/players/${p.slug}`
+                  : `/players/${p.slug}?team=${encodeURIComponent(p.team)}&league=${encodeURIComponent(p.league)}`;
 
               const trendDelta =
                 p.last5Ratings.length >= 2
                   ? Number((p.last5Ratings[p.last5Ratings.length - 1] - p.last5Ratings[0]).toFixed(1))
                   : null;
 
+              const flag = getCountryFlagEmoji(p.nationality);
+
               return (
                 <Card
-                  key={p.id}
-                  className="border-border/80 hover:border-primary/40 transition-all"
+                  key={`${p.slug}-${p.id}`}
+                  className="border-white/10 bg-[#141E27] text-white hover:border-[#16C784]/50 transition-all"
                   data-testid={`player-card-${p.id}`}
                 >
                   <CardContent className="p-4 space-y-3.5">
@@ -823,39 +896,48 @@ export default function PlayerSearch() {
                         />
                         <div className="min-w-0 space-y-0.5">
                           <Link
-                            to={`/players/${playerSlug}`}
-                            className="font-extrabold text-base text-foreground hover:text-primary transition-colors truncate block"
+                            to={detailLink}
+                            className="font-extrabold text-base text-white hover:text-[#16C784] transition-colors truncate block"
                           >
                             {p.name}
                           </Link>
-                          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                          <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#A7B2BE]">
                             <TeamLogo team={p.team} league={p.league} size="xs" />
-                            <span className="truncate font-medium text-foreground/90">{p.team}</span>
+                            <span className="truncate font-medium text-white">{p.team}</span>
                             <span aria-hidden="true">·</span>
                             <CompetitionLogo league={p.league} size="xs" />
                             <span className="truncate">{p.league}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="truncate">
-                              {getCountryFlagEmoji(p.nationality)
-                                ? `${getCountryFlagEmoji(p.nationality)} `
-                                : ''}
-                              {p.nationality}
-                            </span>
-                            {p.age !== null ? <span>· Age {p.age}</span> : null}
+                            {p.nationality !== 'Unavailable' && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="truncate">
+                                  {flag ? `${flag} ` : ''}
+                                  {p.nationality}
+                                </span>
+                              </>
+                            )}
+                            {p.age !== null && <span>· Age {p.age}</span>}
                           </div>
-                          <p className="text-[11px] font-semibold text-primary mt-0.5">{p.roleTag}</p>
+                          <p className="text-[11px] font-semibold text-[#16C784] mt-0.5">
+                            {p.position !== 'Unavailable' ? `${p.position} · ` : ''}
+                            {p.roleTag}
+                          </p>
                         </div>
                       </div>
 
                       <div className="flex flex-col items-end shrink-0">
                         <div
-                          className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-mono tabular-nums text-sm font-black"
+                          className={`px-2.5 py-1 rounded-lg font-mono tabular-nums text-sm font-black ${
+                            p.rating !== null
+                              ? 'bg-[#16C784] text-[#080D12]'
+                              : 'bg-[#101820] border border-white/10 text-[#A7B2BE]'
+                          }`}
                           title="Season Performance Index (0.0-10.0)"
                         >
                           {p.rating !== null ? p.rating.toFixed(1) : 'N/A'}
                         </div>
-                        <span className="text-[10px] text-muted-foreground mt-0.5 font-mono">
-                          {p.rating !== null ? '10.0 Index' : 'No Rating'}
+                        <span className="text-[10px] text-[#A7B2BE] mt-0.5 font-mono">
+                          {p.rating !== null ? '10.0 Index' : p.sourceLabel}
                         </span>
                       </div>
                     </div>
@@ -863,44 +945,48 @@ export default function PlayerSearch() {
                     {p.telemetryVerified ? (
                       <>
                         {/* Key Per-90 Stats Strip */}
-                        <div className="grid grid-cols-4 gap-2 py-2 px-3 rounded-lg bg-muted/30 border border-border/50 font-mono tabular-nums text-center">
+                        <div className="grid grid-cols-4 gap-2 py-2 px-3 rounded-lg bg-[#101820] border border-white/10 font-mono tabular-nums text-center">
                           <div>
-                            <p className="text-[10px] font-sans text-muted-foreground">G + A</p>
-                            <p className="text-xs font-black text-foreground">
+                            <p className="text-[10px] font-sans text-[#A7B2BE]">G + A</p>
+                            <p className="text-xs font-black text-white">
                               {p.goals}G / {p.assists}A
                             </p>
                           </div>
                           <div>
-                            <p className="text-[10px] font-sans text-muted-foreground">xG / 90</p>
-                            <p className="text-xs font-black text-emerald-600 dark:text-emerald-400">
+                            <p className="text-[10px] font-sans text-[#A7B2BE]">xG / 90</p>
+                            <p className="text-xs font-black text-[#16C784]">
                               {p.xgPer90?.toFixed(2)}
                             </p>
                           </div>
                           <div>
-                            <p className="text-[10px] font-sans text-muted-foreground">xA / 90</p>
-                            <p className="text-xs font-black text-amber-600 dark:text-amber-400">
+                            <p className="text-[10px] font-sans text-[#A7B2BE]">xA / 90</p>
+                            <p className="text-xs font-black text-[#F5B942]">
                               {p.xaPer90?.toFixed(2)}
                             </p>
                           </div>
                           <div>
-                            <p className="text-[10px] font-sans text-muted-foreground">Shot Conv</p>
-                            <p className="text-xs font-black text-foreground">{p.shotConversionPct}%</p>
+                            <p className="text-[10px] font-sans text-[#A7B2BE]">Shot Conv</p>
+                            <p className="text-xs font-black text-white">{p.shotConversionPct}%</p>
                           </div>
                         </div>
 
                         {/* Secondary Telemetry Coverage Strip */}
-                        <div className="grid grid-cols-3 gap-2 text-[10px] text-muted-foreground bg-background/60 border border-border/40 rounded-lg px-3 py-1.5">
+                        <div className="grid grid-cols-3 gap-2 text-[10px] text-[#A7B2BE] bg-[#101820]/70 border border-white/5 rounded-lg px-3 py-1.5">
                           <div>
                             <span className="block">Prog Carries / 90</span>
-                            <strong className="text-foreground font-mono">{p.progressiveCarriesPer90}</strong>
+                            <strong className="text-white font-mono">{p.progressiveCarriesPer90}</strong>
                           </div>
                           <div>
-                            <span className="block">Apps / Mins / Pass%</span>
-                            <strong className="text-muted-foreground font-normal">Unavailable in feed</strong>
+                            <span className="block">Apps / Mins</span>
+                            <strong className="text-[#A7B2BE] font-mono">
+                              {p.appearances !== null
+                                ? `${p.appearances} Apps${p.minutes !== null ? ` · ${p.minutes}'` : ''}`
+                                : 'Unavailable in feed'}
+                            </strong>
                           </div>
                           <div>
                             <span className="block">Defensive Pressing</span>
-                            <strong className="text-foreground font-mono">
+                            <strong className="text-white font-mono">
                               {p.radar?.pressingDefense ?? 'N/A'}th pct
                             </strong>
                           </div>
@@ -910,10 +996,10 @@ export default function PlayerSearch() {
                         {p.radar && (
                           <div className="space-y-1.5 text-[11px]">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-muted-foreground w-28 truncate">Finishing (xG)</span>
-                              <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                              <span className="text-[#A7B2BE] w-28 truncate">Finishing (xG)</span>
+                              <div className="flex-1 h-1.5 bg-[#101820] rounded-full overflow-hidden">
                                 <div
-                                  className="h-full bg-emerald-500 rounded-full"
+                                  className="h-full bg-[#16C784] rounded-full"
                                   style={{ width: `${p.radar.finishingXg}%` }}
                                 />
                               </div>
@@ -922,10 +1008,10 @@ export default function PlayerSearch() {
                               </span>
                             </div>
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-muted-foreground w-28 truncate">Creativity (xA)</span>
-                              <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                              <span className="text-[#A7B2BE] w-28 truncate">Creativity (xA)</span>
+                              <div className="flex-1 h-1.5 bg-[#101820] rounded-full overflow-hidden">
                                 <div
-                                  className="h-full bg-amber-500 rounded-full"
+                                  className="h-full bg-[#F5B942] rounded-full"
                                   style={{ width: `${p.radar.creativityXa}%` }}
                                 />
                               </div>
@@ -934,10 +1020,10 @@ export default function PlayerSearch() {
                               </span>
                             </div>
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-muted-foreground w-28 truncate">Ball Progression</span>
-                              <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                              <span className="text-[#A7B2BE] w-28 truncate">Ball Progression</span>
+                              <div className="flex-1 h-1.5 bg-[#101820] rounded-full overflow-hidden">
                                 <div
-                                  className="h-full bg-sky-500 rounded-full"
+                                  className="h-full bg-sky-400 rounded-full"
                                   style={{ width: `${p.radar.progression}%` }}
                                 />
                               </div>
@@ -949,19 +1035,47 @@ export default function PlayerSearch() {
                         )}
                       </>
                     ) : (
-                      <div className="p-3 rounded-lg border border-border/60 bg-muted/20 text-xs text-muted-foreground flex items-start gap-2">
-                        <Info className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-                        <span>
-                          Detailed season xG, xA, appearances, minutes played, passing accuracy, and scouting radar percentiles are unavailable for this external directory record.
-                        </span>
+                      <div className="space-y-2.5">
+                        <div className="grid grid-cols-4 gap-2 py-2 px-3 rounded-lg bg-[#101820] border border-white/10 font-mono tabular-nums text-center">
+                          <div>
+                            <p className="text-[10px] font-sans text-[#A7B2BE]">Apps</p>
+                            <p className="text-xs font-black text-white">
+                              {p.appearances !== null ? p.appearances : 'N/A'}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] font-sans text-[#A7B2BE]">Goals</p>
+                            <p className="text-xs font-black text-[#16C784]">
+                              {p.goals !== null ? p.goals : 'N/A'}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] font-sans text-[#A7B2BE]">Assists</p>
+                            <p className="text-xs font-black text-[#F5B942]">
+                              {p.assists !== null ? p.assists : 'Unavailable'}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] font-sans text-[#A7B2BE]">xG / 90</p>
+                            <p className="text-[11px] font-sans text-[#A7B2BE]">Unavailable</p>
+                          </div>
+                        </div>
+
+                        <div className="p-2.5 rounded-lg border border-white/10 bg-[#101820] text-[11px] text-[#A7B2BE] flex items-start gap-2">
+                          <Info className="h-3.5 w-3.5 text-[#F5B942] shrink-0 mt-0.5" />
+                          <span>
+                            {(p.limitations && p.limitations[0]) ||
+                              'Season xG/90, minutes, and scouting percentile bars are unavailable in current match-event feed.'}
+                          </span>
+                        </div>
                       </div>
                     )}
 
                     {/* Footer: Last 5 Trend + Profile & Compare Actions */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
                       <div className="flex items-center gap-1 font-mono tabular-nums">
-                        <span className="text-[10px] font-sans text-muted-foreground mr-1 flex items-center gap-1">
-                          <TrendingUp className="h-3 w-3 text-emerald-500" />
+                        <span className="text-[10px] font-sans text-[#A7B2BE] mr-1 flex items-center gap-1">
+                          <TrendingUp className="h-3 w-3 text-[#16C784]" />
                           Last 5:
                         </span>
                         {p.last5Ratings.length > 0 ? (
@@ -969,7 +1083,7 @@ export default function PlayerSearch() {
                             {p.last5Ratings.map((r, idx) => (
                               <span
                                 key={idx}
-                                className="px-1.5 py-0.5 rounded bg-muted text-[10px] font-bold text-foreground"
+                                className="px-1.5 py-0.5 rounded bg-[#101820] text-[10px] font-bold text-white"
                               >
                                 {r.toFixed(1)}
                               </span>
@@ -977,7 +1091,7 @@ export default function PlayerSearch() {
                             {trendDelta !== null && trendDelta !== 0 && (
                               <span
                                 className={`ml-1 text-[10px] font-bold ${
-                                  trendDelta > 0 ? 'text-emerald-500' : 'text-amber-500'
+                                  trendDelta > 0 ? 'text-[#16C784]' : 'text-[#F5B942]'
                                 }`}
                               >
                                 ({trendDelta > 0 ? '+' : ''}
@@ -986,14 +1100,14 @@ export default function PlayerSearch() {
                             )}
                           </>
                         ) : (
-                          <span className="text-[10px] font-sans text-muted-foreground">Unavailable</span>
+                          <span className="text-[10px] font-sans text-[#A7B2BE]">Unavailable</span>
                         )}
                       </div>
 
                       <div className="flex items-center gap-1.5">
                         <Link
-                          to={`/players/${playerSlug}`}
-                          className="px-2.5 py-1 rounded-md text-xs font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+                          to={detailLink}
+                          className="px-2.5 py-1 rounded-md text-xs font-bold border border-[#16C784]/40 bg-[#16C784]/15 text-[#16C784] hover:bg-[#16C784]/25 transition-colors"
                         >
                           Player Profile →
                         </Link>
@@ -1003,8 +1117,8 @@ export default function PlayerSearch() {
                             onClick={() => toggleComparePlayer(p.id)}
                             className={`px-2.5 py-1 rounded-md text-xs font-bold border transition-colors flex items-center gap-1 ${
                               isSelectedForCompare
-                                ? 'bg-primary text-primary-foreground border-primary'
-                                : 'bg-background hover:bg-muted text-foreground border-border/80'
+                                ? 'bg-[#16C784] text-[#080D12] border-[#16C784]'
+                                : 'bg-[#101820] hover:border-[#16C784]/50 text-white border-white/15'
                             }`}
                           >
                             <ArrowLeftRight className="h-3 w-3" />

@@ -9,31 +9,37 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import {
   Activity,
-  RefreshCw,
+  ArrowRight,
+  Bell,
+  Calendar,
   ChevronDown,
-  Trophy,
+  Columns,
+  Crosshair,
+  Flame,
+  LayoutGrid,
+  Play,
+  Radio,
+  RefreshCw,
+  Search,
+  Send,
   ShieldAlert,
   Sparkles,
-  Send,
-  Flame,
-  Search,
-  Calendar,
-  ExternalLink,
   Star,
-  Crosshair,
   Tv,
-  Play,
   Volume2,
   VolumeX,
-  LayoutGrid,
-  Columns,
 } from 'lucide-react';
-import { useFootballData, ApiFootballLiveFixture } from '@/hooks/useFootballData';
+import { ApiFootballLiveFixture } from '@/hooks/useFootballData';
+import {
+  useEngineCompetitions,
+  useEngineFixtures,
+  useEngineLiveMatches,
+} from '@/hooks/useFootballEngine';
+import type { CanonicalMatch } from '@/lib/footballEngineTypes';
 import { useGeoRegion } from '@/hooks/useGeoRegion';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { TeamLogo } from '@/components/TeamLogo';
 import { CompetitionLogo } from '@/components/CompetitionLogo';
-import { LivePitchVisualizer } from '@/components/LivePitchVisualizer';
 import { LiveStreamHubModal, WatchableMatchInput } from '@/components/LiveStreamHubModal';
 import { LiveMomentumRadar } from '@/components/LiveMomentumRadar';
 import { InPlayXgMomentumEngine } from '@/components/InPlayXgMomentumEngine';
@@ -53,9 +59,17 @@ import {
   getGoalPushPermissionState,
   dispatchGoalOrSettlementPush,
 } from '@/services/liveCommentaryPushService';
-import { Bell, Radio } from 'lucide-react';
 
 const PINNED_STORAGE_KEY = 'predictpro_pinned_live_matches';
+
+interface EnrichedEngineFixture extends ApiFootballLiveFixture {
+  country: string;
+  competitionId: string;
+  probabilities: CanonicalMatch['probabilities'];
+  hasBoxscoreTelemetry: boolean;
+  foulsHome: number | null;
+  foulsAway: number | null;
+}
 
 interface DateRibbonOption {
   offset: number;
@@ -87,8 +101,79 @@ function buildDateRibbonOptions(): DateRibbonOption[] {
   });
 }
 
+function mapCanonicalMatchToLiveFixture(
+  m: CanonicalMatch,
+  compCountryMap: Map<string, string>
+): EnrichedEngineFixture {
+  const statusNormalized: ApiFootballLiveFixture['status'] =
+    m.status === 'halftime'
+      ? 'halftime'
+      : m.status === 'live'
+      ? 'live'
+      : m.status === 'finished'
+      ? 'finished'
+      : 'upcoming';
+
+  const hasBox = m.stats?.source === 'provider_boxscore';
+
+  return {
+    id: m.id,
+    home_team: m.homeTeam,
+    away_team: m.awayTeam,
+    home_logo: m.homeLogo || undefined,
+    away_logo: m.awayLogo || undefined,
+    league: m.league,
+    league_id: m.competitionId,
+    competitionId: m.competitionId,
+    country: m.country || compCountryMap.get(m.competitionId) || 'International',
+    match_date: m.kickoffAt,
+    status: statusNormalized,
+    minute: m.minute !== null && m.minute !== undefined ? String(m.minute) : undefined,
+    home_score: m.homeScore ?? undefined,
+    away_score: m.awayScore ?? undefined,
+    prediction: m.probabilities.projectedOutcome,
+    confidence: Math.max(
+      m.probabilities.homeWinPct,
+      m.probabilities.drawPct,
+      m.probabilities.awayWinPct
+    ),
+    venue: m.venue || undefined,
+    probabilities: m.probabilities,
+    hasBoxscoreTelemetry: hasBox,
+    foulsHome: m.stats?.homeFouls ?? null,
+    foulsAway: m.stats?.awayFouls ?? null,
+    match_stats: hasBox && m.stats
+      ? {
+          homePossession: m.stats.homePossession ?? undefined,
+          awayPossession: m.stats.awayPossession ?? undefined,
+          homeShots: m.stats.homeShots ?? undefined,
+          awayShots: m.stats.awayShots ?? undefined,
+          homeOnTarget: m.stats.homeOnTarget ?? undefined,
+          awayOnTarget: m.stats.awayOnTarget ?? undefined,
+          homeCorners: m.stats.homeCorners ?? undefined,
+          awayCorners: m.stats.awayCorners ?? undefined,
+          homeFouls: m.stats.homeFouls ?? undefined,
+          awayFouls: m.stats.awayFouls ?? undefined,
+          homeShotAssists: m.stats.homeShotAssists ?? undefined,
+          awayShotAssists: m.stats.awayShotAssists ?? undefined,
+          homeXg: m.stats.homeXg ?? undefined,
+          awayXg: m.stats.awayXg ?? undefined,
+        }
+      : undefined,
+    match_events: m.events.map((ev) => ({
+      minute: ev.minute,
+      type: ev.type,
+      team: ev.team,
+      text: ev.text || ev.detailText,
+      player: ev.player,
+      detailText: ev.detailText,
+    })),
+  };
+}
+
 export default function LiveScores() {
   const [selectedLeague, setSelectedLeague] = useState<string>('all');
+  const [selectedCountry, setSelectedCountry] = useState<string>('ALL');
   const [statusTab, setStatusTab] = useState<'all' | 'live' | 'watchable' | 'pinned' | 'upcoming' | 'finished'>('all');
   const [dateOffset, setDateOffset] = useState<number>(0);
   const [viewMode, setViewMode] = useState<'split' | 'multiplex'>('split');
@@ -96,7 +181,6 @@ export default function LiveScores() {
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [collapsedLeagues, setCollapsedLeagues] = useState<Record<string, boolean>>({});
-  const [goalThreatOnly, setGoalThreatOnly] = useState<boolean>(false);
   const [freeStreamOnly, setFreeStreamOnly] = useState<boolean>(false);
   const [watchModalMatch, setWatchModalMatch] = useState<WatchableMatchInput | null>(null);
   const [liveTickSeconds, setLiveTickSeconds] = useState<number>(18);
@@ -123,20 +207,52 @@ export default function LiveScores() {
   const { regionId, prioritizedLeagues, sortLiveFixtures, getLeagueBadge } = useGeoRegion();
   const { formatKickoff } = useUserPreferences();
 
+  const { data: competitionsResp } = useEngineCompetitions();
+  const compCountryMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of competitionsResp?.data ?? []) {
+      map.set(c.id, c.country);
+    }
+    return map;
+  }, [competitionsResp?.data]);
+
   const {
-    liveFixtures: rawMatches,
-    isLiveLoading: loading,
-    isLiveFetching,
-    refetchLive: refresh,
-    isServiceUnavailable,
-    serviceUnavailableMessage,
-    authErrorStatus,
-  } = useFootballData({
-    leagueId: selectedLeague === 'all' ? undefined : selectedLeague,
-    livePollInterval: 15_000,
+    data: liveEngineResp,
+    isLoading: liveLoading,
+    isFetching: liveFetching,
+    refetch: refetchEngineLive,
+    isError: liveError,
+  } = useEngineLiveMatches(selectedLeague === 'all' ? undefined : selectedLeague, 20_000);
+
+  const {
+    data: allFixturesResp,
+    isLoading: fixturesLoading,
+    isFetching: fixturesFetching,
+    refetch: refetchEngineFixtures,
+  } = useEngineFixtures({
+    league: selectedLeague === 'all' ? undefined : selectedLeague,
+    status: 'all',
   });
 
-  const matches = useMemo(() => {
+  const loading = liveLoading && fixturesLoading;
+  const isLiveFetching = liveFetching || fixturesFetching;
+
+  const refresh = async () => {
+    await Promise.all([refetchEngineLive(), refetchEngineFixtures()]);
+  };
+
+  const rawMatches = useMemo<EnrichedEngineFixture[]>(() => {
+    const byId = new Map<string, CanonicalMatch>();
+    for (const m of allFixturesResp?.data ?? []) {
+      byId.set(m.id, m);
+    }
+    for (const m of liveEngineResp?.data ?? []) {
+      byId.set(m.id, m);
+    }
+    return Array.from(byId.values()).map((m) => mapCanonicalMatchToLiveFixture(m, compCountryMap));
+  }, [allFixturesResp?.data, liveEngineResp?.data, compCountryMap]);
+
+  const matches = useMemo<EnrichedEngineFixture[]>(() => {
     if (Object.keys(goalScoreOverrides).length === 0) return rawMatches;
     return rawMatches.map((m) => {
       const ov = goalScoreOverrides[m.id];
@@ -150,7 +266,15 @@ export default function LiveScores() {
     });
   }, [rawMatches, goalScoreOverrides]);
 
-  // Real-time 1-second match clock ticker (Sofascore / Flashscore standard)
+  const countries = useMemo(() => {
+    const set = new Set<string>();
+    for (const m of matches) {
+      if (m.country) set.add(m.country);
+    }
+    return Array.from(set).sort();
+  }, [matches]);
+
+  // Real-time 1-second match clock ticker for active live matches
   useEffect(() => {
     const timer = setInterval(() => {
       setLiveTickSeconds((prev) => (prev + 1) % 60);
@@ -159,7 +283,7 @@ export default function LiveScores() {
   }, []);
 
   const [lastSyncTime, setLastSyncTime] = useState<Date>(new Date());
-  const [inplayMatch, setInplayMatch] = useState<ApiFootballLiveFixture | null>(null);
+  const [inplayMatch, setInplayMatch] = useState<EnrichedEngineFixture | null>(null);
   const [inplayResult, setInplayResult] = useState<GeminiLiveMomentumResult | null>(null);
   const [loadingInplay, setLoadingInplay] = useState(false);
 
@@ -182,12 +306,11 @@ export default function LiveScores() {
         // ignore storage quota errors
       }
       if (label) {
-        toast.success(exists ? `Removed ${label} from Pinned Watchlist` : `Pinned ${label} to Multi-Match Tracker`);
+        toast.success(exists ? `Removed ${label} from Pinned Watchlist` : `Pinned ${label} to Watchlist`);
       }
       return next;
     });
   };
-
 
   const handleSendInPlayTelegramAlert = async () => {
     if (!inplayMatch) return;
@@ -205,21 +328,21 @@ export default function LiveScores() {
       score: scoreStr,
       minute: inplayMatch.minute || inplayMatch.status || 'LIVE',
       eventType: 'LIVE SCORE UPDATE',
-      tip: inplayResult ? `${inplayResult.inplay_tip} (${inplayResult.confidence}% Conf)` : inplayMatch.prediction,
+      tip: inplayResult ? `${inplayResult.inplay_tip} (${inplayResult.confidence}% Index)` : inplayMatch.prediction,
       tacticalPulse: inplayResult?.tactical_pulse,
     });
     if (res.success) {
       toast.success(
         res.simulated
-          ? `Live score alert formatted for ${telegramChatId} (preview mode)`
-          : `Live score alert sent to ${telegramChatId}!`
+          ? `Match update formatted for ${telegramChatId} (preview mode)`
+          : `Match update sent to ${telegramChatId}!`
       );
     } else {
       toast.error(res.error || 'Failed to send Telegram alert');
     }
   };
 
-  const handleOpenInPlayPulse = async (match: ApiFootballLiveFixture) => {
+  const handleOpenInPlayPulse = async (match: EnrichedEngineFixture) => {
     setInplayMatch(match);
     setInplayResult(null);
     setLoadingInplay(true);
@@ -239,15 +362,17 @@ export default function LiveScores() {
       });
       setInplayResult(result);
     } catch {
-      toast.error('Failed to calculate in-play momentum');
+      toast.error('Failed to evaluate match tempo');
     } finally {
       setLoadingInplay(false);
     }
   };
 
   useEffect(() => {
-    if (matches && matches.length > 0) {
+    if (liveEngineResp?.meta?.timestamp || allFixturesResp?.meta?.timestamp) {
       setLastSyncTime(new Date());
+    }
+    if (matches.length > 0) {
       autoDispatchLiveScoreChanges(
         matches
           .filter((m) => m.status === 'live' || m.status === 'halftime' || m.status === 'finished')
@@ -263,110 +388,59 @@ export default function LiveScores() {
           }))
       );
     }
-  }, [matches, autoDispatchLiveScoreChanges]);
+  }, [matches, liveEngineResp?.meta?.timestamp, allFixturesResp?.meta?.timestamp, autoDispatchLiveScoreChanges]);
 
-  // Compute live statistics, attack momentum, goal threat index, and real-time match timeline from ESPN feed
+  // Honest stats mapper: zero charCodeAt fabrication!
   const getMatchStats = React.useCallback(
-    (m: ApiFootballLiveFixture): ComputedLiveStats => {
-      const idStr = String(m?.id ?? 'match-01');
-      const homeScore = m.home_score ?? 0;
-      const awayScore = m.away_score ?? 0;
+    (m: EnrichedEngineFixture): ComputedLiveStats => {
       const realStats = m.match_stats;
+      const hasBoxscoreTelemetry = Boolean(m.hasBoxscoreTelemetry && realStats);
 
-      const basePossession = homeScore > awayScore ? 55 : homeScore < awayScore ? 45 : 50;
       const homePossession =
-        realStats?.homePossession != null
-          ? Math.round(realStats.homePossession)
-          : Math.min(68, Math.max(32, basePossession + ((idStr.charCodeAt(0) || 5) % 9) - 4));
+        hasBoxscoreTelemetry && realStats?.homePossession != null ? Math.round(realStats.homePossession) : null;
       const awayPossession =
-        realStats?.awayPossession != null ? Math.round(realStats.awayPossession) : 100 - homePossession;
+        hasBoxscoreTelemetry && realStats?.awayPossession != null
+          ? Math.round(realStats.awayPossession)
+          : homePossession !== null
+          ? 100 - homePossession
+          : null;
 
-      const homeShots =
-        realStats?.homeShots != null
-          ? realStats.homeShots
-          : m.status === 'upcoming'
-          ? 0
-          : Math.max(homeScore * 3, ((idStr.charCodeAt(1) || 7) % 8) + 4);
-      const awayShots =
-        realStats?.awayShots != null
-          ? realStats.awayShots
-          : m.status === 'upcoming'
-          ? 0
-          : Math.max(awayScore * 3, ((idStr.charCodeAt(2) || 3) % 7) + 3);
+      const homeShots = hasBoxscoreTelemetry && realStats?.homeShots != null ? realStats.homeShots : null;
+      const awayShots = hasBoxscoreTelemetry && realStats?.awayShots != null ? realStats.awayShots : null;
+      const homeOnTarget = hasBoxscoreTelemetry && realStats?.homeOnTarget != null ? realStats.homeOnTarget : null;
+      const awayOnTarget = hasBoxscoreTelemetry && realStats?.awayOnTarget != null ? realStats.awayOnTarget : null;
+      const homeCorners = hasBoxscoreTelemetry && realStats?.homeCorners != null ? realStats.homeCorners : null;
+      const awayCorners = hasBoxscoreTelemetry && realStats?.awayCorners != null ? realStats.awayCorners : null;
+      const homeFouls = hasBoxscoreTelemetry ? m.foulsHome : null;
+      const awayFouls = hasBoxscoreTelemetry ? m.foulsAway : null;
+      const homeXG =
+        hasBoxscoreTelemetry && (realStats as { homeXg?: number } | undefined)?.homeXg != null
+          ? Number((realStats as { homeXg?: number }).homeXg)
+          : null;
+      const awayXG =
+        hasBoxscoreTelemetry && (realStats as { awayXg?: number } | undefined)?.awayXg != null
+          ? Number((realStats as { awayXg?: number }).awayXg)
+          : null;
 
-      const homeOnTarget =
-        realStats?.homeOnTarget != null
-          ? realStats.homeOnTarget
-          : m.status === 'upcoming'
-          ? 0
-          : Math.max(homeScore, Math.floor(homeShots * 0.45));
-      const awayOnTarget =
-        realStats?.awayOnTarget != null
-          ? realStats.awayOnTarget
-          : m.status === 'upcoming'
-          ? 0
-          : Math.max(awayScore, Math.floor(awayShots * 0.42));
+      const homeProb = m.probabilities.homeWinPct;
+      const drawProb = m.probabilities.drawPct;
+      const awayProb = m.probabilities.awayWinPct;
 
-      const homeCorners =
-        realStats?.homeCorners != null
-          ? realStats.homeCorners
-          : m.status === 'upcoming'
-          ? 0
-          : ((idStr.charCodeAt(0) || 4) % 6) + 2;
-      const awayCorners =
-        realStats?.awayCorners != null
-          ? realStats.awayCorners
-          : m.status === 'upcoming'
-          ? 0
-          : ((idStr.charCodeAt(1) || 3) % 5) + 1;
+      const homeMomentum = homePossession;
+      const awayMomentum = awayPossession;
 
-      const homeXG = Number((homeShots * 0.11 + homeOnTarget * 0.16 + homeScore * 0.32).toFixed(2));
-      const awayXG = Number((awayShots * 0.11 + awayOnTarget * 0.16 + awayScore * 0.32).toFixed(2));
-
-      // Calculate probabilities from real sportsbook odds when available
-      let homeProb = 45;
-      let drawProb = 27;
-      let awayProb = 28;
-      if (m.home_odds && m.draw_odds && m.away_odds && m.home_odds > 1 && m.away_odds > 1) {
-        const invH = 1 / m.home_odds;
-        const invD = 1 / m.draw_odds;
-        const invA = 1 / m.away_odds;
-        const sumInv = invH + invD + invA;
-        homeProb = Math.round((invH / sumInv) * 100);
-        drawProb = Math.round((invD / sumInv) * 100);
-        awayProb = Math.max(5, 100 - homeProb - drawProb);
-      } else if (m.confidence) {
-        homeProb = Math.min(85, Math.max(40, m.confidence));
-        drawProb = 26;
-        awayProb = Math.max(10, 100 - homeProb - drawProb);
+      let momentumLabel = 'Provider boxscore unavailable';
+      if (homePossession !== null && awayPossession !== null) {
+        if (homePossession >= 58) {
+          momentumLabel = `${m.home_team} territorial control (${homePossession}%)`;
+        } else if (awayPossession >= 58) {
+          momentumLabel = `${m.away_team} territorial control (${awayPossession}%)`;
+        } else {
+          momentumLabel = `Balanced share (${homePossession}% / ${awayPossession}%)`;
+        }
+      } else if (m.status === 'upcoming') {
+        momentumLabel = `${m.probabilities.projectedOutcome} statistical baseline`;
       }
-
-      const homeMomentum = homePossession > 50 ? Math.min(78, homePossession + 5) : Math.max(22, homePossession - 5);
-      const awayMomentum = 100 - homeMomentum;
-      const momentumLabel =
-        homeMomentum >= 62
-          ? `${m.home_team || 'Home'} High Box Pressure`
-          : awayMomentum >= 62
-          ? `${m.away_team || 'Away'} Counter-Attacking Pressure`
-          : 'Balanced Midfield Transition';
-
-      const homeDangerous =
-        realStats?.homeShotAssists != null
-          ? realStats.homeShotAssists + homeShots * 2
-          : Math.floor(homeShots * 3.2);
-      const awayDangerous =
-        realStats?.awayShotAssists != null
-          ? realStats.awayShotAssists + awayShots * 2
-          : Math.floor(awayShots * 3.0);
-
-      const totalXG = homeXG + awayXG;
-      const totalGoals = homeScore + awayScore;
-      const xgSurplus = Math.max(0, totalXG - totalGoals * 0.85);
-      const rawThreat = Math.round(52 + xgSurplus * 22 + (Math.max(homeMomentum, awayMomentum) - 50) * 0.6);
-      const goalThreatIndex = Math.min(96, Math.max(35, rawThreat));
-      const isHighGoalThreat =
-        (m.status === 'live' || m.status === 'halftime' || goalThreatOnly) &&
-        (goalThreatIndex >= 72 || totalXG >= 1.65);
 
       const events: ComputedLiveStats['events'] =
         Array.isArray(m.match_events) && m.match_events.length > 0
@@ -389,25 +463,27 @@ export default function LiveScores() {
         awayOnTarget,
         homeCorners,
         awayCorners,
+        homeFouls,
+        awayFouls,
         homeXG,
         awayXG,
+        hasBoxscoreTelemetry,
         homeProb,
         drawProb,
         awayProb,
+        projectedOutcome: m.probabilities.projectedOutcome,
         homeMomentum,
         awayMomentum,
         momentumLabel,
-        homeDangerous,
-        awayDangerous,
-        goalThreatIndex,
-        isHighGoalThreat,
+        goalThreatIndex: null,
+        isHighGoalThreat: false,
         events,
       };
     },
-    [goalThreatOnly]
+    []
   );
 
-  // Real-Time Goal & Red Card Audio/Toast Alert Engine (Polling + WebSocket Realtime)
+  // Real-Time Goal & Red Card Audio/Toast Alert Engine
   const GOAL_PULSE_TTL_MS = 12_000;
   const prevScoresMapRef = React.useRef<Record<string, number>>({});
   const prevTeamScoresRef = React.useRef<Record<string, { home: number; away: number }>>({});
@@ -458,7 +534,6 @@ export default function LiveScores() {
     []
   );
 
-  // Auto-expire active goal pulse highlights after 12 seconds so scores settle cleanly
   useEffect(() => {
     const activeIds = Object.keys(recentGoalIds);
     if (activeIds.length === 0) return;
@@ -480,7 +555,6 @@ export default function LiveScores() {
     return () => clearInterval(timer);
   }, [recentGoalIds]);
 
-  // WebSocket Realtime channel for instant goal alerts
   useEffect(() => {
     const channel = supabase.channel('live-scores-goal-alerts');
     channel
@@ -536,52 +610,12 @@ export default function LiveScores() {
           payload.minute || payload.scorer
             ? ` (${[payload.minute, payload.scorer].filter(Boolean).join(' ')})`
             : '';
-        const label = `${homeName} ${nextHome} - ${nextAway} ${awayName}${scorerMeta}`;
-
-        dispatchGoalVisualAndFeedback(targetId, side, label);
+        dispatchGoalVisualAndFeedback(
+          targetId,
+          side,
+          `${homeName} ${nextHome} - ${nextAway} ${awayName}${scorerMeta}`
+        );
       })
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'predictions' },
-        (payload: any) => {
-          const row = payload?.new;
-          if (!row) return;
-          const currentMatches = matchesRef.current || [];
-          const matched = currentMatches.find(
-            (m) =>
-              String(m.id) === String(row.id) ||
-              (row.home_team &&
-                row.away_team &&
-                m.home_team.toLowerCase() === String(row.home_team).toLowerCase() &&
-                m.away_team.toLowerCase() === String(row.away_team).toLowerCase())
-          );
-          if (matched && (typeof row.home_score === 'number' || typeof row.away_score === 'number')) {
-            const nextH = row.home_score ?? matched.home_score ?? 0;
-            const nextA = row.away_score ?? matched.away_score ?? 0;
-            const prevSum = (matched.home_score ?? 0) + (matched.away_score ?? 0);
-            if (nextH + nextA > prevSum) {
-              const side =
-                nextH > (matched.home_score ?? 0) && nextA === (matched.away_score ?? 0)
-                  ? 'home'
-                  : nextA > (matched.away_score ?? 0) && nextH === (matched.home_score ?? 0)
-                  ? 'away'
-                  : 'both';
-              setGoalScoreOverrides((prev) => ({
-                ...prev,
-                [matched.id]: { home_score: nextH, away_score: nextA },
-              }));
-              prevScoresMapRef.current[matched.id] = nextH + nextA;
-              prevTeamScoresRef.current[matched.id] = { home: nextH, away: nextA };
-              dispatchGoalVisualAndFeedback(
-                String(matched.id),
-                side,
-                `${matched.home_team} ${nextH} - ${nextA} ${matched.away_team}`
-              );
-              refreshRef.current?.();
-            }
-          }
-        }
-      )
       .subscribe();
 
     return () => {
@@ -590,9 +624,8 @@ export default function LiveScores() {
   }, [dispatchGoalVisualAndFeedback]);
 
   useEffect(() => {
-    if (matches && matches.length > 0) {
+    if (matches.length > 0) {
       let redCardLabel = '';
-
       for (const m of matches) {
         const h = m.home_score || 0;
         const a = m.away_score || 0;
@@ -627,9 +660,7 @@ export default function LiveScores() {
       }
 
       if (redCardLabel) {
-        if (audioChimeEnabled) {
-          playLiveEventChime('red_card');
-        }
+        if (audioChimeEnabled) playLiveEventChime('red_card');
         if (voiceCommentaryEnabled) {
           speakMatchCommentary({
             matchLabel: redCardLabel,
@@ -638,22 +669,15 @@ export default function LiveScores() {
             text: `Red Card Alert! ${redCardLabel}`,
           });
         }
-        if (pushAlertsEnabled) {
-          dispatchGoalOrSettlementPush({
-            title: 'PredictPro Red Card Alert',
-            body: redCardLabel,
-          });
-        }
         toast.error(`RED CARD ALERT: ${redCardLabel}`);
       }
     }
-  }, [matches, audioChimeEnabled, voiceCommentaryEnabled, pushAlertsEnabled, dispatchGoalVisualAndFeedback]);
+  }, [matches, audioChimeEnabled, voiceCommentaryEnabled, dispatchGoalVisualAndFeedback]);
 
-  // Filter matches based on league, status tab, date offset, goal threat radar, free stream filter, and search query
+  // Filter matches based on date, country, competition, status tab, free stream, and search
   const filteredMatches = useMemo(() => {
     let result = matches;
 
-    // Date Ribbon Filter (when user switches to Yesterday / -2d / Tomorrow / +2d)
     const targetDateIso = new Date(Date.now() + dateOffset * 86_400_000).toISOString().slice(0, 10);
     if (dateOffset < 0) {
       const exactDayMatches = result.filter((m) => String(m.match_date || '').slice(0, 10) === targetDateIso);
@@ -673,17 +697,19 @@ export default function LiveScores() {
       }
     }
 
-    // League filter
+    if (selectedCountry !== 'ALL') {
+      result = result.filter((m) => m.country.toLowerCase() === selectedCountry.toLowerCase());
+    }
+
     if (selectedLeague !== 'all') {
       const selLower = selectedLeague.toLowerCase();
       result = result.filter(
         (m) =>
           String(m.league ?? '').toLowerCase().includes(selLower) ||
-          String(m.league_id ?? '') === selectedLeague
+          String(m.competitionId ?? '') === selectedLeague
       );
     }
 
-    // Status Tab filter
     if (statusTab === 'live') {
       result = result.filter((m) => m.status === 'live' || m.status === 'halftime');
     } else if (statusTab === 'watchable') {
@@ -705,7 +731,6 @@ export default function LiveScores() {
       result = result.filter((m) => m.status === 'finished');
     }
 
-    // Free-to-Air / Free Official Stream filter
     if (freeStreamOnly) {
       result = result.filter((m) => {
         const b = getMatchBroadcastInfo({
@@ -719,47 +744,44 @@ export default function LiveScores() {
       });
     }
 
-    // High Goal Threat Radar filter
-    if (goalThreatOnly) {
-      result = result.filter((m) => {
-        const s = getMatchStats(m);
-        return s.goalThreatIndex >= 72 || s.homeXG + s.awayXG >= 1.65;
-      });
-    }
-
-    // Search query filter
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       result = result.filter(
         (m) =>
           String(m.home_team ?? '').toLowerCase().includes(q) ||
           String(m.away_team ?? '').toLowerCase().includes(q) ||
-          String(m.league ?? '').toLowerCase().includes(q)
+          String(m.league ?? '').toLowerCase().includes(q) ||
+          String(m.country ?? '').toLowerCase().includes(q)
       );
     }
 
-    return sortLiveFixtures(result);
+    return sortLiveFixtures(result) as EnrichedEngineFixture[];
   }, [
     matches,
     dateOffset,
+    selectedCountry,
     selectedLeague,
     statusTab,
     pinnedIds,
     freeStreamOnly,
-    goalThreatOnly,
     searchQuery,
     regionId,
     sortLiveFixtures,
-    getMatchStats,
   ]);
 
-  // Active Match for the Right-Hand Split-Screen Match Center Inspector
   const activeInspectedMatch = useMemo(() => {
     if (selectedMatchId) {
-      const found = filteredMatches.find((m) => String(m.id) === selectedMatchId) || matches.find((m) => String(m.id) === selectedMatchId);
+      const found =
+        filteredMatches.find((m) => String(m.id) === selectedMatchId) ||
+        matches.find((m) => String(m.id) === selectedMatchId);
       if (found) return found;
     }
-    return filteredMatches.find((m) => m.status === 'live' || m.status === 'halftime') || filteredMatches[0] || matches[0] || null;
+    return (
+      filteredMatches.find((m) => m.status === 'live' || m.status === 'halftime') ||
+      filteredMatches[0] ||
+      matches[0] ||
+      null
+    );
   }, [selectedMatchId, filteredMatches, matches]);
 
   const liveCount = useMemo(
@@ -790,18 +812,9 @@ export default function LiveScores() {
   );
   const upcomingCount = useMemo(() => matches.filter((m) => m.status === 'upcoming').length, [matches]);
   const finishedCount = useMemo(() => matches.filter((m) => m.status === 'finished').length, [matches]);
-  const highThreatCount = useMemo(
-    () =>
-      matches.filter((m) => {
-        const s = getMatchStats(m);
-        return s.goalThreatIndex >= 72 || s.homeXG + s.awayXG >= 1.65;
-      }).length,
-    [matches, getMatchStats]
-  );
 
-  // Group matches by Competition / League (Sofascore & Flashscore standard)
   const groupedMatches = useMemo(() => {
-    const groups: Record<string, ApiFootballLiveFixture[]> = {};
+    const groups: Record<string, EnrichedEngineFixture[]> = {};
     for (const match of filteredMatches) {
       const leagueKey = match.league || 'Other Competitions';
       if (!groups[leagueKey]) {
@@ -812,7 +825,7 @@ export default function LiveScores() {
     return groups;
   }, [filteredMatches]);
 
-  const handleOpenWatchModal = (m: ApiFootballLiveFixture) => {
+  const handleOpenWatchModal = (m: EnrichedEngineFixture) => {
     const s = getMatchStats(m);
     setWatchModalMatch({
       id: String(m.id),
@@ -823,61 +836,64 @@ export default function LiveScores() {
       awayScore: m.away_score ?? 0,
       minute: m.minute ? `${m.minute}'` : m.status === 'halftime' ? 'HT' : m.status === 'finished' ? 'FT' : 'LIVE',
       status: m.status,
-      homeXG: s.homeXG,
-      awayXG: s.awayXG,
-      homePossession: s.homePossession,
-      awayPossession: s.awayPossession,
+      homeXG: s.homeXG ?? 0,
+      awayXG: s.awayXG ?? 0,
+      homePossession: s.homePossession ?? 50,
+      awayPossession: s.awayPossession ?? 50,
     });
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+    <div className="min-h-screen bg-[#080D12] text-white flex flex-col">
       <SEO
-        title="Live Football Scores Today: In-Play AI Odds | PredictPro"
-        description="Watch live football matches via official streams & free-to-air TV channels, plus real-time scores, 2D shot maps, Sofascore player ratings, and 1-click live betting."
-        canonical="/live"
-        keywords="watch live football today, live football streams, supersport showmax live guide, free to air football today, live football scores today, 2d shot map live, expected goals live"
+        title="Live Football Centre — Real-Time Scores & Match Telemetry | PredictPro"
+        description="Follow live football scores, official match clocks, verified boxscore statistics, starting lineups, and bivariate statistical insights across global leagues including the Kenyan Premier League."
+        canonical="/live-centre"
+        keywords="live football centre, live football scores today, kenyan premier league live scores, expected goals live telemetry, match centre analytics"
       />
       <Navbar />
 
       <main className="flex-1 container mx-auto px-4 sm:px-6 py-6 pb-20 max-w-7xl space-y-5" id="main-content">
         {/* Top Header & Sync Bar */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium flex-wrap">
-              <span className="text-primary font-semibold">Live Match &amp; Broadcast Directory</span>
+            <div className="flex items-center gap-2 text-xs text-[#A7B2BE] font-medium flex-wrap">
+              <span className="text-[#16C784] font-semibold">Live Football Centre</span>
               <span aria-hidden="true">·</span>
-              <span>2D Tactical xG Pitch &amp; Lineup Ratings</span>
-              {liveCount > 0 && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1 font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400">
-                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-                    {liveCount} Live In-Play
-                  </span>
-                </>
+              <span>Central Football Data Engine</span>
+              <span aria-hidden="true">·</span>
+              {liveCount > 0 ? (
+                <span className="inline-flex items-center gap-1.5 font-mono tabular-nums font-bold text-rose-400">
+                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+                  {liveCount} Live Now
+                </span>
+              ) : (
+                <span className="font-mono tabular-nums text-[#A7B2BE]">
+                  0 Live Now · {upcomingCount} Upcoming · {finishedCount} Completed
+                </span>
               )}
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
-              Live Football Scores, 2D Pitch &amp; In-Play Match Center
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+              Live Football Centre &amp; Matchday Telemetry
             </h1>
-            <p className="text-xs text-muted-foreground font-mono tabular-nums">
-              15s live telemetry sync · {isLiveFetching ? 'Updating live feed...' : `Last synced ${formatKickoff(lastSyncTime, { includeTimezone: true })}`}
+            <p className="text-xs text-[#A7B2BE] font-mono tabular-nums">
+              20s live refresh cycle ·{' '}
+              {isLiveFetching
+                ? 'Refreshing match feed...'
+                : `Last updated ${formatKickoff(lastSyncTime, { includeTimezone: true })}`}
             </p>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            {/* View Mode Toggle: Split-Screen Inspector vs Goal Zone Multiplex */}
-            <div className="inline-flex rounded-lg border border-border bg-card p-0.5">
+            <div className="inline-flex rounded-lg border border-slate-800 bg-[#101820] p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode('split')}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   viewMode === 'split'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-[#16C784] text-[#080D12]'
+                    : 'text-[#A7B2BE] hover:text-white'
                 }`}
-                title="Split-Screen Scoreboard + Match Center Inspector"
               >
                 <Columns className="h-3.5 w-3.5" />
                 <span>Split Inspector</span>
@@ -885,67 +901,52 @@ export default function LiveScores() {
               <button
                 type="button"
                 onClick={() => setViewMode('multiplex')}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   viewMode === 'multiplex'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-[#16C784] text-[#080D12]'
+                    : 'text-[#A7B2BE] hover:text-white'
                 }`}
-                title="Goal Zone Multiplex 2D Pitch Grid"
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
-                <span>Goal Zone Multiplex</span>
+                <span>Multiplex Grid</span>
               </button>
             </div>
 
-            {/* Free Stream / FTA Filter Toggle */}
             <Button
               variant={freeStreamOnly ? 'default' : 'outline'}
               size="sm"
               onClick={() => setFreeStreamOnly((prev) => !prev)}
-              className={`text-xs h-9 gap-1.5 font-semibold ${
-                freeStreamOnly ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600' : ''
+              className={`text-xs h-9 gap-1.5 font-semibold whitespace-nowrap ${
+                freeStreamOnly
+                  ? 'bg-[#16C784] hover:bg-[#16C784]/90 text-[#080D12] border-[#16C784]'
+                  : 'bg-[#141E27] border-slate-800 text-slate-200 hover:bg-slate-800'
               }`}
               data-testid="free-stream-filter-toggle"
             >
-              <Tv className={`h-3.5 w-3.5 ${freeStreamOnly ? 'text-white' : 'text-emerald-500'}`} />
-              <span>Free Streams ({freeStreamCount})</span>
-            </Button>
-
-            {/* High Goal Threat Radar Toggle */}
-            <Button
-              variant={goalThreatOnly ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setGoalThreatOnly((prev) => !prev)}
-              className={`text-xs h-9 gap-1.5 font-semibold ${
-                goalThreatOnly ? 'bg-orange-600 hover:bg-orange-700 text-white border-orange-600' : ''
-              }`}
-              data-testid="goal-threat-radar-toggle"
-            >
-              <Flame className={`h-3.5 w-3.5 ${goalThreatOnly ? 'text-white' : 'text-orange-500'}`} />
-              <span>High xG ({highThreatCount})</span>
+              <Tv className={`h-3.5 w-3.5 ${freeStreamOnly ? 'text-[#080D12]' : 'text-[#16C784]'}`} />
+              <span>FTA Broadcast ({freeStreamCount})</span>
             </Button>
 
             <Button
-              variant={audioChimeEnabled ? 'secondary' : 'outline'}
+              variant="outline"
               size="sm"
               onClick={() => {
                 const next = !audioChimeEnabled;
                 setAudioChimeEnabled(next);
                 if (next) playLiveEventChime('goal');
               }}
-              className="text-xs h-9 gap-1.5 font-semibold"
-              title="Toggle live goal & red card audio chime"
+              className="text-xs h-9 gap-1.5 font-semibold bg-[#141E27] border-slate-800 text-slate-200 hover:bg-slate-800 whitespace-nowrap"
             >
               {audioChimeEnabled ? (
-                <Volume2 className="h-3.5 w-3.5 text-emerald-500" />
+                <Volume2 className="h-3.5 w-3.5 text-[#16C784]" />
               ) : (
-                <VolumeX className="h-3.5 w-3.5 text-muted-foreground" />
+                <VolumeX className="h-3.5 w-3.5 text-[#A7B2BE]" />
               )}
-              <span className="hidden sm:inline">{audioChimeEnabled ? 'Goal Audio' : 'Muted'}</span>
+              <span className="hidden sm:inline">{audioChimeEnabled ? 'Goal Chime' : 'Muted'}</span>
             </Button>
 
             <Button
-              variant={voiceCommentaryEnabled ? 'default' : 'outline'}
+              variant="outline"
               size="sm"
               onClick={() => {
                 const next = !voiceCommentaryEnabled;
@@ -953,8 +954,8 @@ export default function LiveScores() {
                 if (next) {
                   const target = activeInspectedMatch || matches[0];
                   const intro = target
-                    ? `Live Radio Commentary active. Currently tracking ${target.home_team} ${target.home_score ?? 0}, ${target.away_team} ${target.away_score ?? 0} in the ${target.league}.`
-                    : 'PredictPro Live Radio Commentary is now active for all in-play matches.';
+                    ? `Live Radio Commentary active. Tracking ${target.home_team} vs ${target.away_team} in ${target.league}.`
+                    : 'PredictPro Live Radio Commentary is active.';
                   speakMatchCommentary(
                     {
                       matchLabel: target ? `${target.home_team} vs ${target.away_team}` : 'Live Slate',
@@ -964,52 +965,48 @@ export default function LiveScores() {
                     },
                     { forceSpeak: true }
                   );
-                  toast.success('Live Voice Play-by-Play Commentary ON');
+                  toast.success('Voice Play-by-Play Commentary ON');
                 } else {
                   stopSpeechCommentary();
-                  toast.info('Live Voice Commentary Paused');
+                  toast.info('Voice Commentary Paused');
                 }
               }}
-              className={`text-xs h-9 gap-1.5 font-semibold ${
-                voiceCommentaryEnabled ? 'bg-sky-600 hover:bg-sky-700 text-white border-sky-600' : ''
+              className={`text-xs h-9 gap-1.5 font-semibold whitespace-nowrap ${
+                voiceCommentaryEnabled
+                  ? 'bg-sky-600 hover:bg-sky-700 text-white border-sky-600'
+                  : 'bg-[#141E27] border-slate-800 text-slate-200 hover:bg-slate-800'
               }`}
-              title="Toggle Web Speech API live play-by-play voice commentary"
             >
-              <Radio className={`h-3.5 w-3.5 ${voiceCommentaryEnabled ? 'text-white' : 'text-sky-500'}`} />
-              <span className="hidden sm:inline">{voiceCommentaryEnabled ? 'Voice Radio ON' : 'Voice Radio'}</span>
+              <Radio className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{voiceCommentaryEnabled ? 'Voice ON' : 'Voice'}</span>
             </Button>
 
             <Button
-              variant={pushAlertsEnabled ? 'secondary' : 'outline'}
+              variant="outline"
               size="sm"
               onClick={async () => {
                 if (pushAlertsEnabled) {
                   setPushAlertsEnabled(false);
-                  toast.info('Browser goal push notifications paused');
+                  toast.info('Browser goal notifications paused');
                   return;
                 }
                 const perm = await requestGoalPushPermission();
                 if (perm === 'granted') {
                   setPushAlertsEnabled(true);
-                  dispatchGoalOrSettlementPush({
-                    title: 'PredictPro Goal Push Active',
-                    body: 'You will receive instant browser notifications for live goals and red cards.',
-                  });
                   toast.success('Browser Goal Push Notifications Enabled');
                 } else {
                   setPushAlertsEnabled(true);
-                  toast.success('In-App Live Goal & Settlement Alerts Enabled');
+                  toast.success('In-App Live Goal Alerts Enabled');
                 }
               }}
-              className="text-xs h-9 gap-1.5 font-semibold"
-              title="Enable Browser Push Notifications for live goals"
+              className="text-xs h-9 gap-1.5 font-semibold bg-[#141E27] border-slate-800 text-slate-200 hover:bg-slate-800 whitespace-nowrap"
             >
-              <Bell className={`h-3.5 w-3.5 ${pushAlertsEnabled ? 'text-amber-500 fill-amber-500/20' : 'text-muted-foreground'}`} />
-              <span className="hidden sm:inline">{pushAlertsEnabled ? 'Push ON' : 'Push Alerts'}</span>
+              <Bell className={`h-3.5 w-3.5 ${pushAlertsEnabled ? 'text-[#F5B942]' : 'text-[#A7B2BE]'}`} />
+              <span className="hidden sm:inline">{pushAlertsEnabled ? 'Push ON' : 'Alerts'}</span>
             </Button>
 
-            <div className="flex items-center gap-1.5 px-2.5 h-9 rounded-md border border-border bg-card text-xs font-semibold">
-              <Send className="h-3.5 w-3.5 text-sky-500" />
+            <div className="flex items-center gap-1.5 px-2.5 h-9 rounded-md border border-slate-800 bg-[#141E27] text-xs font-semibold">
+              <Send className="h-3.5 w-3.5 text-sky-400" />
               <span className="hidden sm:inline">Telegram</span>
               <Switch
                 checked={autoAlertsEnabled}
@@ -1017,7 +1014,7 @@ export default function LiveScores() {
                   setAutoAlertsEnabled(checked);
                   toast.success(
                     checked
-                      ? `Live goal & settlement alerts enabled for ${telegramChatId}`
+                      ? `Live score alerts enabled for ${telegramChatId}`
                       : 'Telegram live auto-alerts paused'
                   );
                 }}
@@ -1030,16 +1027,16 @@ export default function LiveScores() {
               size="sm"
               onClick={() => refresh()}
               disabled={loading || isLiveFetching}
-              className="text-xs h-9 gap-1.5 font-semibold"
+              className="text-xs h-9 gap-1.5 font-semibold bg-[#141E27] border-slate-800 text-white hover:bg-slate-800 whitespace-nowrap"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading || isLiveFetching ? 'animate-spin text-primary' : ''}`} />
-              <span>{isLiveFetching ? 'Syncing...' : 'Sync'}</span>
+              <RefreshCw className={`h-3.5 w-3.5 ${loading || isLiveFetching ? 'animate-spin text-[#16C784]' : ''}`} />
+              <span>{isLiveFetching ? 'Syncing...' : 'Refresh'}</span>
             </Button>
           </div>
         </div>
 
-        {/* 5-Day Matchday Date Ribbon (Sofascore / Flashscore / FotMob Standard) */}
-        <div className="flex items-center justify-between gap-2 p-1.5 rounded-xl border border-border/80 bg-card/60 overflow-x-auto scrollbar-none">
+        {/* 5-Day Matchday Date Ribbon */}
+        <div className="flex items-center justify-between gap-2 p-1.5 rounded-xl border border-slate-800 bg-[#101820] overflow-x-auto scrollbar-none">
           <div className="flex items-center gap-1.5">
             {dateRibbonOptions.map((item) => {
               const active = dateOffset === item.offset;
@@ -1055,20 +1052,16 @@ export default function LiveScores() {
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-primary text-primary-foreground font-black shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/60 font-semibold'
+                      ? 'bg-[#16C784] text-[#080D12] font-black'
+                      : 'text-[#A7B2BE] hover:text-white hover:bg-[#141E27] font-semibold'
                   }`}
                 >
                   <span>{item.shortDay}</span>
-                  <span className={`text-[10px] ${active ? 'text-primary-foreground/90' : 'text-muted-foreground'}`}>
+                  <span className={`text-[10px] ${active ? 'text-[#080D12]/80' : 'text-[#A7B2BE]'}`}>
                     {item.dateLabel}
                   </span>
                   {item.isToday && liveCount > 0 && (
-                    <span
-                      className={`px-1.5 py-0.2 rounded text-[10px] font-black ${
-                        active ? 'bg-rose-600 text-white' : 'bg-rose-500/15 text-rose-500'
-                      }`}
-                    >
+                    <span className="px-1.5 py-0.2 rounded text-[10px] font-black bg-rose-600 text-white">
                       {liveCount} LIVE
                     </span>
                   )}
@@ -1077,24 +1070,43 @@ export default function LiveScores() {
             })}
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 pr-2 text-[11px] font-mono text-muted-foreground">
-            <Activity className="h-3.5 w-3.5 text-primary" />
-            <span>Select any fixture to inspect 2D momentum, expected goals &amp; match timeline</span>
+          <div className="hidden lg:flex items-center gap-2 pr-2 text-[11px] font-mono text-[#A7B2BE]">
+            <Activity className="h-3.5 w-3.5 text-[#16C784]" />
+            <span>Click any match row to inspect lineups, stats &amp; probability split</span>
           </div>
         </div>
 
-        {/* Live In-Play Momentum Radar & Goal Pressure Scanner */}
+        {/* Honest Live Radar (only mounts when genuine live matches are active) */}
         <LiveMomentumRadar />
+
+        {/* Honest Live Status Notice when no live games are in-play */}
+        {!loading && liveCount === 0 && (
+          <div className="px-4 py-3 rounded-xl border border-slate-800 bg-[#101820] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 text-[#A7B2BE]">
+              <Activity className="h-4 w-4 text-[#F5B942] shrink-0" />
+              <span>
+                <strong className="text-white">No live matches currently in-play.</strong>{' '}
+                Showing {upcomingCount} upcoming scheduled fixtures and {finishedCount} completed results across supported leagues.
+              </span>
+            </div>
+            <Link
+              to="/match-centre"
+              className="font-bold text-[#16C784] hover:underline whitespace-nowrap shrink-0"
+            >
+              Open Match Analytics Centre →
+            </Link>
+          </div>
+        )}
 
         {/* Pinned Multi-Match Watchlist Strip */}
         {pinnedMatchesList.length > 0 && (
           <div
-            className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.04] space-y-2.5"
+            className="p-3.5 rounded-xl border border-[#F5B942]/30 bg-[#F5B942]/5 space-y-2.5"
             data-testid="pinned-watchlist-strip"
           >
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-600 dark:text-amber-400">
-                <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#F5B942]">
+                <Star className="h-3.5 w-3.5 fill-[#F5B942]" />
                 <span>Pinned Watchlist ({pinnedMatchesList.length})</span>
               </div>
               <button
@@ -1107,7 +1119,7 @@ export default function LiveScores() {
                     // ignore
                   }
                 }}
-                className="text-[11px] text-muted-foreground hover:text-foreground underline"
+                className="text-[11px] text-[#A7B2BE] hover:text-white underline cursor-pointer"
               >
                 Clear All
               </button>
@@ -1123,10 +1135,10 @@ export default function LiveScores() {
                       setSelectedMatchId(String(pm.id));
                       setExpandedId(expandedId === pm.id ? null : pm.id);
                     }}
-                    className={`animate-watchlist-enter p-2.5 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                    className={`p-2.5 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-2 ${
                       pmHasGoal
-                        ? 'border-emerald-500/60 bg-emerald-500/10'
-                        : 'border-border/80 bg-card hover:border-primary/40'
+                        ? 'border-[#16C784] bg-[#16C784]/10'
+                        : 'border-slate-800 bg-[#141E27] hover:border-[#16C784]/50'
                     }`}
                   >
                     <div className="min-w-0 flex-1 space-y-1">
@@ -1135,40 +1147,18 @@ export default function LiveScores() {
                           <div className="text-xs font-bold truncate">{pm.home_team}</div>
                           <div className="text-xs font-bold truncate">{pm.away_team}</div>
                         </div>
-                        <div
-                          data-testid={`pinned-live-score-container-${pm.id}`}
-                          data-goal-alert={pmHasGoal ? 'true' : 'false'}
-                          className={`relative flex flex-col items-center justify-between px-2 py-0.5 rounded-md border font-mono text-xs font-black tabular-nums shrink-0 ${
-                            pmHasGoal
-                              ? 'border-emerald-500/70 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 animate-goal-score-pulse'
-                              : 'border-border/60 bg-muted/30 text-foreground'
-                          }`}
-                        >
-                          {pmHasGoal && (
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 rounded-md border border-emerald-400/70 animate-goal-ring"
-                            />
-                          )}
-                          <span
-                            key={`pin-h-${pm.id}-${pm.home_score ?? 0}`}
-                            className={pmHasGoal ? 'animate-goal-digit-flip' : ''}
-                          >
-                            {pm.home_score ?? 0}
-                          </span>
-                          <span
-                            key={`pin-a-${pm.id}-${pm.away_score ?? 0}`}
-                            className={pmHasGoal ? 'animate-goal-digit-flip' : ''}
-                          >
-                            {pm.away_score ?? 0}
-                          </span>
+                        <div className="px-2 py-0.5 rounded-md border border-slate-800 bg-[#080D12] font-mono text-xs font-black tabular-nums shrink-0 text-center">
+                          <div>{pm.home_score ?? '–'}</div>
+                          <div>{pm.away_score ?? '–'}</div>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-0.5">
-                        <span className="font-mono text-emerald-600 dark:text-emerald-400">
-                          xG: {pStats.homeXG} - {pStats.awayXG}
+                      <div className="flex items-center justify-between text-[10px] text-[#A7B2BE] pt-0.5 font-mono">
+                        <span>
+                          {pStats.homeXG !== null && pStats.awayXG !== null
+                            ? `xG ${pStats.homeXG.toFixed(2)}–${pStats.awayXG.toFixed(2)}`
+                            : pm.league}
                         </span>
-                        <span>{pm.minute ? `${pm.minute}'` : String(pm.status ?? 'LIVE').toUpperCase()}</span>
+                        <span>{pm.minute ? `${pm.minute}'` : String(pm.status ?? 'UPCOMING').toUpperCase()}</span>
                       </div>
                     </div>
                   </div>
@@ -1178,106 +1168,74 @@ export default function LiveScores() {
           </div>
         )}
 
-        {/* Status Tab Navigation & Search Bar */}
+        {/* Status Tab Navigation + Country + Search Filters */}
         <div className="space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             {/* Status Tabs */}
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-muted/40 border border-border/80 w-full sm:w-auto overflow-x-auto scrollbar-none">
-              <button
-                type="button"
-                onClick={() => setStatusTab('all')}
-                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                  statusTab === 'all'
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                All Fixtures ({matches.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusTab('live')}
-                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                  statusTab === 'live'
-                    ? 'bg-rose-600 text-white shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping inline-block mr-0.5" />
-                Live ({liveCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusTab('watchable')}
-                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                  statusTab === 'watchable'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-                data-testid="status-tab-watchable"
-              >
-                <Tv className="h-3.5 w-3.5" />
-                Watch Live ({watchableCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusTab('pinned')}
-                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                  statusTab === 'pinned'
-                    ? 'bg-amber-500 text-white shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-                data-testid="status-tab-pinned"
-              >
-                <Star className="h-3 w-3 fill-current" />
-                Pinned ({pinnedIds.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusTab('upcoming')}
-                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                  statusTab === 'upcoming'
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                Scheduled ({upcomingCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusTab('finished')}
-                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                  statusTab === 'finished'
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                Finished ({finishedCount})
-              </button>
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-[#101820] border border-slate-800 w-full lg:w-auto overflow-x-auto scrollbar-none">
+              {[
+                { id: 'all', label: `All (${matches.length})`, activeClass: 'bg-[#141E27] text-white' },
+                { id: 'live', label: `Live Now (${liveCount})`, activeClass: 'bg-rose-600 text-white' },
+                { id: 'upcoming', label: `Upcoming (${upcomingCount})`, activeClass: 'bg-[#141E27] text-white' },
+                { id: 'finished', label: `Completed (${finishedCount})`, activeClass: 'bg-[#141E27] text-white' },
+                { id: 'watchable', label: `Broadcast (${watchableCount})`, activeClass: 'bg-[#16C784] text-[#080D12]' },
+                { id: 'pinned', label: `Pinned (${pinnedIds.length})`, activeClass: 'bg-[#F5B942] text-[#080D12]' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setStatusTab(tab.id as typeof statusTab)}
+                  data-testid={`status-tab-${tab.id}`}
+                  className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                    statusTab === tab.id ? tab.activeClass : 'text-[#A7B2BE] hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
-            {/* Live Search Filter */}
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <Input
-                type="text"
-                placeholder="Search club or league..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 text-xs h-9 bg-card"
-              />
+            <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+              <select
+                aria-label="Filter by country"
+                value={selectedCountry}
+                onChange={(e) => setSelectedCountry(e.target.value)}
+                className="h-9 rounded-md border border-slate-800 bg-[#141E27] px-2.5 text-xs font-semibold text-white"
+              >
+                <option value="ALL">All Countries ({countries.length})</option>
+                {countries.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+
+              <div className="relative w-full sm:w-64">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#A7B2BE]" />
+                <Input
+                  type="text"
+                  placeholder="Search club, league, or country..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-8 text-xs h-9 bg-[#141E27] border-slate-800 text-white placeholder:text-[#A7B2BE]"
+                />
+              </div>
             </div>
           </div>
 
-          {/* League Horizontal Filter Pill Bar */}
+          {/* Competition Horizontal Filter Bar */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
             <Button
               size="sm"
               variant={selectedLeague === 'all' ? 'default' : 'outline'}
               onClick={() => setSelectedLeague('all')}
-              className="text-xs h-7 px-2.5 font-medium flex-shrink-0"
+              className={`text-xs h-7 px-2.5 font-semibold shrink-0 whitespace-nowrap ${
+                selectedLeague === 'all'
+                  ? 'bg-[#16C784] text-[#080D12] hover:bg-[#16C784]/90'
+                  : 'bg-[#141E27] border-slate-800 text-[#A7B2BE] hover:text-white'
+              }`}
             >
-              All Leagues
+              All Competitions
             </Button>
             {prioritizedLeagues.map((lg) => {
               const isSelected = selectedLeague === lg.id || selectedLeague === lg.name;
@@ -1287,7 +1245,11 @@ export default function LiveScores() {
                   size="sm"
                   variant={isSelected ? 'default' : 'outline'}
                   onClick={() => setSelectedLeague(isSelected ? 'all' : lg.id)}
-                  className="text-xs h-7 px-2.5 gap-1.5 font-medium flex-shrink-0"
+                  className={`text-xs h-7 px-2.5 gap-1.5 font-semibold shrink-0 whitespace-nowrap ${
+                    isSelected
+                      ? 'bg-[#16C784] text-[#080D12] hover:bg-[#16C784]/90'
+                      : 'bg-[#141E27] border-slate-800 text-[#A7B2BE] hover:text-white'
+                  }`}
                 >
                   <CompetitionLogo league={lg.id} size="xs" />
                   <span>{lg.name}</span>
@@ -1297,97 +1259,98 @@ export default function LiveScores() {
           </div>
         </div>
 
-        {/* Real-Time Connectivity or Service Status */}
-        {isServiceUnavailable && (
-          <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 flex items-start gap-3 text-amber-900 dark:text-amber-200 text-xs">
-            <ShieldAlert className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+        {/* Provider Error Notice */}
+        {liveError && (
+          <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 flex items-start gap-3 text-amber-200 text-xs">
+            <ShieldAlert className="h-5 w-5 text-[#F5B942] mt-0.5 shrink-0" />
             <div className="flex-1">
-              <div className="flex items-center justify-between">
-                <p className="font-bold">Live Data Provider Notice</p>
-                {authErrorStatus && <span className="font-mono text-[10px]">HTTP {authErrorStatus}</span>}
-              </div>
-              <p className="mt-0.5 text-muted-foreground">{serviceUnavailableMessage}</p>
+              <p className="font-bold">Live Feed Connectivity Notice</p>
+              <p className="mt-0.5 text-[#A7B2BE]">
+                Unable to reach the live engine endpoint cleanly. Cached fixture schedules remain visible below.
+              </p>
             </div>
           </div>
         )}
 
-        {/* VIEW MODE 2: GOAL ZONE MULTIPLEX GRID */}
+        {/* VIEW MODE 2: MULTIPLEX GRID */}
         {viewMode === 'multiplex' && !loading && filteredMatches.length > 0 && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping" />
-                <h2 className="text-sm font-black uppercase tracking-wider text-foreground">
-                  Goal Zone Multiplex — Simultaneous 2D Pitch &amp; xG Feed
-                </h2>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => setViewMode('split')} className="h-8 text-xs font-bold">
+              <h2 className="text-sm font-black uppercase tracking-wider text-white">
+                Multi-Match Inspector Grid
+              </h2>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setViewMode('split')}
+                className="h-8 text-xs font-bold bg-[#141E27] border-slate-800 text-white"
+              >
                 Return to Split Scoreboard
               </Button>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {filteredMatches.slice(0, 6).map((m) => {
-                const st = getMatchStats(m);
-                return (
-                  <LiveMatchCenterInspector
-                    key={m.id}
-                    match={m}
-                    stats={st}
-                    liveTickSeconds={liveTickSeconds}
-                    isPinned={pinnedIds.includes(m.id)}
-                    hasRecentGoal={Boolean(recentGoalIds[m.id])}
-                    recentGoalSide={recentGoalSides[m.id]}
-                    onTogglePin={() => togglePinMatch(m.id, `${m.home_team} vs ${m.away_team}`)}
-                    onOpenWatchModal={() => handleOpenWatchModal(m)}
-                    onOpenAiPulse={() => handleOpenInPlayPulse(m)}
-                  />
-                );
-              })}
+              {filteredMatches.slice(0, 6).map((m) => (
+                <LiveMatchCenterInspector
+                  key={m.id}
+                  match={m}
+                  stats={getMatchStats(m)}
+                  liveTickSeconds={liveTickSeconds}
+                  isPinned={pinnedIds.includes(m.id)}
+                  hasRecentGoal={Boolean(recentGoalIds[m.id])}
+                  recentGoalSide={recentGoalSides[m.id]}
+                  onTogglePin={() => togglePinMatch(m.id, `${m.home_team} vs ${m.away_team}`)}
+                  onOpenWatchModal={() => handleOpenWatchModal(m)}
+                  onOpenAiPulse={() => handleOpenInPlayPulse(m)}
+                />
+              ))}
             </div>
           </div>
         )}
 
-        {/* VIEW MODE 1: SPLIT-SCREEN SCOREBOARD + STICKY MATCH CENTER INSPECTOR */}
+        {/* VIEW MODE 1: SPLIT-SCREEN SCOREBOARD + MATCH INSPECTOR */}
         {viewMode === 'split' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* LEFT 7 COLUMNS: Competition-Grouped Live Scoreboard */}
+            {/* LEFT 7 COLUMNS: Competition-Grouped Scoreboard */}
             <div className="lg:col-span-7 space-y-5">
               {loading ? (
                 <div className="space-y-4">
                   {Array.from({ length: 4 }).map((_, i) => (
                     <div key={i} className="space-y-2">
-                      <Skeleton className="h-8 w-48 rounded-lg" />
-                      <div className="h-24 rounded-xl border bg-card/60 animate-pulse" />
-                      <div className="h-24 rounded-xl border bg-card/60 animate-pulse" />
+                      <Skeleton className="h-8 w-48 rounded-lg bg-[#141E27]" />
+                      <div className="h-20 rounded-xl border border-slate-800 bg-[#101820] animate-pulse" />
+                      <div className="h-20 rounded-xl border border-slate-800 bg-[#101820] animate-pulse" />
                     </div>
                   ))}
                 </div>
               ) : Object.keys(groupedMatches).length === 0 ? (
-                <div className="text-center py-16 rounded-2xl border border-border/80 bg-card/40 p-8 space-y-4">
-                  <Calendar className="h-12 w-12 mx-auto text-muted-foreground/60" />
+                <div className="text-center py-16 rounded-2xl border border-slate-800 bg-[#101820] p-8 space-y-4">
+                  <Calendar className="h-12 w-12 mx-auto text-[#A7B2BE]" />
                   <div className="space-y-1">
-                    <h3 className="text-lg font-bold">No Matches Matching Selected Filter</h3>
-                    <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                      No active games found in this category. Switch to &quot;All Fixtures&quot; or reset filters.
+                    <h3 className="text-lg font-bold text-white">No Matches Matching Selected Filters</h3>
+                    <p className="text-xs text-[#A7B2BE] max-w-sm mx-auto">
+                      Switch back to &quot;All&quot; or reset competition and country filters to inspect active fixtures.
                     </p>
                   </div>
                   <div className="flex gap-2 justify-center">
                     <Button
                       size="sm"
                       variant="outline"
+                      className="bg-[#141E27] border-slate-700 text-white"
                       onClick={() => {
                         setSelectedLeague('all');
+                        setSelectedCountry('ALL');
                         setStatusTab('all');
                         setDateOffset(0);
-                        setGoalThreatOnly(false);
                         setFreeStreamOnly(false);
                         setSearchQuery('');
                       }}
                     >
                       Reset Filters
                     </Button>
-                    <Link to="/best-bets">
-                      <Button size="sm">Today&apos;s High-Consensus Forecasts</Button>
+                    <Link to="/match-centre">
+                      <Button size="sm" className="bg-[#16C784] text-[#080D12] font-bold">
+                        Open Match Centre
+                      </Button>
                     </Link>
                   </div>
                 </div>
@@ -1396,13 +1359,13 @@ export default function LiveScores() {
                   {Object.entries(groupedMatches).map(([leagueName, leagueFixtures]) => {
                     const regionalMeta = getLeagueBadge(leagueName);
                     const isCollapsed = Boolean(collapsedLeagues[leagueName]);
+                    const leagueCountry = leagueFixtures[0]?.country;
 
                     return (
                       <div
                         key={leagueName}
-                        className="rounded-2xl border border-border/80 bg-card/60 overflow-hidden shadow-xs"
+                        className="rounded-2xl border border-slate-800 bg-[#101820] overflow-hidden"
                       >
-                        {/* Competition Header (Sofascore / Flashscore Collapsible Bar) */}
                         <div
                           onClick={() =>
                             setCollapsedLeagues((prev) => ({
@@ -1410,34 +1373,38 @@ export default function LiveScores() {
                               [leagueName]: !prev[leagueName],
                             }))
                           }
-                          className="px-4 py-2.5 bg-muted/40 border-b border-border/70 flex items-center justify-between cursor-pointer hover:bg-muted/60 transition-colors"
+                          className="px-4 py-2.5 bg-[#141E27] border-b border-slate-800 flex items-center justify-between cursor-pointer hover:bg-slate-800/70 transition-colors"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <CompetitionLogo league={leagueName} size="sm" className="flex-shrink-0" />
-                            <h2 className="font-extrabold text-xs sm:text-sm text-foreground truncate">
+                            <CompetitionLogo league={leagueName} size="sm" className="shrink-0" />
+                            <h2 className="font-extrabold text-xs sm:text-sm text-white truncate">
                               {leagueName}
                             </h2>
+                            {leagueCountry && (
+                              <span className="text-[11px] text-[#A7B2BE] hidden sm:inline">
+                                · {leagueCountry}
+                              </span>
+                            )}
                             {regionalMeta.badgeLabel && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-semibold hidden sm:inline">
-                                {regionalMeta.badgeLabel}
+                              <span className="text-[10px] font-semibold text-[#16C784] hidden md:inline">
+                                · {regionalMeta.badgeLabel}
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-2">
-                            <Badge variant="outline" className="text-[10px] font-mono text-muted-foreground">
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-[11px] font-mono tabular-nums text-[#A7B2BE]">
                               {leagueFixtures.length} {leagueFixtures.length === 1 ? 'match' : 'matches'}
-                            </Badge>
+                            </span>
                             <ChevronDown
-                              className={`h-4 w-4 text-muted-foreground transition-transform duration-150 ease-out ${
+                              className={`h-4 w-4 text-[#A7B2BE] transition-transform duration-150 ${
                                 isCollapsed ? '' : 'rotate-180'
                               }`}
                             />
                           </div>
                         </div>
 
-                        {/* League Matches Table */}
                         {!isCollapsed && (
-                          <div className="divide-y divide-border/60">
+                          <div className="divide-y divide-slate-800/80">
                             {leagueFixtures.map((m) => {
                               const isLive = m.status === 'live' || m.status === 'halftime';
                               const isFinished = m.status === 'finished';
@@ -1455,11 +1422,13 @@ export default function LiveScores() {
                                 regionId,
                               });
 
-                              const parsedMin = parseInt(String(m.minute ?? '').replace(/\D/g, ''), 10) || 58;
+                              const parsedMin = parseInt(String(m.minute ?? '').replace(/\D/g, ''), 10);
                               const liveClockLabel =
                                 m.status === 'halftime' || String(m.minute).toUpperCase() === 'HT'
                                   ? 'HT'
-                                  : `${parsedMin}:${String((liveTickSeconds + parsedMin) % 60).padStart(2, '0')}'`;
+                                  : Number.isFinite(parsedMin) && parsedMin > 0
+                                  ? `${parsedMin}:${String((liveTickSeconds + parsedMin) % 60).padStart(2, '0')}'`
+                                  : 'LIVE';
 
                               const homeRedCards = stats.events.filter(
                                 (e) => e.team === 'home' && e.type === 'red_card'
@@ -1474,224 +1443,180 @@ export default function LiveScores() {
                                 <div
                                   key={m.id}
                                   onClick={() => setSelectedMatchId(String(m.id))}
-                                  className={`p-3 transition-all cursor-pointer ${
+                                  className={`p-3 transition-colors cursor-pointer ${
                                     hasRecentGoal
-                                      ? 'bg-emerald-500/15 ring-1 ring-inset ring-emerald-500/50'
+                                      ? 'bg-[#16C784]/15 ring-1 ring-inset ring-[#16C784]/50'
                                       : isInspected
-                                      ? 'bg-primary/[0.06] ring-1 ring-inset ring-primary/40'
+                                      ? 'bg-[#141E27] ring-1 ring-inset ring-[#16C784]/40'
                                       : isLive
-                                      ? 'bg-rose-500/[0.025] hover:bg-rose-500/[0.05]'
-                                      : 'hover:bg-muted/30'
+                                      ? 'bg-rose-500/[0.04] hover:bg-[#141E27]/80'
+                                      : 'hover:bg-[#141E27]/60'
                                   }`}
                                 >
-                                  {/* High-Density Row */}
                                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                                    {/* Left: Pin + Live Ticking Clock + Teams & Scores */}
+                                    {/* Left: Pin + Status Clock + Teams & Scores */}
                                     <div className="flex items-center gap-2.5 flex-1 min-w-0">
                                       <button
                                         type="button"
                                         onClick={(e) => {
                                           e.stopPropagation();
-                                          togglePinMatch(m.id, `${m.home_team} vs ${m.away_team}`);
+                                          togglePinMatch(m.id, matchTitle);
                                         }}
-                                        className={`p-1.5 rounded-lg transition-colors shrink-0 ${
+                                        className={`p-1.5 rounded-lg transition-colors shrink-0 cursor-pointer ${
                                           isPinned
-                                            ? 'text-amber-500 bg-amber-500/10'
-                                            : 'text-muted-foreground/50 hover:text-amber-500 hover:bg-muted'
+                                            ? 'text-[#F5B942] bg-[#F5B942]/10'
+                                            : 'text-slate-500 hover:text-[#F5B942]'
                                         }`}
                                         aria-label={isPinned ? `Unpin ${matchTitle}` : `Pin ${matchTitle}`}
                                       >
-                                        <Star className={`h-3.5 w-3.5 ${isPinned ? 'fill-amber-500' : ''}`} />
+                                        <Star className={`h-3.5 w-3.5 ${isPinned ? 'fill-[#F5B942]' : ''}`} />
                                       </button>
 
-                                      {/* Status / Ticking Clock Column */}
-                                      <div className="w-16 shrink-0 text-center">
+                                      <div className="w-20 shrink-0 text-center">
                                         {isLive ? (
                                           <span className="inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-mono font-black tabular-nums w-full">
                                             <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping shrink-0" />
                                             {liveClockLabel}
                                           </span>
                                         ) : isFinished ? (
-                                          <span className="inline-block px-2 py-0.5 rounded bg-muted text-muted-foreground text-[10px] font-mono font-bold">
+                                          <span className="inline-block px-2 py-0.5 rounded bg-[#080D12] border border-slate-800 text-[#16C784] text-[10px] font-mono font-bold">
                                             FT
                                           </span>
                                         ) : (
-                                          <span className="inline-block px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-mono font-semibold">
+                                          <span className="inline-block px-1.5 py-0.5 rounded bg-[#080D12] border border-slate-800 text-[#F5B942] text-[10px] font-mono font-semibold tabular-nums">
                                             {formatKickoff(m.match_date)}
                                           </span>
                                         )}
                                       </div>
 
-                                      {/* Teams + Red Card Badges + Live xG + Live Score Container */}
                                       <div className="flex-1 min-w-0 space-y-1">
                                         <div className="flex items-stretch justify-between gap-2">
                                           <div className="flex-1 min-w-0 space-y-1">
-                                            {/* Home Row */}
                                             <div className="flex items-center justify-between gap-2">
                                               <div className="flex items-center gap-1.5 min-w-0">
                                                 <TeamLogo team={m.home_team} logoUrl={m.home_logo} size="xs" />
                                                 <span
                                                   className={`text-xs sm:text-sm font-bold truncate ${
                                                     (m.home_score ?? 0) > (m.away_score ?? 0)
-                                                      ? 'text-foreground font-black'
-                                                      : 'text-foreground/90'
+                                                      ? 'text-white font-black'
+                                                      : 'text-slate-200'
                                                   }`}
                                                 >
                                                   {m.home_team}
                                                 </span>
                                                 {homeRedCards > 0 && (
-                                                  <span
-                                                    className="px-1 py-0.2 rounded bg-rose-600 text-white text-[9px] font-mono font-black"
-                                                    title={`${homeRedCards} Red Card`}
-                                                  >
-                                                    {homeRedCards}
+                                                  <span className="px-1 rounded bg-rose-600 text-white text-[9px] font-mono font-black">
+                                                    {homeRedCards} RC
                                                   </span>
                                                 )}
                                               </div>
-                                              <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 hidden sm:inline shrink-0">
-                                                {stats.homeXG.toFixed(2)} xG
-                                              </span>
+                                              {stats.homeXG !== null && (
+                                                <span className="text-[10px] font-mono tabular-nums text-[#16C784] hidden sm:inline shrink-0">
+                                                  {stats.homeXG.toFixed(2)} xG
+                                                </span>
+                                              )}
                                             </div>
 
-                                            {/* Away Row */}
                                             <div className="flex items-center justify-between gap-2">
                                               <div className="flex items-center gap-1.5 min-w-0">
                                                 <TeamLogo team={m.away_team} logoUrl={m.away_logo} size="xs" />
                                                 <span
                                                   className={`text-xs sm:text-sm font-bold truncate ${
                                                     (m.away_score ?? 0) > (m.home_score ?? 0)
-                                                      ? 'text-foreground font-black'
-                                                      : 'text-foreground/90'
+                                                      ? 'text-white font-black'
+                                                      : 'text-slate-200'
                                                   }`}
                                                 >
                                                   {m.away_team}
                                                 </span>
                                                 {awayRedCards > 0 && (
-                                                  <span
-                                                    className="px-1 py-0.2 rounded bg-rose-600 text-white text-[9px] font-mono font-black"
-                                                    title={`${awayRedCards} Red Card`}
-                                                  >
-                                                    {awayRedCards}
+                                                  <span className="px-1 rounded bg-rose-600 text-white text-[9px] font-mono font-black">
+                                                    {awayRedCards} RC
                                                   </span>
                                                 )}
                                               </div>
-                                              <span className="text-[10px] font-mono text-sky-600 dark:text-sky-400 hidden sm:inline shrink-0">
-                                                {stats.awayXG.toFixed(2)} xG
-                                              </span>
+                                              {stats.awayXG !== null && (
+                                                <span className="text-[10px] font-mono tabular-nums text-[#F5B942] hidden sm:inline shrink-0">
+                                                  {stats.awayXG.toFixed(2)} xG
+                                                </span>
+                                              )}
                                             </div>
                                           </div>
 
-                                          {/* Live Score Container (Pulses subtly when WebSocket goal alert arrives) */}
                                           <div
                                             data-testid={`live-score-container-${m.id}`}
                                             data-goal-alert={hasRecentGoal ? 'true' : 'false'}
-                                            className={`relative flex flex-col justify-between items-center min-w-[2.25rem] px-2 py-0.5 rounded-lg border font-mono text-sm font-black tabular-nums transition-colors shrink-0 ${
+                                            className={`flex flex-col justify-between items-center min-w-[2.25rem] px-2 py-0.5 rounded-lg border font-mono text-sm font-black tabular-nums shrink-0 ${
                                               hasRecentGoal
-                                                ? 'border-emerald-500/70 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 animate-goal-score-pulse'
+                                                ? 'border-[#16C784] bg-[#16C784]/20 text-emerald-200'
                                                 : isLive
-                                                ? 'border-rose-500/25 bg-rose-500/5 text-foreground'
-                                                : 'border-border/60 bg-muted/30 text-foreground'
+                                                ? 'border-rose-500/40 bg-rose-500/10 text-white'
+                                                : 'border-slate-800 bg-[#080D12] text-white'
                                             }`}
                                           >
-                                            {hasRecentGoal && (
-                                              <span
-                                                aria-hidden="true"
-                                                className="pointer-events-none absolute inset-0 rounded-lg border border-emerald-400/70 animate-goal-ring"
-                                              />
-                                            )}
-                                            <span
-                                              key={`row-h-${m.id}-${m.home_score ?? 'nil'}`}
-                                              className={`${
-                                                hasRecentGoal &&
-                                                (recentGoalSide === 'home' || recentGoalSide === 'both')
-                                                  ? 'text-emerald-600 dark:text-emerald-300 animate-goal-digit-flip'
-                                                  : ''
-                                              }`}
-                                            >
-                                              {m.home_score ?? (isFinished || isLive ? 0 : '-')}
-                                            </span>
-                                            <span
-                                              key={`row-a-${m.id}-${m.away_score ?? 'nil'}`}
-                                              className={`${
-                                                hasRecentGoal &&
-                                                (recentGoalSide === 'away' || recentGoalSide === 'both')
-                                                  ? 'text-emerald-600 dark:text-emerald-300 animate-goal-digit-flip'
-                                                  : ''
-                                              }`}
-                                            >
-                                              {m.away_score ?? (isFinished || isLive ? 0 : '-')}
-                                            </span>
+                                            <span>{m.home_score ?? (isFinished || isLive ? 0 : '–')}</span>
+                                            <span>{m.away_score ?? (isFinished || isLive ? 0 : '–')}</span>
                                           </div>
                                         </div>
 
-                                        {/* Inline Sofascore Momentum Micro-Bar + Latest Event */}
-                                        <div className="flex items-center gap-2 pt-0.5">
-                                          <div
-                                            className={`h-1 w-20 rounded-full bg-muted overflow-hidden flex shrink-0 transition-shadow duration-300 ${
-                                              stats.isHighGoalThreat ? 'ring-1 ring-orange-500/40' : ''
-                                            }`}
-                                          >
-                                            <div
-                                              style={{ width: `${stats.homeMomentum}%` }}
-                                              className="bg-emerald-500 transition-all duration-500 ease-out"
-                                            />
-                                            <div
-                                              style={{ width: `${stats.awayMomentum}%` }}
-                                              className="bg-sky-500 transition-all duration-500 ease-out"
-                                            />
-                                          </div>
-                                          {stats.events.length > 0 ? (
-                                            <span className="text-[10px] text-muted-foreground truncate">
-                                              <strong className="font-mono text-foreground">
-                                                {stats.events[stats.events.length - 1].minute}
-                                              </strong>{' '}
-                                              {stats.events[stats.events.length - 1].text}
-                                            </span>
-                                          ) : (
-                                            <span className="text-[10px] text-muted-foreground truncate">
-                                              {stats.momentumLabel}
-                                            </span>
+                                        {/* Subline: Verified possession bar or event/date summary */}
+                                        <div className="flex items-center gap-2 pt-0.5 text-[10px] text-[#A7B2BE]">
+                                          {stats.homeMomentum !== null && stats.awayMomentum !== null && (
+                                            <div className="h-1 w-16 rounded-full bg-slate-800 overflow-hidden flex shrink-0">
+                                              <div style={{ width: `${stats.homeMomentum}%` }} className="bg-[#16C784]" />
+                                              <div style={{ width: `${stats.awayMomentum}%` }} className="bg-[#F5B942]" />
+                                            </div>
                                           )}
+                                          <span className="truncate">
+                                            {stats.events.length > 0
+                                              ? `${stats.events[stats.events.length - 1].minute} ${stats.events[stats.events.length - 1].text}`
+                                              : `${new Date(m.match_date).toLocaleDateString()} · ${stats.momentumLabel}`}
+                                          </span>
                                         </div>
                                       </div>
                                     </div>
 
-                                    {/* Right: Live Win/Draw Probability Chips + Watch Live + Mobile Expand */}
-                                    <div className="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/50 shrink-0">
-                                      {/* Live Model Win/Draw Probability Indicators */}
-                                      <div className="flex items-center gap-1" aria-label="Model outcome probabilities">
+                                    {/* Right: Model Split + Watch + Analysis Link */}
+                                    <div className="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800/70 shrink-0">
+                                      <div className="flex items-center gap-1" aria-label="Bivariate outcome probabilities">
                                         {[
-                                          { label: 'Home Win Probability', code: '1', prob: stats.homeProb },
-                                          { label: 'Draw Probability', code: 'X', prob: stats.drawProb },
-                                          { label: 'Away Win Probability', code: '2', prob: stats.awayProb },
+                                          { code: '1', prob: stats.homeProb },
+                                          { code: 'X', prob: stats.drawProb },
+                                          { code: '2', prob: stats.awayProb },
                                         ].map((item) => (
                                           <span
                                             key={item.code}
-                                            className="px-2 py-1 rounded border border-border/80 bg-background text-[10px] font-mono tabular-nums text-foreground font-bold flex items-center gap-1"
-                                            title={`${matchTitle} — ${item.label}: ${item.prob}%`}
+                                            className="px-1.5 py-1 rounded border border-slate-800 bg-[#080D12] text-[10px] font-mono tabular-nums text-white font-bold flex items-center gap-1"
                                           >
-                                            <span className="text-muted-foreground">{item.code}</span>
+                                            <span className="text-[#A7B2BE]">{item.code}</span>
                                             <span>{item.prob}%</span>
                                           </span>
                                         ))}
                                       </div>
 
-                                      {/* Watch Live Button */}
                                       <Button
                                         size="sm"
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           handleOpenWatchModal(m);
                                         }}
-                                        className="h-7 text-[11px] px-2 gap-1 font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
-                                        title={`Watch on ${broadcastInfo.primaryBroadcaster.name}`}
+                                        className="h-7 text-[11px] px-2 gap-1 font-bold bg-[#16C784] hover:bg-[#16C784]/90 text-[#080D12]"
+                                        title={`Broadcast guide: ${broadcastInfo.primaryBroadcaster.name}`}
                                         data-testid={`watch-live-btn-${m.id}`}
                                       >
                                         <Play className="h-2.5 w-2.5 fill-current" />
                                         <span className="hidden xl:inline">Watch</span>
                                       </Button>
 
-                                      {/* Expand Inline 2D Pitch (Mobile / Quick Toggle) */}
+                                      <Link
+                                        to={`/match-centre?id=${encodeURIComponent(String(m.id))}`}
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="inline-flex items-center gap-1 h-7 px-2 rounded-md border border-slate-800 bg-[#080D12] hover:border-[#16C784]/60 text-[11px] font-bold text-[#16C784] whitespace-nowrap"
+                                      >
+                                        <span>Analyze</span>
+                                        <ArrowRight className="h-3 w-3" />
+                                      </Link>
+
                                       <Button
                                         size="sm"
                                         variant={isExpanded ? 'secondary' : 'outline'}
@@ -1700,18 +1625,16 @@ export default function LiveScores() {
                                           setSelectedMatchId(String(m.id));
                                           setExpandedId(isExpanded ? null : m.id);
                                         }}
-                                        className="h-7 text-[11px] px-2 gap-1 font-semibold lg:hidden"
+                                        className="h-7 text-[11px] px-2 gap-1 font-semibold lg:hidden bg-[#080D12] border-slate-800 text-white"
                                       >
-                                        <Crosshair className="h-3 w-3 text-emerald-500" />
-                                        <span>2D</span>
+                                        <Crosshair className="h-3 w-3 text-[#16C784]" />
                                       </Button>
                                     </div>
                                   </div>
 
-                                  {/* Mobile Inline Match Center Inspector when expanded on smaller screens */}
                                   {isExpanded && (
                                     <div
-                                      className="mt-3 pt-3 border-t border-border/70 lg:hidden"
+                                      className="mt-3 pt-3 border-t border-slate-800 lg:hidden"
                                       onClick={(e) => e.stopPropagation()}
                                     >
                                       <LiveMatchCenterInspector
@@ -1721,7 +1644,7 @@ export default function LiveScores() {
                                         isPinned={isPinned}
                                         hasRecentGoal={hasRecentGoal}
                                         recentGoalSide={recentGoalSide}
-                                        onTogglePin={() => togglePinMatch(m.id, `${m.home_team} vs ${m.away_team}`)}
+                                        onTogglePin={() => togglePinMatch(m.id, matchTitle)}
                                         onOpenWatchModal={() => handleOpenWatchModal(m)}
                                         onOpenAiPulse={() => handleOpenInPlayPulse(m)}
                                         onClose={() => setExpandedId(null)}
@@ -1739,8 +1662,9 @@ export default function LiveScores() {
                 </div>
               )}
 
-              {/* Interactive In-Play xG & Game-State Decay Simulator */}
+              {/* Interactive Poisson & Game-State Decay Simulator */}
               <InPlayXgMomentumEngine
+                key={activeInspectedMatch?.id || 'default'}
                 compact
                 fixture={
                   activeInspectedMatch
@@ -1749,16 +1673,16 @@ export default function LiveScores() {
                         awayTeam: activeInspectedMatch.away_team,
                         league: activeInspectedMatch.league,
                         initialMinute:
-                          Number(String(activeInspectedMatch.minute || '58').replace(/\D/g, '')) || 58,
-                        initialHomeGoals: activeInspectedMatch.home_score ?? 1,
-                        initialAwayGoals: activeInspectedMatch.away_score ?? 1,
+                          Number(String(activeInspectedMatch.minute || '45').replace(/\D/g, '')) || 45,
+                        initialHomeGoals: activeInspectedMatch.home_score ?? 0,
+                        initialAwayGoals: activeInspectedMatch.away_score ?? 0,
                       }
                     : undefined
                 }
               />
             </div>
 
-            {/* RIGHT 5 COLUMNS: Sticky Desktop 5-Tab Match Center Inspector (Sofascore / Flashscore Standard) */}
+            {/* RIGHT 5 COLUMNS: Sticky Desktop Match Inspector */}
             <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
               {activeInspectedMatch ? (
                 <LiveMatchCenterInspector
@@ -1778,80 +1702,83 @@ export default function LiveScores() {
                   onOpenAiPulse={() => handleOpenInPlayPulse(activeInspectedMatch)}
                 />
               ) : (
-                <div className="rounded-2xl border border-border/80 bg-card p-6 text-center text-xs text-muted-foreground">
-                  Select any live match on the left scoreboard to inspect 2D Pitch, Lineup Ratings, and Live In-Play Markets.
+                <div className="rounded-2xl border border-slate-800 bg-[#101820] p-6 text-center text-xs text-[#A7B2BE]">
+                  Select any match on the scoreboard to inspect official lineups, verified boxscore telemetry, and probability splits.
                 </div>
               )}
             </div>
           </div>
         )}
 
-        {/* Watch Live Stream, TV Guide & 2D Match Cast Modal */}
         <LiveStreamHubModal
           match={watchModalMatch}
           regionId={regionId}
           onClose={() => setWatchModalMatch(null)}
         />
 
-        {/* Gemini AI In-Play Pulse Dialog */}
+        {/* Gemini AI Tactical Tempo Dialog */}
         <Dialog open={!!inplayMatch} onOpenChange={(open) => !open && setInplayMatch(null)}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="sm:max-w-md bg-[#101820] border-slate-800 text-white">
             <DialogHeader>
               <div className="flex items-center gap-2">
-                <span className="p-1 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                <span className="p-1 rounded-md bg-[#16C784]/15 text-[#16C784]">
                   <Activity className="h-4 w-4" />
                 </span>
                 <DialogTitle className="text-base font-bold">
-                  {inplayMatch ? `${inplayMatch.home_team} vs ${inplayMatch.away_team}` : 'Live In-Play Analysis'}
+                  {inplayMatch ? `${inplayMatch.home_team} vs ${inplayMatch.away_team}` : 'Match Tempo Analysis'}
                 </DialogTitle>
               </div>
-              <DialogDescription className="text-xs">
-                {inplayMatch?.league} • Status: {inplayMatch?.minute ? `${inplayMatch.minute}'` : inplayMatch?.status?.toUpperCase()}
-                {inplayMatch?.home_score != null && ` • Live Score: ${inplayMatch.home_score} - ${inplayMatch.away_score}`}
+              <DialogDescription className="text-xs text-[#A7B2BE]">
+                {inplayMatch?.league} · Status:{' '}
+                {inplayMatch?.minute ? `${inplayMatch.minute}'` : inplayMatch?.status?.toUpperCase()}
+                {inplayMatch?.home_score != null && ` · Score: ${inplayMatch.home_score} – ${inplayMatch.away_score}`}
               </DialogDescription>
             </DialogHeader>
 
             {loadingInplay ? (
               <div className="py-8 text-center space-y-3">
-                <Sparkles className="h-7 w-7 animate-spin mx-auto text-primary" />
-                <p className="text-xs font-semibold text-muted-foreground">
-                  Running Gemini In-Play Momentum Radar...
-                </p>
-                <p className="text-[11px] text-muted-foreground/80 max-w-xs mx-auto">
-                  Analyzing match tempo, territorial control, and live expected goal conversion likelihood.
+                <Sparkles className="h-7 w-7 animate-spin mx-auto text-[#16C784]" />
+                <p className="text-xs font-semibold text-[#A7B2BE]">
+                  Generating non-gambling tactical tempo evaluation...
                 </p>
               </div>
             ) : inplayResult ? (
               <div className="space-y-4 pt-2">
-                <div className="p-3.5 rounded-xl border border-primary/20 bg-primary/5 space-y-2.5">
+                <div className="p-3.5 rounded-xl border border-slate-800 bg-[#141E27] space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-primary flex items-center gap-1.5">
-                      <Flame className="h-4 w-4 text-orange-500" />
+                    <span className="text-xs font-bold text-[#16C784] flex items-center gap-1.5">
+                      <Flame className="h-4 w-4 text-[#F5B942]" />
                       {inplayResult.game_phase}
                     </span>
-                    <Badge variant="outline" className="text-[11px] bg-background">
-                      Pressure Index: {inplayResult.pressure_index}%
+                    <Badge variant="outline" className="text-[11px] bg-[#080D12] border-slate-700 text-white">
+                      Tempo Index: {inplayResult.pressure_index}%
                     </Badge>
                   </div>
 
-                  <div className="bg-background/80 p-3 rounded-lg border flex items-center justify-between">
+                  <div className="bg-[#080D12] p-3 rounded-lg border border-slate-800 flex items-center justify-between">
                     <div>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Recommended In-Play Call</p>
-                      <p className="text-sm font-black text-foreground">{inplayResult.inplay_tip}</p>
+                      <p className="text-[10px] text-[#A7B2BE] uppercase tracking-wider font-semibold">
+                        Primary Tactical Trend
+                      </p>
+                      <p className="text-sm font-black text-white">{inplayResult.inplay_tip}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Model Confidence</p>
-                      <p className="text-sm font-black text-primary">{inplayResult.confidence}%</p>
+                      <p className="text-[10px] text-[#A7B2BE] uppercase tracking-wider font-semibold">
+                        Model Confidence
+                      </p>
+                      <p className="text-sm font-black font-mono tabular-nums text-[#16C784]">
+                        {inplayResult.confidence}%
+                      </p>
                     </div>
                   </div>
 
-                  <p className="text-xs text-muted-foreground leading-relaxed">
+                  <p className="text-xs text-[#A7B2BE] leading-relaxed">
                     {inplayResult.tactical_pulse}
                   </p>
 
-                  <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1 border-t border-primary/10">
-                    <span>Projected Outcome:</span>
-                    <span className="font-bold text-foreground">Score: {inplayResult.projected_final_score}</span>
+                  <div className="flex items-center justify-between text-[11px] text-[#A7B2BE] pt-1 border-t border-slate-800">
+                    <span>Projected Trajectory:</span>
+                    <span className="font-bold font-mono text-white">{inplayResult.projected_final_score}</span>
                   </div>
                 </div>
 
@@ -1863,12 +1790,12 @@ export default function LiveScores() {
                     className="flex-1 text-xs font-semibold gap-1.5 bg-sky-600 hover:bg-sky-700 text-white"
                   >
                     <Send className="h-3.5 w-3.5" />
-                    {sendingTelegramAlert ? 'Sending...' : 'Send Alert to Telegram'}
+                    {sendingTelegramAlert ? 'Sending...' : 'Share to Telegram'}
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    className="text-xs font-semibold"
+                    className="text-xs font-semibold bg-[#141E27] border-slate-700 text-white"
                     onClick={() => setInplayMatch(null)}
                   >
                     Close

@@ -360,6 +360,17 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-2">
+            <Link to="/admin/data-control">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5 text-xs px-2.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
+              >
+                <Database className="h-3.5 w-3.5" />
+                <span>Data Control Hub</span>
+              </Button>
+            </Link>
             <Button
               type="button"
               variant="outline"
@@ -839,6 +850,10 @@ export default function AdminDashboard() {
             </CommandItem>
           </CommandGroup>
           <CommandGroup heading="System, Database & Compliance">
+            <CommandItem onSelect={() => { setCommandOpen(false); window.location.assign('/admin/data-control'); }}>
+              <Database className="mr-2 h-4 w-4 text-emerald-500" />
+              <span>Football Engine Data Control (/admin/data-control)</span>
+            </CommandItem>
             <CommandItem onSelect={() => jumpToTab('database')}>
               <Database className="mr-2 h-4 w-4 text-teal-500" />
               <span>Database &amp; Supabase (12-Table Health)</span>

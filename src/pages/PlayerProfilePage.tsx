@@ -9,7 +9,11 @@ import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { PlayerProfileHeader } from '@/components/PlayerProfileHeader';
 import { ELITE_PLAYER_DATABASE, PlayerProfile } from '@/pages/PlayerSearch';
 import { PlayerPropComparator } from '@/components/PlayerPropComparator';
-import { Prediction } from '@/types/prediction';
+import {
+  useEngineFixtures,
+  useEnginePlayerProfile,
+} from '@/hooks/useFootballEngine';
+import { slugifyEntity } from '@/lib/footballEngineTypes';
 import {
   Activity,
   Sliders,
@@ -131,62 +135,59 @@ export default function PlayerProfilePage() {
   const goalsTodayParam = Number(searchParams.get('goalsToday') || '0');
   const minutesParam = searchParams.get('minutes') || '';
 
-  const [livePlayerEvents, setLivePlayerEvents] = useState<
-    Array<{ minute: string; type: string; matchLabel: string; team: string; league: string }>
-  >([]);
+  const { data: enginePlayerRes } = useEnginePlayerProfile(playerSlug);
+  const { data: engineFixturesRes } = useEngineFixtures({ status: 'all' });
 
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const [liveRes, resultsRes] = await Promise.all([
-          fetch('/api/football?type=live').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-          fetch('/api/football?type=results').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        ]);
-        if (!mounted) return;
+  const enginePlayer = enginePlayerRes?.data || null;
 
-        const allMatches: Prediction[] = [
-          ...(Array.isArray(liveRes?.predictions) ? liveRes.predictions : []),
-          ...(Array.isArray(resultsRes?.predictions) ? resultsRes.predictions : []),
-        ];
-        const targetSlug = (playerSlug || '').toLowerCase();
-        const foundEvents: Array<{
-          minute: string;
-          type: string;
-          matchLabel: string;
-          team: string;
-          league: string;
-        }> = [];
-        for (const m of allMatches) {
-          if (!Array.isArray(m.match_events)) continue;
-          for (const ev of m.match_events) {
-            if (!ev.player) continue;
-            const evSlug = formatPlayerSlug(ev.player);
-            if (evSlug === targetSlug || evSlug.includes(targetSlug) || targetSlug.includes(evSlug)) {
-              foundEvents.push({
-                minute: ev.minute,
-                type: ev.type,
-                matchLabel: `${m.home_team} ${m.home_score ?? 0}-${m.away_score ?? 0} ${m.away_team}`,
-                team: ev.team === 'home' ? m.home_team : m.away_team,
-                league: m.league,
-              });
-            }
+  const livePlayerEvents = useMemo(() => {
+    const foundEvents: Array<{
+      minute: string;
+      type: string;
+      matchLabel: string;
+      team: string;
+      league: string;
+      date: string;
+    }> = [];
+
+    if (enginePlayer?.recentMatchEvents?.length) {
+      for (const ev of enginePlayer.recentMatchEvents) {
+        foundEvents.push({
+          minute: ev.minute,
+          type: ev.eventType,
+          matchLabel: ev.matchLabel,
+          team: enginePlayer.team,
+          league: ev.competition,
+          date: ev.date,
+        });
+      }
+    }
+
+    const targetSlug = slugifyEntity(playerSlug || enginePlayer?.name || '');
+    if (targetSlug && foundEvents.length === 0) {
+      for (const m of engineFixturesRes?.data || []) {
+        for (const ev of m.events) {
+          if (!ev.player) continue;
+          const evSlug = slugifyEntity(ev.player);
+          if (evSlug === targetSlug || evSlug.includes(targetSlug) || targetSlug.includes(evSlug)) {
+            foundEvents.push({
+              minute: ev.minute,
+              type: ev.type,
+              matchLabel: `${m.homeTeam} ${m.homeScore ?? 0}-${m.awayScore ?? 0} ${m.awayTeam}`,
+              team: ev.team === 'home' ? m.homeTeam : m.awayTeam,
+              league: m.league,
+              date: m.kickoffAt.slice(0, 10),
+            });
           }
         }
-        if (foundEvents.length > 0) {
-          setLivePlayerEvents(foundEvents);
-        }
-      } catch {
-        // ignore network hiccup
       }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, [playerSlug]);
+    }
 
-  const effectiveTeam = customTeam || livePlayerEvents[0]?.team || null;
-  const effectiveLeague = customLeague || livePlayerEvents[0]?.league || null;
+    return foundEvents;
+  }, [enginePlayer, engineFixturesRes, playerSlug]);
+
+  const effectiveTeam = customTeam || enginePlayer?.team || livePlayerEvents[0]?.team || null;
+  const effectiveLeague = customLeague || enginePlayer?.league || livePlayerEvents[0]?.league || null;
   const effectiveGoalsToday =
     goalsTodayParam ||
     livePlayerEvents.filter((e) => e.type === 'goal' || e.type === 'penalty').length;
@@ -197,6 +198,17 @@ export default function PlayerProfilePage() {
   );
 
   const player = resolved.profile;
+  const displayName = enginePlayer?.name && !player ? enginePlayer.name : resolved.displayName;
+  const displayTeam = resolved.team;
+  const displayLeague = resolved.league;
+  const displayPhoto = enginePlayer?.photoUrl || player?.photo || null;
+  const displayPosition = player?.position || enginePlayer?.position || 'Matchday Record';
+  const displayNationality = player?.nationality || enginePlayer?.nationality || null;
+  const displayAge = player?.age ?? enginePlayer?.age ?? null;
+  const displayJersey =
+    player?.jerseyNumber ??
+    (typeof enginePlayer?.jerseyNumber === 'number' ? enginePlayer.jerseyNumber : undefined);
+  const displayRating = player?.rating ?? enginePlayer?.stats.rating ?? null;
 
   const [expectedMinutes, setExpectedMinutes] = useState<number>(85);
   const [opponentDefenseFactor, setOpponentDefenseFactor] = useState<number>(1.0);
@@ -255,19 +267,25 @@ export default function PlayerProfilePage() {
     }));
   }, [player]);
 
-  const slug = formatPlayerSlug(resolved.displayName);
-  const pageTitle = `${resolved.displayName} Intelligence Profile & xG | PredictPro`;
+  const slug = formatPlayerSlug(displayName);
+  const pageTitle = `${displayName} Intelligence Profile & Stats | PredictPro`;
   const pageDesc = player
     ? `${player.name} (${player.team}) season intelligence profile: ${player.rating.toFixed(1)} index, ${player.xgPer90} xG/90, ${player.xaPer90} xA/90, tactical percentiles, and Poisson statistical simulation.`
-    : `${resolved.displayName} football matchday player record and telemetry availability status on PredictPro Intelligence.`;
+    : `${displayName} (${displayTeam}) football player record, verified matchday events, and telemetry availability on PredictPro Intelligence.`;
+
+  const mergedAppearances = enginePlayer?.stats.appearances ?? null;
+  const mergedMinutes = enginePlayer?.stats.minutes ?? null;
+  const mergedGoals = player?.goals ?? enginePlayer?.stats.goals ?? null;
+  const mergedAssists = player?.assists ?? enginePlayer?.stats.assists ?? null;
+  const mergedYellows = enginePlayer?.stats.yellowCards ?? null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+    <div className="min-h-screen bg-[#080D12] text-white flex flex-col">
       <SEO
         title={pageTitle}
         description={pageDesc}
         canonical={playerSlug ? `/players/${slug}` : '/players'}
-        keywords={`${resolved.displayName} player analytics, ${resolved.displayName} xG stats, ${resolved.team} player profile`}
+        keywords={`${displayName} player analytics, ${displayName} stats, ${displayTeam} player profile`}
       />
       <Navbar />
 
@@ -277,12 +295,12 @@ export default function PlayerProfilePage() {
             items={[
               { label: 'Home', href: '/' },
               { label: 'Players', href: '/players' },
-              { label: `${resolved.displayName} Intelligence Profile` },
+              { label: `${displayName} Intelligence Profile` },
             ]}
           />
           <Link
             to="/players"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A7B2BE] hover:text-[#16C784] transition-colors"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             All Player Intelligence &amp; Comparison
@@ -290,9 +308,9 @@ export default function PlayerProfilePage() {
         </div>
 
         {/* Quick Indexed Player Switcher */}
-        <div className="p-2.5 rounded-2xl border border-border/70 bg-card/60 overflow-x-auto">
+        <div className="p-2.5 rounded-2xl border border-white/10 bg-[#141E27] overflow-x-auto">
           <div className="flex items-center gap-2 min-w-max">
-            <span className="text-[11px] font-bold text-muted-foreground px-2">
+            <span className="text-[11px] font-bold text-[#A7B2BE] px-2">
               Indexed Players:
             </span>
             {ELITE_PLAYER_DATABASE.slice(0, 20).map((p) => {
@@ -305,8 +323,8 @@ export default function PlayerProfilePage() {
                   onClick={() => navigate(`/players/${pSlug}`)}
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-primary text-primary-foreground shadow-xs'
-                      : 'bg-background hover:bg-muted text-foreground border border-border/60'
+                      ? 'bg-[#16C784] text-[#080D12]'
+                      : 'bg-[#101820] hover:border-[#16C784]/50 text-white border border-white/10'
                   }`}
                 >
                   <PlayerAvatar
@@ -328,17 +346,25 @@ export default function PlayerProfilePage() {
         {/* Broadcast Player Profile Header */}
         <PlayerProfileHeader
           playerId={player?.id}
-          name={resolved.displayName}
-          team={resolved.team}
-          league={resolved.league}
-          photoUrl={player?.photo}
-          position={player ? player.position : 'External Matchday Record'}
-          roleTag={player ? player.roleTag : 'Limited Feed Telemetry'}
-          nationality={player?.nationality}
-          age={player?.age}
-          jerseyNumber={player?.jerseyNumber}
-          rating={player?.rating}
-          showRatingBadge={Boolean(player)}
+          name={displayName}
+          team={displayTeam}
+          league={displayLeague}
+          photoUrl={displayPhoto}
+          position={displayPosition}
+          roleTag={
+            player
+              ? player.roleTag
+              : enginePlayer
+              ? enginePlayer.source === 'api_football'
+                ? 'Verified API-Football Record'
+                : 'Verified Matchday Event Record'
+              : 'Limited Feed Telemetry'
+          }
+          nationality={displayNationality}
+          age={displayAge}
+          jerseyNumber={displayJersey}
+          rating={displayRating}
+          showRatingBadge={typeof displayRating === 'number'}
           statsSlot={
             player ? (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:border-l md:border-white/10 md:pl-6">
@@ -381,6 +407,38 @@ export default function PlayerProfilePage() {
                   </div>
                 </div>
               </div>
+            ) : enginePlayer ? (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:border-l md:border-white/10 md:pl-6">
+                <div className="bg-[#141E27]/90 border border-white/10 rounded-xl p-3 text-center">
+                  <p className="text-[11px] text-[#A7B2BE]">Apps</p>
+                  <p className="text-xl font-black font-mono text-white mt-0.5">
+                    {mergedAppearances !== null ? mergedAppearances : 'N/A'}
+                  </p>
+                  <p className="text-[10px] text-[#A7B2BE]">
+                    {mergedMinutes !== null ? `${mergedMinutes} mins` : 'Minutes N/A'}
+                  </p>
+                </div>
+                <div className="bg-[#141E27]/90 border border-white/10 rounded-xl p-3 text-center">
+                  <p className="text-[11px] text-[#A7B2BE]">Goals</p>
+                  <p className="text-xl font-black font-mono text-[#16C784] mt-0.5">
+                    {mergedGoals !== null ? mergedGoals : 'N/A'}
+                  </p>
+                  <p className="text-[10px] text-[#A7B2BE]">Verified Feed</p>
+                </div>
+                <div className="bg-[#141E27]/90 border border-white/10 rounded-xl p-3 text-center">
+                  <p className="text-[11px] text-[#A7B2BE]">Assists</p>
+                  <p className="text-xl font-black font-mono text-[#F5B942] mt-0.5">
+                    {mergedAssists !== null ? mergedAssists : 'N/A'}
+                  </p>
+                  <p className="text-[10px] text-[#A7B2BE]">
+                    {mergedYellows !== null ? `${mergedYellows} YC` : 'Provider Feed'}
+                  </p>
+                </div>
+                <div className="bg-[#141E27]/90 border border-white/10 rounded-xl p-3 text-center">
+                  <p className="text-[11px] text-[#A7B2BE]">xG / 90</p>
+                  <p className="text-xs font-semibold text-[#A7B2BE] mt-2">Unavailable</p>
+                </div>
+              </div>
             ) : (
               <div className="bg-[#141E27]/90 border border-white/10 rounded-xl p-4 text-xs text-[#A7B2BE] max-w-xs">
                 <p className="font-bold text-[#F5B942] mb-1">Season Telemetry Unavailable</p>
@@ -394,11 +452,11 @@ export default function PlayerProfilePage() {
 
         {/* Verified Matchday Events Banner */}
         {(effectiveGoalsToday > 0 || livePlayerEvents.length > 0) && (
-          <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="p-3.5 rounded-xl border border-[#16C784]/35 bg-[#101820] flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
-              <Radio className="h-4 w-4 text-emerald-500 animate-pulse" />
-              <span className="font-bold text-foreground">
-                Verified Matchday Event Telemetry: {resolved.displayName} ({resolved.team})
+              <Radio className="h-4 w-4 text-[#16C784] animate-pulse" />
+              <span className="font-bold text-white">
+                Verified Matchday Event Telemetry: {displayName} ({displayTeam})
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2 font-mono">
@@ -406,13 +464,13 @@ export default function PlayerProfilePage() {
                 livePlayerEvents.map((ev, idx) => (
                   <span
                     key={idx}
-                    className="px-2 py-0.5 rounded bg-slate-900 text-emerald-400 font-bold text-[11px]"
+                    className="px-2 py-0.5 rounded bg-[#141E27] border border-white/10 text-[#16C784] font-bold text-[11px]"
                   >
                     {ev.minute} · {ev.type.toUpperCase()} · {ev.matchLabel}
                   </span>
                 ))
               ) : (
-                <span className="px-2 py-0.5 rounded bg-slate-900 text-emerald-400 font-bold text-[11px]">
+                <span className="px-2 py-0.5 rounded bg-[#141E27] border border-white/10 text-[#16C784] font-bold text-[11px]">
                   {effectiveGoalsToday} Goal{effectiveGoalsToday > 1 ? 's' : ''} Recorded ({minutesParam || 'Matchday'})
                 </span>
               )}
@@ -423,38 +481,42 @@ export default function PlayerProfilePage() {
         {player && tacticalSim ? (
           <>
             {/* Complete Player Intelligence Telemetry Coverage Matrix */}
-            <Card className="border-border/80 bg-card shadow-xs">
+            <Card className="border-white/10 bg-[#141E27] text-white">
               <CardContent className="p-5 space-y-4">
-                <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-primary" />
+                <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                  <Activity className="h-4 w-4 text-[#16C784]" />
                   <span>Full Statistical Telemetry Coverage &amp; Feed Transparency</span>
                 </h2>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-                  <div className="p-3 rounded-lg bg-muted/30 border border-border/60">
-                    <span className="text-muted-foreground block">Goals / Assists</span>
-                    <strong className="font-mono text-sm text-foreground">
+                  <div className="p-3 rounded-lg bg-[#101820] border border-white/10">
+                    <span className="text-[#A7B2BE] block">Goals / Assists</span>
+                    <strong className="font-mono text-sm text-white">
                       {player.goals}G / {player.assists}A
                     </strong>
                   </div>
-                  <div className="p-3 rounded-lg bg-muted/30 border border-border/60">
-                    <span className="text-muted-foreground block">xG / 90 &amp; xA / 90</span>
-                    <strong className="font-mono text-sm text-emerald-600 dark:text-emerald-400">
+                  <div className="p-3 rounded-lg bg-[#101820] border border-white/10">
+                    <span className="text-[#A7B2BE] block">xG / 90 &amp; xA / 90</span>
+                    <strong className="font-mono text-sm text-[#16C784]">
                       {player.xgPer90.toFixed(2)} / {player.xaPer90.toFixed(2)}
                     </strong>
                   </div>
-                  <div className="p-3 rounded-lg bg-muted/30 border border-border/60">
-                    <span className="text-muted-foreground block">Progressive Carries / 90</span>
-                    <strong className="font-mono text-sm text-foreground">
+                  <div className="p-3 rounded-lg bg-[#101820] border border-white/10">
+                    <span className="text-[#A7B2BE] block">Progressive Carries / 90</span>
+                    <strong className="font-mono text-sm text-white">
                       {player.progressiveCarriesPer90}
                     </strong>
                   </div>
-                  <div className="p-3 rounded-lg bg-muted/30 border border-border/60">
-                    <span className="text-muted-foreground block">Appearances / Minutes</span>
-                    <span className="text-muted-foreground font-medium">Unavailable in feed</span>
+                  <div className="p-3 rounded-lg bg-[#101820] border border-white/10">
+                    <span className="text-[#A7B2BE] block">Appearances / Minutes</span>
+                    <span className="text-[#A7B2BE] font-mono font-semibold">
+                      {mergedAppearances !== null
+                        ? `${mergedAppearances} Apps${mergedMinutes !== null ? ` · ${mergedMinutes}'` : ''}`
+                        : 'Unavailable in feed'}
+                    </span>
                   </div>
-                  <div className="p-3 rounded-lg bg-muted/30 border border-border/60">
-                    <span className="text-muted-foreground block">Pass Acc% / Key Passes</span>
-                    <span className="text-muted-foreground font-medium">Unavailable in feed</span>
+                  <div className="p-3 rounded-lg bg-[#101820] border border-white/10">
+                    <span className="text-[#A7B2BE] block">Pass Acc% / Key Passes</span>
+                    <span className="text-[#A7B2BE] font-medium">Unavailable in feed</span>
                   </div>
                 </div>
               </CardContent>
@@ -463,31 +525,31 @@ export default function PlayerProfilePage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* LEFT 7 COLS: Educational Poisson Involvement Model */}
               <div className="lg:col-span-7 space-y-4">
-                <Card className="border-border/80 bg-card shadow-xs">
+                <Card className="border-white/10 bg-[#141E27] text-white">
                   <CardContent className="p-5 space-y-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
                       <div className="space-y-0.5">
-                        <div className="flex items-center gap-2 text-xs text-primary font-semibold">
+                        <div className="flex items-center gap-2 text-xs text-[#16C784] font-semibold">
                           <Sliders className="h-3.5 w-3.5" />
                           <span>Interactive Poisson Statistical Model</span>
                         </div>
-                        <h2 className="text-lg font-bold text-foreground">
+                        <h2 className="text-lg font-bold text-white">
                           {player.name} Expected Goal &amp; Involvement Sensitivity
                         </h2>
                       </div>
-                      <span className="text-xs font-mono text-muted-foreground">
-                        Proj xG: <strong className="text-primary">{tacticalSim.adjXg}</strong> · Proj xA:{' '}
-                        <strong className="text-foreground">{tacticalSim.adjXa}</strong>
+                      <span className="text-xs font-mono text-[#A7B2BE]">
+                        Proj xG: <strong className="text-[#16C784]">{tacticalSim.adjXg}</strong> · Proj xA:{' '}
+                        <strong className="text-[#F5B942]">{tacticalSim.adjXa}</strong>
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-muted/30 border border-border/60">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-[#101820] border border-white/10">
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
-                          <label htmlFor="sim-minutes" className="font-semibold text-foreground">
+                          <label htmlFor="sim-minutes" className="font-semibold text-white">
                             Expected Minutes
                           </label>
-                          <span className="font-mono font-bold text-primary">{expectedMinutes} mins</span>
+                          <span className="font-mono font-bold text-[#16C784]">{expectedMinutes} mins</span>
                         </div>
                         <input
                           id="sim-minutes"
@@ -497,19 +559,19 @@ export default function PlayerProfilePage() {
                           step={5}
                           value={expectedMinutes}
                           onChange={(e) => setExpectedMinutes(Number(e.target.value))}
-                          className="w-full accent-emerald-600 cursor-pointer"
+                          className="w-full accent-[#16C784] cursor-pointer"
                         />
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-[10px] text-[#A7B2BE]">
                           Adjust for rotation or substitution timing
                         </p>
                       </div>
 
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
-                          <label htmlFor="sim-def" className="font-semibold text-foreground">
+                          <label htmlFor="sim-def" className="font-semibold text-white">
                             Opponent xGA Factor
                           </label>
-                          <span className="font-mono font-bold text-primary">
+                          <span className="font-mono font-bold text-[#F5B942]">
                             {opponentDefenseFactor.toFixed(2)}×
                           </span>
                         </div>
@@ -521,23 +583,23 @@ export default function PlayerProfilePage() {
                           step={0.05}
                           value={opponentDefenseFactor}
                           onChange={(e) => setOpponentDefenseFactor(Number(e.target.value))}
-                          className="w-full accent-emerald-600 cursor-pointer"
+                          className="w-full accent-[#F5B942] cursor-pointer"
                         />
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-[10px] text-[#A7B2BE]">
                           &lt;1.0 Low-block Defense · &gt;1.0 Open Defensive Line
                         </p>
                       </div>
 
                       <div className="flex flex-col justify-between">
-                        <span className="text-xs font-semibold text-foreground">Set-Piece / Penalty Role</span>
+                        <span className="text-xs font-semibold text-white">Set-Piece / Penalty Role</span>
                         <button
                           type="button"
                           onClick={() => setOnPenalties(!onPenalties)}
                           aria-pressed={onPenalties}
                           className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                             onPenalties
-                              ? 'bg-emerald-600/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
-                              : 'bg-background border-border text-muted-foreground'
+                              ? 'bg-[#16C784]/15 border-[#16C784]/40 text-[#16C784]'
+                              : 'bg-[#141E27] border-white/15 text-[#A7B2BE]'
                           }`}
                         >
                           {onPenalties ? 'Primary Penalty Taker (+0.14 xG)' : 'Open-Play Contribution Only'}
@@ -549,21 +611,21 @@ export default function PlayerProfilePage() {
                       {tacticalSim.distributions.map((m) => (
                         <div
                           key={m.id}
-                          className="p-3.5 rounded-xl border border-border/70 bg-background flex flex-col justify-between gap-2.5"
+                          className="p-3.5 rounded-xl border border-white/10 bg-[#101820] flex flex-col justify-between gap-2.5"
                         >
                           <div className="space-y-1">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-bold text-foreground">{m.label}</span>
-                              <span className="text-xs font-mono font-black text-emerald-600 dark:text-emerald-400">
+                              <span className="text-xs font-bold text-white">{m.label}</span>
+                              <span className="text-xs font-mono font-black text-[#16C784]">
                                 {m.probability}%
                               </span>
                             </div>
-                            <p className="text-[11px] text-muted-foreground">{m.sublabel}</p>
+                            <p className="text-[11px] text-[#A7B2BE]">{m.sublabel}</p>
                           </div>
-                          <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                          <div className="h-2 w-full rounded-full bg-[#141E27] overflow-hidden">
                             <div
                               style={{ width: `${m.probability}%` }}
-                              className="h-full bg-emerald-500 rounded-full transition-all"
+                              className="h-full bg-[#16C784] rounded-full transition-all"
                             />
                           </div>
                         </div>
@@ -575,22 +637,29 @@ export default function PlayerProfilePage() {
 
               {/* RIGHT 5 COLS: Recent Match Rating Trend & 5-Axis Percentiles */}
               <div className="lg:col-span-5 space-y-4">
-                <Card className="border-border/80 bg-card shadow-xs">
+                <Card className="border-white/10 bg-[#141E27] text-white">
                   <CardContent className="p-5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-                        <TrendingUp className="h-4 w-4 text-primary" />
+                      <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
+                        <TrendingUp className="h-4 w-4 text-[#16C784]" />
                         Last 5 Match Rating Trend
                       </h3>
-                      <span className="text-[11px] font-mono text-muted-foreground">0.0–10.0 Index</span>
+                      <span className="text-[11px] font-mono text-[#A7B2BE]">0.0–10.0 Index</span>
                     </div>
                     <div className="h-44 w-full">
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={formChartData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
-                          <XAxis dataKey="match" tick={{ fontSize: 11 }} />
-                          <YAxis domain={[5, 10]} tick={{ fontSize: 11 }} />
-                          <Tooltip />
+                          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                          <XAxis dataKey="match" tick={{ fontSize: 11, fill: '#A7B2BE' }} />
+                          <YAxis domain={[5, 10]} tick={{ fontSize: 11, fill: '#A7B2BE' }} />
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: '#101820',
+                              borderColor: 'rgba(255,255,255,0.15)',
+                              color: '#FFFFFF',
+                              fontSize: '11px',
+                            }}
+                          />
                           <Line
                             type="monotone"
                             dataKey="rating"
@@ -601,20 +670,20 @@ export default function PlayerProfilePage() {
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-[11px] text-[#A7B2BE]">
                       Spatial event coordinates (x/y shot maps) are omitted where granular optical tracking coordinates are not supplied in the feed.
                     </p>
                   </CardContent>
                 </Card>
 
-                <Card className="border-border/80 bg-card shadow-xs">
+                <Card className="border-white/10 bg-[#141E27] text-white">
                   <CardContent className="p-5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-                        <Activity className="h-4 w-4 text-primary" />
+                      <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
+                        <Activity className="h-4 w-4 text-[#16C784]" />
                         5-Axis Scouting Percentiles
                       </h3>
-                      <span className="text-xs font-mono text-muted-foreground">0–99 Scale</span>
+                      <span className="text-xs font-mono text-[#A7B2BE]">0–99 Scale</span>
                     </div>
 
                     <div className="space-y-2.5 pt-1">
@@ -627,18 +696,18 @@ export default function PlayerProfilePage() {
                       ].map((item) => (
                         <div key={item.label} className="space-y-1">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="text-muted-foreground font-medium">{item.label}</span>
-                            <span className="font-mono font-bold text-foreground">{item.val}th pct</span>
+                            <span className="text-[#A7B2BE] font-medium">{item.label}</span>
+                            <span className="font-mono font-bold text-white">{item.val}th pct</span>
                           </div>
-                          <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                          <div className="h-2 w-full rounded-full bg-[#101820] overflow-hidden">
                             <div
                               style={{ width: `${item.val}%` }}
                               className={`h-full rounded-full ${
                                 item.val >= 90
-                                  ? 'bg-emerald-500'
+                                  ? 'bg-[#16C784]'
                                   : item.val >= 75
-                                  ? 'bg-sky-500'
-                                  : 'bg-amber-500'
+                                  ? 'bg-sky-400'
+                                  : 'bg-[#F5B942]'
                               }`}
                             />
                           </div>
@@ -646,17 +715,17 @@ export default function PlayerProfilePage() {
                       ))}
                     </div>
 
-                    <div className="pt-3 border-t border-border/60 flex items-center justify-between">
+                    <div className="pt-3 border-t border-white/10 flex items-center justify-between">
                       <Link
                         to="/players"
-                        className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
+                        className="text-xs font-semibold text-[#16C784] hover:underline inline-flex items-center gap-1"
                       >
                         <span>Compare in Player Intelligence</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </Link>
                       <Link
                         to="/model-transparency"
-                        className="text-xs font-semibold text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+                        className="text-xs font-semibold text-[#A7B2BE] hover:text-white inline-flex items-center gap-1"
                       >
                         <span>Model Methodology</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
@@ -668,19 +737,19 @@ export default function PlayerProfilePage() {
             </div>
           </>
         ) : (
-          <Card className="border-amber-500/30 bg-amber-500/5">
+          <Card className="border-[#F5B942]/30 bg-[#141E27] text-white">
             <CardContent className="p-6 flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+              <AlertCircle className="h-5 w-5 text-[#F5B942] shrink-0 mt-0.5" />
               <div className="space-y-2 text-sm">
-                <h2 className="font-bold text-foreground">
-                  Extended Season Telemetry Unavailable for {resolved.displayName}
+                <h2 className="font-bold text-white">
+                  Extended Season Telemetry Unavailable for {displayName}
                 </h2>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Only verified matchday goal/event details from live feeds are shown above. PredictPro Intelligence does not generate synthetic goals, xG/90, passing percentages, or heatmaps for players outside its verified seasonal dataset.
+                <p className="text-xs text-[#A7B2BE] leading-relaxed">
+                  Only verified matchday event counts or API-Football metrics from live feeds are displayed above. PredictPro Intelligence does not generate synthetic xG/90, passing accuracy, or percentiles for players outside its verified seasonal dataset.
                 </p>
                 <Link
                   to="/players"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#16C784] hover:underline"
                 >
                   Browse {ELITE_PLAYER_DATABASE.length} Verified Player Profiles →
                 </Link>
@@ -692,7 +761,7 @@ export default function PlayerProfilePage() {
         <PlayerPropComparator
           initialPlayerIdA={player?.id || 1100}
           initialPlayerIdB={player?.id === 1100 ? 278 : 1100}
-          title={`Compare ${resolved.displayName} Against Indexed Players`}
+          title={`Compare ${displayName} Against Indexed Players`}
         />
       </main>
 
