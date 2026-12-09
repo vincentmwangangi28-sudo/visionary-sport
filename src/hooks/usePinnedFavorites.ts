@@ -4,9 +4,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type {
   RecentlyViewedRecord,
+  SavedArticleRecord,
   SavedMatchRecord,
   UserNotificationPreferences,
 } from '@/lib/footballEngineTypes';
+import { trackPrivacyEvent } from '@/services/privacyAnalyticsService';
 
 export const DEFAULT_PINNED_LEAGUES = ['Premier League', 'Champions League', 'La Liga'];
 export const DEFAULT_PINNED_TEAMS = ['Arsenal', 'Real Madrid', 'Manchester City'];
@@ -22,6 +24,7 @@ export interface PinnedDashboardData {
   pinnedTeams: string[];
   favoritePlayers?: string[];
   savedMatches?: SavedMatchRecord[];
+  savedArticles?: SavedArticleRecord[];
   recentlyViewed?: RecentlyViewedRecord[];
   notificationPreferences?: UserNotificationPreferences;
   lastUpdated: string;
@@ -40,6 +43,7 @@ interface StoredPrefs {
   pinnedTeams: string[];
   favoritePlayers: string[];
   savedMatches: SavedMatchRecord[];
+  savedArticles: SavedArticleRecord[];
   recentlyViewed: RecentlyViewedRecord[];
   notificationPreferences: UserNotificationPreferences;
 }
@@ -58,6 +62,7 @@ function normalizeStoredPrefs(parsed: any): StoredPrefs {
       ? parsed.favoritePlayers.filter((x: unknown) => typeof x === 'string')
       : DEFAULT_FAVORITE_PLAYERS,
     savedMatches: Array.isArray(parsed?.savedMatches) ? parsed.savedMatches : [],
+    savedArticles: Array.isArray(parsed?.savedArticles) ? parsed.savedArticles : [],
     recentlyViewed: Array.isArray(parsed?.recentlyViewed) ? parsed.recentlyViewed : [],
     notificationPreferences: {
       matchKickoff:
@@ -83,6 +88,7 @@ function readStoredPins(storageKey: string): StoredPrefs {
       pinnedTeams: DEFAULT_PINNED_TEAMS,
       favoritePlayers: DEFAULT_FAVORITE_PLAYERS,
       savedMatches: [],
+      savedArticles: [],
       recentlyViewed: [],
       notificationPreferences: DEFAULT_NOTIFICATION_PREFS,
     };
@@ -100,6 +106,7 @@ function readStoredPins(storageKey: string): StoredPrefs {
     pinnedTeams: DEFAULT_PINNED_TEAMS,
     favoritePlayers: DEFAULT_FAVORITE_PLAYERS,
     savedMatches: [],
+    savedArticles: [],
     recentlyViewed: [],
     notificationPreferences: DEFAULT_NOTIFICATION_PREFS,
   };
@@ -113,6 +120,7 @@ function writeStoredPins(storageKey: string, next: StoredPrefs): void {
       pinnedTeams: next.pinnedTeams,
       favoritePlayers: next.favoritePlayers,
       savedMatches: next.savedMatches,
+      savedArticles: next.savedArticles,
       recentlyViewed: next.recentlyViewed,
       notificationPreferences: next.notificationPreferences,
       lastUpdated: new Date().toISOString(),
@@ -141,6 +149,7 @@ async function syncPrefsToSupabase(
           notification_preferences: {
             ...next.notificationPreferences,
             favoritePlayers: next.favoritePlayers,
+            savedArticles: next.savedArticles,
           },
           updated_at: new Date().toISOString(),
         },
@@ -271,6 +280,7 @@ export function usePinnedFavorites() {
               pinnedTeams: Array.isArray(data.favorite_teams) ? data.favorite_teams : readStoredPins(userKey).pinnedTeams,
               favoritePlayers: Array.isArray(np.favoritePlayers) ? np.favoritePlayers : readStoredPins(userKey).favoritePlayers,
               savedMatches: Array.isArray(data.saved_matches) ? data.saved_matches : [],
+              savedArticles: Array.isArray(np.savedArticles) ? np.savedArticles : readStoredPins(userKey).savedArticles,
               recentlyViewed: Array.isArray(data.recently_viewed) ? data.recently_viewed : [],
               notificationPreferences: np,
             });
@@ -349,6 +359,13 @@ export function usePinnedFavorites() {
     [prefs.savedMatches]
   );
 
+  const isArticleSaved = useCallback(
+    (slug: string) => {
+      return prefs.savedArticles.some((a) => a.slug === slug);
+    },
+    [prefs.savedArticles]
+  );
+
   const togglePinLeague = useCallback(
     (leagueName: string) => {
       const norm = leagueName.toLowerCase().trim();
@@ -362,6 +379,7 @@ export function usePinnedFavorites() {
       if (exists) {
         toast.info(`Removed ${leagueName} from favourite competitions`);
       } else {
+        void trackPrivacyEvent('favourite_add', { category: 'competition' });
         toast.success(`Pinned ${leagueName} to favourite competitions`);
       }
     },
@@ -381,6 +399,7 @@ export function usePinnedFavorites() {
       if (exists) {
         toast.info(`Removed ${teamName} from favourite clubs`);
       } else {
+        void trackPrivacyEvent('favourite_add', { category: 'club' });
         toast.success(`Pinned ${teamName} to favourite clubs`);
       }
     },
@@ -400,6 +419,7 @@ export function usePinnedFavorites() {
       if (exists) {
         toast.info(`Removed ${playerName} from favourite players`);
       } else {
+        void trackPrivacyEvent('favourite_add', { category: 'player' });
         toast.success(`Added ${playerName} to favourite players`);
       }
     },
@@ -418,10 +438,30 @@ export function usePinnedFavorites() {
       if (exists) {
         toast.info(`Removed ${match.homeTeam} vs ${match.awayTeam} from saved matches`);
       } else {
+        void trackPrivacyEvent('favourite_add', { category: 'match' });
         toast.success(`Saved ${match.homeTeam} vs ${match.awayTeam} to workspace`);
       }
     },
     [prefs.savedMatches, commitPrefs]
+  );
+
+  const toggleSavedArticle = useCallback(
+    (article: Omit<SavedArticleRecord, 'savedAt'>) => {
+      const exists = prefs.savedArticles.some((a) => a.slug === article.slug);
+      commitPrefs((prev) => ({
+        ...prev,
+        savedArticles: prev.savedArticles.some((a) => a.slug === article.slug)
+          ? prev.savedArticles.filter((a) => a.slug !== article.slug)
+          : [{ ...article, savedAt: new Date().toISOString() }, ...prev.savedArticles].slice(0, 40),
+      }));
+      if (exists) {
+        toast.info(`Removed "${article.title}" from saved articles`);
+      } else {
+        void trackPrivacyEvent('favourite_add', { category: 'article' });
+        toast.success(`Saved "${article.title}" to your research library`);
+      }
+    },
+    [prefs.savedArticles, commitPrefs]
   );
 
   const recordRecentlyViewed = useCallback(
@@ -444,6 +484,18 @@ export function usePinnedFavorites() {
     },
     [commitPrefs]
   );
+
+  const unsubscribeAllNotifications = useCallback(() => {
+    commitPrefs((prev) => ({
+      ...prev,
+      notificationPreferences: {
+        matchKickoff: false,
+        goalAlerts: false,
+        weeklyResearchDigest: false,
+      },
+    }));
+    toast.success('Unsubscribed from all notifications and email digests');
+  }, [commitPrefs]);
 
   const pinLeague = useCallback(
     (leagueName: string) => {
@@ -501,18 +553,22 @@ export function usePinnedFavorites() {
     pinnedTeams: prefs.pinnedTeams,
     favoritePlayers: prefs.favoritePlayers,
     savedMatches: prefs.savedMatches,
+    savedArticles: prefs.savedArticles,
     recentlyViewed: prefs.recentlyViewed,
     notificationPreferences: prefs.notificationPreferences,
     isLeaguePinned,
     isTeamPinned,
     isPlayerFavorited,
     isMatchSaved,
+    isArticleSaved,
     togglePinLeague,
     togglePinTeam,
     toggleFavoritePlayer,
     toggleSaveMatch,
+    toggleSavedArticle,
     recordRecentlyViewed,
     updateNotificationPreferences,
+    unsubscribeAllNotifications,
     pinLeague,
     unpinLeague,
     pinTeam,

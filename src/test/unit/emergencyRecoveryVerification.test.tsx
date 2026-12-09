@@ -161,7 +161,7 @@ describe('PredictPro Emergency Frontend Recovery Verification', () => {
     await waitFor(() => {
       const main = container.querySelector('main#main-content');
       expect(main).toBeTruthy();
-      expect((main?.textContent || '').trim()).toContain('Football Tactical Guides');
+      expect((main?.textContent || '').trim()).toContain('Football Research Articles, xG Methodology');
     });
     expect(container.textContent).not.toContain('Something went wrong');
     expect(container.textContent).not.toContain('matchPosts is not iterable');

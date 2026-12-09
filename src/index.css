@@ -143,6 +143,7 @@
   body {
     @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-foreground;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: clip;
   }
 
   .font-mono,
@@ -330,6 +331,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   .hover-lift,
   .animate-fade-in,
   .animate-card-reveal,
@@ -339,6 +344,10 @@
   .animate-shot-ripple,
   .animate-odds-flash,
   .animate-watchlist-enter,
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce,
+  .animate-spin,
   .skeleton-shimmer {
     animation: none !important;
     transition: none !important;

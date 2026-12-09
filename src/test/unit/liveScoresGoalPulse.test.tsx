@@ -88,9 +88,86 @@ const stableTelegramAlertsReturn = {
   chatId: '@predictproAi',
 };
 
+const sampleCanonicalMatch = {
+  id: 'espn-ars-che-999',
+  externalId: 'espn-ars-che-999',
+  competitionId: 'eng.1',
+  league: 'Premier League',
+  country: 'England',
+  kickoffAt: sampleLiveMatch.match_date,
+  status: 'live' as const,
+  minute: '64',
+  homeTeamId: 'arsenal',
+  awayTeamId: 'chelsea',
+  homeTeam: 'Arsenal',
+  awayTeam: 'Chelsea',
+  homeLogo: null,
+  awayLogo: null,
+  homeScore: 1,
+  awayScore: 1,
+  events: [],
+  stats: null,
+  probabilities: {
+    modelVersion: 'v2-poisson',
+    homeWinPct: 52,
+    drawPct: 26,
+    awayWinPct: 22,
+    projectedOutcome: 'Home Win' as const,
+    expectedHomeGoals: 1.75,
+    expectedAwayGoals: 1.05,
+    over25GoalsPct: 58,
+    bttsPct: 56,
+    uncertaintyNote: 'Educational statistical distribution',
+    inputsUsed: ['xG', 'Elo'],
+  },
+  dataQuality: 'verified_live' as const,
+  providerSource: 'espn',
+  lastSyncedAt: sampleLiveMatch.match_date,
+};
+
+const stableEngineCompetitionsReturn = {
+  data: {
+    data: [{ id: 'eng.1', name: 'Premier League', country: 'England' }],
+  },
+  isLoading: false,
+  isFetching: false,
+};
+
+const stableEngineLiveReturn = {
+  data: {
+    data: [sampleCanonicalMatch],
+    meta: { timestamp: sampleLiveMatch.match_date },
+  },
+  isLoading: false,
+  isFetching: false,
+  refetch: mockRefetchLive,
+  isError: false,
+};
+
+const stableEngineFixturesReturn = {
+  data: {
+    data: [sampleCanonicalMatch],
+    meta: { timestamp: sampleLiveMatch.match_date },
+  },
+  isLoading: false,
+  isFetching: false,
+  refetch: mockRefetchLive,
+};
+
 vi.mock('@/hooks/useFootballData', () => ({
   useFootballData: vi.fn(() => stableFootballDataReturn),
 }));
+
+vi.mock('@/hooks/useFootballEngine', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/useFootballEngine')>();
+  return {
+    ...actual,
+    useEngineCompetitions: vi.fn(() => stableEngineCompetitionsReturn),
+    useEngineLiveMatches: vi.fn(() => stableEngineLiveReturn),
+    useEngineFixtures: vi.fn(() => stableEngineFixturesReturn),
+    useEngineMatchCentre: vi.fn(() => ({ data: null, isLoading: false, isError: false })),
+  };
+});
 
 vi.mock('@/hooks/useTelegramAlerts', () => ({
   useTelegramAlerts: vi.fn(() => stableTelegramAlertsReturn),

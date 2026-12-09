@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { recordAnalyticsPageVisit } from "@/hooks/usePinnedFavorites";
+import { trackPrivacyEvent, type PrivacyAnalyticsEventType } from "@/services/privacyAnalyticsService";
 import { UserPreferencesProvider } from "@/hooks/useUserPreferences";
 import { GeoRegionProvider } from "@/hooks/useGeoRegion";
 import { CurrencyProvider } from "@/hooks/useCurrency";
@@ -54,6 +55,7 @@ const FootballAssistant = lazyWithRetry(() => import("./pages/FootballAssistant"
 const ModelTransparency = lazyWithRetry(() => import("./pages/ModelTransparency"));
 const BeyondTheScoreline = lazyWithRetry(() => import("./pages/BeyondTheScoreline"));
 const EducationalDisclaimer = lazyWithRetry(() => import("./pages/EducationalDisclaimer"));
+const EditorialPolicy = lazyWithRetry(() => import("./pages/EditorialPolicy"));
 const PersonalizedDashboard = lazyWithRetry(() => import("./pages/PersonalizedDashboard"));
 const MatchPrediction   = lazyWithRetry(() => import("./pages/MatchPrediction"));
 const Auth              = lazyWithRetry(() => import("./pages/Auth"));
@@ -561,11 +563,47 @@ const TRACKED_ROUTE_LABELS: Array<{ prefix: string; label: string; category: 'ma
   { prefix: '/model-transparency', label: 'Model Transparency Ledger', category: 'tool' },
 ];
 
+function resolvePrivacyPageEvent(pathname: string): {
+  eventType: PrivacyAnalyticsEventType;
+  category: string;
+} | null {
+  if (pathname === "/") return { eventType: "homepage_view", category: "homepage" };
+  if (pathname.startsWith("/match-centre") || pathname.startsWith("/predict/") || pathname.startsWith("/match/")) {
+    return { eventType: "match_centre_view", category: "match" };
+  }
+  if (pathname.startsWith("/teams")) {
+    return { eventType: "team_profile_view", category: "team" };
+  }
+  if (pathname.startsWith("/player-centre") || pathname.startsWith("/players")) {
+    return { eventType: "player_profile_view", category: "player" };
+  }
+  if (
+    pathname.startsWith("/football-explorer") ||
+    pathname.startsWith("/standings") ||
+    pathname.startsWith("/tournaments") ||
+    pathname.endsWith("-predictions")
+  ) {
+    return { eventType: "competition_view", category: "competition" };
+  }
+  if (pathname.startsWith("/blog")) {
+    return { eventType: "article_view", category: "article" };
+  }
+  if (pathname.startsWith("/beyond-the-scoreline")) {
+    return { eventType: "beyond_scoreline_view", category: "episode" };
+  }
+  return null;
+}
+
 const RouteHistoryTracker: React.FC = () => {
   const location = useLocation();
   const { user, session } = useAuth();
 
   useEffect(() => {
+    const privacyEvent = resolvePrivacyPageEvent(location.pathname);
+    if (privacyEvent) {
+      void trackPrivacyEvent(privacyEvent.eventType, { category: privacyEvent.category });
+    }
+
     const matched = TRACKED_ROUTE_LABELS.find((item) => location.pathname.startsWith(item.prefix));
     if (!matched) return;
     const searchParams = new URLSearchParams(location.search);
@@ -746,7 +784,9 @@ const App = () => (
                             <Route path="/football-assistant" element={<RouteBoundary component={FootballAssistant} />} />
                             <Route path="/model-transparency" element={<RouteBoundary component={ModelTransparency} />} />
                             <Route path="/beyond-the-scoreline" element={<RouteBoundary component={BeyondTheScoreline} />} />
+                            <Route path="/beyond-the-scoreline/:episodeSlug" element={<RouteBoundary component={BeyondTheScoreline} />} />
                             <Route path="/educational-disclaimer" element={<RouteBoundary component={EducationalDisclaimer} />} />
+                            <Route path="/editorial-policy" element={<RouteBoundary component={EditorialPolicy} />} />
                             <Route path="/data-methodology" element={<Navigate to="/methodology" replace />} />
                             <Route path="/dashboard"     element={<RouteBoundary component={PersonalizedDashboard} />} />
                             <Route path="/my-dashboard"  element={<Navigate to="/dashboard" replace />} />

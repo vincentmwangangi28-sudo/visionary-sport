@@ -59,6 +59,7 @@ import { AdminClvAndLocalizationTab } from '@/components/admin/AdminClvAndLocali
 import { AdminSocialStoryStudioTab } from '@/components/admin/AdminSocialStoryStudioTab';
 import { AdminUserAnalysisTab } from '@/components/admin/AdminUserAnalysisTab';
 import { AdminAnalyticsSummary } from '@/components/admin/AdminAnalyticsSummary';
+import { AdminPrivacyAnalyticsCard } from '@/components/admin/AdminPrivacyAnalyticsCard';
 import { AdminCommunityAndContestsTab } from '@/components/admin/AdminCommunityAndContestsTab';
 import { AdminPaymentsAndStoreTab } from '@/components/admin/AdminPaymentsAndStoreTab';
 
@@ -70,7 +71,7 @@ interface DailyStat {
 
 export default function AdminDashboard() {
   const location = useLocation();
-  const { user, loading: authLoading, signOut, signInWithGoogle } = useAuth();
+  const { user, session, loading: authLoading, signOut, signInWithGoogle } = useAuth();
   const { 
     isAdmin, 
     isPrimaryAdmin, 
@@ -574,6 +575,7 @@ export default function AdminDashboard() {
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
             <AdSensePolicyAuditor />
+            <AdminPrivacyAnalyticsCard accessToken={session?.access_token} />
             <AdminOverviewTab 
               stats={stats} 
               onRefresh={loadStats} 
@@ -644,6 +646,7 @@ export default function AdminDashboard() {
 
           {/* Trends & Accuracy Tab */}
           <TabsContent value="trends" className="space-y-6">
+            <AdminPrivacyAnalyticsCard accessToken={session?.access_token} />
             <AdminAnalyticsSummary onNavigateTab={setActiveTab} />
             <AdminTrendsVisualization onViewPredictions={() => setActiveTab('predictions')} />
           </TabsContent>

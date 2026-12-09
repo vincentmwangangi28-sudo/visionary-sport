@@ -44,7 +44,13 @@ const MIME_TYPES: Record<string, string> = {
 };
 
 function resolveSafeStaticFile(urlPath: string): string | null {
-  const cleanRel = urlPath.replace(/^\/+/, '');
+  let decodedPath = urlPath;
+  try {
+    decodedPath = decodeURIComponent(urlPath);
+  } catch {
+    return null;
+  }
+  const cleanRel = decodedPath.replace(/^\/+/, '');
   if (!cleanRel) return null;
   const candidate = path.resolve(DIST_DIR, cleanRel);
   if (!candidate.startsWith(DIST_DIR + path.sep)) {
@@ -121,7 +127,12 @@ const server = http.createServer(async (req, res) => {
         pathname.startsWith('/admin/') ||
         pathname === '/auth' ||
         pathname === '/dashboard' ||
-        pathname === '/preferences'
+        pathname === '/my-dashboard' ||
+        pathname === '/preferences' ||
+        pathname === '/alert-center' ||
+        pathname === '/seo-indexing' ||
+        pathname === '/ahrefs-opportunities' ||
+        pathname === '/adsense-policy-checker'
       ) {
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       }
@@ -155,7 +166,12 @@ const server = http.createServer(async (req, res) => {
       pathname.startsWith('/admin/') ||
       pathname === '/auth' ||
       pathname === '/dashboard' ||
-      pathname === '/preferences'
+      pathname === '/my-dashboard' ||
+      pathname === '/preferences' ||
+      pathname === '/alert-center' ||
+      pathname === '/seo-indexing' ||
+      pathname === '/ahrefs-opportunities' ||
+      pathname === '/adsense-policy-checker'
     ) {
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     }

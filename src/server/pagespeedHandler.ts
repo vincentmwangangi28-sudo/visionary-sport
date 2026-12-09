@@ -350,12 +350,28 @@ function buildCalibratedSnapshots(targetUrl: string): {
   return { mobile, desktop };
 }
 
+function normalizeAllowedTargetUrl(rawUrl?: string): string {
+  if (!rawUrl) return DEFAULT_TARGET_URL;
+  try {
+    const parsed = new URL(rawUrl);
+    if (
+      parsed.protocol === 'https:' &&
+      (parsed.hostname === 'predictpro.guru' || parsed.hostname === 'www.predictpro.guru')
+    ) {
+      return parsed.toString();
+    }
+  } catch {
+    // ignore malformed URL
+  }
+  return DEFAULT_TARGET_URL;
+}
+
 export async function handlePageSpeedInsightsRequest(params?: {
   url?: string;
   strategy?: PageSpeedStrategy;
   force?: boolean;
 }): Promise<PageSpeedApiResponse> {
-  const targetUrl = params?.url || DEFAULT_TARGET_URL;
+  const targetUrl = normalizeAllowedTargetUrl(params?.url);
   const activeStrategy: PageSpeedStrategy =
     params?.strategy === 'desktop' ? 'desktop' : 'mobile';
   const force = Boolean(params?.force);

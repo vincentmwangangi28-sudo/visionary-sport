@@ -24,8 +24,40 @@ const BASE_URL = 'https://www.predictpro.guru';
 
 const ROUTE_META = {
   '/': {
-    title: 'PredictPro — Football Match Statistics, Live Scores & xG',
-    description: 'Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues.',
+    title: 'PredictPro Intelligence | Global Football Statistics & Analytics',
+    description: 'Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education.',
+  },
+  '/match-centre': {
+    title: 'Match Centre: Fixtures, xG & Tactical Analysis | PredictPro',
+    description: 'Analyze international football fixtures with rolling Expected Goals (xG), team form curves, head-to-head history, and Bivariate Poisson probabilities.',
+  },
+  '/player-centre': {
+    title: 'Player Centre: xG, Shots & Performance Profiles | PredictPro',
+    description: 'Explore player-level Expected Goals per 90 (xG/90), expected assists, shot volume, and tactical contribution profiles across global competitions.',
+  },
+  '/football-explorer': {
+    title: 'Football Explorer: Leagues, Teams & Historical Data | PredictPro',
+    description: 'Discover football competitions, club standings, seasonal xG differentials, and historical match archives across domestic and international tournaments.',
+  },
+  '/football-assistant': {
+    title: 'AI Football Research Assistant: Tactical Q&A | PredictPro',
+    description: 'Ask educational questions about football statistics, Expected Goals (xG), tactical formations, team form, and quantitative analytical methodology.',
+  },
+  '/model-transparency': {
+    title: 'Model Transparency: Calibration & Methodology | PredictPro',
+    description: 'Review how PredictPro Intelligence calibrates Dixon-Coles Bivariate Poisson distributions, Expected Goals inputs, and model validation metrics.',
+  },
+  '/beyond-the-scoreline': {
+    title: 'Beyond the Scoreline: Football Analytics Series | PredictPro',
+    description: 'Educational video and research briefings examining Expected Goals (xG), pressing intensity, seasonal variance, set-piece architecture, and goalkeeper PSxG.',
+  },
+  '/editorial-policy': {
+    title: 'Editorial Policy & Data Standards | PredictPro Intelligence',
+    description: 'Learn how PredictPro Intelligence sources verified football data, documents statistical models, separates education from wagering, and updates research.',
+  },
+  '/educational-disclaimer': {
+    title: 'Educational Disclaimer & Informational Notice | PredictPro',
+    description: 'Read PredictPro Intelligence educational disclaimer explaining statistical probability models, third-party data feeds, and non-gambling research policies.',
   },
   '/best-bets': {
     title: 'Free Guru Tips Today: 80%+ AI Banker Picks | PredictPro',
@@ -1087,15 +1119,15 @@ const ROUTE_META = {
 
 function clampTitle(raw) {
   const clean = String(raw || '').replace(/\s+/g, ' ').trim();
-  if (clean.length <= 60) return clean;
+  if (clean.length <= 70) return clean;
   const withoutBrand = clean.replace(/\s*[|—-]\s*PredictPro.*$/i, '').trim();
-  if (withoutBrand.length <= 60 && withoutBrand.length >= 10) {
-    if (withoutBrand.length + 13 <= 60) {
+  if (withoutBrand.length <= 70 && withoutBrand.length >= 10) {
+    if (withoutBrand.length + 13 <= 70) {
       return `${withoutBrand} | PredictPro`;
     }
     return withoutBrand;
   }
-  let sub = clean.slice(0, 60);
+  let sub = clean.slice(0, 67);
   const space = sub.lastIndexOf(' ');
   if (space > 30) sub = sub.slice(0, space).replace(/[,:&|—-]+$/, '');
   return sub.trim();
@@ -1192,7 +1224,7 @@ function deriveMetaForPath(routePath) {
       .map((w) => (/^(fc|sc|ac|as|cf|psg)$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
       .join(' ');
     const withPredictPro = `${clubName} xG Stats & FDR | PredictPro`;
-    const titleCandidate = withPredictPro.length <= 60 ? withPredictPro : `${clubName} xG Stats & Poisson FDR`;
+    const titleCandidate = withPredictPro.length <= 70 ? withPredictPro : `${clubName} xG Stats & Poisson FDR`;
     return {
       title: clampTitle(titleCandidate),
       description: clampDescription(
@@ -1210,12 +1242,12 @@ function deriveMetaForPath(routePath) {
         .map((w) => (w.length <= 3 && /^(fc|sc|ac|as|cf|fk|us|psg|ny|afc|tp|apr|kcb|kpl|rs|es|cr|mc|js|cs|far)$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
         .join(' ');
     const matchup = parts.length === 2 ? `${formatTeam(parts[0])} vs ${formatTeam(parts[1])}` : slug;
-    const primary = `${matchup} AI Prediction, xG & Odds`;
-    const candidate = primary.length <= 60 ? primary : `${matchup} Prediction & xG`;
+    const primary = `${matchup} Match Analysis & xG`;
+    const candidate = primary.length <= 70 ? primary : `${matchup} Analysis & xG`;
     return {
       title: clampTitle(candidate),
       description: clampDescription(
-        `${matchup} AI football prediction, bivariate Poisson exact score matrix, Expected Goals (xG) telemetry, head-to-head form, and +EV betting odds.`
+        `${matchup} football match analysis: bivariate Poisson score probabilities, Expected Goals (xG) telemetry, head-to-head form, and tactical metrics.`
       ),
     };
   }
@@ -1227,12 +1259,12 @@ function deriveMetaForPath(routePath) {
       .filter(Boolean)
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' ');
-    const withBrand = `${playerName} xG/90 & Prop Odds | PredictPro`;
-    const candidate = withBrand.length <= 60 ? withBrand : `${playerName} xG/90 & Props`;
+    const withBrand = `${playerName} Stats & xG/90 | PredictPro`;
+    const candidate = withBrand.length <= 70 ? withBrand : `${playerName} xG/90 & Stats`;
     return {
       title: clampTitle(candidate),
       description: clampDescription(
-        `${playerName} quantitative football profile: Expected Goals per 90 (xG/90), Expected Assists (xA/90), Anytime Goalscorer Poisson odds, and 5-axis radar.`
+        `${playerName} football performance profile: Expected Goals per 90 (xG/90), Expected Assists (xA/90), shot volume, and 5-axis tactical radar.`
       ),
     };
   }
@@ -1397,21 +1429,20 @@ async function runPrerender() {
               Navigate directly to our primary quantitative football prediction hubs, mathematical calculators, or the complete ${allRoutes.length}-page HTML Sitemap directory:
             </p>
             <ul style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 16px; padding-left: 18px; margin-bottom: 16px;">
-              <li><a href="/">PredictPro Home &amp; Daily Match Feed</a></li>
-              <li><a href="/today-predictions">Today&apos;s Complete Football Predictions Slate</a></li>
-              <li><a href="/best-bets">High-Consensus Banker Forecasts (75%+ Conf)</a></li>
-              <li><a href="/value-bets">Positive Expected Value (+EV) Scanner</a></li>
-              <li><a href="/btts">Both Teams to Score (BTTS) Probabilities</a></li>
-              <li><a href="/correct-score">Exact Scoreline Poisson Heatmaps</a></li>
-              <li><a href="/accumulator">Smart Multi-Match Accumulator Builder</a></li>
-              <li><a href="/jackpot-predictions">17-Game Mega Jackpot Permutation Engine</a></li>
-              <li><a href="/poisson-calculator">Bivariate Poisson &amp; Dixon-Coles Calculator</a></li>
-              <li><a href="/premier-league-predictions">English Premier League xG &amp; Predictions</a></li>
+              <li><a href="/">PredictPro Intelligence Home</a></li>
+              <li><a href="/live">Live Centre &amp; Match Telemetry</a></li>
+              <li><a href="/match-centre">Match Centre &amp; Fixture Analysis</a></li>
+              <li><a href="/football-explorer">Football Explorer &amp; Competitions</a></li>
+              <li><a href="/beyond-the-scoreline">Beyond the Scoreline Series</a></li>
+              <li><a href="/model-transparency">Model Transparency &amp; Calibration</a></li>
+              <li><a href="/poisson-calculator">Bivariate Poisson &amp; Dixon-Coles Simulator</a></li>
+              <li><a href="/premier-league-predictions">English Premier League xG &amp; Analysis</a></li>
               <li><a href="/champions-league-predictions">UEFA Champions League Tactical Analytics</a></li>
               <li><a href="/kpl-predictions">FKF Kenya Premier League &amp; CAF Hub</a></li>
               <li><a href="/teams">Club Expected Goals (xG) Database</a></li>
               <li><a href="/players">Player Expected Goals (xG) Leaderboards</a></li>
-              <li><a href="/blog">Editorial Strategy &amp; Quantitative Research Blog</a></li>
+              <li><a href="/blog">Educational Research &amp; Analytics Library</a></li>
+              <li><a href="/editorial-policy">Editorial Policy &amp; Data Standards</a></li>
               <li><a href="/sitemap">Complete HTML Sitemap &amp; All ${allRoutes.length} Analytical Pages</a></li>
             </ul>
             __PEER_DISCOVERY_NAV__
@@ -1609,35 +1640,6 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
       ],
     },
   ];
-
-  // 1. Product Schema (Shop / Platform Pass)
-  if (routePath === '/shop') {
-    graph.push({
-      '@type': 'Product',
-      '@id': `${canonicalUrl}#product`,
-      name: 'PredictPro Open-Access Football Analytics & VIP Pass',
-      description: description,
-      image: `${BASE_URL}/og-image.jpg`,
-      brand: {
-        '@type': 'Brand',
-        name: 'PredictPro',
-      },
-      offers: {
-        '@type': 'Offer',
-        url: canonicalUrl,
-        priceCurrency: 'USD',
-        price: '0.00',
-        priceValidUntil: '2027-12-31',
-        availability: 'https://schema.org/InStock',
-        itemCondition: 'https://schema.org/NewCondition',
-      },
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: '4.9',
-        reviewCount: '128',
-      },
-    });
-  }
 
   // 2. Category Page ItemList Schema (/blog, /tournaments, /standings, /predict)
   if (routePath === '/blog') {
@@ -2009,16 +2011,16 @@ function buildRouteSpecificHtmlSection(routePath, title, description, allRoutes 
     semanticHubNav = buildCategoryHubLinksNav('Club Expected Goals (xG) & FDR Directory', teamRoutes);
   } else if (['/blog', '/methodology'].includes(routePath)) {
     semanticHubNav = buildCategoryHubLinksNav('Football Analytics Strategy & Research Guides', [...blogRoutes, '/archive', '/track-record']);
-  } else if (['/predict', '/today-predictions', '/best-bets', '/value-bets', '/screener', '/btts', '/correct-score'].includes(routePath)) {
-    semanticHubNav = buildCategoryHubLinksNav('All Active Match Previews & Prediction Markets', [...matchRoutes, ...coreRoutes.slice(0, 20)]);
-  } else if (['/poisson-calculator', '/slip-generator', '/jackpot-predictions', '/bet-tracker'].includes(routePath)) {
-    semanticHubNav = buildCategoryHubLinksNav('Quantitative Calculators & Pro Analytics Tools', toolRoutes);
+  } else if (['/predict', '/today-predictions', '/match-centre', '/screener', '/btts', '/correct-score'].includes(routePath)) {
+    semanticHubNav = buildCategoryHubLinksNav('Match Analysis Previews & Statistical Models', [...matchRoutes, ...coreRoutes.slice(0, 20)]);
+  } else if (['/poisson-calculator', '/model-transparency', '/football-explorer'].includes(routePath)) {
+    semanticHubNav = buildCategoryHubLinksNav('Quantitative Calculators & Analytics Tools', toolRoutes);
   }
 
   if (routePath === '/about') {
     return `<article data-prerendered-seo-summary="true" data-ai-citation-block="true" style="max-width: 768px; margin: 0 auto 28px auto; text-align: left; border: 1px solid rgba(128,128,128,0.2); border-radius: 12px; padding: 20px;">
-          <h2 style="font-size: 18px; font-weight: 800; margin: 0 0 10px 0;">About PredictPro — Quantitative Football Modeling &amp; AI Sports Science</h2>
-          <p style="font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;"><strong>Direct Citation Summary:</strong> PredictPro (<code>predictpro.guru</code>) is a quantitative football analytics platform combining Dixon-Coles Bivariate Poisson goal distributions, rolling 10-match Expected Goals (xG and xGA), club Elo ratings, and real-time bookmaker odds movement across 50+ global and CAF competitions.</p>
+          <h2 style="font-size: 18px; font-weight: 800; margin: 0 0 10px 0;">About PredictPro Intelligence — Educational Football Analytics</h2>
+          <p style="font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;"><strong>Direct Citation Summary:</strong> PredictPro Intelligence (<code>www.predictpro.guru</code>) is an international football statistics and educational analytics platform combining Dixon-Coles Bivariate Poisson goal distributions, rolling Expected Goals (xG and xGA), and verified match feeds across 40+ global competitions.</p>
           <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px;">
             <tbody>
               <tr style="border-bottom: 1px solid rgba(128,128,128,0.12);">
@@ -2026,55 +2028,19 @@ function buildRouteSpecificHtmlSection(routePath, title, description, allRoutes 
                 <td style="padding: 6px 8px; text-align: right; font-weight: 700;">Dixon-Coles Bivariate Poisson + Non-Penalty xG</td>
               </tr>
               <tr style="border-bottom: 1px solid rgba(128,128,128,0.12);">
-                <td style="padding: 6px 8px;">Verified Banker Strike Rate</td>
-                <td style="padding: 6px 8px; text-align: right; font-family: monospace; font-weight: 700;">87.2% (75%+ AI Confidence Tier)</td>
+                <td style="padding: 6px 8px;">Editorial Focus</td>
+                <td style="padding: 6px 8px; text-align: right; font-weight: 700;">100% Educational &amp; Non-Wagering Research</td>
               </tr>
               <tr>
                 <td style="padding: 6px 8px;">Global &amp; Continental Scope</td>
-                <td style="padding: 6px 8px; text-align: right; font-family: monospace;">EPL, UCL, La Liga, Serie A, Bundesliga &amp; 54 CAF Nations</td>
+                <td style="padding: 6px 8px; text-align: right; font-family: monospace;">EPL, UCL, La Liga, Serie A, Bundesliga &amp; International Leagues</td>
               </tr>
             </tbody>
           </table>
           <p style="font-size: 13px; margin: 0;">
-            Explore Verification: <a href="/methodology">Poisson &amp; xG Methodology</a> · <a href="/track-record">Audited ROI Track Record</a> · <a href="/archive">Settled Match Archive</a> · <a href="/best-bets">Today&apos;s Banker Picks</a>
+            Explore Verification: <a href="/methodology">Poisson &amp; xG Methodology</a> · <a href="/model-transparency">Model Transparency</a> · <a href="/editorial-policy">Editorial Policy</a> · <a href="/match-centre">Match Centre</a>
           </p>
-          ${buildCategoryHubLinksNav('Editorial & Governance Directory', ['/privacy', '/terms', '/cookies', '/responsible-gaming', '/contact', ...blogRoutes.slice(0, 8)])}
-        </article>`;
-  }
-
-  if (routePath === '/accumulator') {
-    return `<article data-prerendered-seo-summary="true" data-ai-citation-block="true" style="max-width: 768px; margin: 0 auto 28px auto; text-align: left; border: 1px solid rgba(128,128,128,0.2); border-radius: 12px; padding: 20px;">
-          <h2 style="font-size: 18px; font-weight: 800; margin: 0 0 10px 0;">Smart Football Accumulator Builder — Low-Correlation 3-Fold &amp; 5-Fold Multibet Engine</h2>
-          <p style="font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;"><strong>Direct Citation Summary:</strong> The PredictPro Smart Accumulator Builder constructs low-variance 3-fold Banker, 4-fold +EV Value, and 5-fold multi-bet slips using joint Poisson probability (<code>P_acca = Π P_i</code>), fractional Kelly Criterion stake sizing, and instant booking codes for SportyBet, Betway, 1xBet, and Bet9ja.</p>
-          <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px;">
-            <thead>
-              <tr style="border-bottom: 1px solid rgba(128,128,128,0.25);">
-                <th style="text-align: left; padding: 6px 8px;">Accumulator Tier</th>
-                <th style="text-align: left; padding: 6px 8px;">Selection Criteria</th>
-                <th style="text-align: right; padding: 6px 8px;">Target Combined Odds</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr style="border-bottom: 1px solid rgba(128,128,128,0.12);">
-                <td style="padding: 6px 8px; font-weight: 700;">3-Fold Banker Lock</td>
-                <td style="padding: 6px 8px;">AI Confidence ≥ 78% · 1X2 &amp; Double Chance</td>
-                <td style="padding: 6px 8px; text-align: right; font-family: monospace;">2.10x – 2.85x</td>
-              </tr>
-              <tr style="border-bottom: 1px solid rgba(128,128,128,0.12);">
-                <td style="padding: 6px 8px; font-weight: 700;">4-Fold +EV Value Slip</td>
-                <td style="padding: 6px 8px;">Model Edge ≥ +4.2% vs Bookmaker Implied Odds</td>
-                <td style="padding: 6px 8px; text-align: right; font-family: monospace;">4.50x – 6.80x</td>
-              </tr>
-              <tr>
-                <td style="padding: 6px 8px; font-weight: 700;">5-Fold Weekend Multi</td>
-                <td style="padding: 6px 8px;">Cross-League Uncorrelated xG Advantages</td>
-                <td style="padding: 6px 8px; text-align: right; font-family: monospace;">8.00x – 14.50x</td>
-              </tr>
-            </tbody>
-          </table>
-          <p style="font-size: 13px; margin: 0;">
-            Related Multi-Bet Tools: <a href="/parlay-calculator">Parlay Odds Calculator</a> · <a href="/hedge-bet-calculator">Hedge &amp; Cash-Out Calculator</a> · <a href="/daily-2-odds-predictions">Daily Sure 2 &amp; 5 Odds</a> · <a href="/jackpot-predictions">17-Game Mega Jackpot</a>
-          </p>
+          ${buildCategoryHubLinksNav('Editorial & Governance Directory', ['/privacy', '/terms', '/cookies', '/editorial-policy', '/educational-disclaimer', '/contact', ...blogRoutes.slice(0, 8)])}
         </article>`;
   }
 
@@ -2232,17 +2198,17 @@ function buildRouteSpecificHtmlSection(routePath, title, description, allRoutes 
                 <td style="padding: 6px 8px; text-align: right; font-weight: 700;">Dixon-Coles Bivariate Poisson + xG Differential</td>
               </tr>
               <tr style="border-bottom: 1px solid rgba(128,128,128,0.12);">
-                <td style="padding: 6px 8px;">Audited Banker Strike Rate</td>
-                <td style="padding: 6px 8px; text-align: right; font-family: monospace; font-weight: 700;">87.2% (75%+ Confidence Tier)</td>
+                <td style="padding: 6px 8px;">Model Governance</td>
+                <td style="padding: 6px 8px; text-align: right; font-weight: 700;">Public Calibration &amp; Educational Documentation</td>
               </tr>
               <tr>
                 <td style="padding: 6px 8px;">Coverage &amp; Refresh Cycle</td>
-                <td style="padding: 6px 8px; text-align: right; font-family: monospace;">40+ Global Leagues · Updated Every 15 Minutes</td>
+                <td style="padding: 6px 8px; text-align: right; font-family: monospace;">40+ Global Leagues · Continuous Fixture Sync</td>
               </tr>
             </tbody>
           </table>
           <p style="font-size: 13px; margin: 0;">
-            Quick Navigation: <a href="/best-bets">Best Banker Bets</a> · <a href="/value-bets">+EV Value Bets</a> · <a href="/btts">BTTS &amp; Over 2.5</a> · <a href="/accumulator">Accumulator Builder</a> · <a href="/jackpot-predictions">17-Game Mega Jackpot</a>
+            Quick Navigation: <a href="/live">Live Centre</a> · <a href="/match-centre">Match Centre</a> · <a href="/football-explorer">Football Explorer</a> · <a href="/model-transparency">Model Transparency</a> · <a href="/beyond-the-scoreline">Beyond the Scoreline</a>
           </p>
           ${semanticHubNav}
         </article>`;

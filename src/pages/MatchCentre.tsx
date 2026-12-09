@@ -8,6 +8,7 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { CompetitionLogo } from '@/components/CompetitionLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { FormIndicator } from '@/components/FormIndicator';
+import { MetricDefinitionsGlossary } from '@/components/MetricDefinitionsGlossary';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -287,13 +288,13 @@ export default function MatchCentre() {
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-full sm:w-52">
-              <Search className="h-4 w-4 text-[#A7B2BE] absolute left-3 top-2.5" aria-hidden="true" />
+              <Search className="h-4 w-4 text-[#A7B2BE] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search club or league..."
                 aria-label="Filter matches by club or competition"
-                className="pl-9 h-9 text-xs bg-[#141E27] border-slate-800 text-white placeholder:text-[#A7B2BE]"
+                className="pl-9 min-h-[44px] sm:h-9 text-xs bg-[#141E27] border-slate-800 text-white placeholder:text-[#A7B2BE]"
               />
             </div>
 
@@ -301,7 +302,7 @@ export default function MatchCentre() {
               aria-label="Filter by match status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | 'live' | 'upcoming' | 'finished')}
-              className="h-9 rounded-md border border-slate-800 bg-[#141E27] px-2.5 text-xs font-medium text-white"
+              className="w-full sm:w-auto min-h-[44px] sm:h-9 rounded-md border border-slate-800 bg-[#141E27] px-2.5 text-xs font-medium text-white"
             >
               <option value="all">All Statuses</option>
               <option value="live">Live Now</option>
@@ -313,7 +314,7 @@ export default function MatchCentre() {
               aria-label="Filter by country"
               value={countryFilter}
               onChange={(e) => setCountryFilter(e.target.value)}
-              className="h-9 rounded-md border border-slate-800 bg-[#141E27] px-2.5 text-xs font-medium text-white max-w-[150px]"
+              className="w-full sm:w-auto min-h-[44px] sm:h-9 rounded-md border border-slate-800 bg-[#141E27] px-2.5 text-xs font-medium text-white sm:max-w-[150px]"
             >
               <option value="ALL">All Countries</option>
               {countries.map((c) => (
@@ -327,7 +328,7 @@ export default function MatchCentre() {
               aria-label="Filter by competition"
               value={leagueFilter}
               onChange={(e) => setLeagueFilter(e.target.value)}
-              className="h-9 rounded-md border border-slate-800 bg-[#141E27] px-2.5 text-xs font-medium text-white max-w-[190px]"
+              className="w-full sm:w-auto min-h-[44px] sm:h-9 rounded-md border border-slate-800 bg-[#141E27] px-2.5 text-xs font-medium text-white sm:max-w-[190px]"
             >
               <option value="ALL">All Competitions ({leagues.length})</option>
               {leagues.map((l) => (
@@ -367,7 +368,7 @@ export default function MatchCentre() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Sidebar: Fixture Directory */}
             <aside className="lg:col-span-4 space-y-2 max-h-[760px] overflow-y-auto pr-1" aria-label="Match selector list">
-              <div className="flex items-center justify-between text-xs text-[#A7B2BE] px-1 pb-1">
+              <div aria-live="polite" className="flex items-center justify-between text-xs text-[#A7B2BE] px-1 pb-1">
                 <span className="font-semibold">Fixtures ({filteredMatches.length})</span>
                 <span className="font-mono">Select to inspect</span>
               </div>
@@ -741,25 +742,38 @@ export default function MatchCentre() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="h-64 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={analysis.chartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                        <XAxis dataKey="metric" tick={{ fontSize: 11, fill: '#A7B2BE' }} />
-                        <YAxis tick={{ fontSize: 11, fill: '#A7B2BE' }} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: '#141E27',
-                            borderColor: '#334155',
-                            color: '#FFFFFF',
-                            fontSize: '12px',
-                          }}
-                        />
-                        <Legend wrapperStyle={{ fontSize: '12px', color: '#FFFFFF' }} />
-                        <Bar dataKey={activeMatch.homeTeam} fill="#16C784" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey={activeMatch.awayTeam} fill="#F5B942" radius={[4, 4, 0, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
+                  <div
+                    role="region"
+                    aria-label={`Per-match statistical rate comparison between ${activeMatch.homeTeam} and ${activeMatch.awayTeam}`}
+                    className="space-y-2.5"
+                  >
+                    <div className="h-64 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={analysis.chartData}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                          <XAxis dataKey="metric" tick={{ fontSize: 11, fill: '#A7B2BE' }} />
+                          <YAxis tick={{ fontSize: 11, fill: '#A7B2BE' }} />
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: '#141E27',
+                              borderColor: '#334155',
+                              color: '#FFFFFF',
+                              fontSize: '12px',
+                            }}
+                          />
+                          <Legend wrapperStyle={{ fontSize: '12px', color: '#FFFFFF' }} />
+                          <Bar dataKey={activeMatch.homeTeam} fill="#16C784" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey={activeMatch.awayTeam} fill="#F5B942" radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <p className="text-[11px] font-mono text-[#A7B2BE] leading-relaxed">
+                      Model expected goals: {activeMatch.homeTeam} {analysis.probs.expectedHomeGoals.toFixed(2)} vs{' '}
+                      {activeMatch.awayTeam} {analysis.probs.expectedAwayGoals.toFixed(2)}
+                      {analysis.homeGfPerMatch != null && analysis.awayGfPerMatch != null
+                        ? ` · Season goals/match: ${analysis.homeGfPerMatch.toFixed(2)} vs ${analysis.awayGfPerMatch.toFixed(2)}`
+                        : ''}
+                    </p>
                   </div>
                 </CardContent>
               </Card>
@@ -942,6 +956,8 @@ export default function MatchCentre() {
             </div>
           </div>
         )}
+
+        <MetricDefinitionsGlossary compact />
       </main>
 
       <Footer />

@@ -137,6 +137,7 @@ export const Footer = () => {
               </h2>
               <ul className="space-y-2 text-muted-foreground">
                 <li><Link to="/about" className="hover:text-foreground transition-colors">About PredictPro</Link></li>
+                <li><Link to="/editorial-policy" className="hover:text-foreground transition-colors">Editorial Policy</Link></li>
                 <li><Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link></li>
                 <li><Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link></li>
                 <li><Link to="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link></li>

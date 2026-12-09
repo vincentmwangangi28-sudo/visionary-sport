@@ -2640,7 +2640,7 @@ export default function TeamAnalyticsHub() {
                     aria-label="Filter clubs by competition"
                     value={competitionFilter}
                     onChange={(e) => setCompetitionFilter(e.target.value)}
-                    className="h-9 rounded-md border border-white/15 bg-[#141E27] text-white px-2.5 text-xs font-medium max-w-[190px]"
+                    className="w-full sm:w-auto min-h-[44px] sm:h-9 rounded-md border border-white/15 bg-[#141E27] text-white px-2.5 text-xs font-medium sm:max-w-[190px]"
                   >
                     <option value="ALL">All Competitions ({availableCompetitions.length})</option>
                     {availableCompetitions.map((comp) => (
@@ -2654,7 +2654,7 @@ export default function TeamAnalyticsHub() {
                     aria-label="Select season"
                     value={seasonFilter}
                     onChange={(e) => setSeasonFilter(e.target.value as '2026/2027' | '2025/2026')}
-                    className="h-9 rounded-md border border-white/15 bg-[#141E27] text-white px-2.5 text-xs font-medium"
+                    className="w-full sm:w-auto min-h-[44px] sm:h-9 rounded-md border border-white/15 bg-[#141E27] text-white px-2.5 text-xs font-medium"
                   >
                     <option value="2026/2027">2026/2027 Live</option>
                     <option value="2025/2026">2025/2026 Archived</option>
@@ -2662,12 +2662,13 @@ export default function TeamAnalyticsHub() {
 
                   <div className="w-full sm:w-52">
                     <div className="relative">
-                      <Search className="h-4 w-4 text-[#A7B2BE] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Search className="h-4 w-4 text-[#A7B2BE] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                       <Input
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
+                        aria-label="Search clubs by name or league"
                         placeholder="Search clubs (Arsenal, Gor Mahia...)"
-                        className="pl-9 text-xs h-9 bg-[#141E27] border-white/15 text-white placeholder:text-[#A7B2BE]"
+                        className="pl-9 text-xs min-h-[44px] sm:h-9 bg-[#141E27] border-white/15 text-white placeholder:text-[#A7B2BE]"
                       />
                     </div>
                   </div>
@@ -2731,7 +2732,7 @@ export default function TeamAnalyticsHub() {
                     type="button"
                     data-testid={`venue-filter-${split.id}`}
                     onClick={() => setVenueSplit(split.id)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+                    className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                       venueSplit === split.id
                         ? 'bg-[#16C784] text-[#080D12]'
                         : 'bg-[#141E27] text-[#A7B2BE] hover:text-white border border-white/10'
@@ -2758,7 +2759,7 @@ export default function TeamAnalyticsHub() {
                     type="button"
                     data-testid={`range-filter-${win.id}`}
                     onClick={() => setDateRangeLimit(win.id)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+                    className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                       dateRangeLimit === win.id
                         ? 'bg-[#F5B942] text-[#080D12]'
                         : 'bg-[#141E27] text-[#A7B2BE] hover:text-white border border-white/10'
@@ -2768,6 +2769,9 @@ export default function TeamAnalyticsHub() {
                   </button>
                 ))}
               </div>
+              <span className="sr-only" aria-live="polite">
+                Showing {resolvedTeamName} with venue split {venueSplit} and sample window {dateRangeLimit}.
+              </span>
             </div>
 
             {/* 6 Core Statistical Metrics */}
@@ -2983,7 +2987,7 @@ export default function TeamAnalyticsHub() {
 
               {/* Two-Team Statistical Comparison */}
               <Card className="border-white/10 bg-[#141E27] text-white">
-                <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between gap-2">
+                <CardHeader className="p-4 pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <CardTitle className="text-sm font-extrabold flex items-center gap-2">
                     <ArrowLeftRight className="h-4 w-4 text-[#F5B942]" aria-hidden="true" />
                     <span>Compare Two Teams</span>
@@ -2992,7 +2996,7 @@ export default function TeamAnalyticsHub() {
                     aria-label="Select second team to compare"
                     value={compareCatalogClub.slug}
                     onChange={(e) => setCompareClubSlug(e.target.value)}
-                    className="h-8 rounded-md border border-white/15 bg-[#101820] text-white px-2 text-xs font-medium max-w-[190px]"
+                    className="w-full sm:w-auto min-h-[44px] sm:h-8 rounded-md border border-white/15 bg-[#101820] text-white px-2 text-xs font-medium sm:max-w-[190px]"
                   >
                     {FEATURED_CLUB_PROFILES.slice(0, 100).map((c) => (
                       <option key={c.slug} value={c.slug}>
@@ -3039,7 +3043,11 @@ export default function TeamAnalyticsHub() {
                       },
                     ]}
                   />
-                  <div className="h-48 w-full">
+                  <div
+                    role="region"
+                    aria-label={`Head-to-head statistical bar chart comparing ${resolvedTeamName} and ${compareEngineProfile?.name || compareCatalogClub.name}`}
+                    className="h-48 w-full"
+                  >
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={comparisonChartData}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
@@ -3202,8 +3210,8 @@ export default function TeamAnalyticsHub() {
                           to={`/players/${player.slug}?team=${encodeURIComponent(resolvedTeamName)}&league=${encodeURIComponent(resolvedLeague)}`}
                           className="shrink-0"
                         >
-                          <Button size="sm" variant="outline" className="h-8 text-xs font-bold gap-1.5 border-white/15 bg-[#141E27] text-white hover:border-[#16C784]">
-                            <BarChart3 className="h-3.5 w-3.5 text-[#16C784]" />
+                          <Button size="sm" variant="outline" className="min-h-[44px] sm:min-h-0 sm:h-8 text-xs font-bold gap-1.5 border-white/15 bg-[#141E27] text-white hover:border-[#16C784]">
+                            <BarChart3 className="h-3.5 w-3.5 text-[#16C784]" aria-hidden="true" />
                             Profile →
                           </Button>
                         </Link>
@@ -3217,7 +3225,7 @@ export default function TeamAnalyticsHub() {
               <Card className="lg:col-span-6 border-white/10 bg-[#141E27] text-white">
                 <CardHeader className="p-5 pb-3 border-b border-white/10">
                   <CardTitle className="text-base font-black flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-[#F5B942]" />
+                    <TrendingUp className="h-4 w-4 text-[#F5B942]" aria-hidden="true" />
                     Scoring &amp; Defensive Trends ({filteredRecentMatches.length} Matches)
                   </CardTitle>
                   <CardDescription className="text-xs text-[#A7B2BE]">
@@ -3231,25 +3239,34 @@ export default function TeamAnalyticsHub() {
                     </div>
                   ) : (
                     <>
-                      <div className="h-52 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <BarChart data={scoringTrendChartData}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                            <XAxis dataKey="fixture" tick={{ fontSize: 10, fill: '#A7B2BE' }} />
-                            <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#A7B2BE' }} />
-                            <Tooltip
-                              contentStyle={{
-                                backgroundColor: '#101820',
-                                borderColor: 'rgba(255,255,255,0.15)',
-                                color: '#FFFFFF',
-                                fontSize: '11px',
-                              }}
-                            />
-                            <Legend wrapperStyle={{ fontSize: '11px' }} />
-                            <Bar dataKey="goalsScored" name="Goals Scored" fill="#16C784" radius={[3, 3, 0, 0]} />
-                            <Bar dataKey="goalsConceded" name="Goals Conceded" fill="#F5B942" radius={[3, 3, 0, 0]} />
-                          </BarChart>
-                        </ResponsiveContainer>
+                      <div
+                        role="region"
+                        aria-label={`Recent goals scored and conceded chart for ${resolvedTeamName} across ${scoringTrendChartData.length} fixtures`}
+                        className="space-y-2"
+                      >
+                        <div className="h-52 w-full">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={scoringTrendChartData}>
+                              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                              <XAxis dataKey="fixture" tick={{ fontSize: 10, fill: '#A7B2BE' }} />
+                              <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#A7B2BE' }} />
+                              <Tooltip
+                                contentStyle={{
+                                  backgroundColor: '#101820',
+                                  borderColor: 'rgba(255,255,255,0.15)',
+                                  color: '#FFFFFF',
+                                  fontSize: '11px',
+                                }}
+                              />
+                              <Legend wrapperStyle={{ fontSize: '11px' }} />
+                              <Bar dataKey="goalsScored" name="Goals Scored" fill="#16C784" radius={[3, 3, 0, 0]} />
+                              <Bar dataKey="goalsConceded" name="Goals Conceded" fill="#F5B942" radius={[3, 3, 0, 0]} />
+                            </BarChart>
+                          </ResponsiveContainer>
+                        </div>
+                        <p className="text-[11px] font-mono text-[#A7B2BE]">
+                          Window total: {activeSplitSummary.gf} scored vs {activeSplitSummary.ga} conceded ({activeSplitSummary.played} matches)
+                        </p>
                       </div>
 
                       <div className="space-y-1.5 max-h-48 overflow-y-auto">

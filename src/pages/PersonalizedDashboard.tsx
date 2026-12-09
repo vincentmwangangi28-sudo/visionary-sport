@@ -36,6 +36,8 @@ import {
   ExternalLink,
   CloudOff,
   CheckCircle2,
+  BookOpen,
+  BellOff,
 } from 'lucide-react';
 import { ForecastCalibrationPortfolio } from '@/components/ForecastCalibrationPortfolio';
 
@@ -48,6 +50,7 @@ export default function PersonalizedDashboard() {
     pinnedTeams,
     favoritePlayers,
     savedMatches,
+    savedArticles,
     recentlyViewed,
     notificationPreferences,
     pinnedTeamStatsList,
@@ -56,8 +59,10 @@ export default function PersonalizedDashboard() {
     personalizedMatches,
     isMatchSaved,
     toggleSaveMatch,
+    toggleSavedArticle,
     toggleFavoritePlayer,
     updateNotificationPreferences,
+    unsubscribeAllNotifications,
     unpinLeague,
     unpinTeam,
   } = usePersonalizedDashboard();
@@ -65,7 +70,7 @@ export default function PersonalizedDashboard() {
   const { formatKickoff } = useUserPreferences();
   const [modalOpen, setModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'teams' | 'players' | 'leagues' | 'saved' | 'history'
+    'overview' | 'teams' | 'players' | 'leagues' | 'saved' | 'articles' | 'history'
   >('overview');
 
   const displayName =
@@ -237,52 +242,80 @@ export default function PersonalizedDashboard() {
         </section>
 
         {/* NOTIFICATION PREFERENCES PANEL */}
-        <section className="rounded-xl border border-[#1E2B38] bg-[#101820] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-[#16C784]/15 text-[#16C784] shrink-0">
-              <BellRing className="h-5 w-5" />
+        <section className="rounded-xl border border-[#1E2B38] bg-[#101820] p-4 space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-lg bg-[#16C784]/15 text-[#16C784] shrink-0">
+                <BellRing className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="font-bold text-sm text-[#F1F5F9]">Notification Preferences</h2>
+                <p className="text-xs text-[#94A3B8] mt-0.5">
+                  Per-account alert settings scoped exclusively to your private user preferences.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="font-bold text-sm text-[#F1F5F9]">Notification Preferences</h2>
-              <p className="text-xs text-[#94A3B8] mt-0.5">
-                Per-account alert settings scoped exclusively to your private user preferences.
-              </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label className="flex items-center justify-between gap-3 px-3 py-2.5 min-h-[44px] rounded-lg bg-[#141E27] border border-[#1E2B38] text-xs cursor-pointer">
+                <span className="font-medium text-[#F1F5F9]">Match Kickoff Alerts</span>
+                <Switch
+                  aria-label="Match Kickoff Alerts"
+                  checked={notificationPreferences.matchKickoff}
+                  onCheckedChange={(checked) =>
+                    updateNotificationPreferences({ matchKickoff: checked })
+                  }
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-3 px-3 py-2.5 min-h-[44px] rounded-lg bg-[#141E27] border border-[#1E2B38] text-xs cursor-pointer">
+                <span className="font-medium text-[#F1F5F9]">Goal &amp; Live Events</span>
+                <Switch
+                  aria-label="Goal and Live Events"
+                  checked={notificationPreferences.goalAlerts}
+                  onCheckedChange={(checked) =>
+                    updateNotificationPreferences({ goalAlerts: checked })
+                  }
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-3 px-3 py-2.5 min-h-[44px] rounded-lg bg-[#141E27] border border-[#1E2B38] text-xs cursor-pointer">
+                <span className="font-medium text-[#F1F5F9]">Weekly Research Digest</span>
+                <Switch
+                  aria-label="Weekly Research Digest"
+                  checked={notificationPreferences.weeklyResearchDigest}
+                  onCheckedChange={(checked) =>
+                    updateNotificationPreferences({ weeklyResearchDigest: checked })
+                  }
+                />
+              </label>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-[#141E27] border border-[#1E2B38] text-xs cursor-pointer">
-              <span className="font-medium text-[#F1F5F9]">Match Kickoff Alerts</span>
-              <Switch
-                aria-label="Match Kickoff Alerts"
-                checked={notificationPreferences.matchKickoff}
-                onCheckedChange={(checked) =>
-                  updateNotificationPreferences({ matchKickoff: checked })
-                }
-              />
-            </label>
-
-            <label className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-[#141E27] border border-[#1E2B38] text-xs cursor-pointer">
-              <span className="font-medium text-[#F1F5F9]">Goal &amp; Live Events</span>
-              <Switch
-                aria-label="Goal and Live Events"
-                checked={notificationPreferences.goalAlerts}
-                onCheckedChange={(checked) =>
-                  updateNotificationPreferences({ goalAlerts: checked })
-                }
-              />
-            </label>
-
-            <label className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-[#141E27] border border-[#1E2B38] text-xs cursor-pointer">
-              <span className="font-medium text-[#F1F5F9]">Weekly Research Digest</span>
-              <Switch
-                aria-label="Weekly Research Digest"
-                checked={notificationPreferences.weeklyResearchDigest}
-                onCheckedChange={(checked) =>
-                  updateNotificationPreferences({ weeklyResearchDigest: checked })
-                }
-              />
-            </label>
+          <div className="pt-3 border-t border-[#1E2B38] flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[11px] text-[#94A3B8]">
+              {!notificationPreferences.matchKickoff &&
+              !notificationPreferences.goalAlerts &&
+              !notificationPreferences.weeklyResearchDigest
+                ? 'All notifications and email digests are currently turned off.'
+                : 'Opt out of all alerts and digests in one click at any time.'}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={unsubscribeAllNotifications}
+              data-testid="unsubscribe-all-notifications-btn"
+              disabled={
+                !notificationPreferences.matchKickoff &&
+                !notificationPreferences.goalAlerts &&
+                !notificationPreferences.weeklyResearchDigest
+              }
+              className="min-h-[44px] px-3 text-xs font-semibold gap-1.5 border-[#1E2B38] bg-[#141E27] text-[#F1F5F9] hover:border-rose-500/40 hover:text-rose-300"
+            >
+              <BellOff className="h-3.5 w-3.5" aria-hidden="true" />
+              Unsubscribe from All Notifications
+            </Button>
           </div>
         </section>
 
@@ -294,28 +327,32 @@ export default function PersonalizedDashboard() {
         >
           <div className="flex items-center justify-between gap-3 flex-wrap border-b border-[#1E2B38] pb-2">
             <TabsList className="h-auto flex-wrap p-1 bg-[#101820] border border-[#1E2B38]">
-              <TabsTrigger value="overview" className="text-xs font-semibold gap-1.5 px-3 py-1.5">
-                <Layers className="h-3.5 w-3.5" />
+              <TabsTrigger value="overview" className="text-xs font-semibold gap-1.5 px-3 py-2 min-h-[44px]">
+                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                 Overview
               </TabsTrigger>
-              <TabsTrigger value="teams" className="text-xs font-semibold gap-1.5 px-3 py-1.5">
-                <Shield className="h-3.5 w-3.5" />
+              <TabsTrigger value="teams" className="text-xs font-semibold gap-1.5 px-3 py-2 min-h-[44px]">
+                <Shield className="h-3.5 w-3.5" aria-hidden="true" />
                 Clubs ({pinnedTeams.length})
               </TabsTrigger>
-              <TabsTrigger value="players" className="text-xs font-semibold gap-1.5 px-3 py-1.5">
-                <Users className="h-3.5 w-3.5" />
+              <TabsTrigger value="players" className="text-xs font-semibold gap-1.5 px-3 py-2 min-h-[44px]">
+                <Users className="h-3.5 w-3.5" aria-hidden="true" />
                 Players ({favoritePlayers.length})
               </TabsTrigger>
-              <TabsTrigger value="leagues" className="text-xs font-semibold gap-1.5 px-3 py-1.5">
-                <Trophy className="h-3.5 w-3.5" />
+              <TabsTrigger value="leagues" className="text-xs font-semibold gap-1.5 px-3 py-2 min-h-[44px]">
+                <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
                 Competitions ({pinnedLeagues.length})
               </TabsTrigger>
-              <TabsTrigger value="saved" className="text-xs font-semibold gap-1.5 px-3 py-1.5">
-                <Bookmark className="h-3.5 w-3.5" />
+              <TabsTrigger value="saved" className="text-xs font-semibold gap-1.5 px-3 py-2 min-h-[44px]">
+                <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
                 Saved Matches ({savedMatches.length})
               </TabsTrigger>
-              <TabsTrigger value="history" className="text-xs font-semibold gap-1.5 px-3 py-1.5">
-                <History className="h-3.5 w-3.5" />
+              <TabsTrigger value="articles" className="text-xs font-semibold gap-1.5 px-3 py-2 min-h-[44px]">
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                Saved Articles ({savedArticles.length})
+              </TabsTrigger>
+              <TabsTrigger value="history" className="text-xs font-semibold gap-1.5 px-3 py-2 min-h-[44px]">
+                <History className="h-3.5 w-3.5" aria-hidden="true" />
                 Recently Viewed ({recentlyViewed.length})
               </TabsTrigger>
             </TabsList>
@@ -807,7 +844,71 @@ export default function PersonalizedDashboard() {
             )}
           </TabsContent>
 
-          {/* TAB 6: RECENTLY VIEWED */}
+          {/* TAB 6: SAVED ARTICLES */}
+          <TabsContent value="articles" className="space-y-4 mt-0">
+            <div>
+              <h2 className="text-lg font-bold">Saved Educational Articles</h2>
+              <p className="text-xs text-[#94A3B8]">
+                Research guides and statistical explainers bookmarked for offline or repeat study.
+              </p>
+            </div>
+
+            {savedArticles.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {savedArticles.map((art) => (
+                  <Card key={art.slug} className="border-[#1E2B38] bg-[#101820] text-[#F1F5F9]">
+                    <CardContent className="p-4 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-[#16C784] font-semibold">{art.category}</p>
+                        <p className="text-sm font-bold truncate">{art.title}</p>
+                        <p className="text-[11px] text-[#94A3B8]">
+                          Saved {new Date(art.savedAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Link to={`/blog/${encodeURIComponent(art.slug)}`}>
+                          <Button
+                            size="sm"
+                            className="min-h-[44px] px-3 text-xs bg-[#16C784] text-[#080D12] font-bold"
+                          >
+                            Read Article
+                          </Button>
+                        </Link>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Remove saved article ${art.title}`}
+                          onClick={() => toggleSavedArticle(art)}
+                          className="min-h-[44px] min-w-[44px] text-[#94A3B8] hover:text-rose-400"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card className="p-10 text-center border-dashed border-[#1E2B38] bg-[#101820]">
+                <BookOpen className="h-10 w-10 mx-auto text-[#94A3B8]/40 mb-3" aria-hidden="true" />
+                <h3 className="font-bold text-sm">No Saved Articles Yet</h3>
+                <p className="text-xs text-[#94A3B8] mt-1 max-w-md mx-auto">
+                  Bookmark any research guide in the Editorial Library to build your personal study shelf.
+                </p>
+                <Link to="/blog" className="inline-block mt-4">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="min-h-[44px] px-4 text-xs border-[#1E2B38] bg-[#141E27] text-[#F1F5F9]"
+                  >
+                    Browse Educational Articles
+                  </Button>
+                </Link>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* TAB 7: RECENTLY VIEWED */}
           <TabsContent value="history" className="space-y-4 mt-0">
             <div>
               <h2 className="text-lg font-bold">Recently Viewed Pages</h2>

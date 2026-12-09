@@ -40,6 +40,16 @@ export interface SEOFaqItem {
   answer: string;
 }
 
+export interface SEOVideoOptions {
+  name: string;
+  description: string;
+  thumbnailUrl?: string;
+  uploadDate: string;
+  duration?: string;
+  contentUrl?: string;
+  embedUrl?: string;
+}
+
 export interface SEOManagerOptions {
   title?: string;
   description?: string;
@@ -53,6 +63,7 @@ export interface SEOManagerOptions {
   matchPrediction?: Partial<Prediction> | null;
   article?: SEOArticleOptions;
   faq?: SEOFaqItem[];
+  video?: SEOVideoOptions;
 }
 
 export interface ResolvedSEOMetadata {
@@ -70,6 +81,7 @@ export interface ResolvedSEOMetadata {
   breadcrumbSchema: object;
   articleSchema?: object | null;
   faqSchema?: object | null;
+  videoSchema?: object | null;
   structuredData: object;
   matchSeo?: ResolvedMatchSEOData | null;
   detectedLocale: UserLocaleProfile;
@@ -78,7 +90,7 @@ export interface ResolvedSEOMetadata {
 }
 
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.jpg`;
-const SITE_NAME = 'PredictPro — AI Football Predictions';
+const SITE_NAME = 'PredictPro Intelligence';
 
 interface RouteSEOConfig {
   title: string;
@@ -94,12 +106,68 @@ interface RouteSEOConfig {
  */
 const ROUTE_SEO_REGISTRY: Record<string, RouteSEOConfig> = {
   '/': {
-    title: 'PredictPro — Football Match Statistics, Live Scores & xG',
+    title: 'PredictPro Intelligence | Global Football Statistics & Analytics',
     description:
-      'Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues.',
+      'Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education.',
     keywords:
-      'aipro tips today, aiprotips prediction today, ai pro tips today football prediction, ai football predictions today, soccer predictions, banker bets today, expected goals xg',
+      'football statistics, expected goals xg, football match analysis, team form analytics, player statistics, football education, predictpro intelligence',
     canonicalPath: '/',
+  },
+  '/match-centre': {
+    title: 'Match Centre: Fixtures, xG & Tactical Analysis | PredictPro',
+    description:
+      'Analyze international football fixtures with rolling Expected Goals (xG), team form curves, head-to-head history, and Bivariate Poisson probabilities.',
+    keywords: 'football match centre, match analysis, expected goals xg, head to head football stats',
+    canonicalPath: '/match-centre',
+  },
+  '/player-centre': {
+    title: 'Player Centre: xG, Shots & Performance Profiles | PredictPro',
+    description:
+      'Explore player-level Expected Goals per 90 (xG/90), expected assists, shot volume, and tactical contribution profiles across global football competitions.',
+    keywords: 'football player stats, player xg per 90, expected assists, football player profiles',
+    canonicalPath: '/player-centre',
+  },
+  '/football-explorer': {
+    title: 'Football Explorer: Leagues, Teams & Historical Data | PredictPro',
+    description:
+      'Discover football competitions, club standings, seasonal xG differentials, and historical match archives across domestic and international tournaments.',
+    keywords: 'football explorer, global football leagues, competition standings, historical football data',
+    canonicalPath: '/football-explorer',
+  },
+  '/football-assistant': {
+    title: 'AI Football Research Assistant: Tactical Q&A | PredictPro',
+    description:
+      'Ask educational questions about football statistics, Expected Goals (xG), tactical formations, team form, and quantitative analytical methodology.',
+    keywords: 'football research assistant, xg education, football tactical analysis, sports data science',
+    canonicalPath: '/football-assistant',
+  },
+  '/model-transparency': {
+    title: 'Model Transparency: Calibration & Methodology | PredictPro',
+    description:
+      'Review how PredictPro Intelligence calibrates Dixon-Coles Bivariate Poisson distributions, Expected Goals inputs, and model validation metrics.',
+    keywords: 'model transparency, bivariate poisson, dixon coles calibration, football analytics methodology',
+    canonicalPath: '/model-transparency',
+  },
+  '/beyond-the-scoreline': {
+    title: 'Beyond the Scoreline: Football Analytics Series | PredictPro',
+    description:
+      'Educational video and research briefings examining Expected Goals (xG), pressing intensity, seasonal variance, set-piece architecture, and goalkeeper PSxG.',
+    keywords: 'beyond the scoreline, football analytics education, expected goals explained, tactical video briefings',
+    canonicalPath: '/beyond-the-scoreline',
+  },
+  '/editorial-policy': {
+    title: 'Editorial Policy & Data Standards | PredictPro Intelligence',
+    description:
+      'Learn how PredictPro Intelligence sources verified football data, documents statistical models, separates education from wagering, and updates research.',
+    keywords: 'editorial policy, football data transparency, educational sports analytics standards',
+    canonicalPath: '/editorial-policy',
+  },
+  '/educational-disclaimer': {
+    title: 'Educational Disclaimer & Informational Notice | PredictPro',
+    description:
+      'Read PredictPro Intelligence educational disclaimer explaining statistical probability models, third-party data feeds, and non-gambling research policies.',
+    keywords: 'educational disclaimer, football statistics notice, informational analytics',
+    canonicalPath: '/educational-disclaimer',
   },
   '/best-bets': {
     title: 'High-Consensus Football Match Forecasts | PredictPro',
@@ -957,20 +1025,20 @@ const ROUTE_SEO_REGISTRY: Record<string, RouteSEOConfig> = {
     canonicalPath: '/5-odds-predictions',
   },
   '/dashboard': {
-    title: 'Personalized AI Football Predictions & Custom Feed',
+    title: 'Saved Watchlist & Personal Feed | PredictPro Intelligence',
     description:
-      'Customize your PredictPro football dashboard. Track favorite clubs, leagues, live xG alerts, and personalized AI match predictions in real time.',
-    keywords:
-      'personalized football dashboard, custom soccer predictions feed, follow favorite football teams, ai match alerts',
+      'Manage your saved football clubs, leagues, and bookmarked educational articles in your personal PredictPro Intelligence workspace.',
+    keywords: 'saved football watchlist, bookmarked analytics articles, club analytics dashboard',
     canonicalPath: '/dashboard',
+    noIndex: true,
   },
   '/preferences': {
-    title: 'Prediction Preferences, Odds Format & Alert Settings',
+    title: 'Display Preferences & Language Settings | PredictPro',
     description:
-      'Configure your PredictPro odds format (Decimal, Fractional, American), regional league priorities, bankroll defaults, and live match alert preferences.',
-    keywords:
-      'football odds settings, decimal to american odds preference, prediction notification settings, predictpro preferences',
+      'Configure your PredictPro Intelligence language, timezone, league preferences, and optional notification controls.',
+    keywords: 'predictpro preferences, language settings, notification preferences',
     canonicalPath: '/preferences',
+    noIndex: true,
   },
   '/performance': {
     title: 'Football Betting Performance & ROI Tracker | PredictPro',
@@ -1189,12 +1257,12 @@ const ROUTE_SEO_REGISTRY: Record<string, RouteSEOConfig> = {
     canonicalPath: '/pick-em-challenge',
   },
   '/alert-center': {
-    title: 'Telegram, Browser Push & Custom Match Alert Center',
+    title: 'Match Notification Preferences | PredictPro Intelligence',
     description:
-      'Configure real-time Telegram, WhatsApp, and browser push alerts for +EV value drops, confirmed lineups, and 75\'+ late-goal surges.',
-    keywords:
-      'telegram football betting alerts, live goal push notifications, sharp odds drop alerts',
+      'Configure optional browser alerts for scheduled match kickoffs and data updates on PredictPro Intelligence.',
+    keywords: 'match notifications, browser alert settings, predictpro alerts',
     canonicalPath: '/alert-center',
+    noIndex: true,
   },
   '/cashout-calculator': {
     title: 'Acca Cash-Out & Live Hedge Calculator | Equity Auditor',
@@ -1542,19 +1610,19 @@ const ROUTE_SEO_REGISTRY: Record<string, RouteSEOConfig> = {
 
 
 /**
- * Normalizes page <title> to strictly <= 60 characters for Ahrefs Site Audit & SERP display.
+ * Normalizes page <title> to strictly <= 70 characters for SERP & OpenGraph display.
  */
 export function normalizeSEOTitle(raw: string): string {
   const text = (raw || '').trim();
-  if (text.length <= 60) return text;
+  if (text.length <= 70) return text;
   const withoutBrand = text.replace(/\s*[|—-]\s*PredictPro.*$/i, '').trim();
-  if (withoutBrand.length <= 60 && withoutBrand.length >= 10) {
-    if (withoutBrand.length + 13 <= 60) {
+  if (withoutBrand.length <= 70 && withoutBrand.length >= 10) {
+    if (withoutBrand.length + 13 <= 70) {
       return `${withoutBrand} | PredictPro`;
     }
     return withoutBrand;
   }
-  let truncated = text.slice(0, 57);
+  let truncated = text.slice(0, 67);
   const lastSpace = truncated.lastIndexOf(' ');
   if (lastSpace > 30) {
     truncated = truncated.slice(0, lastSpace).replace(/[,:&|—-]+$/, '');
@@ -1689,17 +1757,33 @@ function resolveDynamicRouteConfig(pathname: string): RouteSEOConfig {
     if (teams.length === 2) {
       const home = formatTeam(teams[0]);
       const away = formatTeam(teams[1]);
-      const primary = `${home} vs ${away} AI Prediction, xG & Odds`;
-      const titleCandidate = primary.length <= 60 ? primary : `${home} vs ${away} Prediction & xG`;
+      const primary = `${home} vs ${away} Match Analysis & xG`;
+      const titleCandidate = primary.length <= 70 ? primary : `${home} vs ${away} Analysis & xG`;
       return {
         title: normalizeSEOTitle(titleCandidate),
-        description: `${home} vs ${away} AI football prediction, bivariate Poisson correct score matrix, Expected Goals (xG), head-to-head form, and +EV betting tips.`,
-        keywords: `${home} vs ${away} prediction, ${home} vs ${away} betting tips, ${home} ${away} correct score, ${home} ${away} h2h odds`,
+        description: `${home} vs ${away} football match analysis: bivariate Poisson score probabilities, Expected Goals (xG), head-to-head form, and tactical metrics.`,
+        keywords: `${home} vs ${away} stats, ${home} vs ${away} match analysis, ${home} ${away} xg, ${home} ${away} h2h`,
         // Always canonicalize /match/:slug to /predict/:slug to eliminate duplicate content
         canonicalPath: `/predict/${withoutDate}`,
         type: 'sports.event',
       };
     }
+  }
+
+  // Dynamic Beyond the Scoreline Episode Route: /beyond-the-scoreline/:episodeSlug
+  const episodeRoute = cleanPath.match(/^\/beyond-the-scoreline\/([^/]+)$/i);
+  if (episodeRoute) {
+    const slug = episodeRoute[1];
+    const humanized = slug
+      .replace(/-/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+    return {
+      title: normalizeSEOTitle(`${humanized} | Beyond the Scoreline`),
+      description: `Educational football analytics briefing on ${humanized} from PredictPro Intelligence's Beyond the Scoreline series.`,
+      keywords: `${slug.replace(/-/g, ' ')}, beyond the scoreline, football analytics education, expected goals`,
+      canonicalPath: `/beyond-the-scoreline/${slug}`,
+      type: 'article',
+    };
   }
 
   // Dynamic Blog Post Route: /blog/:slug
@@ -1710,9 +1794,9 @@ function resolveDynamicRouteConfig(pathname: string): RouteSEOConfig {
       .replace(/-/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
     return {
-      title: normalizeSEOTitle(BLOG_SEO_TITLE_MAP[slug] || `${humanized} | Strategy Guide`),
-      description: `In-depth quantitative football betting guide on ${humanized}. Learn Poisson goal modeling, Expected Value (+EV), and bankroll strategy.`,
-      keywords: `${slug.replace(/-/g, ' ')}, football betting strategy, ai football predictions`,
+      title: normalizeSEOTitle(BLOG_SEO_TITLE_MAP[slug] || `${humanized} | Research Guide`),
+      description: `Educational football analytics guide on ${humanized}. Explore Poisson goal modeling, Expected Goals (xG), and statistical evaluation.`,
+      keywords: `${slug.replace(/-/g, ' ')}, football analytics guide, expected goals research`,
       canonicalPath: `/blog/${slug}`,
       type: 'article',
     };
@@ -1728,7 +1812,7 @@ function resolveDynamicRouteConfig(pathname: string): RouteSEOConfig {
       .map((w) => (/^(fc|sc|ac|as|cf|psg)$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
       .join(' ');
     const withPredictPro = `${humanized} xG Stats & FDR | PredictPro`;
-    const teamTitle = withPredictPro.length <= 60 ? withPredictPro : `${humanized} xG Stats & Poisson FDR`;
+    const teamTitle = withPredictPro.length <= 70 ? withPredictPro : `${humanized} xG Stats & Poisson FDR`;
     return {
       title: normalizeSEOTitle(teamTitle),
       description: `${humanized} quantitative football profile: Expected Goals (xG/90), Bivariate Poisson attack & defense ratings, ELO strength, and 5-match FDR schedule.`,
@@ -1746,12 +1830,12 @@ function resolveDynamicRouteConfig(pathname: string): RouteSEOConfig {
       .filter(Boolean)
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' ');
-    const rawTitle = `${playerName} Ratings, xG & Props | PredictPro`;
-    const playerTitle = rawTitle.length <= 60 ? rawTitle : `${playerName} xG & Prop Odds`;
+    const rawTitle = `${playerName} Stats, xG & Form | PredictPro`;
+    const playerTitle = rawTitle.length <= 70 ? rawTitle : `${playerName} xG & Performance Stats`;
     return {
       title: normalizeSEOTitle(playerTitle),
-      description: `${playerName} AI form rating, xG/90 stats, 2D touch heatmap, and interactive Poisson Goalscorer & Shots on Target prop simulator.`,
-      keywords: `${playerName.toLowerCase()} player rating, ${playerName.toLowerCase()} xg stats, ${playerName.toLowerCase()} prop odds`,
+      description: `${playerName} football performance profile: xG/90 stats, shot volume, assists, form trajectory, and positional radar telemetry.`,
+      keywords: `${playerName.toLowerCase()} player stats, ${playerName.toLowerCase()} xg stats, ${playerName.toLowerCase()} performance`,
       canonicalPath: `/players/${slug}`,
     };
   }
@@ -1893,34 +1977,34 @@ export function pruneAlternateHreflangTags(validHreflangs: Set<string>) {
 export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLanguage, LocalizedRouteInfo>>> = {
   '/': {
     es: {
-      title: 'Predicciones de Fútbol con IA Hoy, Estadísticas xG y Análisis',
-      description: 'Predicciones de fútbol independientes con IA hoy y 87% de precisión. Estadísticas diarias de Expected Goals (xG), matrices Poisson y análisis H2H.',
-      keywords: 'predicciones de futbol con ia hoy, pronosticos futbol hoy, estadisticas xg futbol, apuestas de valor, modelo poisson, analisis de partidos',
+      title: 'PredictPro Intelligence | Estadísticas y Analítica Global de Fútbol',
+      description: 'Explora el fútbol internacional con estadísticas de equipos, rendimiento de jugadores, goles esperados (xG), análisis de partidos y educación con IA.',
+      keywords: 'estadisticas futbol, goles esperados xg, analisis de partidos, rendimiento jugadores, analitica deportiva',
     },
     fr: {
-      title: 'Pronostics Foot IA Aujourd\'hui, Statistiques xG et Cotes',
-      description: 'Pronostics foot indépendants par IA aujourd\'hui avec 87% de précision. Statistiques quotidiennes Expected Goals (xG), modèle Poisson et cotes de valeur.',
-      keywords: 'pronostics foot ia aujourdhui, pronostics foot gratuits, stats xg football, paris de valeur, modele poisson foot, analyse tactique',
+      title: 'PredictPro Intelligence | Statistiques et Analytique Football Mondial',
+      description: 'Explorez le football international via les statistiques d’équipe, la performance des joueurs, les buts attendus (xG), l’analyse de match et l’éducation IA.',
+      keywords: 'statistiques football, buts attendus xg, analyse de match, performance joueurs, analytique sportive',
     },
     pt: {
-      title: 'Palpites de Futebol IA Hoje, Estatísticas xG e Probabilidades',
-      description: 'Palpites de futebol independentes com IA hoje e 87% de precisão. Estatísticas diárias de Expected Goals (xG), probabilidades Poisson e análise H2H.',
-      keywords: 'palpites de futebol ia hoje, palpites futebol hoje, estatisticas xg brasileirao, apostas de valor, modelo poisson futebol, analise de jogos',
+      title: 'PredictPro Intelligence | Estatísticas e Analítica Global de Futebol',
+      description: 'Explore o futebol internacional com estatísticas de equipas, desempenho de jogadores, golos esperados (xG), análise de jogos e educação por IA.',
+      keywords: 'estatisticas futebol, golos esperados xg, analise de jogos, desempenho jogadores, analitica esportiva',
     },
     sw: {
-      title: 'Utabiri wa Mechi za Mpira Leo kwa AI, Takwimu za xG na Odds',
-      description: 'Utabiri wa uhakika wa mpira wa miguu leo unaoendeshwa na akili bandia (AI) kwa usahihi wa 87%. Takwimu za Expected Goals (xG) na odds bora.',
-      keywords: 'utabiri wa mpira leo, ubashiri wa mechi leo, utabiri wa uhakika, takwimu za soka, odds za ushindi, uchambuzi wa mechi leo',
+      title: 'PredictPro Intelligence | Takwimu na Uchambuzi wa Soka Duniani',
+      description: 'Chunguza soka la kimataifa kupitia takwimu za timu, ufanisi wa wachezaji, mabao yanayotarajiwa (xG), uchambuzi wa mechi na elimu ya soka kwa AI.',
+      keywords: 'takwimu za soka, expected goals xg, uchambuzi wa mechi, ufanisi wa wachezaji, elimu ya soka',
     },
     ar: {
-      title: 'توقعات مباريات كرة القدم بالذكاء الاصطناعي اليوم وإحصائيات xG',
-      description: 'توقعات مباريات كرة القدم بالذكاء الاصطناعي اليوم بدقة 87%. إحصائيات الأهداف المتوقعة (xG) اليومية ومصفوفة بواسون لتحليل أكثر من 40 دوري عالمي.',
-      keywords: 'توقعات كرة القدم بالذكاء الاصطناعي اليوم, توقعات المباريات اليوم, إحصائيات xG, رهانات القيمة, مصفوفة بواسون, تحليل المباريات',
+      title: 'PredictPro Intelligence | إحصائيات وتحليلات كرة القدم العالمية',
+      description: 'استكشف كرة القدم الدولية عبر إحصائيات الفرق، أداء اللاعبين، الأهداف المتوقعة (xG)، تحليل المباريات والتعليم الرياضي المدعوم بالذكاء الاصطناعي.',
+      keywords: 'إحصائيات كرة القدم، الأهداف المتوقعة xG، تحليل المباريات، أداء اللاعبين، تحليلات رياضية',
     },
     de: {
-      title: 'KI Fußball-Vorhersagen heute, Expected Goals (xG) & Quoten',
-      description: 'Unabhängige KI Fußball-Vorhersagen heute mit 87% Genauigkeit. Tägliche Expected Goals (xG) Statistiken, Poisson-Wahrscheinlichkeiten und H2H-Analysen.',
-      keywords: 'ki fussball vorhersagen heute, fussball tipps heute, expected goals xg statistiken, value bets fussball, poisson modell, wett tipps heute',
+      title: 'PredictPro Intelligence | Globale Fußballstatistiken & Analysen',
+      description: 'Entdecken Sie internationalen Fußball mit Teamstatistiken, Spielerleistungen, Expected Goals (xG), Spielanalysen und KI-gestützter Fußballbildung.',
+      keywords: 'fußball statistiken, expected goals xg, spielanalyse, spielerdaten, fußball analytik',
     },
   },
   '/best-bets': {
@@ -3207,7 +3291,7 @@ export function useSEOManager(options: SEOManagerOptions = {}): ResolvedSEOMetad
     const candidateTitle =
       rawTitle === routeDefaults.title || rawTitle.includes('PredictPro')
         ? rawTitle
-        : rawTitle.length + 13 <= 60
+        : rawTitle.length + 13 <= 70
           ? `${rawTitle} | PredictPro`
           : rawTitle;
     const fullTitle = normalizeSEOTitle(candidateTitle);
@@ -3410,6 +3494,34 @@ export function useSEOManager(options: SEOManagerOptions = {}): ResolvedSEOMetad
       };
     }
 
+    // Build VideoObject schema if educational video briefing metadata is supplied
+    let videoSchema: Record<string, unknown> | null = null;
+    if (options.video && !noIndex) {
+      videoSchema = {
+        '@type': 'VideoObject',
+        '@id': `${canonicalUrl}#video`,
+        name: options.video.name,
+        description: options.video.description,
+        thumbnailUrl: [options.video.thumbnailUrl || image],
+        uploadDate: options.video.uploadDate,
+        ...(options.video.duration ? { duration: options.video.duration } : {}),
+        ...(options.video.contentUrl ? { contentUrl: options.video.contentUrl } : {}),
+        ...(options.video.embedUrl ? { embedUrl: options.video.embedUrl } : {}),
+        publisher: {
+          '@type': 'Organization',
+          '@id': `${BASE_URL}/#organization`,
+          name: 'PredictPro Intelligence',
+          logo: {
+            '@type': 'ImageObject',
+            url: `${BASE_URL}/icon-512.png`,
+            width: 512,
+            height: 512,
+          },
+        },
+        inLanguage: userLocale.locale || userLocale.lang,
+      };
+    }
+
     const structuredData = {
       '@context': 'https://schema.org',
       '@graph': [
@@ -3419,17 +3531,17 @@ export function useSEOManager(options: SEOManagerOptions = {}): ResolvedSEOMetad
           url: BASE_URL,
           name: SITE_NAME,
           description:
-            'AI-powered football predictions today with 87% accuracy. Free daily betting tips, banker picks, and value bets for 40+ global leagues.',
+            'Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education.',
           potentialAction: {
             '@type': 'SearchAction',
-            target: { '@type': 'EntryPoint', urlTemplate: `${BASE_URL}/predict?q={search_term_string}` },
+            target: { '@type': 'EntryPoint', urlTemplate: `${BASE_URL}/football-explorer?q={search_term_string}` },
             'query-input': 'required name=search_term_string',
           },
         },
         {
           '@type': 'Organization',
           '@id': `${BASE_URL}/#organization`,
-          name: 'PredictPro',
+          name: 'PredictPro Intelligence',
           url: BASE_URL,
           logo: { '@type': 'ImageObject', url: `${BASE_URL}/icon-512.png`, width: 512, height: 512 },
           sameAs: ['https://twitter.com/PredictProAI'],
@@ -3440,65 +3552,25 @@ export function useSEOManager(options: SEOManagerOptions = {}): ResolvedSEOMetad
             { '@type': 'Continent', name: 'South America' },
             { '@type': 'Continent', name: 'Asia' },
             { '@type': 'Continent', name: 'Oceania' },
-            { '@type': 'Country', name: 'Kenya' },
-            { '@type': 'Country', name: 'Nigeria' },
-            { '@type': 'Country', name: 'South Africa' },
-            { '@type': 'Country', name: 'Ghana' },
-            { '@type': 'Country', name: 'Tanzania' },
-            { '@type': 'Country', name: 'Uganda' },
-            { '@type': 'Country', name: 'Zambia' },
-            { '@type': 'Country', name: 'Zimbabwe' },
-            { '@type': 'Country', name: 'Rwanda' },
-            { '@type': 'Country', name: 'Cameroon' },
-            { '@type': 'Country', name: 'DR Congo' },
-            { '@type': 'Country', name: 'Egypt' },
-            { '@type': 'Country', name: 'Morocco' },
-            { '@type': 'Country', name: 'Senegal' },
-            { '@type': 'Country', name: 'Ivory Coast' },
-            { '@type': 'Country', name: 'Angola' },
-            { '@type': 'Country', name: 'United Kingdom' },
-            { '@type': 'Country', name: 'United States' },
-            { '@type': 'Country', name: 'Canada' },
-            { '@type': 'Country', name: 'India' },
-            { '@type': 'Country', name: 'Australia' },
-            { '@type': 'Country', name: 'New Zealand' },
-            { '@type': 'Country', name: 'Ireland' },
-            { '@type': 'Country', name: 'Singapore' },
-            { '@type': 'Country', name: 'Malaysia' },
-            { '@type': 'Country', name: 'Philippines' },
-            { '@type': 'Country', name: 'United Arab Emirates' },
-            { '@type': 'Country', name: 'Saudi Arabia' },
-            { '@type': 'Country', name: 'Germany' },
-            { '@type': 'Country', name: 'France' },
-            { '@type': 'Country', name: 'Spain' },
-            { '@type': 'Country', name: 'Italy' },
-            { '@type': 'Country', name: 'Netherlands' },
-            { '@type': 'Country', name: 'Portugal' },
-            { '@type': 'Country', name: 'Brazil' },
-            { '@type': 'Country', name: 'Mexico' },
-            { '@type': 'Country', name: 'Argentina' },
-            { '@type': 'Country', name: 'Colombia' },
-            { '@type': 'Country', name: 'Chile' },
           ],
           contactPoint: {
             '@type': 'ContactPoint',
-            telephone: '+254721418238',
-            email: 'vincentmwangangiz@gmail.com',
-            contactType: 'customer support',
-            areaServed: ['KE', 'NG', 'ZA', 'GH', 'TZ', 'UG', 'ZM', 'ZW', 'RW', 'ET', 'CM', 'CD', 'EG', 'MA', 'SN', 'CI', 'GB', 'US', 'CA', 'IN', 'AU', 'NZ', 'IE', 'AE', 'SA', 'BR', 'MX', 'AR', 'ES', 'DE', 'FR', 'IT'],
+            email: 'editorial@predictpro.guru',
+            contactType: 'editorial support',
             availableLanguage: ['en', 'sw', 'fr', 'ar', 'pt', 'es', 'de'],
           },
         },
         {
           '@type': 'SportsOrganization',
-          name: 'PredictPro',
-          sport: 'Football',
+          name: 'PredictPro Intelligence',
+          sport: 'Association Football',
           url: BASE_URL,
-          description: 'AI-powered football predictions platform covering 40+ leagues worldwide',
+          description: 'International football intelligence and educational statistical analytics platform covering 40+ competitions worldwide.',
         },
         webPageSchema,
         breadcrumbListSchema,
         ...(articleSchema ? [articleSchema] : []),
+        ...(videoSchema ? [videoSchema] : []),
         ...(faqSchema ? [faqSchema] : []),
         ...matchJsonLdNodes,
         ...(options.structuredData ? [options.structuredData] : []),
@@ -3520,6 +3592,7 @@ export function useSEOManager(options: SEOManagerOptions = {}): ResolvedSEOMetad
       breadcrumbSchema: breadcrumbListSchema,
       articleSchema,
       faqSchema,
+      videoSchema,
       structuredData,
       matchSeo,
       detectedLocale: userLocale,
@@ -3540,6 +3613,7 @@ export function useSEOManager(options: SEOManagerOptions = {}): ResolvedSEOMetad
     options.matchPrediction,
     options.article,
     options.faq,
+    options.video,
     userLocale,
   ]);
 

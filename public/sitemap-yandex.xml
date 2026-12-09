@@ -7,22 +7,94 @@
     <priority>1.00</priority>
   </url>
   <url>
-    <loc>https://www.predictpro.guru/best-bets</loc>
+    <loc>https://www.predictpro.guru/match-centre</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/player-centre</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/football-explorer</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/football-assistant</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/model-transparency</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline/01-the-xg-detective</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline/02-form-vs-reputation</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline/03-rivalry-rewind</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline/04-inside-the-numbers</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline/05-the-predictpro-match-lab</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/editorial-policy</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/educational-disclaimer</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/upcoming</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/predict</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/live</loc>
@@ -31,16 +103,10 @@
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://www.predictpro.guru/value-bets</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
     <loc>https://www.predictpro.guru/streaks</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/h2h</loc>
@@ -52,40 +118,22 @@
     <loc>https://www.predictpro.guru/correct-score</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/btts</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/accumulator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/standings</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/dropping-odds</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>hourly</changefreq>
-    <priority>0.85</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/screener</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/recommendations</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
@@ -106,7 +154,7 @@
     <loc>https://www.predictpro.guru/statistics</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/highlights</loc>
@@ -124,7 +172,7 @@
     <loc>https://www.predictpro.guru/player-props</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/teams</loc>
@@ -136,25 +184,13 @@
     <loc>https://www.predictpro.guru/insights</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.80</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/news</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/tipsters</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/bankroll</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/sports</loc>
@@ -166,13 +202,13 @@
     <loc>https://www.predictpro.guru/methodology</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/archive</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.75</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/leaderboard</loc>
@@ -184,7 +220,7 @@
     <loc>https://www.predictpro.guru/about</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/responsible-gaming</loc>
@@ -223,52 +259,34 @@
     <priority>0.70</priority>
   </url>
   <url>
-    <loc>https://www.predictpro.guru/seo-indexing</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
     <loc>https://www.predictpro.guru/widgets</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/shop</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/bet-of-the-day</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.80</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/over-under-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/double-chance-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/draw-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/halftime-fulltime-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/poisson-calculator</loc>
@@ -277,340 +295,196 @@
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://www.predictpro.guru/sure-win-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
     <loc>https://www.predictpro.guru/corners-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/cards-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/over-1-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/value-bet-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/kelly-criterion-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/tomorrow-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/weekend-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/asian-handicap-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/draw-no-bet-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/win-to-nil-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/arbitrage-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/odds-converter</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/first-half-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/over-3-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/both-teams-to-score-and-win-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/anytime-goalscorer-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/parlay-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/system-bet-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/hedge-bet-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/margin-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/under-2-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/under-3-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/multigoals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/btts-no-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/win-and-over-1-5-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/home-win-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/away-win-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/second-half-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/handicap-1x2-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/rollover-bets-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/daily-2-odds-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/bet-builder-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/both-halves-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/dutching-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/roi-yield-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/today-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/2-odds-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
     <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/5-odds-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/slip-generator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/booking-code-converter</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/jackpot-generator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/in-play-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>hourly</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/set-piece-specialists</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/sharp-money-splits</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>hourly</changefreq>
-    <priority>0.95</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/injury-lineup-impact</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/stadium-altitude-weather</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/tactical-mismatch-matrix</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/referee-stats-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/booking-codes</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/code-converter</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/rewards</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.75</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/performance</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/bet-tracker</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.80</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/in-play-edge</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>hourly</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/social-card-studio</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <priority>0.80</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/tournament-simulator</loc>
@@ -622,25 +496,13 @@
     <loc>https://www.predictpro.guru/live-multiview</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>hourly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/pro-command-center</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/closing-line-value</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>hourly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/sgp-builder</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/pitch-telemetry</loc>
@@ -661,91 +523,25 @@
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.predictpro.guru/community-slips</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/cashout-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/arbitrage-finder</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>hourly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/rollover-challenge</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
     <loc>https://www.predictpro.guru/asian-handicap-calculator</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/syndicate-pools</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/corner-stats-scanner</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/cash-out-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/referee-stats-scanner</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/player-props-lab</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/trixie-yankee-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/pick-em-challenge</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/alert-center</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/referrals</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/ahrefs-opportunities</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
@@ -754,157 +550,115 @@
     <loc>https://www.predictpro.guru/over-0-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/double-chance-and-under-3-5-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/home-over-1-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/win-and-over-2-5-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/away-over-1-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/double-chance-and-btts-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/under-1-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/shots-on-target-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/clean-sheet-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/first-half-btts-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/score-draw-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/winning-margin-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/asian-goal-lines-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/first-half-over-0-5-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/first-half-over-1-5-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/second-half-over-1-5-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/team-over-0-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/exact-2-3-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/win-either-half-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/in-play-repricer</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>always</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/first-team-to-score-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/highest-scoring-half-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/early-goal-15-minutes-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/late-goal-75-90-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/goal-in-both-halves-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/odd-even-goals-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/h2h/north-london-derby-arsenal-vs-tottenham</loc>
@@ -988,55 +742,55 @@
     <loc>https://www.predictpro.guru/asian-handicap-minus-0-25-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/asian-handicap-minus-0-75-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/asian-handicap-plus-0-25-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/home-over-2-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/winning-margin-1-goal-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/away-under-0-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/clv-calibration-auditor</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/ah-dutching-lab</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/lineup-shock-analyzer</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/players/erling-haaland</loc>
@@ -2251,18 +2005,6 @@
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://www.predictpro.guru/jackpot-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/midweek-jackpot-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
     <loc>https://www.predictpro.guru/us-soccer-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
@@ -2543,6 +2285,54 @@
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/understanding-expected-goals-xg-and-shot-quality</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/evaluating-rolling-team-form-beyond-win-loss-streaks</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/per-90-player-metrics-and-positional-profiles</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/how-competition-structure-shapes-fixture-congestion</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/bivariate-poisson-modeling-for-football-research</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/expected-points-xpts-vs-league-table-variance</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/using-match-centre-telemetry-for-pre-match-study</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/ep-01-xg-detective-companion-guide</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/blog/how-to-read-football-predictions</loc>
@@ -2848,7 +2638,7 @@
     <loc>https://www.predictpro.guru/blog</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.85</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.predictpro.guru/teams/arsenal</loc>

@@ -8,6 +8,7 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { CompetitionLogo } from '@/components/CompetitionLogo';
 import { CompetitionBadge } from '@/components/CompetitionBadge';
 import { FormIndicator } from '@/components/FormIndicator';
+import { MetricDefinitionsGlossary } from '@/components/MetricDefinitionsGlossary';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -353,7 +354,7 @@ export default function FootballExplorer() {
                 type="button"
                 data-testid={`explorer-quick-${item.id}`}
                 onClick={() => handleSelectCompetition(item.id, true)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'bg-[#16C784] text-[#080D12] border-[#16C784]'
                     : 'bg-[#141E27] border-white/10 text-[#A7B2BE] hover:text-white hover:border-[#16C784]/50'
@@ -915,6 +916,8 @@ export default function FootballExplorer() {
             )}
           </CardContent>
         </Card>
+
+        <MetricDefinitionsGlossary compact />
       </main>
 
       <Footer />

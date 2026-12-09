@@ -266,6 +266,80 @@ export async function handleNodeApiAndAgentRequest(
     }
   }
 
+  // Privacy-Conscious Aggregate Analytics (Zero PII)
+  if (pathname === '/api/analytics/event') {
+    if (method === 'OPTIONS') {
+      res.statusCode = 204;
+      applyCorsHeaders(res, req.headers.origin, 'POST, OPTIONS');
+      res.end();
+      return true;
+    }
+    if (method !== 'POST') {
+      sendJson(res, 405, { success: false, error: 'Method not allowed' });
+      return true;
+    }
+    try {
+      const raw = await readRequestBody(req);
+      let parsed: Record<string, unknown> = {};
+      try {
+        parsed = JSON.parse(raw || '{}');
+      } catch {
+        parsed = {};
+      }
+      const { isValidPrivacyEventType, recordPrivacyAnalyticsEvent } = await import(
+        './privacyAnalyticsStore.ts'
+      );
+      if (!isValidPrivacyEventType(parsed.eventType)) {
+        sendJson(res, 400, {
+          success: false,
+          error: 'Invalid or unsupported analytics eventType.',
+        });
+        return true;
+      }
+      const outcome = recordPrivacyAnalyticsEvent(parsed.eventType, parsed.context);
+      applyCorsHeaders(res, req.headers.origin, 'POST, OPTIONS');
+      sendJson(res, 202, { success: true, ...outcome }, { 'Cache-Control': 'no-store' });
+    } catch (err: any) {
+      sendJson(res, 500, { success: false, error: err?.message || 'Analytics event error' });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/analytics/summary') {
+    if (method === 'OPTIONS') {
+      res.statusCode = 204;
+      applyCorsHeaders(res, req.headers.origin, 'GET, OPTIONS');
+      res.end();
+      return true;
+    }
+    if (method !== 'GET') {
+      sendJson(res, 405, { success: false, error: 'Method not allowed' });
+      return true;
+    }
+    try {
+      const { verifyCronOrAdminHeaders } = await import('./cronAuthGuard.ts');
+      const authCheck = await verifyCronOrAdminHeaders(req.headers || {});
+      applyCorsHeaders(res, req.headers.origin, 'GET, OPTIONS');
+      if (!authCheck.authorized) {
+        sendJson(res, authCheck.status, {
+          success: false,
+          error: authCheck.reason || 'Unauthorized',
+        });
+        return true;
+      }
+      const { getPrivacyAnalyticsSummary } = await import('./privacyAnalyticsStore.ts');
+      sendJson(
+        res,
+        200,
+        { success: true, summary: getPrivacyAnalyticsSummary() },
+        { 'Cache-Control': 'no-store, max-age=0' }
+      );
+    } catch (err: any) {
+      sendJson(res, 500, { success: false, error: err?.message || 'Analytics summary error' });
+    }
+    return true;
+  }
+
   // Protected Phase 4 Automation Control Plane
   if (pathname === '/api/automation') {
     if (method === 'OPTIONS') {
@@ -638,7 +712,7 @@ export async function handleNodeApiAndAgentRequest(
 
   if (pathname === '/api/pagespeed-insights') {
     try {
-      const targetUrl = parsedUrl.searchParams.get('url') || 'https://predictpro.guru';
+      const targetUrl = parsedUrl.searchParams.get('url') || 'https://www.predictpro.guru';
       const rawStrategy = (
         parsedUrl.searchParams.get('strategy') ||
         parsedUrl.searchParams.get('form_factor') ||
@@ -783,7 +857,7 @@ export async function handleNodeApiAndAgentRequest(
   if (pathname === '/api/og') {
     try {
       const ogHandler = (await import('../../api/og.ts')).default;
-      const fullUrl = new URL(rawUrl || '/api/og', 'https://predictpro.guru');
+      const fullUrl = new URL(rawUrl || '/api/og', 'https://www.predictpro.guru');
       const webReq = new Request(fullUrl.toString(), { method });
       const webRes = await ogHandler(webReq);
       const svgBody = await webRes.text();
@@ -828,7 +902,7 @@ export async function handleNodeApiAndAgentRequest(
     res.setHeader('Access-Control-Allow-Origin', '*');
   }
 
-  const canonicalPath = pathname === '/' ? 'https://predictpro.guru/' : `https://predictpro.guru${pathname}`;
+  const canonicalPath = pathname === '/' ? 'https://www.predictpro.guru/' : `https://www.predictpro.guru${pathname}`;
   res.setHeader('Link', buildLinkHeader(canonicalPath));
   res.setHeader('Vary', 'Accept');
   res.setHeader('Content-Signal', 'ai-train=yes, search=yes, ai-input=yes');

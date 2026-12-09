@@ -1,68 +1,134 @@
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { SEO } from "@/components/SEO";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Link } from "react-router-dom";
-import { Brain, Globe, Shield, TrendingUp, Users, Zap, Mail, Phone, Twitter, CheckCircle2, FileText, Scale } from "lucide-react";
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import { SEO } from '@/components/SEO';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
+import {
+  Brain,
+  Globe,
+  Shield,
+  TrendingUp,
+  Users,
+  Zap,
+  Mail,
+  CheckCircle2,
+  FileText,
+  Scale,
+} from 'lucide-react';
 
-const TEAM = [
-  { name: "Quantitative AI Engine", role: "Google Gemini + Bivariate Poisson", desc: "Powers all match simulations, Dixon-Coles low-score adjustments, and natural-language tactical breakdowns." },
-  { name: "Live Match Telemetry", role: "API-Football + Opta-Grade Feeds", desc: "Real-time fixtures, rolling 10-match Expected Goals (npxG), H2H records, standings, and player availability across 40+ leagues." },
-  { name: "Statistical Modeling Lab", role: "6×6 Scoreline Matrix & Elo Ratings", desc: "Calculates fair implied probabilities across UEFA, CONMEBOL, CONCACAF, AFC, and CAF competitions." },
-  { name: "Open-Access Publishing", role: "100% Free Research Platform", desc: "Zero paywalls or paid tipster subscriptions. All statistical tools, archives, and match previews are freely accessible." },
+const ARCHITECTURE_PILLARS = [
+  {
+    name: 'Quantitative Statistical Engine',
+    role: 'Bivariate Poisson & Expected Goals (xG)',
+    desc: 'Computes transparent team attacking/defensive lambdas, rolling match form splits, and Brier Score calibration audits.',
+  },
+  {
+    name: 'Verified Live Match Feeds',
+    role: 'ESPN Public Football APIs + API-Football',
+    desc: 'Delivers verified fixtures, live match clocks, standings, lineups, and explicit unavailability notices when telemetry gaps exist.',
+  },
+  {
+    name: 'Global Competition Coverage',
+    role: 'European, African, American & Asian Leagues',
+    desc: 'Indexes UEFA Champions League, English Premier League, Kenyan Premier League (KPL), CAF Champions League, MLS, and more.',
+  },
+  {
+    name: 'Open-Access Research Desk',
+    role: '100% Free Educational Platform',
+    desc: 'All match telemetry, team comparisons, player Per-90 studies, and methodology tools are freely accessible without paywalls.',
+  },
 ];
 
 const VALUES = [
-  { icon: Brain, title: "Data-Driven Science", desc: "Every match forecast is computed using Expected Goals (xG), team strength vectors, and historical head-to-head telemetry." },
-  { icon: Shield, title: "Audited Transparency", desc: "We publish full confidence scores, mathematical reasoning, and a permanent settled results archive for complete accountability." },
-  { icon: Globe, title: "Global Coverage", desc: "40+ leagues across 6 continents — from the English Premier League and Champions League to KPL, MLS, and AFCON." },
-  { icon: TrendingUp, title: "Probability Education", desc: "Our interactive Poisson and expected goals labs help football fans understand implied probabilities, shot quality, and variance." },
-  { icon: Users, title: "Analyst Community", desc: "Community match discussions, accuracy leaderboards, and transparent consensus polls alongside algorithmic models." },
-  { icon: Zap, title: "Real-Time Updates", desc: "Live match scores, confirmed starting XI lineups, and injury impact alerts refreshed continuously on matchdays." },
+  {
+    icon: Brain,
+    title: 'Data-Driven Football Science',
+    desc: 'Every match breakdown relies on verifiable competition tables, shot quality metrics, and historical head-to-head records.',
+  },
+  {
+    icon: Shield,
+    title: 'Audited Transparency',
+    desc: 'We publish explicit model assumptions, Brier calibration checks, and unedited historical logs on Model Transparency.',
+  },
+  {
+    icon: Globe,
+    title: 'International League Reach',
+    desc: 'From the English Premier League and Champions League to the Kenyan Premier League (KPL) and continental competitions.',
+  },
+  {
+    icon: TrendingUp,
+    title: 'Probabilistic Literacy',
+    desc: 'Our interactive Poisson laboratory helps supporters and students interpret statistical probability distributions honestly.',
+  },
+  {
+    icon: Users,
+    title: 'Personalized Research Workspace',
+    desc: 'Save favorite clubs, competitions, matches, and educational articles inside your personal dashboard across sessions.',
+  },
+  {
+    icon: Zap,
+    title: 'Real-Time Matchday Reliability',
+    desc: 'Automated synchronization pipelines keep fixtures, standings, and verified scoreboards updated continuously.',
+  },
 ];
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       <SEO
-        title="About PredictPro Quantitative Sports Analytics"
-        description="Discover the Dixon-Coles Poisson distributions, machine learning pipelines, and sports analytics engineers powering PredictPro’s verified predictions."
+        title="About PredictPro Intelligence | Educational Football Analytics"
+        description="Discover PredictPro Intelligence — an educational football statistics and tactical analytics platform powered by Expected Goals (xG), Bivariate Poisson modeling, and verified match feeds."
         canonical="/about"
-        keywords="about predictpro, ai sports prediction team, football analytics platform, expected goals modeling, quantitative sports science"
+        keywords="about predictpro intelligence, educational football analytics, expected goals modeling, football research platform"
       />
       <Navbar />
-      <main id="main-content">
+      <main id="main-content" className="pb-16">
+        <div className="container mx-auto px-4 max-w-5xl pt-6">
+          <Breadcrumbs currentTitle="About PredictPro" />
+        </div>
+
         {/* Hero */}
-        <section className="container mx-auto px-4 py-24 max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary rounded-full px-4 py-1.5 text-sm font-medium mb-6">
-            <Globe className="h-4 w-4" />Independent Quantitative Football Analytics Publication
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-black mb-4 tracking-tight">
-            Quantitative Football Science<br />&amp; Expected Goals Intelligence
-          </h1>
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-8">
-            PredictPro combines Bivariate Poisson statistical models, real-time Expected Goals (xG) telemetry, and editorial match previews to deliver transparent football analysis across 40+ global leagues.
+        <section className="container mx-auto px-4 py-14 max-w-4xl text-center space-y-5">
+          <p className="text-xs font-semibold text-primary">
+            Independent Educational Football Intelligence Publication
           </p>
-          <div className="flex gap-3 justify-center flex-wrap">
-            <Link to="/methodology"><Button size="lg" className="gap-2"><Zap className="h-4 w-4" />Explore Our Methodology</Button></Link>
-            <Link to="/poisson-calculator"><Button variant="outline" size="lg">Interactive Poisson Lab</Button></Link>
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight">
+            Understand Football Beyond the Scoreline
+          </h1>
+          <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            PredictPro Intelligence (<span className="font-mono text-foreground">www.predictpro.guru</span>) pairs verified live football data, Expected Goals (xG) modeling, and transparent statistical education across international leagues.
+          </p>
+          <div className="flex gap-3 justify-center flex-wrap pt-2">
+            <Link to="/methodology">
+              <Button size="lg" className="gap-2 min-h-[44px]">
+                <Zap className="h-4 w-4" aria-hidden="true" />
+                Explore Statistical Methodology
+              </Button>
+            </Link>
+            <Link to="/editorial-policy">
+              <Button variant="outline" size="lg" className="min-h-[44px]">
+                Read Editorial Policy
+              </Button>
+            </Link>
           </div>
         </section>
 
-        {/* Values */}
-        <section className="bg-muted/30 py-16">
+        {/* Core Principles */}
+        <section className="bg-muted/30 py-14">
           <div className="container mx-auto px-4 max-w-5xl">
-            <h2 className="text-2xl font-bold text-center mb-8">Core Editorial &amp; Analytical Principles</h2>
+            <h2 className="text-2xl font-bold text-center mb-8">
+              Core Editorial &amp; Analytical Principles
+            </h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {VALUES.map(({ icon: Icon, title, desc }) => (
-                <Card key={title} className="border-primary/10 hover:border-primary/30 transition-colors">
-                  <CardContent className="p-5">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
-                      <Icon className="h-5 w-5 text-primary" />
+                <Card key={title} className="border-border/80 bg-card">
+                  <CardContent className="p-5 space-y-2">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                      <Icon className="h-5 w-5 text-primary" aria-hidden="true" />
                     </div>
-                    <h3 className="font-bold mb-1.5">{title}</h3>
+                    <h3 className="font-bold text-base">{title}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
                   </CardContent>
                 </Card>
@@ -71,88 +137,97 @@ export default function About() {
           </div>
         </section>
 
-        {/* Tech Stack */}
-        <section className="container mx-auto px-4 py-16 max-w-5xl">
-          <h2 className="text-2xl font-bold text-center mb-2">Our Statistical &amp; Data Architecture</h2>
-          <p className="text-muted-foreground text-center mb-8">Enterprise sports telemetry and mathematical modeling pipelines</p>
+        {/* Architecture */}
+        <section className="container mx-auto px-4 py-14 max-w-5xl">
+          <h2 className="text-2xl font-bold text-center mb-2">
+            Our Statistical &amp; Data Architecture
+          </h2>
+          <p className="text-muted-foreground text-sm text-center mb-8">
+            Verified sports telemetry pipelines paired with transparent quantitative explanations
+          </p>
           <div className="grid sm:grid-cols-2 gap-4">
-            {TEAM.map(t => (
-              <Card key={t.name} className="hover:border-primary/20 transition-colors">
-                <CardContent className="p-5">
-                  <div className="flex items-start gap-4">
-                    <div className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2" />
-                    <div>
-                      <p className="font-bold">{t.name}</p>
-                      <p className="text-xs text-primary font-medium mb-1">{t.role}</p>
-                      <p className="text-sm text-muted-foreground">{t.desc}</p>
-                    </div>
-                  </div>
+            {ARCHITECTURE_PILLARS.map((pillar) => (
+              <Card key={pillar.name} className="border-border/80 bg-card">
+                <CardContent className="p-5 space-y-1">
+                  <p className="text-xs text-primary font-semibold">{pillar.role}</p>
+                  <p className="font-bold text-base">{pillar.name}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{pillar.desc}</p>
                 </CardContent>
               </Card>
             ))}
           </div>
         </section>
 
-        {/* Editorial Standards & Governance (E-E-A-T for Google AdSense) */}
-        <section className="container mx-auto px-4 pb-16 max-w-5xl">
-          <Card className="border-border/80 bg-card/60">
+        {/* Editorial Governance */}
+        <section className="container mx-auto px-4 pb-12 max-w-5xl">
+          <Card className="border-border/80 bg-card">
             <CardContent className="p-6 sm:p-8 space-y-4">
-              <div className="flex items-center gap-2 flex-wrap">
-                <Badge variant="outline" className="border-emerald-500/30 text-emerald-500 text-xs font-bold">
-                  <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Editorial Governance &amp; Transparency
-                </Badge>
-                <span className="text-xs text-muted-foreground font-mono">Publisher ID: pub-1375386376692976</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span className="font-semibold text-primary">Editorial Governance &amp; Transparency</span>
+                <span className="font-mono">Publisher ID: pub-1375386376692976</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold">Editorial Standards, Verification &amp; Publisher Disclosure</h2>
+              <h2 className="text-xl sm:text-2xl font-bold">
+                Verification, Data Integrity &amp; Publisher Standards
+              </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Every match preview, statistical table, and analytical guide published on PredictPro undergoes automated data integrity checks against official league feeds (Opta / API-Football) and is reviewed by our quantitative sports engineering desk led by <strong>Vincent Mwangangi</strong>. Historical forecasts are permanently logged in our <Link to="/archive" className="text-primary hover:underline font-medium">Verified Results Archive</Link> without retroactive alteration.
+                Every match centre dossier, statistical table, and research article on PredictPro undergoes integrity validation against structured competition feeds (ESPN Public Football APIs and API-Football) overseen by the PredictPro Editorial &amp; Engineering Desk. Settled model logs remain permanently inspectable on{' '}
+                <Link to="/model-transparency" className="text-primary hover:underline font-medium">
+                  Model Transparency
+                </Link>{' '}
+                and our{' '}
+                <Link to="/archive" className="text-primary hover:underline font-medium">
+                  Historical Match Archive
+                </Link>
+                .
               </p>
-              <div className="flex flex-wrap gap-3 pt-2 text-xs">
-                <Link to="/privacy" className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold">
-                  <FileText className="h-3.5 w-3.5" /> Privacy Policy
+              <div className="flex flex-wrap gap-4 pt-2 text-xs">
+                <Link to="/editorial-policy" className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold min-h-[44px] sm:min-h-0">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Editorial Policy
                 </Link>
-                <Link to="/terms" className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold">
-                  <Scale className="h-3.5 w-3.5" /> Terms of Service
+                <Link to="/privacy" className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold min-h-[44px] sm:min-h-0">
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" /> Privacy Policy
                 </Link>
-                <Link to="/cookies" className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold">
-                  <Shield className="h-3.5 w-3.5" /> Cookie Policy
+                <Link to="/terms" className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold min-h-[44px] sm:min-h-0">
+                  <Scale className="h-3.5 w-3.5" aria-hidden="true" /> Terms of Service
                 </Link>
-                <Link to="/educational-disclaimer" className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Educational Disclaimer
+                <Link to="/cookies" className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold min-h-[44px] sm:min-h-0">
+                  <Shield className="h-3.5 w-3.5" aria-hidden="true" /> Cookie Policy
+                </Link>
+                <Link to="/educational-disclaimer" className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold min-h-[44px] sm:min-h-0">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Educational Disclaimer
                 </Link>
               </div>
             </CardContent>
           </Card>
         </section>
 
-        {/* Informational & Educational Notice */}
-        <section className="bg-amber-500/10 border-y border-amber-500/20 py-8">
-          <div className="container mx-auto px-4 max-w-3xl text-center">
-            <Shield className="h-8 w-8 text-amber-600 mx-auto mb-3" />
-            <h3 className="font-bold text-lg mb-2">Educational Football Analytics Notice</h3>
+        {/* Educational Notice */}
+        <section className="bg-muted/40 border-y border-border py-8">
+          <div className="container mx-auto px-4 max-w-3xl text-center space-y-2">
+            <Shield className="h-7 w-7 text-primary mx-auto" aria-hidden="true" />
+            <h2 className="font-bold text-lg">Educational Football Analytics Notice</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              PredictPro Intelligence is an independent statistical research and sports education publication. We are <strong>NOT</strong> a bookmaker or gambling operator and do not provide wagering services. All statistical models carry inherent uncertainty and are presented strictly for analytical and educational research.
+              PredictPro Intelligence is an independent statistical research and sports education publication. We are <strong>NOT</strong> a bookmaker or gambling operator and do not provide wagering recommendations. All statistical models carry uncertainty and are published strictly for educational football research.
             </p>
           </div>
         </section>
 
-        {/* Contact */}
-        <section className="container mx-auto px-4 py-16 max-w-3xl text-center">
-          <h2 className="text-2xl font-bold mb-2">Contact Our Editorial &amp; Engineering Desk</h2>
-          <p className="text-muted-foreground mb-6">Questions, data inquiries, or feedback — reach out to our team directly.</p>
+        {/* Editorial Contact */}
+        <section className="container mx-auto px-4 pt-12 max-w-3xl text-center space-y-4">
+          <h2 className="text-2xl font-bold">Contact Our Editorial &amp; Engineering Desk</h2>
+          <p className="text-muted-foreground text-sm">
+            Questions, correction requests, or data inquiries — reach our team directly.
+          </p>
           <div className="flex gap-3 justify-center flex-wrap">
-            <a href="mailto:vincentmwangangiz@gmail.com">
-              <Button variant="outline" className="gap-2"><Mail className="h-4 w-4" />vincentmwangangiz@gmail.com</Button>
-            </a>
-            <a href="tel:+254721418238">
-              <Button variant="outline" className="gap-2"><Phone className="h-4 w-4" />+254721418238</Button>
+            <a href="mailto:editorial@predictpro.guru">
+              <Button variant="outline" className="gap-2 min-h-[44px]">
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                editorial@predictpro.guru
+              </Button>
             </a>
             <Link to="/contact">
-              <Button variant="outline" className="gap-2">Contact Form &amp; Office Details</Button>
+              <Button className="gap-2 min-h-[44px]">Open Editorial Contact Form</Button>
             </Link>
-            <a href="https://twitter.com/PredictProAI" target="_blank" rel="noopener noreferrer">
-              <Button variant="outline" className="gap-2"><Twitter className="h-4 w-4" />@PredictProAI</Button>
-            </a>
           </div>
         </section>
       </main>

@@ -8,18 +8,13 @@ import {
   CheckCircle2,
   PlusSquare,
   Zap,
-  WifiOff,
+  ShieldCheck,
   Monitor,
-  Laptop,
   ExternalLink,
   Copy,
   Check,
-  Terminal,
 } from 'lucide-react';
-import {
-  usePWAInstall,
-  DevicePlatform,
-} from '@/hooks/usePWAInstall';
+import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { Button } from '@/components/ui/button';
 
 const toast = {
@@ -35,9 +30,7 @@ export const PWAInstallButton: React.FC = () => {
     isAndroid,
     isDesktop,
     isInIframe,
-    platform,
     install,
-    downloadPlatformInstaller,
   } = usePWAInstall();
 
   const [showModal, setShowModal] = useState(false);
@@ -62,32 +55,6 @@ export const PWAInstallButton: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showModal]);
 
-  const triggerDirectPlatformDownload = useCallback(
-    (overridePlatform?: DevicePlatform) => {
-      const targetPlatform: DevicePlatform =
-        overridePlatform ||
-        (isIOS
-          ? 'ios'
-          : isDesktop
-          ? platform === 'mac'
-            ? 'mac'
-            : platform === 'linux'
-            ? 'linux'
-            : 'windows'
-          : 'android');
-      const { filename } = downloadPlatformInstaller(targetPlatform);
-      toast.success(`Downloading PredictPro App (${filename})`, {
-        description:
-          targetPlatform === 'ios'
-            ? 'Open the downloaded iOS profile or tap Share → Add to Home Screen.'
-            : targetPlatform === 'android'
-            ? 'PredictPro Mobile App downloaded directly to your device.'
-            : 'Open the downloaded file to launch PredictPro in standalone app mode.',
-      });
-    },
-    [downloadPlatformInstaller, isDesktop, isIOS, platform]
-  );
-
   const handleNativeOrModalInstall = useCallback(
     async (preferredTab?: 'mobile' | 'desktop') => {
       if (preferredTab) {
@@ -98,18 +65,14 @@ export const PWAInstallButton: React.FC = () => {
         const accepted = await install();
         setInstalling(false);
         if (accepted) {
-          toast.success('PredictPro App installed successfully!');
+          toast.success('PredictPro Intelligence installed successfully!');
           setShowModal(false);
           return;
         }
       }
-      // Directly download the app immediately instead of sending to Chrome
-      triggerDirectPlatformDownload(
-        preferredTab === 'mobile' ? (isIOS ? 'ios' : 'android') : undefined
-      );
       setShowModal(true);
     },
-    [isInstallable, install, isIOS, triggerDirectPlatformDownload]
+    [isInstallable, install]
   );
 
   useEffect(() => {
@@ -119,39 +82,27 @@ export const PWAInstallButton: React.FC = () => {
         const accepted = await install();
         setInstalling(false);
         if (accepted) {
-          toast.success('PredictPro App installed successfully!');
+          toast.success('PredictPro Intelligence installed successfully!');
           return;
         }
       }
-      triggerDirectPlatformDownload();
       setShowModal(true);
     };
     window.addEventListener('predictpro:open-pwa-install-modal', onOpenModal);
     return () => window.removeEventListener('predictpro:open-pwa-install-modal', onOpenModal);
-  }, [isInstallable, install, triggerDirectPlatformDownload]);
-
-  const handleDirectOsDownload = (targetPlatform: DevicePlatform, label: string) => {
-    const { filename } = downloadPlatformInstaller(targetPlatform);
-    toast.success(`Downloaded ${label} (${filename})`, {
-      description:
-        targetPlatform === 'windows'
-          ? 'Open the downloaded file to launch PredictPro in standalone desktop window mode and add a Desktop shortcut.'
-          : targetPlatform === 'mac'
-          ? 'Drag the downloaded file to your macOS Dock or double-click to launch PredictPro.'
-          : targetPlatform === 'ios'
-          ? 'Allow the profile in Settings → Profile Downloaded, or tap Share → Add to Home Screen in Safari.'
-          : 'Open the downloaded launcher to start PredictPro in full-screen app mode.',
-    });
-  };
+  }, [isInstallable, install]);
 
   const handleCopyInstallUrl = () => {
     const url = 'https://www.predictpro.guru/?install=1';
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(() => {
-        setCopiedLink(true);
-        toast.success('Copied direct App Install link to clipboard!');
-        setTimeout(() => setCopiedLink(false), 2500);
-      }).catch(() => {});
+      navigator.clipboard
+        .writeText(url)
+        .then(() => {
+          setCopiedLink(true);
+          toast.success('Copied PredictPro App link to clipboard!');
+          setTimeout(() => setCopiedLink(false), 2500);
+        })
+        .catch(() => {});
     }
   };
 
@@ -165,7 +116,7 @@ export const PWAInstallButton: React.FC = () => {
           setShowModal(false);
         }
       }}
-      className="fixed inset-0 z-[9995] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-150"
+      className="fixed inset-0 z-[9995] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
     >
       <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 text-foreground shadow-2xl space-y-4 my-auto">
         {/* Modal Header */}
@@ -173,34 +124,34 @@ export const PWAInstallButton: React.FC = () => {
           <div className="flex items-center gap-3">
             <img
               src="/icon-192.png"
-              alt="PredictPro App Icon"
+              alt="PredictPro Intelligence App Icon"
               className="h-12 w-12 rounded-xl border border-border object-cover bg-primary/10 shrink-0"
             />
             <div>
               <h3 id="pwa-install-modal-title" className="text-base sm:text-lg font-extrabold text-foreground">
-                Download PredictPro App
+                Install PredictPro Intelligence
               </h3>
               <p className="text-xs text-muted-foreground">
-                Official Standalone App for Mobile (Android &amp; iOS) &amp; Desktop (Windows, Mac &amp; Linux)
+                Install as a standalone Progressive Web App via your browser — no extra executable downloads required.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setShowModal(false)}
-            aria-label="Close download app dialog"
-            className="text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
+            aria-label="Close install app dialog"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* 1-Click Native Browser Install Banner (When supported by Chrome/Edge/Android/Desktop) */}
+        {/* 1-Click Native Browser Install Banner */}
         {isInstallable && (
           <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-extrabold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
-                <Zap className="w-4 h-4" aria-hidden="true" /> Instant 1-Click Native Installation Ready
+                <Zap className="w-4 h-4" aria-hidden="true" /> Native Browser Install Ready
               </span>
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-900/15 text-emerald-950 dark:bg-emerald-500/20 dark:text-emerald-200">
                 {isDesktop ? 'Desktop App' : 'Mobile App'}
@@ -211,21 +162,21 @@ export const PWAInstallButton: React.FC = () => {
               disabled={installing}
               onClick={() => handleNativeOrModalInstall()}
               data-testid="modal-native-oneclick-install-btn"
-              className="w-full h-10 font-bold text-xs sm:text-sm gap-2 bg-emerald-800 hover:bg-emerald-900 text-white cursor-pointer"
+              className="w-full min-h-[44px] font-bold text-xs sm:text-sm gap-2 bg-emerald-800 hover:bg-emerald-900 text-white cursor-pointer"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
               <span>
                 {installing
-                  ? 'Installing PredictPro App...'
+                  ? 'Installing PredictPro Intelligence...'
                   : isDesktop
-                  ? 'Install PredictPro Desktop App Now (1-Click)'
-                  : 'Install PredictPro to Home Screen Now (1-Click)'}
+                  ? 'Install Desktop Web App (1-Click)'
+                  : 'Add to Home Screen Now (1-Click)'}
               </span>
             </Button>
           </div>
         )}
 
-        {/* Platform Switcher Tabs: Mobile vs Desktop */}
+        {/* Platform Switcher Tabs */}
         <div
           role="tablist"
           aria-label="Choose device platform"
@@ -237,7 +188,7 @@ export const PWAInstallButton: React.FC = () => {
             aria-selected={activeTab === 'mobile'}
             onClick={() => setActiveTab('mobile')}
             data-testid="download-tab-mobile"
-            className={`py-2 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
+            className={`min-h-[44px] py-2 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === 'mobile'
                 ? 'bg-card text-foreground shadow-xs border border-border'
                 : 'text-muted-foreground hover:text-foreground'
@@ -252,23 +203,22 @@ export const PWAInstallButton: React.FC = () => {
             aria-selected={activeTab === 'desktop'}
             onClick={() => setActiveTab('desktop')}
             data-testid="download-tab-desktop"
-            className={`py-2 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
+            className={`min-h-[44px] py-2 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === 'desktop'
                 ? 'bg-card text-foreground shadow-xs border border-border'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <Monitor className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-            <span>Desktop (Win / Mac / Linux)</span>
+            <span>Desktop (Chrome / Edge / Safari)</span>
           </button>
         </div>
 
-        {/* TAB 1: MOBILE (ANDROID & iOS) */}
+        {/* TAB 1: MOBILE */}
         {activeTab === 'mobile' && (
           <div className="space-y-3 text-xs">
-            {/* Android Section */}
             <div
-              className={`rounded-xl border p-3.5 space-y-2.5 ${
+              className={`rounded-xl border p-3.5 space-y-2 ${
                 isAndroid
                   ? 'border-emerald-500/40 bg-emerald-500/10'
                   : 'border-border bg-muted/30'
@@ -277,260 +227,156 @@ export const PWAInstallButton: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 <div className="font-extrabold text-foreground flex items-center gap-1.5">
                   <Smartphone className="w-4 h-4 text-emerald-500" aria-hidden="true" />
-                  <span>Android Phone &amp; Tablet</span>
+                  <span>Android (Chrome / Edge / Samsung Internet)</span>
                 </div>
                 {isAndroid && (
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-900/15 text-emerald-950 dark:bg-emerald-500/20 dark:text-emerald-200">
-                    Detected Device
+                    Current Device
                   </span>
                 )}
               </div>
-
-              <div className="grid grid-cols-1 gap-2">
-                {isInstallable ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => handleNativeOrModalInstall('mobile')}
-                    className="h-9 text-xs font-bold gap-1.5 bg-emerald-800 hover:bg-emerald-900 text-white cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Install Android App Now (1-Click)</span>
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => handleDirectOsDownload('android', 'Android Mobile App')}
-                    data-testid="download-android-launcher-btn"
-                    className="h-9 text-xs font-bold gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Download Android App Directly</span>
-                  </Button>
-                )}
-              </div>
-
-              <ol className="list-decimal list-inside space-y-1 text-muted-foreground text-[11px] pt-1">
+              <ol className="list-decimal list-inside space-y-1.5 text-muted-foreground text-[11px]">
                 <li>
-                  Tap <strong className="text-foreground">Download Android App Directly</strong> above to save the standalone PredictPro app right to your phone.
+                  Open the browser menu (<strong className="text-foreground">⋮</strong>) at the top-right of Chrome or Edge.
                 </li>
                 <li>
-                  Open the downloaded app file from your Notifications or Downloads to launch PredictPro in full-screen standalone mode.
+                  Tap <strong className="text-foreground">Install app</strong> or <strong className="text-foreground">Add to Home screen</strong>.
                 </li>
                 <li>
-                  You can also tap your browser menu (<strong className="text-foreground">⋮</strong>) and select <strong className="text-foreground">Add to Home screen</strong>.
+                  Confirm <strong className="text-foreground">Install</strong> for a dedicated app icon with standalone launch.
                 </li>
               </ol>
             </div>
 
-                {/* iPhone / iPad (iOS) Section */}
-                <div
-                  className={`rounded-xl border p-3.5 space-y-2.5 ${
-                    isIOS
-                      ? 'border-primary/40 bg-primary/10'
-                      : 'border-border bg-muted/30'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="font-extrabold text-foreground flex items-center gap-1.5">
-                      <Share className="w-4 h-4 text-primary" />
-                      <span>iPhone &amp; iPad (iOS / iPadOS)</span>
-                    </div>
-                    {isIOS && (
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-primary/20 text-primary">
-                        Detected Device
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => handleDirectOsDownload('ios', 'iOS WebClip App Profile')}
-                      data-testid="download-ios-profile-btn"
-                      className="h-9 text-xs font-bold gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Download iOS Home Screen App Profile</span>
-                    </Button>
-                  </div>
-
-                  <ol className="list-decimal list-inside space-y-1 text-muted-foreground text-[11px] pt-1">
-                    <li>
-                      In Safari, tap the <strong className="text-foreground">Share</strong> button <Share className="w-3 h-3 inline text-primary" /> on the bottom bar.
-                    </li>
-                    <li>
-                      Scroll down and tap{' '}
-                      <strong className="text-foreground inline-flex items-center gap-1">
-                        Add to Home Screen <PlusSquare className="w-3 h-3 inline text-primary" />
-                      </strong>
-                      .
-                    </li>
-                    <li>
-                      Tap <strong className="text-foreground">Add</strong> in the top-right corner for full-screen launch.
-                    </li>
-                  </ol>
+            <div
+              className={`rounded-xl border p-3.5 space-y-2 ${
+                isIOS ? 'border-primary/40 bg-primary/10' : 'border-border bg-muted/30'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-extrabold text-foreground flex items-center gap-1.5">
+                  <Share className="w-4 h-4 text-primary" aria-hidden="true" />
+                  <span>iPhone &amp; iPad (Safari)</span>
                 </div>
+                {isIOS && (
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-primary/20 text-primary">
+                    Current Device
+                  </span>
+                )}
               </div>
-            )}
+              <ol className="list-decimal list-inside space-y-1.5 text-muted-foreground text-[11px]">
+                <li>
+                  In Safari, tap the <strong className="text-foreground">Share</strong> icon{' '}
+                  <Share className="w-3 h-3 inline text-primary" aria-hidden="true" /> on the navigation bar.
+                </li>
+                <li>
+                  Scroll down and select{' '}
+                  <strong className="text-foreground inline-flex items-center gap-1">
+                    Add to Home Screen <PlusSquare className="w-3 h-3 inline text-primary" aria-hidden="true" />
+                  </strong>
+                  .
+                </li>
+                <li>
+                  Tap <strong className="text-foreground">Add</strong> in the top-right corner to launch in full-screen app mode.
+                </li>
+              </ol>
+            </div>
+          </div>
+        )}
 
-            {/* TAB 2: DESKTOP (WINDOWS, MACOS & LINUX) */}
-            {activeTab === 'desktop' && (
-              <div className="space-y-3 text-xs">
-                <div className="rounded-xl border border-primary/35 bg-primary/5 p-3.5 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="font-extrabold text-foreground flex items-center gap-1.5">
-                      <Laptop className="w-4 h-4 text-primary" />
-                      <span>Direct Desktop App Installers</span>
-                    </div>
-                    <span className="text-[10px] font-mono font-semibold text-muted-foreground">
-                      Standalone App Window
-                    </span>
-                  </div>
+        {/* TAB 2: DESKTOP */}
+        {activeTab === 'desktop' && (
+          <div className="space-y-3 text-xs">
+            <div className="rounded-xl border border-primary/35 bg-primary/5 p-3.5 space-y-2.5">
+              <div className="font-extrabold text-foreground flex items-center gap-1.5">
+                <Monitor className="w-4 h-4 text-primary" aria-hidden="true" />
+                <span>In-Browser Desktop App Installation</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                Install PredictPro Intelligence directly from your browser without downloading external scripts or installers:
+              </p>
+              <ul className="list-disc list-inside space-y-1.5 text-muted-foreground text-[11px]">
+                <li>
+                  <strong className="text-foreground">Chrome, Edge &amp; Brave:</strong> Click the{' '}
+                  <strong className="text-foreground">Install PredictPro Intelligence</strong> icon on the right side of the address bar, or open menu (<strong className="text-foreground">⋮</strong> / <strong className="text-foreground">⋯</strong>) → <strong className="text-foreground">Apps → Install this site as an app</strong>.
+                </li>
+                <li>
+                  <strong className="text-foreground">Safari on macOS:</strong> Choose{' '}
+                  <strong className="text-foreground">File → Add to Dock…</strong> from the top menu bar.
+                </li>
+              </ul>
 
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    Download the native desktop launcher for your operating system or install directly via Chrome, Edge, or Brave for a dedicated taskbar/Dock window without browser tabs:
-                  </p>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={platform === 'windows' ? 'default' : 'outline'}
-                      onClick={() => handleDirectOsDownload('windows', 'Windows Desktop App')}
-                      data-testid="download-windows-app-btn"
-                      className={`h-10 text-xs font-bold gap-1.5 cursor-pointer ${
-                        platform === 'windows'
-                          ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                          : ''
-                      }`}
-                    >
-                      <Monitor className="w-3.5 h-3.5 shrink-0" />
-                      <span>Windows App</span>
-                    </Button>
-
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={platform === 'mac' ? 'default' : 'outline'}
-                      onClick={() => handleDirectOsDownload('mac', 'macOS Desktop App')}
-                      data-testid="download-mac-app-btn"
-                      className={`h-10 text-xs font-bold gap-1.5 cursor-pointer ${
-                        platform === 'mac'
-                          ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                          : ''
-                      }`}
-                    >
-                      <Laptop className="w-3.5 h-3.5 shrink-0" />
-                      <span>macOS App</span>
-                    </Button>
-
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={platform === 'linux' ? 'default' : 'outline'}
-                      onClick={() => handleDirectOsDownload('linux', 'Linux Desktop App')}
-                      data-testid="download-linux-app-btn"
-                      className={`h-10 text-xs font-bold gap-1.5 cursor-pointer ${
-                        platform === 'linux'
-                          ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                          : ''
-                      }`}
-                    >
-                      <Terminal className="w-3.5 h-3.5 shrink-0" />
-                      <span>Linux (.desktop)</span>
-                    </Button>
-                  </div>
-
-                  <div className="rounded-lg border border-border bg-card/80 p-2.5 space-y-1.5 text-[11px]">
-                    <div className="font-bold text-foreground">
-                      Browser Address Bar 1-Click Install (Chrome / Edge / Brave / Safari):
-                    </div>
-                    <ul className="list-disc list-inside space-y-1 text-muted-foreground">
-                      <li>
-                        <strong className="text-foreground">Chrome / Edge / Brave (Windows &amp; Mac):</strong> Click the{' '}
-                        <strong className="text-foreground">Install PredictPro</strong> monitor icon on the right side of your address bar, or open menu (<strong className="text-foreground">⋮</strong> / <strong className="text-foreground">⋯</strong>) → <strong className="text-foreground">Apps → Install PredictPro</strong>.
-                      </li>
-                      <li>
-                        <strong className="text-foreground">Safari on macOS:</strong> Click <strong className="text-foreground">File → Add to Dock…</strong> in the top menu bar to pin PredictPro as a standalone Mac app.
-                      </li>
-                    </ul>
-                  </div>
-
-                  {isInIframe && (
-                    <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 flex items-center justify-between gap-2 text-[11px]">
-                      <span className="text-muted-foreground">
-                        Viewing inside a preview frame? Open the direct app URL to enable browser address-bar installation:
-                      </span>
-                      <a
-                        href="/?install=1"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-amber-500 text-slate-950 font-bold shrink-0"
-                      >
-                        <span>Pop Out</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </div>
-                  )}
-                </div>
-
-                {/* Send to Phone Link */}
-                <div className="rounded-xl border border-border bg-muted/20 p-3 flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="font-bold text-foreground">Also want PredictPro on your phone?</div>
-                    <div className="text-[11px] text-muted-foreground truncate">
-                      Copy the direct install link to open on your Android or iPhone:
-                    </div>
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={handleCopyInstallUrl}
-                    className="h-8 text-xs font-bold gap-1.5 shrink-0 cursor-pointer"
+              {isInIframe && (
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-muted-foreground">
+                    Preview frame active — open directly in a new tab to trigger browser installation:
+                  </span>
+                  <a
+                    href="/?install=1"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-md bg-amber-500 text-slate-950 font-bold shrink-0"
                   >
-                    {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedLink ? 'Copied' : 'Copy Link'}</span>
-                  </Button>
+                    <span>Open Tab</span>
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                  </a>
                 </div>
-              </div>
-            )}
-
-            {/* Key App Perks */}
-            <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-1.5 text-xs">
-              <div className="font-bold text-foreground">Included in Both Mobile &amp; Desktop Apps:</div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px] text-muted-foreground">
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>Auto-Login Remembered</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>Offline xG &amp; Predictions</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>Live Goal Push Alerts</span>
-                </div>
-              </div>
+              )}
             </div>
 
-            <div className="flex justify-end pt-1">
+            <div className="rounded-xl border border-border bg-muted/20 p-3 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-bold text-foreground">Open on another device</div>
+                <div className="text-[11px] text-muted-foreground truncate">
+                  Copy the direct PredictPro Intelligence link for mobile installation:
+                </div>
+              </div>
               <Button
                 type="button"
-                variant="outline"
                 size="sm"
-                onClick={() => setShowModal(false)}
-                className="text-xs font-semibold cursor-pointer"
+                variant="outline"
+                onClick={handleCopyInstallUrl}
+                className="min-h-[44px] px-3 text-xs font-bold gap-1.5 shrink-0 cursor-pointer"
               >
-                Close
+                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
+                <span>{copiedLink ? 'Copied' : 'Copy Link'}</span>
               </Button>
             </div>
           </div>
+        )}
+
+        {/* Verified Capabilities */}
+        <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-1.5 text-xs">
+          <div className="font-bold text-foreground">Included in the Installed App:</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
+              <span>1-Tap Standalone Launch</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
+              <span>Saved Clubs &amp; Articles</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
+              <span>Clean Offline Notice</span>
+            </div>
+          </div>
         </div>
+
+        <div className="flex justify-end pt-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setShowModal(false)}
+            className="min-h-[44px] px-4 text-xs font-semibold cursor-pointer"
+          >
+            Close
+          </Button>
+        </div>
+      </div>
+    </div>
   ) : null;
 
   return (
@@ -542,13 +388,13 @@ export const PWAInstallButton: React.FC = () => {
           data-testid="navbar-download-app-btn"
           aria-haspopup="dialog"
           aria-expanded={showModal}
-          aria-label="Download App — Install PredictPro for Mobile or Desktop"
-          title="Download App — Install PredictPro for Mobile (Android/iOS) or Desktop (Windows/Mac)"
-          className="inline-flex h-9 px-2.5 sm:px-3 rounded-lg text-xs font-bold items-center justify-center gap-1.5 bg-emerald-800 hover:bg-emerald-900 text-white dark:bg-emerald-800 dark:hover:bg-emerald-700 dark:text-white border border-emerald-900 dark:border-emerald-600 transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer select-none whitespace-nowrap shrink-0"
+          aria-label="Install App — Add PredictPro Intelligence to your Mobile or Desktop"
+          title="Install App — Add PredictPro Intelligence to Mobile or Desktop"
+          className="inline-flex min-h-[44px] px-3 rounded-lg text-xs font-bold items-center justify-center gap-1.5 bg-emerald-800 hover:bg-emerald-900 text-white dark:bg-emerald-800 dark:hover:bg-emerald-700 dark:text-white border border-emerald-900 dark:border-emerald-600 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer select-none whitespace-nowrap shrink-0"
         >
           <Download className="h-3.5 w-3.5 shrink-0 pointer-events-none" aria-hidden="true" />
           <span className="inline sm:hidden leading-none pointer-events-none">App</span>
-          <span className="hidden sm:inline leading-none pointer-events-none">Download App</span>
+          <span className="hidden sm:inline leading-none pointer-events-none">Install App</span>
         </button>
       )}
 
@@ -565,42 +411,21 @@ export const HomeDownloadAppBanner: React.FC = () => {
     isInstalled,
     isIOS,
     isDesktop,
-    platform,
     install,
-    downloadPlatformInstaller,
     shouldShowPrompt,
     dismissPrompt,
+    openInstallModal,
   } = usePWAInstall();
 
-  const handlePrimaryInstall = async () => {
+  const handleInstallAction = async () => {
     if (isInstallable) {
       const accepted = await install();
       if (accepted) {
-        toast.success('PredictPro App installed successfully!');
+        toast.success('PredictPro Intelligence installed successfully!');
         return;
       }
     }
-    const targetMobilePlatform: DevicePlatform = isIOS ? 'ios' : 'android';
-    const { filename } = downloadPlatformInstaller(targetMobilePlatform);
-    toast.success(`Downloading PredictPro Mobile App (${filename})`, {
-      description: 'Open the downloaded file to launch PredictPro directly on your phone.',
-    });
-  };
-
-  const handleDesktopQuickDownload = async () => {
-    if (isInstallable && isDesktop) {
-      const accepted = await install();
-      if (accepted) {
-        toast.success('PredictPro App installed successfully!');
-        return;
-      }
-    }
-    const targetOs: DevicePlatform =
-      platform === 'mac' ? 'mac' : platform === 'linux' ? 'linux' : 'windows';
-    const { filename } = downloadPlatformInstaller(targetOs);
-    toast.success(`Downloaded Desktop App Launcher (${filename})`, {
-      description: 'Open the file to launch PredictPro in standalone desktop window mode.',
-    });
+    openInstallModal();
   };
 
   if (isInstalled || !shouldShowPrompt) {
@@ -609,7 +434,7 @@ export const HomeDownloadAppBanner: React.FC = () => {
 
   return (
     <section
-      aria-label="Download PredictPro App for Mobile and Desktop"
+      aria-label="Install PredictPro Intelligence App"
       data-testid="home-download-app-banner"
       className="container mx-auto max-w-7xl px-4 sm:px-6 pt-4"
     >
@@ -625,65 +450,46 @@ export const HomeDownloadAppBanner: React.FC = () => {
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs sm:text-sm font-extrabold text-foreground">
-                Download PredictPro App — Mobile &amp; Desktop
+                Install PredictPro Intelligence — Mobile &amp; Desktop
               </span>
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-900/15 text-emerald-950 dark:bg-emerald-500/20 dark:text-emerald-200">
-                Android · iOS · Windows · Mac
+                Progressive Web App
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-              Install on your phone Home Screen or Desktop taskbar/Dock for 1-click launch, persistent auto-login, offline xG stats, and live goal alerts.
+              Add to your phone Home Screen or Desktop Dock for standalone launch and fast access to team stats, Expected Goals (xG), and saved articles.
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="hidden xl:flex items-center gap-3 mr-1 text-[11px] font-medium text-muted-foreground">
-            <span className="inline-flex items-center gap-1">
-              <Zap className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" /> Instant Launch
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <WifiOff className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" /> Offline Ready
-            </span>
-          </div>
-
-          {/* Mobile App Button */}
           <Button
             type="button"
             size="sm"
-            onClick={handlePrimaryInstall}
+            onClick={handleInstallAction}
             data-testid="home-banner-download-app-btn"
-            className="h-9 px-3.5 text-xs font-bold gap-1.5 bg-emerald-800 hover:bg-emerald-900 text-white shadow-xs cursor-pointer"
+            className="min-h-[44px] px-4 text-xs font-bold gap-1.5 bg-emerald-800 hover:bg-emerald-900 text-white shadow-xs cursor-pointer"
           >
-            <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isIOS ? 'iPhone / iPad App' : 'Install Mobile App'}</span>
-          </Button>
-
-          {/* Desktop App Button */}
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={handleDesktopQuickDownload}
-            data-testid="home-banner-download-desktop-btn"
-            className="h-9 px-3.5 text-xs font-bold gap-1.5 border-primary/40 bg-primary/10 hover:bg-primary/20 text-foreground cursor-pointer"
-          >
-            <Monitor className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            {isDesktop ? (
+              <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
             <span>
-              {platform === 'mac'
-                ? 'Download Mac App'
-                : platform === 'linux'
-                ? 'Download Linux App'
-                : 'Download Desktop App'}
+              {isInstallable
+                ? 'Install App (1-Click)'
+                : isIOS
+                ? 'Install on iPhone / iPad'
+                : 'How to Install App'}
             </span>
           </Button>
 
           <button
             type="button"
             onClick={() => dismissPrompt(72)}
-            aria-label="Hide app download banner"
+            aria-label="Hide app install banner"
             title="Dismiss"
-            className="h-8 w-8 rounded-lg inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
+            className="min-h-[44px] min-w-[44px] rounded-lg inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

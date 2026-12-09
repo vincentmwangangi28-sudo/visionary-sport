@@ -1,28 +1,35 @@
-import { useEffect, useState, useMemo } from "react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { SEO } from "@/components/SEO";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Link } from "react-router-dom";
-import { BookOpen, Clock, ChevronRight, Filter } from "lucide-react";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Skeleton } from "@/components/ui/skeleton";
-import { supabase } from "@/integrations/supabase/client";
-import { STRATEGY_POSTS } from "@/data/blogData";
-import { LeagueNavigationStrip } from "@/components/LeagueNavigationStrip";
-
-const CATEGORY_COLORS: Record<string, string> = {
-  Strategy: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30",
-  Finance: "bg-green-500/10 text-green-700 dark:text-green-300 border-green-500/30",
-  "Premier League": "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30",
-  "Champions League": "bg-yellow-500/10 text-yellow-800 dark:text-yellow-300 border-yellow-500/30",
-  Markets: "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/30",
-  KPL: "bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/30",
-  Jackpots: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30",
-  "US Soccer": "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-  "Match Preview": "bg-primary/10 text-primary border-primary/30",
-};
+import { useEffect, useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import { SEO } from '@/components/SEO';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { LeagueNavigationStrip } from '@/components/LeagueNavigationStrip';
+import {
+  EducationalShareTemplatesPanel,
+  MetricDefinitionsGlossary,
+} from '@/components/MetricDefinitionsGlossary';
+import { supabase } from '@/integrations/supabase/client';
+import {
+  EDUCATIONAL_CATEGORIES,
+  formatEditorialDate,
+  getPublishedEditorialArticles,
+  type EducationalCategory,
+} from '@/data/editorialLibrary';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
+import {
+  Bookmark,
+  BookOpen,
+  ChevronRight,
+  Clock,
+  Filter,
+  Search,
+  User,
+} from 'lucide-react';
+import { toast } from 'sonner';
 
 interface DbPost {
   slug: string;
@@ -31,12 +38,41 @@ interface DbPost {
   category: string;
   read_time: string;
   published_at: string;
+  status?: string | null;
+}
+
+interface UnifiedArticleCard {
+  slug: string;
+  title: string;
+  excerpt: string;
+  category: string;
+  author: string;
+  publishedAt: string;
+  updatedAt: string;
+  readTime: string;
+  featuredImage: string;
+  tags: string[];
+}
+
+function mapCategoryToEducational(rawCategory?: string): EducationalCategory {
+  const c = (rawCategory || '').toLowerCase();
+  if (c.includes('xg') || c.includes('expected goals')) return 'Expected Goals (xG) & Chance Quality';
+  if (c.includes('player')) return 'Player Performance Analytics';
+  if (c.includes('beyond') || c.includes('video')) return 'Beyond the Scoreline Companion';
+  if (c.includes('match') || c.includes('preview')) return 'Match Centre Research Guides';
+  if (c.includes('league') || c.includes('premier') || c.includes('champions') || c.includes('kpl') || c.includes('us soccer')) {
+    return 'Competitions & League Structure';
+  }
+  if (c.includes('tactical') || c.includes('form')) return 'Tactical & Form Analysis';
+  return 'Statistical Methodology';
 }
 
 export default function Blog() {
-  const [matchPosts, setMatchPosts] = useState<DbPost[]>([]);
+  const [dbPosts, setDbPosts] = useState<DbPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const { isArticleSaved, toggleSavedArticle } = usePinnedFavorites();
 
   useEffect(() => {
     (async () => {
@@ -46,233 +82,366 @@ export default function Blog() {
           .select('slug, title, description, category, read_time, published_at')
           .order('published_at', { ascending: false })
           .limit(12);
-        setMatchPosts(Array.isArray(data) ? (data as DbPost[]) : []);
+        setDbPosts(Array.isArray(data) ? (data as DbPost[]) : []);
       } catch (err) {
-        console.warn('Error fetching dynamic blog posts:', err);
+        console.warn('Error fetching dynamic editorial guides:', err);
       } finally {
         setLoading(false);
       }
     })();
   }, []);
 
-  const formatPostDate = (raw: string, opts: Intl.DateTimeFormatOptions) => {
-    const parsed = new Date(raw);
-    if (Number.isNaN(parsed.getTime())) return 'Recent Update';
-    return parsed.toLocaleDateString('en-GB', opts);
-  };
-
-  // Merge database posts and static strategy posts cleanly without duplicates
-  const allArticles = useMemo(() => {
-    const list: Array<{
-      slug: string;
-      title: string;
-      excerpt: string;
-      category: string;
-      readTime: string;
-      date: string;
-    }> = [];
+  const allArticles = useMemo<UnifiedArticleCard[]>(() => {
+    const publishedStatic = getPublishedEditorialArticles();
     const seen = new Set<string>();
+    const list: UnifiedArticleCard[] = [];
 
-    const safeDbPosts = Array.isArray(matchPosts) ? matchPosts : [];
-    for (const p of safeDbPosts) {
-      if (p && p.slug && !seen.has(p.slug)) {
-        seen.add(p.slug);
-        list.push({
-          slug: p.slug,
-          title: p.title || 'Match Tactical Analysis',
-          excerpt: p.description || '',
-          category: p.category || 'Match Preview',
-          readTime: p.read_time || '4 min',
-          date: p.published_at || '',
-        });
-      }
+    for (const article of publishedStatic) {
+      seen.add(article.slug);
+      list.push({
+        slug: article.slug,
+        title: article.title,
+        excerpt: article.excerpt,
+        category: article.category,
+        author: article.author,
+        publishedAt: article.publishedAt,
+        updatedAt: article.updatedAt,
+        readTime: article.readTime,
+        featuredImage: article.featuredImage,
+        tags: article.tags,
+      });
     }
 
-    for (const p of STRATEGY_POSTS) {
-      if (!seen.has(p.slug)) {
-        seen.add(p.slug);
-        list.push({
-          slug: p.slug,
-          title: p.title,
-          excerpt: p.excerpt,
-          category: p.category,
-          readTime: p.readTime,
-          date: p.date,
-        });
+    for (const p of dbPosts) {
+      if (!p || !p.slug || seen.has(p.slug)) continue;
+      if (p.status && p.status !== 'published') continue;
+      const text = `${p.title || ''} ${p.description || ''}`.toLowerCase();
+      if (/jackpot|bookmaker|sportpesa|betika|bet9ja|1xbet|m-pesa|bankroll/i.test(text)) {
+        continue;
       }
+      seen.add(p.slug);
+      list.push({
+        slug: p.slug,
+        title: p.title || 'Match Tactical Analysis',
+        excerpt: p.description || '',
+        category: mapCategoryToEducational(p.category),
+        author: 'PredictPro Quantitative Research Desk',
+        publishedAt: p.published_at || '2026-12-01',
+        updatedAt: p.published_at || '2026-12-01',
+        readTime: p.read_time || '5 min',
+        featuredImage: `/api/og?title=${encodeURIComponent(p.title || 'Match Analysis')}&league=Research`,
+        tags: ['Match Analysis', 'Verified Data'],
+      });
     }
 
     return list;
-  }, [matchPosts]);
-
-  const categories = useMemo(() => {
-    const set = new Set<string>();
-    allArticles.forEach(a => set.add(a.category));
-    return Array.from(set);
-  }, [allArticles]);
+  }, [dbPosts]);
 
   const filteredArticles = useMemo(() => {
-    if (selectedCategory === "all") return allArticles;
-    return allArticles.filter(a => a.category.toLowerCase() === selectedCategory.toLowerCase());
-  }, [allArticles, selectedCategory]);
+    const q = searchQuery.trim().toLowerCase();
+    return allArticles.filter((article) => {
+      if (selectedCategory !== 'all' && article.category !== selectedCategory) return false;
+      if (!q) return true;
+      return (
+        article.title.toLowerCase().includes(q) ||
+        article.excerpt.toLowerCase().includes(q) ||
+        article.category.toLowerCase().includes(q) ||
+        article.tags.some((tag) => tag.toLowerCase().includes(q))
+      );
+    });
+  }, [allArticles, selectedCategory, searchQuery]);
 
-  const featured = allArticles[0] ?? STRATEGY_POSTS[0];
-  const rest = filteredArticles.filter(p => p.slug !== featured?.slug || selectedCategory !== "all");
+  const featured = filteredArticles[0] || allArticles[0] || null;
+  const gridArticles =
+    selectedCategory === 'all' && !searchQuery.trim() && featured
+      ? filteredArticles.filter((a) => a.slug !== featured.slug)
+      : filteredArticles;
+
+  const handleToggleSave = (article: UnifiedArticleCard) => {
+    const savedNow = toggleSavedArticle({
+      slug: article.slug,
+      title: article.title,
+      category: article.category,
+    });
+    toast.success(
+      savedNow
+        ? `Saved "${article.title}" to your research library.`
+        : `Removed "${article.title}" from saved articles.`
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       <SEO
-        title="Football Betting Strategy Blog: +EV, xG & Handicap Guides"
-        description="Read football tactical analysis, Expected Goals (xG) methodology guides, Bivariate Poisson modeling primers, and league match previews."
+        title="Football Analytics Articles & Research Guides | PredictPro"
+        description="Read educational football research covering Expected Goals (xG), team form evaluation, player Per-90 profiles, league scoring structure, and Bivariate Poisson methodology."
         canonical="/blog"
-        keywords="football tactical analysis, expected goals xG guide, poisson football modeling, football match previews, Premier League tactical analysis, KPL football analysis"
+        keywords="football analytics articles, expected goals xg guide, team form methodology, player per 90 analysis, football statistics research"
         breadcrumbs={[
           { name: 'Home', item: '/' },
-          { name: 'Football Analytics & Editorial Guides', item: '/blog' },
+          { name: 'Football Analytics Research', item: '/blog' },
         ]}
       />
       <Navbar />
-      <main id="main-content" className="container mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 pb-20 space-y-5">
-        <Breadcrumbs className="mb-1" />
-        <div className="space-y-4 border-b border-border pb-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+
+      <main id="main-content" className="container mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 pb-20 space-y-6">
+        <Breadcrumbs currentTitle="Football Analytics Research" />
+
+        <div className="space-y-4 border-b border-border pb-5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
                 <span className="text-primary font-semibold">Editorial &amp; Quantitative Library</span>
-                <span>·</span>
+                <span aria-hidden="true">·</span>
                 <span className="font-mono">{allArticles.length} Published Guides</span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
-                Football Tactical Guides, xG Methodology &amp; Match Previews
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                Football Research Articles, xG Methodology &amp; Match Guides
               </h1>
-              <p className="text-muted-foreground text-xs max-w-2xl">
-                Explore mathematical forecasting models, Expected Goals (xG) metrics, league tactical breakdowns, and match previews.
+              <p className="text-muted-foreground text-xs sm:text-sm max-w-2xl">
+                Explore evidence-based football education covering Expected Goals (xG), Expected Points (xPTS), tactical form evaluation, and league comparisons.
               </p>
+            </div>
+
+            <div className="relative w-full md:w-72 shrink-0">
+              <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-3" aria-hidden="true" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search articles, xG, PPDA..."
+                aria-label="Search educational football articles"
+                className="pl-9 h-11 text-xs"
+              />
             </div>
           </div>
 
-          {/* Category Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pt-1 no-scrollbar" role="group" aria-label="Filter guides by topic">
-            <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider shrink-0 flex items-center gap-1 mr-1">
-              <Filter className="h-3 w-3" aria-hidden="true" /> Topic:
+          {/* 7-Category Educational Filter Bar */}
+          <div
+            className="flex items-center gap-1.5 overflow-x-auto pt-1 no-scrollbar"
+            role="group"
+            aria-label="Filter research guides by category"
+          >
+            <span className="text-xs font-semibold text-muted-foreground shrink-0 flex items-center gap-1 mr-1">
+              <Filter className="h-3.5 w-3.5" aria-hidden="true" /> Topic:
             </span>
             <button
               type="button"
-              onClick={() => setSelectedCategory("all")}
-              aria-pressed={selectedCategory === "all"}
-              className={`text-xs px-3 py-1.5 rounded-lg border transition-colors shrink-0 font-bold ${
-                selectedCategory === "all"
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-card border-border hover:bg-muted/60 text-muted-foreground hover:text-foreground"
+              onClick={() => setSelectedCategory('all')}
+              aria-pressed={selectedCategory === 'all'}
+              className={`min-h-[44px] text-xs px-3 py-1.5 rounded-lg border transition-colors shrink-0 font-semibold whitespace-nowrap cursor-pointer ${
+                selectedCategory === 'all'
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'bg-card border-border hover:bg-muted/60 text-muted-foreground hover:text-foreground'
               }`}
             >
               All Topics ({allArticles.length})
             </button>
-            {categories.map(cat => {
-              const count = allArticles.filter(a => a.category.toLowerCase() === cat.toLowerCase()).length;
+            {EDUCATIONAL_CATEGORIES.map((cat) => {
+              const count = allArticles.filter((a) => a.category === cat).length;
               return (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  aria-pressed={selectedCategory.toLowerCase() === cat.toLowerCase()}
-                  className={`text-xs px-3 py-1.5 rounded-lg border transition-colors shrink-0 font-bold flex items-center gap-1 ${
-                    selectedCategory.toLowerCase() === cat.toLowerCase()
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-card border-border hover:bg-muted/60 text-muted-foreground hover:text-foreground"
+                  aria-pressed={selectedCategory === cat}
+                  className={`min-h-[44px] text-xs px-3 py-1.5 rounded-lg border transition-colors shrink-0 font-semibold flex items-center gap-1 whitespace-nowrap cursor-pointer ${
+                    selectedCategory === cat
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-card border-border hover:bg-muted/60 text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   <span>{cat}</span>
-                  <span className="text-[10px] opacity-75 font-mono">({count})</span>
+                  <span className="text-[11px] opacity-80 font-mono">({count})</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Featured Post (only on 'All' view) */}
-        {selectedCategory === "all" && featured && (
-          <Link to={`/blog/${featured.slug}`} className="block mb-8 group">
-            <Card className="overflow-hidden hover:border-primary/40 transition-all hover:shadow-lg bg-card/60">
-              <div className="h-2.5 bg-gradient-to-r from-primary via-emerald-500 to-accent" />
-              <CardContent className="p-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <Badge className={`${CATEGORY_COLORS[featured.category] ?? 'bg-muted'} border text-xs`}>⭐ Featured Guide</Badge>
-                  <Badge className={`${CATEGORY_COLORS[featured.category] ?? 'bg-muted'} border text-xs`}>{featured.category}</Badge>
+        {/* Featured Guide */}
+        {selectedCategory === 'all' && !searchQuery.trim() && featured && (
+          <Card className="overflow-hidden border-border hover:border-primary/40 transition-colors bg-card">
+            <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
+              <div className="md:col-span-5 bg-gradient-to-br from-[#0B1218] via-[#101B24] to-[#132924] flex items-center justify-center p-4">
+                <img
+                  src={featured.featuredImage}
+                  alt={featured.title}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-48 md:h-full object-cover rounded-lg border border-white/10"
+                />
+              </div>
+              <CardContent className="md:col-span-7 p-6 flex flex-col justify-between space-y-4">
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <span className="font-semibold text-primary">Featured Study</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{featured.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{featured.readTime} read</span>
+                  </div>
+                  <Link to={`/blog/${featured.slug}`} className="block group">
+                    <h2 className="text-xl sm:text-2xl font-extrabold leading-snug group-hover:text-primary transition-colors">
+                      {featured.title}
+                    </h2>
+                  </Link>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{featured.excerpt}</p>
                 </div>
-                <h2 className="text-2xl font-bold mb-2 group-hover:text-primary transition-colors">{featured.title}</h2>
-                <p className="text-muted-foreground mb-4 line-clamp-2 leading-relaxed">{featured.excerpt}</p>
-                <div className="flex items-center gap-3 text-sm text-muted-foreground pt-2 border-t border-border/40">
-                  <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{featured.readTime} read</span>
-                  <span>{formatPostDate(featured.date, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-                  <span className="ml-auto text-primary font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
-                    Read {featured.category} Strategy Guide <ChevronRight className="h-4 w-4" />
-                  </span>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/60 text-xs text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1">
+                      <User className="h-3.5 w-3.5" aria-hidden="true" />
+                      {featured.author}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>Updated {formatEditorialDate(featured.updatedAt)}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleSave(featured)}
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg border border-border hover:border-primary/50 text-xs font-semibold cursor-pointer"
+                    >
+                      <Bookmark
+                        className={`h-3.5 w-3.5 ${isArticleSaved(featured.slug) ? 'fill-primary text-primary' : ''}`}
+                        aria-hidden="true"
+                      />
+                      <span>{isArticleSaved(featured.slug) ? 'Saved' : 'Save'}</span>
+                    </button>
+                    <Link
+                      to={`/blog/${featured.slug}`}
+                      className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90"
+                    >
+                      <span>Read Article</span>
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
               </CardContent>
-            </Card>
-          </Link>
+            </div>
+          </Card>
         )}
 
         {/* Article Grid */}
-        <div className="grid sm:grid-cols-2 gap-4">
-          {loading
-            ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-40 rounded-xl" />)
-            : rest.map(post => (
-                <Link key={post.slug} to={`/blog/${post.slug}`} className="group">
-                  <Card className="h-full hover:border-primary/40 transition-all hover:shadow-md bg-card/80 flex flex-col justify-between">
-                    <CardContent className="p-5 flex flex-col h-full">
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <Badge className={`${CATEGORY_COLORS[post.category] ?? 'bg-muted'} border text-[11px]`}>
-                          {post.category}
-                        </Badge>
-                        <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-                          <Clock className="h-3 w-3" />{post.readTime}
+        {loading ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-56 rounded-xl" />
+            ))}
+          </div>
+        ) : gridArticles.length === 0 ? (
+          <div className="rounded-xl border border-border bg-card p-8 text-center space-y-3">
+            <p className="text-base font-bold">No published articles match your filter.</p>
+            <p className="text-xs text-muted-foreground">
+              Clear your topic filter or search query to inspect all available football research guides.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory('all');
+                setSearchQuery('');
+              }}
+              className="min-h-[44px] px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold cursor-pointer"
+            >
+              Reset Article Filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {gridArticles.map((post) => {
+              const saved = isArticleSaved(post.slug);
+              return (
+                <Card
+                  key={post.slug}
+                  className="h-full border-border hover:border-primary/40 transition-colors bg-card flex flex-col justify-between overflow-hidden"
+                >
+                  <div className="aspect-[16/9] bg-gradient-to-br from-[#0B1218] to-[#132924] overflow-hidden border-b border-border/50">
+                    <Link to={`/blog/${post.slug}`} className="block w-full h-full">
+                      <img
+                        src={post.featuredImage}
+                        alt={post.title}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    </Link>
+                  </div>
+                  <CardContent className="p-5 flex flex-col flex-1 justify-between gap-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <span className="font-semibold text-primary truncate">{post.category}</span>
+                        <span className="inline-flex items-center gap-1 shrink-0">
+                          <Clock className="h-3 w-3" aria-hidden="true" />
+                          {post.readTime}
                         </span>
                       </div>
-                      <h2 className="font-bold text-base mb-2 leading-snug group-hover:text-primary transition-colors line-clamp-2">
-                        {post.title}
-                      </h2>
-                      <p className="text-xs text-muted-foreground line-clamp-2 mb-4 leading-relaxed flex-1">
+                      <Link to={`/blog/${post.slug}`} className="block group">
+                        <h2 className="font-bold text-base leading-snug group-hover:text-primary transition-colors line-clamp-2">
+                          {post.title}
+                        </h2>
+                      </Link>
+                      <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed">
                         {post.excerpt}
                       </p>
-                      <div className="pt-3 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground">
-                        <span>{formatPostDate(post.date, { day: 'numeric', month: 'short', year: 'numeric' })} · Updated</span>
-                        <span className="text-primary font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                          <span>Read {post.category} Guide</span>
-                          <ChevronRight className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-        </div>
+                      <p className="text-[11px] text-muted-foreground pt-1 truncate">
+                        {post.tags.slice(0, 3).join(' · ')}
+                      </p>
+                    </div>
 
-        {/* Complete Directory of Guides (Ensures crawlers and users have 100% crawl path to all articles) */}
-        <div className="mt-14 pt-8 border-t border-border">
-          <h3 className="text-lg font-bold mb-2 flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-primary" />
-            <span>Complete PredictPro Knowledge Base &amp; Strategy Index</span>
-          </h3>
-          <p className="text-xs text-muted-foreground mb-4">
-            Direct internal index to all statistical manuals, Expected Goals (xG) modeling frameworks, and league tactical analyses.
-          </p>
+                    <div className="pt-3 border-t border-border/50 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span>{formatEditorialDate(post.updatedAt)}</span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSave(post)}
+                          aria-label={saved ? `Remove ${post.title} from saved articles` : `Save ${post.title}`}
+                          className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2 rounded-lg border border-border hover:border-primary/50 cursor-pointer"
+                        >
+                          <Bookmark
+                            className={`h-3.5 w-3.5 ${saved ? 'fill-primary text-primary' : ''}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        <Link
+                          to={`/blog/${post.slug}`}
+                          className="text-primary font-semibold inline-flex items-center gap-1 min-h-[44px] px-2 hover:underline"
+                        >
+                          <span>Read</span>
+                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+
+        <MetricDefinitionsGlossary compact />
+        <EducationalShareTemplatesPanel />
+
+        {/* Complete Directory */}
+        <section className="pt-4 border-t border-border space-y-3">
+          <h2 className="text-base font-bold flex items-center gap-2">
+            <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span>Complete Educational Research Index</span>
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-            {allArticles.map(article => (
+            {allArticles.map((article) => (
               <Link
                 key={`idx-${article.slug}`}
                 to={`/blog/${article.slug}`}
-                className="text-xs text-muted-foreground hover:text-primary hover:underline p-2 rounded-md bg-muted/20 hover:bg-muted/50 border border-border/40 flex items-center justify-between gap-2 transition-colors"
+                className="text-xs text-muted-foreground hover:text-primary hover:underline min-h-[44px] px-3 py-2 rounded-md bg-muted/20 hover:bg-muted/40 border border-border/40 flex items-center justify-between gap-2 transition-colors"
               >
                 <span className="truncate">{article.title}</span>
-                <ChevronRight className="h-3 w-3 shrink-0 opacity-60" />
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
               </Link>
             ))}
           </div>
-        </div>
+        </section>
 
-        <LeagueNavigationStrip className="mt-12" />
+        <LeagueNavigationStrip className="mt-8" />
       </main>
       <Footer />
     </div>

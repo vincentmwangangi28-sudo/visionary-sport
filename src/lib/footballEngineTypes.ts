@@ -798,4 +798,9 @@ export interface UserNotificationPreferences {
   weeklyResearchDigest: boolean;
 }
 
-
+export interface SavedArticleRecord {
+  slug: string;
+  title: string;
+  category: string;
+  savedAt: string;
+}

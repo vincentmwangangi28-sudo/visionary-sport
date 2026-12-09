@@ -66,7 +66,7 @@ export interface RouteSeoPayload {
   keywords: string;
   ogImageUrl: string;
   ogType: 'website' | 'article';
-  routeCategory: 'match' | 'team' | 'player' | 'league' | 'jackpot' | 'tool' | 'core';
+  routeCategory: 'match' | 'team' | 'player' | 'league' | 'jackpot' | 'tool' | 'core' | 'editorial';
   jsonLdSchemas: Record<string, any>[];
   matchRecord?: LiveSeoMatchRecord;
 }
@@ -114,12 +114,12 @@ function escapeXml(raw: string): string {
 
 function clampSeoTitle(rawTitle: string): string {
   const cleaned = String(rawTitle || '').replace(/\s+/g, ' ').trim();
-  if (cleaned.length <= 60) return cleaned;
+  if (cleaned.length <= 70) return cleaned;
   const withoutSuffix = cleaned.replace(/\s*[|—-]\s*PredictPro.*$/i, '').trim();
-  if (withoutSuffix.length + 13 <= 60) {
+  if (withoutSuffix.length + 13 <= 70) {
     return `${withoutSuffix} | PredictPro`;
   }
-  return `${withoutSuffix.slice(0, 44).trim()} | PredictPro`;
+  return `${withoutSuffix.slice(0, 54).trim()} | PredictPro`;
 }
 
 function clampSeoDescription(rawDescription: string): string {
@@ -411,11 +411,11 @@ export async function resolveRouteSeoPayload(
   const baseOrganizationSchema = {
     '@context': 'https://schema.org',
     '@type': 'SportsOrganization',
-    name: 'PredictPro Quantitative Football Intelligence',
+    name: 'PredictPro Intelligence',
     url: baseUrl,
     logo: `${baseUrl}/favicon.svg`,
     description:
-      'Independent AI football predictions, Expected Goals (xG) modeling, 6×6 Bivariate Poisson score matrices, and 17-game Mega Jackpot combinatorics across 40+ global and African leagues.',
+      'International educational football analytics platform providing Expected Goals (xG) modeling, Bivariate Poisson probability distributions, and transparent match data across 50+ leagues.',
   };
 
   // 1. Dynamic Match Prediction Route: /predict/:slug
@@ -458,16 +458,16 @@ export async function resolveRouteSeoPayload(
 
     const integration = getContextualPageIntegration(cleanPath);
     const title = clampSeoTitle(
-      `${matchRecord.homeTeam} vs ${matchRecord.awayTeam} xG & Tips | PredictPro`
+      `${matchRecord.homeTeam} vs ${matchRecord.awayTeam} Match Analytics & xG | PredictPro`
     );
     const description = clampSeoDescription(
-      `${matchRecord.homeTeam} vs ${matchRecord.awayTeam} (${matchRecord.league}): ${matchRecord.prediction} (${matchRecord.confidence}%). xG ${matchRecord.homeXg}-${matchRecord.awayXg}, score ${matchRecord.projectedScore}, Poisson matrix & H2H odds.`
+      `${matchRecord.homeTeam} vs ${matchRecord.awayTeam} (${matchRecord.league}): Expected Goals ${matchRecord.homeXg}-${matchRecord.awayXg}, Poisson score distribution (${matchRecord.projectedScore}), team form & H2H research.`
     );
     const keywords = [
-      `${matchRecord.homeTeam} vs ${matchRecord.awayTeam} prediction`,
+      `${matchRecord.homeTeam} vs ${matchRecord.awayTeam} match analysis`,
       `${matchRecord.homeTeam} ${matchRecord.awayTeam} xG stats`,
-      `${matchRecord.league} predictions today`,
-      `${matchRecord.homeTeam} vs ${matchRecord.awayTeam} correct score ${matchRecord.projectedScore}`,
+      `${matchRecord.league} analytics`,
+      `${matchRecord.homeTeam} vs ${matchRecord.awayTeam} head to head`,
       ...integration.competitorKeywords.slice(0, 8),
     ].join(', ');
 
@@ -535,9 +535,9 @@ export async function resolveRouteSeoPayload(
     });
     const ogImageUrl = `${baseUrl}/api/og?${ogParams.toString()}`;
     const clubIntegration = getContextualPageIntegration(cleanPath);
-    const title = clampSeoTitle(`${clubName} xG, Form & 5-Match FDR Hub | PredictPro`);
+    const title = clampSeoTitle(`${clubName} Team Profile, xG & Form Analytics | PredictPro`);
     const description = clampSeoDescription(
-      `${clubName} (${clubLeague}) analytics: rolling 10-match xG vs xGA, home/away splits, 5-match Fixture Difficulty (FDR), and upcoming AI predictions.`
+      `${clubName} (${clubLeague}) educational analytics: rolling 10-match xG vs xGA, home/away splits, 5-match Fixture Difficulty (FDR), and squad form metrics.`
     );
 
     const teamSchema = {
@@ -559,7 +559,7 @@ export async function resolveRouteSeoPayload(
       title,
       description,
       keywords: [
-        `${clubName} predictions today`,
+        `${clubName} football statistics`,
         `${clubName} xG stats`,
         `${clubName} fixture difficulty FDR`,
         `${clubLeague} analytics`,
@@ -584,9 +584,9 @@ export async function resolveRouteSeoPayload(
     });
     const ogImageUrl = `${baseUrl}/api/og?${ogParams.toString()}`;
     const playerIntegration = getContextualPageIntegration(cleanPath);
-    const title = clampSeoTitle(`${playerName} xG/90 & Goalscorer Props | PredictPro`);
+    const title = clampSeoTitle(`${playerName} Player Profile & xG/90 Analytics | PredictPro`);
     const description = clampSeoDescription(
-      `${playerName} player analytics: npxG/90, shots on target probabilities, 5-axis tactical radar, and interactive Anytime Goalscorer Poisson calculator.`
+      `${playerName} player research: non-penalty xG/90, shots on target trends, 5-axis tactical profile, and educational Poisson scoring distribution.`
     );
 
     return {
@@ -595,9 +595,9 @@ export async function resolveRouteSeoPayload(
       title,
       description,
       keywords: [
-        `${playerName} anytime goalscorer prediction`,
+        `${playerName} football statistics`,
         `${playerName} xG per 90 stats`,
-        `${playerName} shots on target odds`,
+        `${playerName} shot quality telemetry`,
         ...playerIntegration.competitorKeywords.slice(0, 8),
       ].join(', '),
       ogImageUrl,
@@ -624,28 +624,26 @@ export async function resolveRouteSeoPayload(
 
   const rawRouteTitle =
     cleanPath === '/'
-      ? 'PredictPro — Football Match Statistics, Live Scores & xG'
+      ? 'PredictPro Intelligence | Global Football Statistics & Analytics'
       : cleanPath.startsWith('/h2h/')
-      ? `${formatTitleCaseFromSlug(cleanPath.replace('/h2h/', ''))} H2H & xG | PredictPro`
+      ? `${formatTitleCaseFromSlug(cleanPath.replace('/h2h/', ''))} Head-to-Head & xG | PredictPro`
       : matchedEntry
       ? `${matchedEntry.title} | PredictPro`
-      : `${routeIntegration.currentPage?.label || formatTitleCaseFromSlug(cleanPath.slice(1) || 'Football')} — AI Football & xG | PredictPro`;
+      : `${routeIntegration.currentPage?.label || formatTitleCaseFromSlug(cleanPath.slice(1) || 'Football')} — Football Analytics & xG | PredictPro`;
   const routeTitle = clampSeoTitle(rawRouteTitle);
 
   const rawRouteDescription =
     cleanPath === '/'
-      ? 'Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 50+ global leagues.'
-      : cleanPath.includes('jackpot')
-      ? 'Mathematical 17-game Mega & 13/15-game Midweek Jackpot generator for SportPesa, Betika, Mozzart & SportyBet with Bivariate Poisson & Banker locks.'
+      ? 'Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education.'
       : cleanPath.includes('corners') || cleanPath.includes('cards') || cleanPath.includes('set-piece')
-      ? 'Quantitative football prop analytics: wing attack corner totals, referee card strictness models, penalty takers & aerial set-piece threat ratings.'
-      : 'Free daily AI football predictions, Expected Goals (xG), 6×6 Dixon-Coles Poisson matrices, H2H stats & 17-game Jackpot models across 50+ leagues.';
+      ? 'Educational football telemetry: wing attack corner distributions, disciplinary card patterns, and aerial set-piece threat metrics.'
+      : 'International football intelligence: Expected Goals (xG), 6×6 Dixon-Coles Poisson distributions, team form, player profiles & league standings across 50+ competitions.';
   const routeDescription = clampSeoDescription(rawRouteDescription);
 
   const ogParams = new URLSearchParams({
     title: routeTitle.replace(/\s*\|\s*PredictPro.*$/, '').slice(0, 44),
-    subtitle: 'PredictPro Quantitative Football Intelligence · 50+ Global & African Leagues',
-    tip: cleanPath === '/' ? 'Daily Verified xG & +EV Forecasts' : formatTitleCaseFromSlug(cleanPath.slice(1) || 'AI Match Predictions'),
+    subtitle: 'PredictPro Intelligence · Global Football Statistics & Analytics',
+    tip: cleanPath === '/' ? 'Understand Football Beyond the Scoreline' : formatTitleCaseFromSlug(cleanPath.slice(1) || 'Football Analytics'),
     conf: '87',
   });
   const ogImageUrl = `${baseUrl}/api/og?${ogParams.toString()}`;
@@ -732,10 +730,10 @@ export async function resolveRouteSeoPayload(
       },
       {
         '@type': 'Question',
-        name: 'Are live ESPN match fixtures and 17-game Mega Jackpot slips updated automatically?',
+        name: 'Are live football fixtures, standings, and Expected Goals (xG) updated automatically?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes. Our autonomous server pipeline synchronizes live ESPN fixtures, recalculates Poisson edges, updates XML sitemaps, and dispatches updated match slugs via IndexNow every 2 hours.',
+          text: 'Yes. PredictPro synchronizes verified football fixtures, updates statistical Poisson distributions, and refreshes XML sitemaps on a scheduled backend pipeline.',
         },
       },
     ],
@@ -749,14 +747,14 @@ export async function resolveRouteSeoPayload(
     keywords: [
       ...ahrefsBundle.strikingDistanceKeywords.map((k) => k.keyword),
       ...routeIntegration.competitorKeywords.slice(0, 10),
-      'AI football predictions today',
-      'expected goals xG predictions',
-      'SportPesa Mega Jackpot 17 games prediction',
+      'football match statistics',
+      'expected goals xG analytics',
+      'international football research',
       'Poisson score calculator',
     ].join(', '),
     ogImageUrl,
     ogType: 'website',
-    routeCategory: cleanPath.includes('jackpot') ? 'jackpot' : cleanPath.includes('predictions') ? 'league' : 'core',
+    routeCategory: cleanPath.includes('beyond-the-scoreline') ? 'editorial' : cleanPath.includes('predictions') || cleanPath.includes('standings') ? 'league' : 'core',
     jsonLdSchemas: [webAppSchema, articleSchema, faqSchema, baseOrganizationSchema],
   };
 }
@@ -835,18 +833,18 @@ export async function injectServerSeoIntoHtml(
  */
 export async function buildDynamicMatchesSitemapXml(
   baseUrl: string = 'https://www.predictpro.guru',
-  options?: { forceRefresh?: boolean; persistToPublic?: boolean }
+  options?: { forceRefresh?: boolean; persistToPublic?: boolean; crawlSupabase?: boolean }
 ): Promise<string> {
   const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
   const liveMatches = await resolveLiveMatchSlugs(normalizedBaseUrl, {
     forceRefresh: options?.forceRefresh,
-    crawlSupabase: true,
+    crawlSupabase: options?.crawlSupabase ?? true,
   });
   const today = new Date().toISOString().split('T')[0];
 
   const matchNodes = liveMatches.map((m) => {
     const lastMod = m.matchDate.split('T')[0] || today;
-    const title = `${m.homeTeam} vs ${m.awayTeam} AI Prediction, xG (${m.homeXg}-${m.awayXg}) & Odds (${m.league})`;
+    const title = `${m.homeTeam} vs ${m.awayTeam} Match Analysis & xG (${m.homeXg}-${m.awayXg}) — ${m.league}`;
     return `  <url>
     <loc>${escapeXml(m.url)}</loc>
     <lastmod>${escapeXml(lastMod)}</lastmod>

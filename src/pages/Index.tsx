@@ -120,11 +120,11 @@ const HOME_SCHEMA = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'PredictPro — Football Match Statistics, Live Scores & xG',
+    name: 'PredictPro Intelligence | Global Football Statistics & Analytics',
     alternateName: ['PredictPro', 'PredictPro Intelligence'],
     url: 'https://www.predictpro.guru',
     description:
-      'Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across global leagues.',
+      'Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education.',
     potentialAction: {
       '@type': 'SearchAction',
       target: {
@@ -141,7 +141,7 @@ const HOME_SCHEMA = [
     url: 'https://www.predictpro.guru',
     sport: 'Association Football',
     description:
-      'Football intelligence platform delivering Expected Goals (xG) telemetry, bivariate Poisson score distributions, live scores, team and player analytics, and transparent statistical models.',
+      'Understand Football Beyond the Scoreline. International football intelligence and educational analytics across team statistics, player performance, Expected Goals (xG), and transparent statistical modeling.',
   },
 ];
 
@@ -151,9 +151,9 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <SEO
-        title="PredictPro — Football Match Statistics, Live Scores & xG"
-        description="Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across global leagues."
-        keywords="football match statistics, expected goals xg, premier league statistics, live football scores, league standings xpts, poisson football analytics, football intelligence"
+        title="PredictPro Intelligence | Global Football Statistics & Analytics"
+        description="Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education."
+        keywords="predictpro intelligence, football statistics, expected goals xg, player performance, team form analysis, match analytics, football education"
         canonical="/"
         structuredData={HOME_SCHEMA[0]}
       />

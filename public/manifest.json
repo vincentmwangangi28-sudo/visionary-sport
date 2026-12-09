@@ -1,23 +1,21 @@
 {
   "id": "/",
-  "name": "PredictPro — AI Football Predictions & Expected Goals (xG)",
+  "name": "PredictPro Intelligence",
   "short_name": "PredictPro",
-  "description": "Quantitative AI football predictions, Expected Goals (xG) analytics, 6x6 Bivariate Poisson score matrices, 17-game Mega Jackpot generator, and universal booking code converter across 40+ global leagues.",
+  "description": "Understand Football Beyond the Scoreline. Explore international football through team statistics, player performance, expected goals, match analysis and educational analytics.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
-  "background_color": "#060A12",
+  "background_color": "#0B0E11",
   "theme_color": "#10B981",
   "orientation": "any",
   "lang": "en",
   "dir": "ltr",
-  "categories": ["sports", "news", "utilities"],
-  "iarc_rating_id": "e84b072d-71b3-4d3e-86ae-31a8ce4e53b7",
+  "categories": ["sports", "education", "news"],
   "prefer_related_applications": false,
   "related_applications": [],
   "scope_extensions": [
-    { "type": "origin", "origin": "https://predictpro.guru" },
     { "type": "origin", "origin": "https://www.predictpro.guru" }
   ],
   "launch_handler": {
@@ -27,68 +25,10 @@
   "edge_side_panel": {
     "preferred_width": 420
   },
-  "note_taking": {
-    "new_note_url": "/bet-tracker?new=1"
-  },
   "protocol_handlers": [
     {
       "protocol": "web+predictpro",
-      "url": "/predict?q=%s"
-    }
-  ],
-  "share_target": {
-    "action": "/code-converter",
-    "method": "GET",
-    "enctype": "application/x-www-form-urlencoded",
-    "params": {
-      "title": "title",
-      "text": "code",
-      "url": "url"
-    }
-  },
-  "file_handlers": [
-    {
-      "action": "/bet-tracker",
-      "accept": {
-        "text/csv": [".csv"],
-        "application/json": [".json"]
-      },
-      "icons": [
-        {
-          "src": "/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ],
-      "launch_type": "single-client"
-    }
-  ],
-  "widgets": [
-    {
-      "name": "PredictPro Daily Banker & Live xG",
-      "short_name": "PredictPro xG",
-      "description": "Live football scores, Expected Goals (xG) telemetry, and 80%+ daily banker picks.",
-      "tag": "predictpro-daily-banker",
-      "template": "predictpro-banker-template",
-      "ms_ac_template": "/widgets/banker-template.json",
-      "data": "/widgets/banker-data.json",
-      "type": "application/json",
-      "screenshots": [
-        {
-          "src": "/icon-512.png",
-          "sizes": "512x512",
-          "label": "PredictPro Daily Banker Widget"
-        }
-      ],
-      "icons": [
-        {
-          "src": "/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ],
-      "auth": false,
-      "update": 900
+      "url": "/football-explorer?q=%s"
     }
   ],
   "screenshots": [
@@ -97,14 +37,14 @@
       "type": "image/jpeg",
       "sizes": "1200x630",
       "form_factor": "wide",
-      "label": "PredictPro Quantitative Football Match Intelligence & 6x6 Poisson Score Matrix"
+      "label": "PredictPro Intelligence — Global Football Statistics & Expected Goals (xG) Analytics"
     },
     {
       "src": "/icon-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "form_factor": "narrow",
-      "label": "Live Expected Goals (xG), 17-Game Jackpot Generator & Universal Booking Code Converter"
+      "label": "PredictPro Intelligence — Live Scores, Match Centre, Team Profiles & Educational Research"
     }
   ],
   "icons": [
@@ -133,7 +73,7 @@
       "purpose": "any"
     },
     {
-      "src": "/icon-192.png",
+      "src": "/icon-192-maskable.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "maskable"
@@ -145,7 +85,7 @@
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icon-512-maskable.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "maskable"
@@ -153,31 +93,31 @@
   ],
   "shortcuts": [
     {
-      "name": "Match Predictions Today",
-      "short_name": "Predictions",
-      "description": "Daily AI football match predictions and xG probabilities",
-      "url": "/predict",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
-      "name": "Live Scores & xG",
-      "short_name": "Live Scores",
-      "description": "Real-time football scores and in-play momentum radar",
+      "name": "Live Centre",
+      "short_name": "Live",
+      "description": "Live football scores, in-play match telemetry and xG tracking",
       "url": "/live",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "17-Game Jackpot Generator",
-      "short_name": "Jackpots",
-      "description": "SportPesa & Betika 17-game Mega Jackpot combination matrix",
-      "url": "/jackpot-generator",
+      "name": "Match Centre",
+      "short_name": "Match Centre",
+      "description": "Bivariate Poisson match analytics, Expected Goals and head-to-head research",
+      "url": "/match-centre",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Booking Code Converter",
-      "short_name": "Bet Codes",
-      "description": "Convert SportyBet, 1xBet, Bet9ja, Betika & SportPesa codes",
-      "url": "/slip-generator",
+      "name": "Team Profiles",
+      "short_name": "Teams",
+      "description": "Explore rolling 10-match Expected Goals (xG) and form analysis",
+      "url": "/teams",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Beyond the Scoreline",
+      "short_name": "Episodes",
+      "description": "Educational football video series and tactical telemetry guides",
+      "url": "/beyond-the-scoreline",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]

@@ -266,6 +266,9 @@ if (typeof window !== 'undefined') {
   window.addEventListener('appinstalled', () => {
     syncGlobalPrompt(null);
     markAppDownloadedTelemetry();
+    void import('@/services/privacyAnalyticsService')
+      .then((m) => m.trackPrivacyEvent('pwa_install_accepted', { category: 'pwa' }))
+      .catch(() => {});
   });
 }
 
@@ -660,6 +663,9 @@ export function usePWAInstall() {
         syncGlobalPrompt(null);
         setIsInstalled(true);
         markAppDownloadedTelemetry();
+        void import('@/services/privacyAnalyticsService')
+          .then((m) => m.trackPrivacyEvent('pwa_install_accepted', { category: 'pwa' }))
+          .catch(() => {});
         return true;
       }
     } catch {

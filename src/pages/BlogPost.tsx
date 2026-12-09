@@ -3,17 +3,22 @@ import { useState, useEffect, useMemo } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Clock, ChevronLeft, Zap, ArrowRight, BookOpen, Share2 } from "lucide-react";
+import { Clock, ChevronLeft, Zap, ArrowRight, BookOpen, Share2, Bookmark, User } from "lucide-react";
 import { AdBannerHorizontal } from '@/components/AdBanner';
 import { WhatsAppShare } from "@/components/WhatsAppShare";
 import { supabase } from "@/integrations/supabase/client";
-import { STRATEGY_POSTS, BlogPostItem } from "@/data/blogData";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { LeagueNavigationStrip } from "@/components/LeagueNavigationStrip";
+import { EducationalShareTemplatesPanel } from "@/components/MetricDefinitionsGlossary";
+import { usePinnedFavorites } from "@/hooks/usePinnedFavorites";
+import {
+  formatEditorialDate,
+  getEditorialArticleBySlug,
+  getPublishedEditorialArticles,
+} from "@/data/editorialLibrary";
 import { buildCanonicalShareUrl } from "@/utils/referralLinks";
 import { toast } from "sonner";
 
@@ -1182,29 +1187,13 @@ Bookmaker limits and sharp syndicate syndication keep Premier League closing lin
 };
 
 const INTERNAL_KEYWORD_LINKS: Array<{ phrase: RegExp; to: string; title: string }> = [
-  { phrase: /\bValue Bets\b/i, to: '/value-bets', title: 'Daily Positive Expected Value (+EV) Football Value Bets' },
-  { phrase: /\bvalue bets page\b/i, to: '/value-bets', title: 'Daily Positive Expected Value (+EV) Football Value Bets' },
-  { phrase: /\bBoth Teams to Score \(BTTS\)\b/i, to: '/btts', title: 'Daily Both Teams to Score (BTTS) & Over 2.5 Goals AI Predictions' },
-  { phrase: /\bBTTS & Over 2\.5\b/i, to: '/btts', title: 'Both Teams to Score (BTTS) & Over 2.5 Goals Hub' },
-  { phrase: /\bCorrect Score\b/i, to: '/correct-score', title: 'Exact Correct Score Bivariate Poisson Matrix Predictions' },
-  { phrase: /\bAccumulator Builder\b/i, to: '/accumulator', title: 'Smart Multi-Match Football Accumulator Slip Builder' },
-  { phrase: /\baccumulator builder\b/i, to: '/accumulator', title: 'Smart Multi-Match Football Accumulator Slip Builder' },
-  { phrase: /\bUniversal Bookmaker Code Converter\b/i, to: '/slip-generator', title: 'Universal Bookmaker Booking Code Converter & Slip Generator' },
-  { phrase: /\b6×6 Poisson Calculator\b/i, to: '/poisson-calculator', title: 'Interactive 6×6 Bivariate Poisson & Dixon-Coles Score Matrix' },
-  { phrase: /\bDutching Calculator\b/i, to: '/dutching-calculator', title: 'Equal-Profit Multi-Outcome & Correct Score Dutching Calculator' },
-  { phrase: /\bJackpot Predictions\b/i, to: '/jackpot-predictions', title: 'Official 17-Game SportPesa Mega & Betika Jackpot AI Predictions' },
-  { phrase: /\bDropping Odds Radar\b/i, to: '/dropping-odds', title: 'Live Dropping Odds & Sharp Syndicate Steam Move Radar' },
-  { phrase: /\bBankroll Manager\b/i, to: '/bankroll', title: 'Kelly Criterion Football Bankroll Manager & Staking Calculator' },
-  { phrase: /\bVerified Track Record\b/i, to: '/track-record', title: 'Audited AI Football Prediction Track Record & CLV ROI' },
-  { phrase: /\bMatch Screener\b/i, to: '/screener', title: 'Multi-Factor Quantitative Football Match Screener' },
-  { phrase: /\bUS Soccer & MLS Predictions\b/i, to: '/us-soccer-predictions', title: 'Major League Soccer (MLS) & US Soccer Moneyline Predictions' },
-  { phrase: /\bInteractive AI Match Outcome Predictor\b/i, to: '/predict', title: 'Interactive AI Football Match Outcome & Poisson Simulator' },
-  { phrase: /\bToday's Best Bets\b/i, to: '/best-bets', title: 'Today’s 75%+ Confidence AI Football Banker Predictions' },
-  { phrase: /\bExpected Points \(xPTS\)\b/i, to: '/xpts-standings', title: 'Expected Points (xPTS) Justice Standings & Regression Radar' },
-  { phrase: /\bClosing Line Value \(CLV\)\b/i, to: '/closing-line-value', title: 'Closing Line Value (CLV) & Sharp Steam Scanner' },
-  { phrase: /\bAsian Handicap\b/i, to: '/asian-handicap-predictions', title: 'Asian Handicap (-0.5, -0.75, -1.5) Football Predictions' },
-  { phrase: /\bReferee Cards & Wing Corners\b/i, to: '/referee-stats-scanner', title: 'Referee Cards-Per-90 Strictness & Booking Points Matrix' },
-  { phrase: /\bPro Command Center\b/i, to: '/pro-command-center', title: 'Pro Matchday Command Center: Shot Maps, Referee Cards & SGP Copula Lab' },
+  { phrase: /\bExpected Goals \(xG\)\b/i, to: '/methodology', title: 'Expected Goals (xG) & Poisson Methodology' },
+  { phrase: /\bTeam Analytics Hub\b/i, to: '/teams', title: 'Club Performance & Form Analytics Hub' },
+  { phrase: /\bMatch Centre\b/i, to: '/match-centre', title: 'Match Centre Telemetry & Lineups' },
+  { phrase: /\bFootball Explorer\b/i, to: '/football-explorer', title: 'Competitions & Kenyan Premier League Explorer' },
+  { phrase: /\bExpected Points \(xPTS\)\b/i, to: '/xpts-standings', title: 'Expected Points (xPTS) Justice Standings' },
+  { phrase: /\bModel Transparency\b/i, to: '/model-transparency', title: 'Model Transparency & Brier Calibration Ledger' },
+  { phrase: /\bBeyond the Scoreline\b/i, to: '/beyond-the-scoreline', title: 'Beyond the Scoreline Video Curriculum' },
 ];
 
 function renderParagraphWithInternalLinks(rawLine: string, linkedTargets: Set<string>): React.ReactNode {
@@ -1285,316 +1274,259 @@ function renderMarkdown(text: string) {
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
-  const staticPost = slug ? ARTICLES[slug] : null;
-  const [dbPost, setDbPost] = useState<{ title: string; description: string; category: string; read_time: string; published_at: string; content: string } | null>(null);
-  const [loading, setLoading] = useState(!staticPost);
+  const { isArticleSaved, toggleSavedArticle } = usePinnedFavorites();
+  const editorialArticle = useMemo(() => getEditorialArticleBySlug(slug), [slug]);
+  const legacyStaticPost = slug && !editorialArticle ? ARTICLES[slug] : null;
+  const [dbPost, setDbPost] = useState<{
+    title: string;
+    description: string;
+    category: string;
+    read_time: string;
+    published_at: string;
+    content: string;
+  } | null>(null);
+  const [loading, setLoading] = useState(!editorialArticle && !legacyStaticPost);
 
   useEffect(() => {
-    if (staticPost || !slug) { setLoading(false); return; }
-    (async () => {
-      const { data } = await supabase
-        .from('blog_posts')
-        .select('title, description, category, read_time, published_at, content')
-        .eq('slug', slug)
-        .maybeSingle();
-      setDbPost(data);
+    if (editorialArticle || legacyStaticPost || !slug) {
       setLoading(false);
-    })();
-  }, [slug, staticPost]);
-
-  const post = useMemo(() => {
-    if (staticPost) return staticPost;
-    if (dbPost) {
-      return {
-        title: dbPost.title,
-        description: dbPost.description,
-        keywords: dbPost.title.toLowerCase(),
-        category: dbPost.category,
-        readTime: dbPost.read_time,
-        date: dbPost.published_at,
-        content: dbPost.content,
-      };
+      return;
     }
-    return null;
-  }, [staticPost, dbPost]);
-
-  // Fetch category-tagged related articles from Supabase (if available)
-  const [dbRelated, setDbRelated] = useState<BlogPostItem[]>([]);
-
-  useEffect(() => {
-    if (!post?.category) return;
     (async () => {
       try {
         const { data } = await supabase
           .from('blog_posts')
-          .select('slug, title, description, category, read_time, published_at')
-          .ilike('category', post.category)
-          .neq('slug', slug || '')
-          .limit(6);
-
-        if (data && data.length > 0) {
-          setDbRelated(
-            data.map(d => ({
-              slug: d.slug,
-              title: d.title,
-              excerpt: d.description,
-              category: d.category,
-              readTime: d.read_time,
-              date: d.published_at,
-            }))
-          );
-        }
+          .select('title, description, category, read_time, published_at, content')
+          .eq('slug', slug)
+          .maybeSingle();
+        setDbPost(data);
       } catch {
-        // Fallback to static data
+        setDbPost(null);
+      } finally {
+        setLoading(false);
       }
     })();
-  }, [post?.category, slug]);
+  }, [slug, editorialArticle, legacyStaticPost]);
 
-  // Compute related articles prioritized by category tags
+  const post = useMemo(() => {
+    if (editorialArticle) {
+      return {
+        title: editorialArticle.title,
+        description: editorialArticle.excerpt,
+        keyTakeaway: editorialArticle.keyTakeaway,
+        keywords: editorialArticle.keywords,
+        category: editorialArticle.category,
+        readTime: editorialArticle.readTime,
+        date: editorialArticle.publishedAt,
+        updatedAt: editorialArticle.updatedAt,
+        author: editorialArticle.author,
+        featuredImage: editorialArticle.featuredImage,
+        tags: editorialArticle.tags,
+        relatedSlugs: editorialArticle.relatedSlugs,
+        content: editorialArticle.content,
+      };
+    }
+    if (legacyStaticPost) {
+      return {
+        title: legacyStaticPost.title,
+        description: legacyStaticPost.description,
+        keyTakeaway: legacyStaticPost.description,
+        keywords: legacyStaticPost.keywords,
+        category: legacyStaticPost.category,
+        readTime: legacyStaticPost.readTime,
+        date: legacyStaticPost.date,
+        updatedAt: '2026-12-06',
+        author: 'PredictPro Quantitative Research Desk',
+        featuredImage: `/api/og?title=${encodeURIComponent(legacyStaticPost.title)}&league=Research`,
+        tags: [legacyStaticPost.category, 'Football Statistics'],
+        relatedSlugs: [] as string[],
+        content: legacyStaticPost.content,
+      };
+    }
+    if (dbPost) {
+      return {
+        title: dbPost.title,
+        description: dbPost.description,
+        keyTakeaway: dbPost.description,
+        keywords: dbPost.title.toLowerCase(),
+        category: dbPost.category || 'Statistical Methodology',
+        readTime: dbPost.read_time || '5 min',
+        date: dbPost.published_at || '2026-12-01',
+        updatedAt: dbPost.published_at || '2026-12-06',
+        author: 'PredictPro Quantitative Research Desk',
+        featuredImage: `/api/og?title=${encodeURIComponent(dbPost.title)}&league=Match+Analysis`,
+        tags: [dbPost.category || 'Match Analysis'],
+        relatedSlugs: [] as string[],
+        content: dbPost.content,
+      };
+    }
+    return null;
+  }, [editorialArticle, legacyStaticPost, dbPost]);
+
   const relatedArticles = useMemo(() => {
     if (!post) return [];
-
-    const pool: BlogPostItem[] = [
-      ...dbRelated,
-      ...STRATEGY_POSTS.map(p => ({
-        slug: p.slug,
-        title: p.title,
-        excerpt: p.excerpt,
-        category: p.category,
-        readTime: p.readTime,
-        date: p.date,
-        keywords: p.keywords,
-      })),
-      ...Object.entries(ARTICLES).map(([s, a]) => ({
-        slug: s,
-        title: a.title,
-        excerpt: a.description,
-        category: a.category,
-        readTime: a.readTime,
-        date: a.date,
-        keywords: a.keywords,
-      })),
-    ];
-
-    // Deduplicate by slug and filter out the current article
-    const seen = new Set<string>();
-    const uniquePool: BlogPostItem[] = [];
-    for (const item of pool) {
-      if (item.slug !== slug && !seen.has(item.slug)) {
-        seen.add(item.slug);
-        uniquePool.push(item);
-      }
-    }
-
-    const currentCatLower = (post.category || '').toLowerCase().trim();
-
-    // 1. Exact match on category tag
-    const sameCategory = uniquePool.filter(
-      item => (item.category || '').toLowerCase().trim() === currentCatLower
+    const published = getPublishedEditorialArticles().filter((a) => a.slug !== slug);
+    const byExplicitSlug = published.filter((a) => post.relatedSlugs.includes(a.slug));
+    const bySameCategory = published.filter(
+      (a) =>
+        !post.relatedSlugs.includes(a.slug) &&
+        a.category.toLowerCase() === post.category.toLowerCase()
     );
-
-    // 2. Keyword or partial tag match
-    const tagMatched = uniquePool.filter(
-      item =>
-        (item.category || '').toLowerCase().trim() !== currentCatLower &&
-        ((item.keywords || '').toLowerCase().includes(currentCatLower) ||
-          currentCatLower.includes((item.category || '').toLowerCase().trim()))
+    const fallback = published.filter(
+      (a) =>
+        !post.relatedSlugs.includes(a.slug) &&
+        a.category.toLowerCase() !== post.category.toLowerCase()
     );
+    return [...byExplicitSlug, ...bySameCategory, ...fallback].slice(0, 3);
+  }, [post, slug]);
 
-    // 3. Fallback popular strategy posts
-    const fallbacks = uniquePool.filter(
-      item =>
-        (item.category || '').toLowerCase().trim() !== currentCatLower &&
-        !tagMatched.some(t => t.slug === item.slug)
-    );
-
-    return [...sameCategory, ...tagMatched, ...fallbacks].slice(0, 3);
-  }, [post, slug, dbRelated]);
-
-  if (loading) return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <main className="container mx-auto px-4 py-24 max-w-3xl space-y-6">
-        <Skeleton className="h-4 w-28" />
-        <div className="space-y-3">
-          <div className="flex gap-2">
-            <Skeleton className="h-5 w-20 rounded-full" />
-            <Skeleton className="h-5 w-24 rounded-full" />
-          </div>
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <main id="main-content" className="container mx-auto px-4 py-20 max-w-3xl space-y-6">
+          <Skeleton className="h-4 w-28" />
           <Skeleton className="h-9 w-4/5" />
           <Skeleton className="h-4 w-1/2" />
-        </div>
-        <Card className="border bg-card">
-          <CardContent className="p-6 space-y-4">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-5/6" />
-            <div className="py-2">
+          <Card className="border bg-card">
+            <CardContent className="p-6 space-y-4">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
               <Skeleton className="h-32 w-full rounded-xl" />
-            </div>
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-4/5" />
-            <Skeleton className="h-4 w-3/4" />
-          </CardContent>
-        </Card>
-      </main>
-      <Footer />
-    </div>
-  );
+            </CardContent>
+          </Card>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
-  if (!post) return (
-    <div className="min-h-screen bg-background">
-      <SEO title="Article Not Found | PredictPro" description="The requested football betting strategy guide or preview was not found. Browse all our daily football tips and betting analysis on PredictPro." noIndex canonical={`/blog/${slug}`} />
-      <Navbar />
-      <main className="container mx-auto px-4 py-24 text-center">
-        <h1 className="text-2xl font-bold mb-4">Article not found</h1>
-        <Link to="/blog"><Button>← Back to Football Betting Strategy Guides</Button></Link>
-      </main>
-      <Footer />
-    </div>
-  );
+  if (!post) {
+    return (
+      <div className="min-h-screen bg-background">
+        <SEO
+          title="Article Not Found | PredictPro Intelligence"
+          description="The requested football research article was not found or is currently unpublished."
+          noIndex
+          canonical={`/blog/${slug || ''}`}
+        />
+        <Navbar />
+        <main id="main-content" className="container mx-auto px-4 py-24 text-center space-y-4">
+          <h1 className="text-2xl font-bold">Article not found</h1>
+          <p className="text-sm text-muted-foreground">
+            This guide may still be in editorial review or has moved to our published research library.
+          </p>
+          <Link to="/blog">
+            <Button className="min-h-[44px]">← Back to Football Research Articles</Button>
+          </Link>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
-  const BLOG_SEO_TITLES: Record<string, string> = {
-    'universal-bet-code-converter-sportybet-1xbet-bet9ja': 'Universal Football Booking Code Converter Guide',
-    'bivariate-poisson-dixon-coles-score-matrix-guide': 'Bivariate Poisson & Dixon-Coles Score Matrix Guide',
-    '2-score-correct-score-dutching-strategy': '2-Score Correct Score Dutching Strategy | PredictPro',
-    'referee-cards-corners-prop-modeling': 'Referee Cards & Wing Corners Prop Modeling | PredictPro',
-    'how-to-read-football-predictions': 'How to Read AI Football Predictions | PredictPro',
-    'expected-goals-xg-betting-model-explained': 'Expected Goals (xG) & xGA Betting Model Explained',
-    'halftime-fulltime-ht-ft-predictions-strategy': 'Half-Time / Full-Time (HT/FT) Strategy | PredictPro',
-    'value-betting-explained': 'Value Betting in Football: +EV Guide | PredictPro',
-    'asian-handicap-betting-explained': 'Asian Handicap Betting: -0.5 & -0.75 Lines Guide',
-    'draw-no-bet-vs-double-chance-strategy': 'Draw No Bet vs Double Chance: Mathematical ROI Guide',
-    'closing-line-value-clv-dropping-odds': 'Closing Line Value (CLV) & Dropping Odds Strategy',
-    'bankroll-management-football': 'Bankroll Management & Kelly Criterion | PredictPro',
-    'premier-league-prediction-guide-2026': 'Premier League 2026/27 AI Prediction & xG Guide',
-    'champions-league-group-stage-tips': 'Champions League 36-Team Swiss Phase Betting Guide',
-    'btts-over-under-strategy': 'BTTS & Over/Under 2.5 Poisson Stats | PredictPro',
-    'kpl-betting-guide-kenya': 'Kenya Premier League (FKF) Guide 2026/27 | PredictPro',
-    'accumulator-building-strategy': 'How to Build a 5-Fold Football Acca | PredictPro',
-    'correct-score-prediction-tips': 'Correct Score Betting: Poisson Matrix Strategy Guide',
-    'sportpesa-mega-jackpot-prediction-17-games': 'SportPesa Mega Jackpot 17-Game AI Strategy Guide',
-    'us-soccer-betting-guide-mls-odds': 'US Soccer & MLS Betting Guide: Moneyline & Spreads',
-    'multigoals-betting-strategy-1-3-2-4-goals': 'Multigoals Strategy (1-3 & 2-4 Goals) | PredictPro',
-    'btts-no-ng-clean-sheet-predictions-guide': 'BTTS No (NG) & Clean Sheet Strategy | PredictPro',
-    'under-3-5-and-over-1-5-safe-accumulator-guide': 'Under 3.5 vs Over 1.5 Goals Acca Guide | PredictPro',
-    'xpts-expected-points-regression-betting-guide': 'Expected Points (xPTS) Regression Guide | PredictPro',
-    'european-second-division-xg-under-2-5-strategy': 'European Tier-2 League xG Strategy | PredictPro',
-    'double-chance-and-under-3-5-combo-betting-guide': 'Double Chance & Under 3.5 Guide | PredictPro',
-    'nordic-alpine-summer-leagues-xg-modeling-guide': 'Nordic & Alpine League xG Strategy | PredictPro',
-    'win-and-over-2-5-goals-combo-expected-value-math': 'Win & Over 2.5 Goals Combo Strategy | PredictPro',
-    'away-team-over-1-5-goals-transition-xg-strategy': 'Away Team Over 1.5 Goals Strategy | PredictPro',
-    'pre-match-vs-post-match-xg-variance-calibration': 'Pre-Match vs Post-Match xG Calibration Guide',
-    'world-cup-qualifiers-home-advantage-travel-decay': 'World Cup Qualifiers xG & Travel Decay Guide',
-    'womens-football-nwsl-liga-f-frauen-bundesliga-xg': 'NWSL, Frauen-Bundesliga & Liga F xG Betting Guide',
-    'first-half-second-half-split-poisson-goals-guide': 'First Half & Second Half Split Poisson Goals Guide',
-    'eliminating-correlated-legs-multi-bet-accumulators': 'Eliminating Correlated Legs in Football Accumulators',
-    'player-prop-xg-per-90-goalscorer-valuation-guide': 'Player Prop xG/90 & Goalscorer Valuation Guide',
-    'time-of-goal-1-15-and-76-90-poisson-curves-guide': "Time-of-Goal 1'-15' & 76'-90+' Poisson Curves Guide",
-    'highest-scoring-half-and-odd-even-parity-math': 'Highest Scoring Half & Odd/Even Parity Math Guide',
-    'in-play-red-card-repricing-and-cashout-equity-guide': 'In-Play Red-Card Re-Pricing & Cash-Out Audit Guide',
-    'matchday-portfolio-diversification-kelly-telegram-guide': 'Matchday Portfolio, Kelly & Telegram Alerts Guide',
-    'mena-andean-altitude-and-nordic-summer-xg-guide': 'MENA, Andean Altitude & Nordic Summer xG Guide',
-    'quarter-ball-asian-handicap-minus-025-075-math': 'Quarter-Ball Asian Handicap Math (-0.25 & -0.75)',
-    'brier-score-and-clv-calibration-auditing-guide': 'Brier Score & CLV Calibration Auditing Guide',
-    'correct-score-dutching-with-asian-handicap-hedge': 'Correct Score Dutching & Asian Handicap Hedge Guide',
-    'starting-xi-lineup-shock-and-ppda-tactical-deltas': 'Starting XI Lineup Shock & PPDA Delta Guide',
-    'global-cup-knockouts-and-emerging-tier2-xg-guide': 'Global Cup Knockouts & Tier-2 League xG Guide',
-  };
-  let seoTitle = (slug && BLOG_SEO_TITLES[slug]) || (
-    post.title.length + 13 <= 60
-      ? `${post.title} | PredictPro`
-      : post.title
-  );
-  if (seoTitle.length > 60) {
-    let sub = seoTitle.slice(0, 60);
+  let seoTitle =
+    post.title.length + 13 <= 70 ? `${post.title} | PredictPro` : post.title;
+  if (seoTitle.length > 70) {
+    let sub = seoTitle.slice(0, 70);
     const space = sub.lastIndexOf(' ');
-    if (space > 30) sub = sub.slice(0, space).replace(/[,:&|—-]+$/, '');
+    if (space > 35) sub = sub.slice(0, space).replace(/[,:&|—-]+$/, '');
     seoTitle = sub.trim();
   }
 
+  const saved = slug ? isArticleSaved(slug) : false;
+  const absoluteFeaturedImage = post.featuredImage.startsWith('http')
+    ? post.featuredImage
+    : `https://www.predictpro.guru${post.featuredImage}`;
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       <SEO
         title={seoTitle}
         description={post.description}
         keywords={post.keywords}
         canonical={`/blog/${slug}`}
+        image={absoluteFeaturedImage}
         type="article"
         article={{
           headline: post.title,
           publishedTime: post.date,
-          modifiedTime: '2026-11-29',
+          modifiedTime: post.updatedAt,
           section: post.category,
-          authorName: 'PredictPro Quantitative Research',
+          authorName: post.author,
         }}
         breadcrumbs={[
           { name: 'Home', item: '/' },
-          { name: 'Betting Strategy Blog', item: '/blog' },
+          { name: 'Football Research Articles', item: '/blog' },
           { name: post.title, item: `/blog/${slug}` },
         ]}
-        faq={[
-          {
-            question: post.title,
-            answer: post.description,
-          },
-        ]}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            "@id": `https://www.predictpro.guru/blog/${slug}#article`,
-            headline: post.title,
-            description: post.description,
-            url: `https://www.predictpro.guru/blog/${slug}`,
-            mainEntityOfPage: {
-              "@type": "WebPage",
-              "@id": `https://www.predictpro.guru/blog/${slug}`,
-            },
-            datePublished: `${post.date}T08:00:00+00:00`,
-            dateModified: "2026-11-29T08:00:00+00:00",
-            author: {
-              "@type": "Organization",
-              name: "PredictPro Quantitative Research Desk",
-              url: "https://www.predictpro.guru",
-            },
-            publisher: {
-              "@type": "Organization",
-              name: "PredictPro",
-              logo: {
-                "@type": "ImageObject",
-                url: "https://www.predictpro.guru/icon-512.png",
-              },
-            },
-            image: "https://www.predictpro.guru/og-image.jpg",
-          }),
-        }}
       />
       <Navbar />
-      <main className="container mx-auto px-4 py-24 pb-20 md:pb-8 max-w-3xl">
-        {/* Dynamic Breadcrumbs */}
+
+      <main id="main-content" className="container mx-auto px-4 py-10 pb-20 max-w-3xl space-y-6">
         <Breadcrumbs
           currentTitle={post.title}
           category={post.category}
-          className="mb-6"
+          className="mb-2"
         />
 
-        <div className="flex items-center gap-3 mb-4">
-          <Badge className="bg-primary/10 text-primary border-primary/20 font-semibold">{post.category}</Badge>
-          <Link to="/blog" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors ml-auto">
-            <ChevronLeft className="h-3.5 w-3.5" />Browse All Football Betting Strategy Guides
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span className="font-semibold text-primary">{post.category}</span>
+          <Link
+            to="/blog"
+            className="inline-flex items-center gap-1 min-h-[44px] text-xs font-medium hover:text-primary transition-colors"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Back to All Research Guides</span>
           </Link>
         </div>
 
-        <h1 className="text-3xl font-black mb-4 leading-tight">{post.title}</h1>
-        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-6 pb-6 border-b">
-          <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" />{post.readTime} read</span>
-          <span>Published {new Date(post.date).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-          <span className="text-xs text-emerald-800 dark:text-emerald-300 font-semibold">· Updated 02 Dec 2026 (2026/27 Season)</span>
-          <div className="flex items-center gap-2 ml-auto">
+        <h1 className="text-2xl sm:text-4xl font-black leading-tight tracking-tight">
+          {post.title}
+        </h1>
+
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground pb-5 border-b border-border">
+          <span className="inline-flex items-center gap-1.5 text-foreground font-medium">
+            <User className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            {post.author}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span className="inline-flex items-center gap-1">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            {post.readTime} read
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>Published {formatEditorialDate(post.date)}</span>
+          <span aria-hidden="true">·</span>
+          <span>Updated {formatEditorialDate(post.updatedAt)}</span>
+
+          <div className="flex items-center gap-2 sm:ml-auto w-full sm:w-auto pt-2 sm:pt-0">
+            {slug && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const nowSaved = toggleSavedArticle({
+                    slug,
+                    title: post.title,
+                    category: post.category,
+                  });
+                  toast.success(
+                    nowSaved
+                      ? 'Saved article to your PredictPro dashboard.'
+                      : 'Removed article from saved list.'
+                  );
+                }}
+                className="gap-1.5 text-xs min-h-[44px]"
+              >
+                <Bookmark
+                  className={`h-3.5 w-3.5 ${saved ? 'fill-primary text-primary' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{saved ? 'Saved' : 'Save Article'}</span>
+              </Button>
+            )}
             <WhatsAppShare
               text={`${post.title} — ${buildCanonicalShareUrl(`/blog/${slug || ''}`)}`}
             />
@@ -1605,13 +1537,13 @@ export default function BlogPost() {
                 const shareUrl = buildCanonicalShareUrl(`/blog/${slug || ''}`);
                 try {
                   await navigator.clipboard.writeText(`${post.title} — ${shareUrl}`);
-                  toast.success("Article share link copied!");
+                  toast.success('Article link copied to clipboard.');
                 } catch {
                   toast.info(shareUrl);
                 }
               }}
-              className="gap-1.5 text-xs"
-              aria-label="Copy article referral share link"
+              className="gap-1.5 text-xs min-h-[44px]"
+              aria-label="Copy article share link"
             >
               <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Copy Link</span>
@@ -1619,90 +1551,111 @@ export default function BlogPost() {
           </div>
         </div>
 
-        {/* AI Overview & Position-Zero Featured Snippet Summary Box */}
+        {/* Featured Artwork */}
+        <div className="rounded-xl overflow-hidden border border-border bg-gradient-to-br from-[#0B1218] to-[#132924]">
+          <img
+            src={post.featuredImage}
+            alt={post.title}
+            referrerPolicy="no-referrer"
+            className="w-full h-48 sm:h-64 object-cover"
+          />
+        </div>
+
+        {/* Key Analytical Takeaway */}
         <aside
-          aria-label="Key Quantitative Takeaway and Direct Answer"
-          className="mb-6 p-4 rounded-xl border border-primary/25 bg-primary/5 space-y-1.5"
+          aria-label="Key Analytical Takeaway"
+          className="p-4 rounded-xl border border-primary/25 bg-primary/5 space-y-1.5"
         >
-          <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
-            Quick Answer · Quantitative Summary
+          <p className="text-xs font-semibold text-primary">
+            Key Analytical Takeaway
           </p>
           <p className="text-xs sm:text-sm text-foreground leading-relaxed font-medium">
-            {post.description}
+            {post.keyTakeaway}
           </p>
         </aside>
 
         <article className="prose-sm max-w-none">{renderMarkdown(post.content)}</article>
 
+        {post.tags.length > 0 && (
+          <div className="pt-4 border-t border-border/60 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span className="font-semibold text-foreground">Topics:</span>
+            <span>{post.tags.join(' · ')}</span>
+          </div>
+        )}
+
         <AdBannerHorizontal className="my-6" />
-        {/* CTA with Descriptive Anchor Texts */}
-        <Card className="mt-10 border-primary/20 bg-primary/5">
-          <CardContent className="p-6 text-center">
-            <Zap className="h-8 w-8 text-primary mx-auto mb-3" />
-            <h3 className="font-bold text-lg mb-2">Put Quantitative Strategy into Practice</h3>
-            <p className="text-muted-foreground text-sm mb-4">Apply Poisson probabilities and +EV screening to today’s live football slate.</p>
+
+        {/* Educational Practice CTA */}
+        <Card className="border-primary/20 bg-primary/5">
+          <CardContent className="p-6 text-center space-y-3">
+            <Zap className="h-7 w-7 text-primary mx-auto" aria-hidden="true" />
+            <h2 className="font-bold text-lg">Explore Live Football Telemetry</h2>
+            <p className="text-muted-foreground text-sm max-w-xl mx-auto">
+              Apply Expected Goals (xG), Poisson expectations, and verified standings splits across international competitions.
+            </p>
             <div className="flex flex-wrap gap-3 justify-center">
-              <Link to="/value-bets"><Button>Scan Today's Positive EV (+EV) Value Bets</Button></Link>
-              <Link to="/best-bets"><Button variant="outline">Explore Today's 75%+ AI Banker Predictions</Button></Link>
+              <Link to="/match-centre">
+                <Button className="min-h-[44px]">Open Match Centre</Button>
+              </Link>
+              <Link to="/football-explorer">
+                <Button variant="outline" className="min-h-[44px]">
+                  Explore Competitions &amp; KPL
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>
 
-        {/* Related Articles based on Category Tags */}
+        <EducationalShareTemplatesPanel />
+
         {relatedArticles.length > 0 && (
-          <div className="mt-12 pt-8 border-t border-border">
-            <div className="flex items-center justify-between mb-5">
+          <section className="pt-6 border-t border-border space-y-4">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-lg font-bold flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-primary" />
-                  Related {post.category ? `${post.category} Articles` : 'Articles'}
-                </h3>
+                <h2 className="text-lg font-bold flex items-center gap-2">
+                  <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <span>Related Research Guides</span>
+                </h2>
                 <p className="text-xs text-muted-foreground">
-                  Explore related betting strategies, mathematical frameworks &amp; insights
+                  Continue studying football metrics, tactical form, and modeling methodology
                 </p>
               </div>
               <Link
                 to="/blog"
-                className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+                className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 min-h-[44px]"
               >
-                <span>Explore All Football Betting Strategy Guides</span>
-                <ArrowRight className="h-3 w-3" />
+                <span>All Articles</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {relatedArticles.map((article) => (
                 <Link
                   key={article.slug}
                   to={`/blog/${article.slug}`}
-                  className="group flex flex-col h-full bg-card hover:bg-muted/30 border rounded-xl overflow-hidden hover:border-primary/40 transition-all hover:shadow-sm p-4"
+                  className="group flex flex-col justify-between bg-card hover:bg-muted/30 border border-border rounded-xl p-4 hover:border-primary/40 transition-colors space-y-2"
                 >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <Badge variant="outline" className="text-[10px] font-semibold px-2 py-0.5 bg-primary/5 border-primary/20 text-primary">
-                      {article.category}
-                    </Badge>
-                    <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {article.readTime}
-                    </span>
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] font-semibold text-primary">{article.category}</div>
+                    <h3 className="font-bold text-xs sm:text-sm leading-snug group-hover:text-primary transition-colors line-clamp-2">
+                      {article.title}
+                    </h3>
+                    <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
+                      {article.excerpt}
+                    </p>
                   </div>
-                  <h4 className="font-bold text-xs sm:text-sm leading-snug group-hover:text-primary transition-colors line-clamp-2 mb-2">
-                    {article.title}
-                  </h4>
-                  <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-3 flex-1">
-                    {article.excerpt}
-                  </p>
-                  <div className="pt-2 border-t border-border/40 text-[11px] font-semibold text-primary flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    <span className="truncate">Read {article.category} Strategy Guide</span>
-                    <ArrowRight className="h-3 w-3 shrink-0" />
+                  <div className="pt-2 border-t border-border/50 text-[11px] font-semibold text-primary flex items-center justify-between">
+                    <span>{article.readTime} read</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
                   </div>
                 </Link>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
-        <LeagueNavigationStrip className="mt-12" />
+        <LeagueNavigationStrip className="mt-8" />
       </main>
       <Footer />
     </div>

@@ -5,10 +5,10 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <!-- Default SEO (Strictly <=60 char Title & <=155 char Description for Ahrefs Site Audit) -->
-    <title>PredictPro — Football Match Statistics, Live Scores &amp; xG</title>
-    <meta name="description" content="Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues." />
-    <meta name="keywords" content="football match statistics today, expected goals xg model, football predictions today, premier league statistics, live football scores, league standings xpts, both teams to score btts stats, over 2.5 goals probabilities, correct score poisson matrix" />
+    <!-- Default SEO (Strictly <=70 char Title & <=155 char Description) -->
+    <title>PredictPro Intelligence | Global Football Statistics &amp; Analytics</title>
+    <meta name="description" content="Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education." />
+    <meta name="keywords" content="predictpro intelligence, football statistics, expected goals xg, player performance, team form analysis, match analysis, football education" />
     <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
     <meta name="googlebot" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
     <meta name="bingbot" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
@@ -27,7 +27,7 @@
         try {
           var rawPath = (typeof window !== 'undefined' && window.location && window.location.pathname) ? window.location.pathname : '/';
           var cleanPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
-          var activeOrigin = (typeof window !== 'undefined' && window.location && (window.location.hostname === 'www.predictpro.guru' || window.location.hostname === 'predictpro.guru')) ? 'https://www.predictpro.guru' : 'https://www.predictpro.guru';
+          var activeOrigin = 'https://www.predictpro.guru';
           var canonicalHref = activeOrigin + (cleanPath === '/' ? '/' : cleanPath);
           var canonicalTag = document.querySelector('link[rel="canonical"]');
           if (canonicalTag) {
@@ -43,8 +43,8 @@
           }
           var instantRouteMeta = {
             '/about': {
-              t: 'About PredictPro Quantitative Sports Analytics',
-              d: 'Discover the sports data scientists, machine learning engineers, and Bivariate Poisson statistical models powering PredictPro’s football analytics.'
+              t: 'About PredictPro Intelligence | Sports Analytics',
+              d: 'Discover the sports data scientists, researchers, and Bivariate Poisson statistical models powering PredictPro Intelligence.'
             },
             '/match-centre': {
               t: 'Match Intelligence Centre — xG & Form | PredictPro',
@@ -52,7 +52,7 @@
             },
             '/football-explorer': {
               t: 'Global Football Data Explorer | PredictPro',
-              d: 'Explore international football leagues, African competitions, and the Kenyan Premier League by team rankings, scoring trends, and Expected Goals.'
+              d: 'Explore international football leagues, African competitions, and global tournaments by team rankings, scoring trends, and Expected Goals.'
             },
             '/football-assistant': {
               t: 'AI Football Research Analyst | PredictPro',
@@ -63,8 +63,16 @@
               d: 'Inspect statistical model methodology, Brier Score calibration metrics, verified data coverage, and honest uncertainty boundaries.'
             },
             '/beyond-the-scoreline': {
-              t: 'Beyond the Scoreline Video Series | PredictPro',
-              d: 'Watch the Beyond the Scoreline educational football analytics video series exploring Expected Goals, form vs reputation, and tactical matchups.'
+              t: 'Beyond the Scoreline Educational Series | PredictPro',
+              d: 'Explore the Beyond the Scoreline educational football analytics series covering Expected Goals, tactical matchups, and match intelligence.'
+            },
+            '/editorial-policy': {
+              t: 'Editorial Policy & Data Sources | PredictPro',
+              d: 'Read PredictPro Intelligence editorial standards, verified football data providers, AI transparency disclosures, and correction policy.'
+            },
+            '/educational-disclaimer': {
+              t: 'Educational Disclaimer | PredictPro Intelligence',
+              d: 'PredictPro Intelligence is an educational football analytics and research platform. Understand model uncertainty and informational scope.'
             },
             '/player-centre': {
               t: 'Player Intelligence Centre — xG & Assists | PredictPro',
@@ -96,9 +104,9 @@
             }
           };
           if (cleanPath !== '/') {
-            var clamp60 = function(str) {
-              if (str.length <= 60) return str;
-              var sub = str.slice(0, 60);
+            var clamp70 = function(str) {
+              if (str.length <= 70) return str;
+              var sub = str.slice(0, 67);
               var sp = sub.lastIndexOf(' ');
               return (sp > 30 ? sub.slice(0, sp).replace(/[,:&|—-]+$/, '') : sub).trim();
             };
@@ -109,19 +117,19 @@
               var label = parts.length === 2
                 ? parts[0].replace(/-/g, ' ').replace(/\b\w/g, function(c) { return c.toUpperCase(); }) + ' vs ' + parts[1].replace(/-/g, ' ').replace(/\b\w/g, function(c) { return c.toUpperCase(); })
                 : slug.replace(/-/g, ' ');
-              var mPrimary = label + ' AI Prediction, xG & Odds';
+              var mPrimary = label + ' Match Analysis & xG | PredictPro';
               metaEntry = {
-                t: clamp60(mPrimary.length <= 60 ? mPrimary : label + ' Prediction & xG'),
+                t: clamp70(mPrimary.length <= 70 ? mPrimary : label + ' Match Stats & xG'),
                 d: (label + ' tactical football preview, bivariate Poisson exact score matrix, Expected Goals (xG) telemetry, and head-to-head form analysis.').slice(0, 155)
               };
             } else if (!metaEntry) {
               var human = cleanPath.replace(/^\/+/, '').replace(/[-/]/g, ' ').replace(/\b\w/g, function(c) { return c.toUpperCase(); });
               metaEntry = {
-                t: clamp60(human + ' | PredictPro'),
-                d: ('Explore ' + human + ' on PredictPro. Football match statistics, Expected Goals (xG) models, Bivariate Poisson probabilities, and H2H analytics.').slice(0, 155)
+                t: clamp70(human + ' | PredictPro'),
+                d: ('Explore ' + human + ' on PredictPro Intelligence. Football match statistics, Expected Goals (xG) models, and historical analytics.').slice(0, 155)
               };
             }
-            if (metaEntry && document.title.indexOf('Football Match Statistics') !== -1) {
+            if (metaEntry && document.title.indexOf('Global Football Statistics') !== -1) {
               document.title = metaEntry.t;
               var descEl = document.querySelector('meta[name="description"]');
               if (descEl) descEl.setAttribute('content', metaEntry.d);
@@ -195,9 +203,9 @@
     <!-- Open Graph defaults (Synchronized per-route) -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.predictpro.guru/" />
-    <meta property="og:site_name" content="PredictPro — Football Statistics &amp; xG" />
-    <meta property="og:title" content="PredictPro — Football Match Statistics, Live Scores &amp; xG" />
-    <meta property="og:description" content="Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues." />
+    <meta property="og:site_name" content="PredictPro Intelligence" />
+    <meta property="og:title" content="PredictPro Intelligence | Global Football Statistics &amp; Analytics" />
+    <meta property="og:description" content="Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education." />
     <meta property="og:image" content="https://www.predictpro.guru/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -206,8 +214,8 @@
     <!-- Twitter Card defaults -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@PredictProAI" />
-    <meta name="twitter:title" content="PredictPro — Football Match Statistics, Live Scores &amp; xG" />
-    <meta name="twitter:description" content="Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues." />
+    <meta name="twitter:title" content="PredictPro Intelligence | Global Football Statistics &amp; Analytics" />
+    <meta name="twitter:description" content="Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education." />
     <meta name="twitter:image" content="https://www.predictpro.guru/og-image.jpg" />
 
     <!-- PWA Manifest & Early Install Prompt Capture for Mobile (Android/iOS) & Desktop (Windows/macOS/Linux) -->
@@ -377,7 +385,7 @@
       })();
     </script>
 
-    <!-- JSON-LD default structured data & Google Rich Snippets -->
+    <!-- JSON-LD default structured data -->
     <script id="predictpro-dynamic-seo-jsonld" type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -385,12 +393,13 @@
         {
           "@type": "WebSite",
           "@id": "https://www.predictpro.guru/#website",
-          "name": "PredictPro",
+          "name": "PredictPro Intelligence",
+          "alternateName": ["PredictPro", "Understand Football Beyond the Scoreline"],
           "url": "https://www.predictpro.guru",
-          "description": "Quantitative football statistics, Expected Goals (xG) telemetry, and Bivariate Poisson match probability analysis across 40+ global leagues",
+          "description": "Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education.",
           "potentialAction": {
             "@type": "SearchAction",
-            "target": "https://www.predictpro.guru/predict?q={search_term_string}",
+            "target": "https://www.predictpro.guru/football-explorer?q={search_term_string}",
             "query-input": "required name=search_term_string"
           }
         },
@@ -398,8 +407,8 @@
           "@type": "WebPage",
           "@id": "https://www.predictpro.guru/#webpage",
           "url": "https://www.predictpro.guru/",
-          "name": "PredictPro — Football Match Statistics, Live Scores & xG",
-          "description": "Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues.",
+          "name": "PredictPro Intelligence | Global Football Statistics & Analytics",
+          "description": "Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education.",
           "isPartOf": {
             "@type": "WebSite",
             "@id": "https://www.predictpro.guru/#website"
@@ -419,22 +428,22 @@
           "isPartOf": {
             "@id": "https://www.predictpro.guru/#webpage"
           },
-          "headline": "PredictPro — Football Match Statistics, Live Scores & xG",
-          "name": "PredictPro — Football Match Statistics, Live Scores & xG",
-          "description": "Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues.",
+          "headline": "PredictPro Intelligence | Global Football Statistics & Analytics",
+          "name": "PredictPro Intelligence | Global Football Statistics & Analytics",
+          "description": "Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education.",
           "image": ["https://www.predictpro.guru/og-image.jpg"],
           "datePublished": "2026-01-15T00:00:00+00:00",
-          "dateModified": "2026-11-29T04:00:00+00:00",
+          "dateModified": "2026-12-09T04:00:00+00:00",
           "author": {
             "@type": "Organization",
             "@id": "https://www.predictpro.guru/#organization",
-            "name": "PredictPro Quantitative Football Intelligence",
+            "name": "PredictPro Intelligence Research Desk",
             "url": "https://www.predictpro.guru"
           },
           "publisher": {
             "@type": "Organization",
             "@id": "https://www.predictpro.guru/#organization",
-            "name": "PredictPro",
+            "name": "PredictPro Intelligence",
             "logo": {
               "@type": "ImageObject",
               "url": "https://www.predictpro.guru/favicon-120x120.png",
@@ -465,29 +474,10 @@
           ]
         },
         {
-          "@type": "SoftwareApplication",
-          "@id": "https://www.predictpro.guru/#app",
-          "name": "PredictPro Quantitative Football Engine",
-          "operatingSystem": "All",
-          "applicationCategory": "SportsApplication",
-          "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "4.8",
-            "ratingCount": "12840",
-            "bestRating": "5",
-            "worstRating": "1"
-          },
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-          }
-        },
-        {
-          "@type": ["Organization", "ProfessionalService"],
+          "@type": "Organization",
           "@id": "https://www.predictpro.guru/#organization",
-          "name": "PredictPro",
-          "legalName": "PredictPro Sports Analytics",
+          "name": "PredictPro Intelligence",
+          "legalName": "PredictPro Intelligence",
           "url": "https://www.predictpro.guru",
           "image": "https://www.predictpro.guru/og-image.jpg",
           "logo": {
@@ -496,47 +486,13 @@
             "width": 120,
             "height": 120
           },
-          "priceRange": "Free (100% Open Access)",
-          "telephone": "+254721418238",
-          "email": "vincentmwangangiz@gmail.com",
-          "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "Westlands Commercial Center",
-            "addressLocality": "Nairobi",
-            "addressRegion": "Nairobi County",
-            "postalCode": "00100",
-            "addressCountry": "KE"
-          },
-          "areaServed": [
-            { "@type": "Place", "name": "Worldwide" },
-            { "@type": "Country", "name": "KE" },
-            { "@type": "Country", "name": "NG" },
-            { "@type": "Country", "name": "GB" },
-            { "@type": "Country", "name": "US" },
-            { "@type": "Country", "name": "ZA" }
-          ],
-          "openingHoursSpecification": [
-            {
-              "@type": "OpeningHoursSpecification",
-              "dayOfWeek": [
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday",
-                "Sunday"
-              ],
-              "opens": "00:00",
-              "closes": "23:59"
-            }
-          ],
+          "email": "editorial@predictpro.guru",
+          "areaServed": { "@type": "Place", "name": "Worldwide" },
           "sameAs": ["https://twitter.com/PredictProAI"],
           "contactPoint": {
             "@type": "ContactPoint",
-            "telephone": "+254721418238",
-            "email": "vincentmwangangiz@gmail.com",
-            "contactType": "customer support",
+            "email": "editorial@predictpro.guru",
+            "contactType": "editorial support",
             "availableLanguage": ["English", "Swahili", "French", "Spanish"]
           }
         },
@@ -546,10 +502,10 @@
           "mainEntity": [
             {
               "@type": "Question",
-              "name": "How does PredictPro calculate football match probabilities?",
+              "name": "How does PredictPro Intelligence analyze football matches?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "PredictPro is a 100% free quantitative football statistics and data journalism publication utilizing Dixon-Coles Bivariate Poisson probability distributions, rolling 10-match Expected Goals (xG and xGA), and club Elo ratings across 40+ domestic and continental leagues."
+                "text": "PredictPro Intelligence is an educational football statistics and data journalism publication utilizing Dixon-Coles Bivariate Poisson distributions, rolling Expected Goals (xG and xGA), and verified match telemetry across international domestic and continental competitions."
               }
             },
             {
@@ -562,10 +518,10 @@
             },
             {
               "@type": "Question",
-              "name": "What is a high-consensus forecast in football analytics?",
+              "name": "Is PredictPro Intelligence strictly educational?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "A high-consensus forecast identifies fixtures where Bivariate Poisson goal matrices, non-penalty Expected Goals (npxG) differentials, and venue-adjusted Elo ratings align with high statistical confidence."
+                "text": "Yes. PredictPro Intelligence publishes football statistics, Expected Goals research, player telemetry, and tactical explainers strictly for educational and analytical understanding."
               }
             }
           ]
@@ -598,13 +554,13 @@
         <article>
           <header style="text-align: center; margin-bottom: 32px;">
             <p style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">
-              Independent Quantitative Football Statistics, Live Match Telemetry &amp; Data Journalism Publication
+              PredictPro Intelligence · Understand Football Beyond the Scoreline
             </p>
             <h1 data-speakable="true" style="font-size: clamp(1.85rem, 4.5vw, 3rem); font-weight: 900; line-height: 1.15; margin: 0 0 14px 0;">
-              PredictPro — Football Match Statistics, Live Scores &amp; xG
+              PredictPro Intelligence | Global Football Statistics &amp; Analytics
             </h1>
             <p data-speakable="true" style="font-size: 15px; max-width: 720px; margin: 0 auto;">
-              PredictPro publishes daily statistical match previews, Expected Goals (xG) and Expected Goals Conceded (xGA) club profiles, Bivariate Poisson scoreline distributions, and live in-play pressure metrics across more than 50 domestic and international football competitions.
+              Explore international football through team statistics, player performance, expected goals (xG), match analysis, live scoreboards, and AI-powered football education across supported competitions.
             </p>
           </header>
 
@@ -616,7 +572,7 @@
               Modern football analytics evaluates club performance far beyond raw final scorelines. Final match scores are heavily influenced by short-term finishing variance, goalkeeper shot-stopping spikes, referee decisions, and deflections. By measuring the statistical quality of every individual shot taken and conceded—factoring in shot distance, angle to goal, assist type (through-ball, cutback, cross, or set piece), defensive pressure, and passage of play—Expected Goals (xG) quantifies the underlying attacking and defensive efficiency of each football club over rolling 5-match, 10-match, and full-season sample windows.
             </p>
             <p style="margin-bottom: 12px;">
-              PredictPro’s data science engine combines rolling non-penalty Expected Goals (npxG) rates with dynamic club Elo ratings, squad availability adjustments, and venue-specific home advantage coefficients to compute expected scoring rates (&lambda;<sub>home</sub> and &lambda;<sub>away</sub>). Using a 6&times;6 Bivariate Poisson probability matrix enhanced with the Dixon-Coles (&rho;) low-scoring correlation parameter (which accounts for the empirical frequency of 0&ndash;0, 1&ndash;0, 0&ndash;1, and 1&ndash;1 draws in professional football), our statistical framework calculates objective percentage probabilities for 1X2 match outcomes, Total Goals (Over/Under 2.5), Both Teams to Score (BTTS), and exact scoreline distributions.
+              PredictPro Intelligence’s statistical engine combines rolling non-penalty Expected Goals (npxG) rates with dynamic club Elo ratings, squad availability adjustments, and venue-specific home advantage coefficients to compute expected scoring rates (&lambda;<sub>home</sub> and &lambda;<sub>away</sub>). Using a 6&times;6 Bivariate Poisson probability matrix enhanced with the Dixon-Coles (&rho;) low-scoring correlation parameter (which accounts for the empirical frequency of 0&ndash;0, 1&ndash;0, 0&ndash;1, and 1&ndash;1 draws in professional football), our statistical framework illustrates objective outcome distributions, Total Goals probabilities, Both Teams to Score rates, and exact scoreline tendencies.
             </p>
           </section>
 
@@ -631,7 +587,7 @@
               Traditional league standings reward single-match variance, often masking clubs that are sustainably out-creating or under-performing their table position. PredictPro’s Expected Points (xPTS) Justice Tables run 10,000 Monte Carlo simulations of every completed match’s shot map to compute each club’s deserved point total. Our editorial previews also incorporate assigned match referee telemetry—tracking career and current-season Yellow Cards per 90 minutes, Red Card dismissal rates, Fouls-per-Card strictness ratios, and Video Assistant Referee (VAR) penalty award frequencies across the English Premier League, UEFA Champions League, Spanish LaLiga, Italian Serie A, German Bundesliga, French Ligue 1, FKF Premier League, CAF Champions League, and Major League Soccer (MLS).
             </p>
             <p style="margin-bottom: 12px;">
-              Every statistical forecast published by PredictPro is permanently logged prior to kickoff and graded automatically against official 90-minute full-time results. Rather than relying on subjective opinions, we evaluate our mathematical models using Brier Score calibration curves, log-loss scoring rules, and historical accuracy audits segmented by confidence tier and competition. All research articles, interactive calculators, and match previews are 100% open-access for readers, researchers, and football analysts worldwide.
+              Every statistical forecast published by PredictPro is permanently logged prior to kickoff and evaluated against official 90-minute full-time results. Rather than relying on subjective opinions, we evaluate our mathematical models using Brier Score calibration curves, log-loss scoring rules, and historical accuracy audits segmented by competition. All research articles, interactive calculators, and match previews are open-access for readers, researchers, and football analysts worldwide.
             </p>
           </section>
 
@@ -640,12 +596,18 @@
               3. Core Football Analytics Hubs &amp; Editorial Directory
             </h2>
             <p style="font-size: 14px; margin-bottom: 12px;">
-              Explore our primary league statistics hubs, interactive mathematical simulators, long-form research guides, and governance documentation:
+              Explore our primary league statistics hubs, interactive mathematical simulators, educational video series, long-form research guides, and governance documentation:
             </p>
             <ul style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 16px; padding-left: 18px; margin-bottom: 20px;">
-              <li><a href="/today-predictions">Today&apos;s Football Match Previews &amp; xG</a></li>
-              <li><a href="/live">Live Football Scores &amp; In-Play Momentum</a></li>
-              <li><a href="/standings">2026/27 League Standings &amp; Form Tables</a></li>
+              <li><a href="/live">Live Football Centre &amp; Real-Time Scores</a></li>
+              <li><a href="/match-centre">Match Intelligence Centre &amp; xG</a></li>
+              <li><a href="/football-explorer">Global Football Explorer &amp; Competitions</a></li>
+              <li><a href="/teams">Club Expected Goals (xG) &amp; Form Database</a></li>
+              <li><a href="/player-centre">Player Intelligence Centre &amp; xG/xA</a></li>
+              <li><a href="/football-assistant">AI Football Research Analyst</a></li>
+              <li><a href="/model-transparency">Model Transparency &amp; Brier Calibration</a></li>
+              <li><a href="/beyond-the-scoreline">Beyond the Scoreline Educational Series</a></li>
+              <li><a href="/standings">League Standings &amp; Form Tables</a></li>
               <li><a href="/xpts-standings">Expected Points (xPTS) Justice Tables</a></li>
               <li><a href="/premier-league-predictions">English Premier League Statistics &amp; xG</a></li>
               <li><a href="/champions-league-predictions">UEFA Champions League Tactical Analytics</a></li>
@@ -657,20 +619,14 @@
               <li><a href="/afcon-predictions">Africa Cup of Nations (AFCON) Analytics</a></li>
               <li><a href="/mls-predictions">Major League Soccer (MLS) Match Models</a></li>
               <li><a href="/world-cup-predictions">FIFA World Cup Statistical Projections</a></li>
-              <li><a href="/teams">41-Club Expected Goals (xG) &amp; FDR Database</a></li>
-              <li><a href="/players">Player 10.0 Form Ratings &amp; 5-Axis Radars</a></li>
               <li><a href="/h2h">Interactive Head-to-Head (H2H) Club Simulator</a></li>
               <li><a href="/poisson-calculator">6&times;6 Bivariate Poisson &amp; Dixon-Coles Calculator</a></li>
               <li><a href="/pitch-telemetry">2D Pitch Shot Map &amp; 12-Zone xT Telemetry</a></li>
-              <li><a href="/referee-stats-scanner">Referee Discipline &amp; Booking Points Matrix</a></li>
-              <li><a href="/corner-stats-scanner">Corner Kick Tempo &amp; Set-Piece xG Scanner</a></li>
-              <li><a href="/tournament-simulator">10,000-Run Monte Carlo Tournament Simulator</a></li>
-              <li><a href="/blog">26 Long-Form Football Analytics Strategy Guides</a></li>
+              <li><a href="/blog">Football Analytics &amp; Educational Library</a></li>
               <li><a href="/methodology">Statistical Methodology &amp; Dixon-Coles Science</a></li>
-              <li><a href="/track-record">Audited Model Calibration &amp; Historical Archive</a></li>
+              <li><a href="/editorial-policy">Editorial Policy &amp; Data Attribution</a></li>
               <li><a href="/about">About PredictPro Editorial &amp; Data Science Desk</a></li>
-              <li><a href="/contact">Contact Editorial Desk &amp; Research Inquiries</a></li>
-              <li><a href="/sitemap">Complete HTML Sitemap &amp; All Indexed Pages</a></li>
+              <li><a href="/sitemap">Complete HTML Sitemap &amp; Indexed Pages</a></li>
             </ul>
           </section>
 
@@ -680,6 +636,7 @@
             </p>
             <nav aria-label="Legal &amp; Editorial Governance" style="display: flex; gap: 14px; flex-wrap: wrap;">
               <a href="/about">About PredictPro</a>
+              <a href="/editorial-policy">Editorial Policy</a>
               <a href="/methodology">Data Methodology</a>
               <a href="/model-transparency">Model Transparency</a>
               <a href="/contact">Contact</a>

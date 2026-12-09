@@ -11,47 +11,203 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>PredictPro - AI Football Predictions &amp; Live Match Intelligence</image:title>
-      <image:caption>PredictPro - AI Football Predictions &amp; Live Match Intelligence — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>PredictPro Intelligence | Global Football Statistics &amp; Analytics</image:title>
+      <image:caption>PredictPro Intelligence | Global Football Statistics &amp; Analytics — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.predictpro.guru/best-bets</loc>
+    <loc>https://www.predictpro.guru/match-centre</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/best-bets" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/best-bets" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/match-centre" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/match-centre" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Best AI Football Banker Bets Today - Top Confidence Picks</image:title>
-      <image:caption>Best AI Football Banker Bets Today - Top Confidence Picks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Match Centre: Fixtures, xG &amp; Tactical Analysis | PredictPro</image:title>
+      <image:caption>Match Centre: Fixtures, xG &amp; Tactical Analysis | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/player-centre</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/player-centre" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/player-centre" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Player Centre: xG, Shots &amp; Performance Profiles | PredictPro</image:title>
+      <image:caption>Player Centre: xG, Shots &amp; Performance Profiles | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/football-explorer</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/football-explorer" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/football-explorer" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Football Explorer: Leagues, Teams &amp; Historical Data | PredictPro</image:title>
+      <image:caption>Football Explorer: Leagues, Teams &amp; Historical Data | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/football-assistant</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/football-assistant" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/football-assistant" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>AI Football Research Assistant: Tactical Q&amp;A | PredictPro</image:title>
+      <image:caption>AI Football Research Assistant: Tactical Q&amp;A | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/model-transparency</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/model-transparency" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/model-transparency" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Model Transparency: Calibration &amp; Methodology | PredictPro</image:title>
+      <image:caption>Model Transparency: Calibration &amp; Methodology | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/beyond-the-scoreline" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/beyond-the-scoreline" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Beyond the Scoreline: Football Analytics Series | PredictPro</image:title>
+      <image:caption>Beyond the Scoreline: Football Analytics Series | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline/01-the-xg-detective</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/beyond-the-scoreline/01-the-xg-detective" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/beyond-the-scoreline/01-the-xg-detective" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Ep 01 · The xG Detective: Why Shots Don&apos;t Tell the Whole Story</image:title>
+      <image:caption>Ep 01 · The xG Detective: Why Shots Don&apos;t Tell the Whole Story — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline/02-form-vs-reputation</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/beyond-the-scoreline/02-form-vs-reputation" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/beyond-the-scoreline/02-form-vs-reputation" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Ep 02 · Form vs Reputation: Why League Tables Lag Behind Reality</image:title>
+      <image:caption>Ep 02 · Form vs Reputation: Why League Tables Lag Behind Reality — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline/03-rivalry-rewind</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/beyond-the-scoreline/03-rivalry-rewind" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/beyond-the-scoreline/03-rivalry-rewind" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Ep 03 · Rivalry Rewind: The Patterns Hidden Inside Historic Fixtures</image:title>
+      <image:caption>Ep 03 · Rivalry Rewind: The Patterns Hidden Inside Historic Fixtures — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline/04-inside-the-numbers</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/beyond-the-scoreline/04-inside-the-numbers" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/beyond-the-scoreline/04-inside-the-numbers" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Ep 04 · Inside the Numbers: How Data Analysts Judge Midfield Dominance</image:title>
+      <image:caption>Ep 04 · Inside the Numbers: How Data Analysts Judge Midfield Dominance — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline/05-the-predictpro-match-lab</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/beyond-the-scoreline/05-the-predictpro-match-lab" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/beyond-the-scoreline/05-the-predictpro-match-lab" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Ep 05 · The PredictPro Match Lab: Breaking Down an International Clash Live</image:title>
+      <image:caption>Ep 05 · The PredictPro Match Lab: Breaking Down an International Clash Live — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/editorial-policy</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/editorial-policy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/editorial-policy" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Editorial Policy &amp; Data Standards | PredictPro Intelligence</image:title>
+      <image:caption>Editorial Policy &amp; Data Standards | PredictPro Intelligence — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/educational-disclaimer</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/educational-disclaimer" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/educational-disclaimer" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Educational Disclaimer &amp; Informational Notice | PredictPro</image:title>
+      <image:caption>Educational Disclaimer &amp; Informational Notice | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/upcoming</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/upcoming" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/upcoming" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Upcoming Football Fixtures &amp; Match Predictions</image:title>
-      <image:caption>Upcoming Football Fixtures &amp; Match Predictions — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Upcoming Football Fixtures &amp; Statistical Previews</image:title>
+      <image:caption>Upcoming Football Fixtures &amp; Statistical Previews — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/predict</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/predict" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/predict" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>AI Match Predictor &amp; Custom Football Simulator</image:title>
-      <image:caption>AI Match Predictor &amp; Custom Football Simulator — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Statistical Match Analyzer &amp; Poisson Football Simulator</image:title>
+      <image:caption>Statistical Match Analyzer &amp; Poisson Football Simulator — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -63,34 +219,21 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/live" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Live Football Scores, In-Play AI Odds &amp; Minute Trackers</image:title>
-      <image:caption>Live Football Scores, In-Play AI Odds &amp; Minute Trackers — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/value-bets</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/value-bets" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/value-bets" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Value Bets (+EV) &amp; Expected Value Football Calculator</image:title>
-      <image:caption>Value Bets (+EV) &amp; Expected Value Football Calculator — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Live Football Scores, Momentum &amp; Minute Trackers</image:title>
+      <image:caption>Live Football Scores, Momentum &amp; Minute Trackers — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/streaks</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/streaks" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/streaks" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>AI Football Streaks &amp; Winning Trends Radar - Over 2.5 &amp; BTTS</image:title>
-      <image:caption>AI Football Streaks &amp; Winning Trends Radar - Over 2.5 &amp; BTTS — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Football Team Form Streaks &amp; Goal Trends Radar</image:title>
+      <image:caption>Football Team Form Streaks &amp; Goal Trends Radar — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -102,73 +245,47 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/h2h" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>AI Football Head-to-Head (H2H) Comparison &amp; Poisson Simulator</image:title>
-      <image:caption>AI Football Head-to-Head (H2H) Comparison &amp; Poisson Simulator — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Football Head-to-Head (H2H) Comparison &amp; Poisson Simulator</image:title>
+      <image:caption>Football Head-to-Head (H2H) Comparison &amp; Poisson Simulator — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/correct-score</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/correct-score" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/correct-score" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>AI Correct Score Predictions &amp; Scoreline Probabilities</image:title>
-      <image:caption>AI Correct Score Predictions &amp; Scoreline Probabilities — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Bivariate Poisson Scoreline Probability Matrix</image:title>
+      <image:caption>Bivariate Poisson Scoreline Probability Matrix — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/btts</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/btts" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/btts" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Both Teams to Score (BTTS) Tips &amp; Goal Market Analysis</image:title>
-      <image:caption>Both Teams to Score (BTTS) Tips &amp; Goal Market Analysis — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/accumulator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/accumulator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/accumulator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>AI Accumulator Builder &amp; Multibet Slip Optimizer</image:title>
-      <image:caption>AI Accumulator Builder &amp; Multibet Slip Optimizer — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Both Teams to Score (BTTS) &amp; Goal Frequency Analytics</image:title>
+      <image:caption>Both Teams to Score (BTTS) &amp; Goal Frequency Analytics — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/standings</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.85</priority>
+    <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/standings" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/standings" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Real-Time Football League Standings &amp; Form Tables</image:title>
-      <image:caption>Real-Time Football League Standings &amp; Form Tables — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/dropping-odds</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>hourly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/dropping-odds" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/dropping-odds" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Dropping Odds Radar &amp; Bookmaker Volume Tracker</image:title>
-      <image:caption>Dropping Odds Radar &amp; Bookmaker Volume Tracker — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Football League Standings &amp; Form Tables</image:title>
+      <image:caption>Football League Standings &amp; Form Tables — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -180,21 +297,8 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/screener" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>AI Football Match Screener &amp; Probability Filter</image:title>
-      <image:caption>AI Football Match Screener &amp; Probability Filter — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/recommendations</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/recommendations" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/recommendations" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Personalized AI Match Recommendations</image:title>
-      <image:caption>Personalized AI Match Recommendations — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Quantitative Football Match Screener &amp; Probability Filter</image:title>
+      <image:caption>Quantitative Football Match Screener &amp; Probability Filter — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -219,15 +323,15 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/track-record" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Verified AI Prediction Track Record &amp; Audited ROI</image:title>
-      <image:caption>Verified AI Prediction Track Record &amp; Audited ROI — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Historical Model Calibration Track Record</image:title>
+      <image:caption>Historical Model Calibration Track Record — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/statistics</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/statistics" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/statistics" />
     <image:image>
@@ -245,8 +349,8 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/highlights" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Football Video Highlights &amp; Match Replays</image:title>
-      <image:caption>Football Video Highlights &amp; Match Replays — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Football Match Recaps &amp; Tactical Video Summaries</image:title>
+      <image:caption>Football Match Recaps &amp; Tactical Video Summaries — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -258,21 +362,21 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/players" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Player Profiles, Form Ratings &amp; Goalscorer Stats</image:title>
-      <image:caption>Player Profiles, Form Ratings &amp; Goalscorer Stats — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Player Profiles, Form Ratings &amp; Expected Goals Stats</image:title>
+      <image:caption>Player Profiles, Form Ratings &amp; Expected Goals Stats — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/player-props</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/player-props" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/player-props" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Interactive Football Player Prop Simulator: Anytime Goalscorer &amp; Shots on Target</image:title>
-      <image:caption>Interactive Football Player Prop Simulator: Anytime Goalscorer &amp; Shots on Target — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Player Shots on Target &amp; Discipline Analytics</image:title>
+      <image:caption>Player Shots on Target &amp; Discipline Analytics — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -284,15 +388,15 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/teams" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Club Expected Goals (xG) Analytics &amp; Fixture Difficulty Rating (FDR) Hub</image:title>
-      <image:caption>Club Expected Goals (xG) Analytics &amp; Fixture Difficulty Rating (FDR) Hub — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Club Expected Goals (xG) Analytics &amp; Fixture Difficulty Hub</image:title>
+      <image:caption>Club Expected Goals (xG) Analytics &amp; Fixture Difficulty Hub — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/insights</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.80</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/insights" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/insights" />
     <image:image>
@@ -310,34 +414,8 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/news" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Football News, Transfer Intel &amp; Team News</image:title>
-      <image:caption>Football News, Transfer Intel &amp; Team News — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/tipsters</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/tipsters" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/tipsters" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Top AI Tipster Profiles &amp; Verified Win Rates</image:title>
-      <image:caption>Top AI Tipster Profiles &amp; Verified Win Rates — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/bankroll</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/bankroll" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/bankroll" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Bankroll Manager &amp; Kelly Criterion Staking Calculator</image:title>
-      <image:caption>Bankroll Manager &amp; Kelly Criterion Staking Calculator — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Football News, Squad Updates &amp; Lineup Telemetry</image:title>
+      <image:caption>Football News, Squad Updates &amp; Lineup Telemetry — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -349,34 +427,34 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/sports" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Multi-Sport AI Predictions (Basketball, Tennis)</image:title>
-      <image:caption>Multi-Sport AI Predictions (Basketball, Tennis) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Multi-Sport Statistical Analytics Overview</image:title>
+      <image:caption>Multi-Sport Statistical Analytics Overview — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/methodology</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/methodology" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/methodology" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>PredictPro AI Modeling Methodology, Poisson &amp; xG</image:title>
-      <image:caption>PredictPro AI Modeling Methodology, Poisson &amp; xG — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>PredictPro Statistical Methodology, Poisson &amp; xG Science</image:title>
+      <image:caption>PredictPro Statistical Methodology, Poisson &amp; xG Science — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/archive</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.75</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/archive" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/archive" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Past Match Prediction Archive &amp; Settlement Results</image:title>
-      <image:caption>Past Match Prediction Archive &amp; Settlement Results — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Historical Match Archive &amp; Recorded Full-Time Results</image:title>
+      <image:caption>Historical Match Archive &amp; Recorded Full-Time Results — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -388,21 +466,21 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/leaderboard" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Community Prediction Leaderboard &amp; Tipster Rankings</image:title>
-      <image:caption>Community Prediction Leaderboard &amp; Tipster Rankings — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>League Performance &amp; Accuracy Benchmarks</image:title>
+      <image:caption>League Performance &amp; Accuracy Benchmarks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/about</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
+    <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/about" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/about" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>About PredictPro - AI Sports Analytics Platform</image:title>
-      <image:caption>About PredictPro - AI Sports Analytics Platform — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>About PredictPro Intelligence - Football Analytics Platform</image:title>
+      <image:caption>About PredictPro Intelligence - Football Analytics Platform — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -414,8 +492,8 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/responsible-gaming" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Responsible Gaming &amp; 18+ Age Restriction Policy</image:title>
-      <image:caption>Responsible Gaming &amp; 18+ Age Restriction Policy — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Educational Platform Standards &amp; Disclaimer</image:title>
+      <image:caption>Educational Platform Standards &amp; Disclaimer — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -427,8 +505,8 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/privacy" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Privacy Policy - GDPR &amp; Google AdSense Compliance</image:title>
-      <image:caption>Privacy Policy - GDPR &amp; Google AdSense Compliance — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Privacy Policy | PredictPro Intelligence</image:title>
+      <image:caption>Privacy Policy | PredictPro Intelligence — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -440,8 +518,8 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/terms" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Terms of Service &amp; User Agreement</image:title>
-      <image:caption>Terms of Service &amp; User Agreement — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Terms of Service | PredictPro Intelligence</image:title>
+      <image:caption>Terms of Service | PredictPro Intelligence — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -453,8 +531,8 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/cookies" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Cookie Policy &amp; Advertising Transparency</image:title>
-      <image:caption>Cookie Policy &amp; Advertising Transparency — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Cookie Policy &amp; Transparency Notice</image:title>
+      <image:caption>Cookie Policy &amp; Transparency Notice — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -479,112 +557,73 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/sitemap" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>HTML Predictions Directory &amp; Sitemap</image:title>
-      <image:caption>HTML Predictions Directory &amp; Sitemap — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/seo-indexing</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.70</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/seo-indexing" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/seo-indexing" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Google Indexing &amp; Search Engine Management Console</image:title>
-      <image:caption>Google Indexing &amp; Search Engine Management Console — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>HTML Football Analytics Directory &amp; Sitemap</image:title>
+      <image:caption>HTML Football Analytics Directory &amp; Sitemap — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/widgets</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/widgets" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/widgets" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Free Embeddable AI Football Predictions Widgets &amp; Odds Feeds</image:title>
-      <image:caption>Free Embeddable AI Football Predictions Widgets &amp; Odds Feeds — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/shop</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/shop" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/shop" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>PredictPro VIP Club: Premium AI Football Tips &amp; Banker Passes</image:title>
-      <image:caption>PredictPro VIP Club: Premium AI Football Tips &amp; Banker Passes — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/bet-of-the-day</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/bet-of-the-day" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/bet-of-the-day" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Bet of the Day: Daily AI Banker &amp; High-Confidence Lock</image:title>
-      <image:caption>Bet of the Day: Daily AI Banker &amp; High-Confidence Lock — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Embeddable Football Statistics Widgets</image:title>
+      <image:caption>Embeddable Football Statistics Widgets — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/over-under-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/over-under-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/over-under-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Over/Under 2.5 Goals Predictions &amp; Poisson Goal Probabilities</image:title>
-      <image:caption>Over/Under 2.5 Goals Predictions &amp; Poisson Goal Probabilities — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Goal Distribution Modeling: Over/Under 2.5 Expected Goals</image:title>
+      <image:caption>Goal Distribution Modeling: Over/Under 2.5 Expected Goals — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/double-chance-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/double-chance-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/double-chance-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Double Chance Predictions Today (1X / X2): 89% AI Strike Rate</image:title>
-      <image:caption>Double Chance Predictions Today (1X / X2): 89% AI Strike Rate — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Match Outcome Probability Modeling (Home/Draw &amp; Draw/Away)</image:title>
+      <image:caption>Match Outcome Probability Modeling (Home/Draw &amp; Draw/Away) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/draw-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/draw-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/draw-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Draw Predictions Today (X Tips): High-Odds Stalemate Picks</image:title>
-      <image:caption>Draw Predictions Today (X Tips): High-Odds Stalemate Picks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Stalemate &amp; Draw Probability Modeling</image:title>
+      <image:caption>Stalemate &amp; Draw Probability Modeling — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/halftime-fulltime-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/halftime-fulltime-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/halftime-fulltime-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>HT/FT Predictions Today: Half-Time/Full-Time (4.50+ Odds)</image:title>
-      <image:caption>HT/FT Predictions Today: Half-Time/Full-Time (4.50+ Odds) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Half-Time &amp; Full-Time Tempo State Transitions</image:title>
+      <image:caption>Half-Time &amp; Full-Time Tempo State Transitions — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -601,621 +640,361 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.predictpro.guru/sure-win-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/sure-win-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/sure-win-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Sure Win Predictions Today: 88%+ AI Confidence Banker Bets</image:title>
-      <image:caption>Sure Win Predictions Today: 88%+ AI Confidence Banker Bets — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.predictpro.guru/corners-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/corners-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/corners-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Corner Predictions Today: Over 8.5, 9.5 &amp; 10.5 Match Corners Stats</image:title>
-      <image:caption>Corner Predictions Today: Over 8.5, 9.5 &amp; 10.5 Match Corners Stats — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Match Corners &amp; Territorial Wing Pressure Analytics</image:title>
+      <image:caption>Match Corners &amp; Territorial Wing Pressure Analytics — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/cards-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/cards-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/cards-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Cards &amp; Bookings Predictions Today: Yellow &amp; Red Card Stats</image:title>
-      <image:caption>Cards &amp; Bookings Predictions Today: Yellow &amp; Red Card Stats — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Referee Discipline &amp; Card Frequency Analytics</image:title>
+      <image:caption>Referee Discipline &amp; Card Frequency Analytics — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/over-1-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/over-1-5-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/over-1-5-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Over 1.5 Goals Predictions Today: 85%+ High-Probability Multi-Bet Tips</image:title>
-      <image:caption>Over 1.5 Goals Predictions Today: 85%+ High-Probability Multi-Bet Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/value-bet-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/value-bet-calculator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/value-bet-calculator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Value Bet Calculator (+EV): Sports Betting Expected Value Tool</image:title>
-      <image:caption>Value Bet Calculator (+EV): Sports Betting Expected Value Tool — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/kelly-criterion-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/kelly-criterion-calculator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/kelly-criterion-calculator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Kelly Criterion Calculator: Sports Betting Bankroll Staking Tool</image:title>
-      <image:caption>Kelly Criterion Calculator: Sports Betting Bankroll Staking Tool — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Poisson Goal Thresholds: 2+ Match Goals Modeling</image:title>
+      <image:caption>Poisson Goal Thresholds: 2+ Match Goals Modeling — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/tomorrow-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/tomorrow-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/tomorrow-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Tomorrow&apos;s Football Predictions: Early AI Betting Tips &amp; xG Odds</image:title>
-      <image:caption>Tomorrow&apos;s Football Predictions: Early AI Betting Tips &amp; xG Odds — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Tomorrow&apos;s Football Fixtures &amp; Pre-Match xG Projections</image:title>
+      <image:caption>Tomorrow&apos;s Football Fixtures &amp; Pre-Match xG Projections — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/weekend-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/weekend-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/weekend-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Weekend Football Predictions: Saturday &amp; Sunday Banker Acca Tips</image:title>
-      <image:caption>Weekend Football Predictions: Saturday &amp; Sunday Banker Acca Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Weekend Football Schedule &amp; Form Snapshots</image:title>
+      <image:caption>Weekend Football Schedule &amp; Form Snapshots — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/asian-handicap-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/asian-handicap-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/asian-handicap-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Asian Handicap Predictions Today: -0.5, -0.75 &amp; -1.5 Football Tips</image:title>
-      <image:caption>Asian Handicap Predictions Today: -0.5, -0.75 &amp; -1.5 Football Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Goal Differential &amp; Handicap Spread Modeling</image:title>
+      <image:caption>Goal Differential &amp; Handicap Spread Modeling — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/draw-no-bet-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/draw-no-bet-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/draw-no-bet-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Draw No Bet Predictions Today (DNB): Safe Football Refund Tips</image:title>
-      <image:caption>Draw No Bet Predictions Today (DNB): Safe Football Refund Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Conditional Outcome Probability Modeling (Draw Excluded)</image:title>
+      <image:caption>Conditional Outcome Probability Modeling (Draw Excluded) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/win-to-nil-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/win-to-nil-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/win-to-nil-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Win to Nil &amp; Clean Sheet Predictions Today: Defensive xGA Tips</image:title>
-      <image:caption>Win to Nil &amp; Clean Sheet Predictions Today: Defensive xGA Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/arbitrage-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/arbitrage-calculator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/arbitrage-calculator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Arbitrage Betting Calculator: 2-Way &amp; 3-Way Surebet Staking Tool</image:title>
-      <image:caption>Arbitrage Betting Calculator: 2-Way &amp; 3-Way Surebet Staking Tool — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/odds-converter</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/odds-converter" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/odds-converter" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Betting Odds Converter &amp; Implied Probability Calculator (UK/US/EU)</image:title>
-      <image:caption>Betting Odds Converter &amp; Implied Probability Calculator (UK/US/EU) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Clean Sheet &amp; Shutout Probability Analysis</image:title>
+      <image:caption>Clean Sheet &amp; Shutout Probability Analysis — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/first-half-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/first-half-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/first-half-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Over 0.5 First Half Goals Predictions Today: 1H Goal AI Tips</image:title>
-      <image:caption>Over 0.5 First Half Goals Predictions Today: 1H Goal AI Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>First-Half Scoring Tempo &amp; 1H Expected Goals</image:title>
+      <image:caption>First-Half Scoring Tempo &amp; 1H Expected Goals — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/over-3-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/over-3-5-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/over-3-5-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Over 3.5 Goals Predictions Today: High-Scoring 4+ Goal AI Tips</image:title>
-      <image:caption>Over 3.5 Goals Predictions Today: High-Scoring 4+ Goal AI Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>High-Event Match Analysis: 4+ Total Goals Modeling</image:title>
+      <image:caption>High-Event Match Analysis: 4+ Total Goals Modeling — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/both-teams-to-score-and-win-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/both-teams-to-score-and-win-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/both-teams-to-score-and-win-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>BTTS &amp; Win Predictions Today: Both Teams to Score + Over 2.5 Tips</image:title>
-      <image:caption>BTTS &amp; Win Predictions Today: Both Teams to Score + Over 2.5 Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Joint Outcome &amp; BTTS Correlation Modeling</image:title>
+      <image:caption>Joint Outcome &amp; BTTS Correlation Modeling — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/anytime-goalscorer-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/anytime-goalscorer-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/anytime-goalscorer-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Anytime Goalscorer Predictions Today: Player xG &amp; Shots on Target</image:title>
-      <image:caption>Anytime Goalscorer Predictions Today: Player xG &amp; Shots on Target — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/parlay-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/parlay-calculator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/parlay-calculator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Parlay &amp; Accumulator Odds Calculator: Multi-Bet Payout Tool</image:title>
-      <image:caption>Parlay &amp; Accumulator Odds Calculator: Multi-Bet Payout Tool — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/system-bet-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/system-bet-calculator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/system-bet-calculator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>System Bet Calculator: Trixie, Yankee, Patent &amp; Lucky 15 Tool</image:title>
-      <image:caption>System Bet Calculator: Trixie, Yankee, Patent &amp; Lucky 15 Tool — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/hedge-bet-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/hedge-bet-calculator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/hedge-bet-calculator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Hedge Bet Calculator: Lock In Profit vs Bookmaker Cash-Out Tool</image:title>
-      <image:caption>Hedge Bet Calculator: Lock In Profit vs Bookmaker Cash-Out Tool — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/margin-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/margin-calculator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/margin-calculator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Bookmaker Margin &amp; No-Vig Fair Odds Calculator (Overround Tool)</image:title>
-      <image:caption>Bookmaker Margin &amp; No-Vig Fair Odds Calculator (Overround Tool) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Player xG/90 &amp; Individual Scoring Probability Models</image:title>
+      <image:caption>Player xG/90 &amp; Individual Scoring Probability Models — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/under-2-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/under-2-5-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/under-2-5-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Under 2.5 Goals Predictions Today: Low-Scoring AI Tips</image:title>
-      <image:caption>Under 2.5 Goals Predictions Today: Low-Scoring AI Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Low-Scoring Match Analysis: Defensive Suppression xGA</image:title>
+      <image:caption>Low-Scoring Match Analysis: Defensive Suppression xGA — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/under-3-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/under-3-5-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/under-3-5-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Under 3.5 Goals Predictions Today: Low-Variance 88%+ Safety Picks</image:title>
-      <image:caption>Under 3.5 Goals Predictions Today: Low-Variance 88%+ Safety Picks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Poisson Upper-Bound Total Goals Distribution</image:title>
+      <image:caption>Poisson Upper-Bound Total Goals Distribution — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/multigoals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/multigoals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/multigoals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Multigoals Predictions Today: 1-3, 2-4 &amp; 2-5 Goal Band Tips</image:title>
-      <image:caption>Multigoals Predictions Today: 1-3, 2-4 &amp; 2-5 Goal Band Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Poisson Total Goals Band Distributions (1-3 &amp; 2-4 Goals)</image:title>
+      <image:caption>Poisson Total Goals Band Distributions (1-3 &amp; 2-4 Goals) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/btts-no-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/btts-no-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/btts-no-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>BTTS No (NG) Predictions Today: Clean Sheet Defensive xGA Locks</image:title>
-      <image:caption>BTTS No (NG) Predictions Today: Clean Sheet Defensive xGA Locks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Defensive Clean Sheet &amp; Single-Side Scoring Models</image:title>
+      <image:caption>Defensive Clean Sheet &amp; Single-Side Scoring Models — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/win-and-over-1-5-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/win-and-over-1-5-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/win-and-over-1-5-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Win &amp; Over 1.5 Goals Combo Predictions Today: 1X2 + 2+ Goals</image:title>
-      <image:caption>Win &amp; Over 1.5 Goals Combo Predictions Today: 1X2 + 2+ Goals — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Result &amp; Multi-Goal Joint Probability Modeling</image:title>
+      <image:caption>Result &amp; Multi-Goal Joint Probability Modeling — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/home-win-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/home-win-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/home-win-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Home Win (1) Predictions Today: High-xG Home Advantage Picks</image:title>
-      <image:caption>Home Win (1) Predictions Today: High-xG Home Advantage Picks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Home Field Advantage &amp; Host Expected Goals Analysis</image:title>
+      <image:caption>Home Field Advantage &amp; Host Expected Goals Analysis — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/away-win-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/away-win-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/away-win-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Away Win (2) Predictions Today: Road Favorite xG Value Picks</image:title>
-      <image:caption>Away Win (2) Predictions Today: Road Favorite xG Value Picks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Away Transition Performance &amp; Road xG Differentials</image:title>
+      <image:caption>Away Transition Performance &amp; Road xG Differentials — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/second-half-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/second-half-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/second-half-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Second Half Goals Predictions Today: 2H Over 1.5 &amp; Late xG Tips</image:title>
-      <image:caption>Second Half Goals Predictions Today: 2H Over 1.5 &amp; Late xG Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Second-Half Goal Timing &amp; Fatigue Substitution Effects</image:title>
+      <image:caption>Second-Half Goal Timing &amp; Fatigue Substitution Effects — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/handicap-1x2-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/handicap-1x2-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/handicap-1x2-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>European Handicap (-1) Predictions Today: 3-Way Goal Margin Tips</image:title>
-      <image:caption>European Handicap (-1) Predictions Today: 3-Way Goal Margin Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/rollover-bets-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/rollover-bets-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/rollover-bets-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Rollover Bets Predictions Today: 7-Day 1.50 &amp; 2.00 Odds Challenge</image:title>
-      <image:caption>Rollover Bets Predictions Today: 7-Day 1.50 &amp; 2.00 Odds Challenge — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/daily-2-odds-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/daily-2-odds-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/daily-2-odds-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Sure 2 Odds, 3 Odds &amp; 5 Odds Predictions Today: Daily AI Slips</image:title>
-      <image:caption>Sure 2 Odds, 3 Odds &amp; 5 Odds Predictions Today: Daily AI Slips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/bet-builder-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/bet-builder-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/bet-builder-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Bet Builder Predictions Today: Same-Game Parlay (SGP) AI Tips</image:title>
-      <image:caption>Bet Builder Predictions Today: Same-Game Parlay (SGP) AI Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Three-Way Goal Margin Distribution Analysis</image:title>
+      <image:caption>Three-Way Goal Margin Distribution Analysis — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/both-halves-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/both-halves-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/both-halves-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Score in Both Halves &amp; Win Both Halves Predictions Today</image:title>
-      <image:caption>Score in Both Halves &amp; Win Both Halves Predictions Today — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/dutching-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/dutching-calculator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/dutching-calculator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Dutching Calculator: Equal-Profit Multi-Outcome &amp; Correct Score Tool</image:title>
-      <image:caption>Dutching Calculator: Equal-Profit Multi-Outcome &amp; Correct Score Tool — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/roi-yield-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/roi-yield-calculator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/roi-yield-calculator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Betting ROI &amp; Yield Calculator: Break-Even Win Rate Tool</image:title>
-      <image:caption>Betting ROI &amp; Yield Calculator: Break-Even Win Rate Tool — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Half-by-Half Scoring Continuity Modeling</image:title>
+      <image:caption>Half-by-Half Scoring Continuity Modeling — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/today-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/today-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/today-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Today&apos;s Football Predictions: Daily AI Match Tips &amp; Odds</image:title>
-      <image:caption>Today&apos;s Football Predictions: Daily AI Match Tips &amp; Odds — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/2-odds-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/2-odds-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/2-odds-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Sure 2 Odds Predictions Today: Daily 2.00+ Rollover Banker Tips</image:title>
-      <image:caption>Sure 2 Odds Predictions Today: Daily 2.00+ Rollover Banker Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/5-odds-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/5-odds-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/5-odds-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Sure 5 Odds &amp; 10 Odds Predictions Today: Daily Acca Slips</image:title>
-      <image:caption>Sure 5 Odds &amp; 10 Odds Predictions Today: Daily Acca Slips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/slip-generator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/slip-generator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/slip-generator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>AI Slip Generator &amp; Universal Bookmaker Booking Code Converter | PredictPro</image:title>
-      <image:caption>AI Slip Generator &amp; Universal Bookmaker Booking Code Converter | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/booking-code-converter</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/booking-code-converter" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/booking-code-converter" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Universal Bet Booking Code Converter: SportyBet, Betika, SportPesa &amp; 1xBet</image:title>
-      <image:caption>Universal Bet Booking Code Converter: SportyBet, Betika, SportPesa &amp; 1xBet — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/jackpot-generator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/jackpot-generator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/jackpot-generator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>17-Game Mega &amp; Midweek Jackpot Combination Generator (SportPesa, Betika &amp; Mozzart)</image:title>
-      <image:caption>17-Game Mega &amp; Midweek Jackpot Combination Generator (SportPesa, Betika &amp; Mozzart) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Today&apos;s Football Fixtures: Match Stats &amp; xG Profiles</image:title>
+      <image:caption>Today&apos;s Football Fixtures: Match Stats &amp; xG Profiles — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/in-play-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>hourly</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/in-play-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/in-play-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Live In-Play Football Predictions, APPM Momentum &amp; Next-Goal Alert Radar</image:title>
-      <image:caption>Live In-Play Football Predictions, APPM Momentum &amp; Next-Goal Alert Radar — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Live In-Play Football Telemetry &amp; Momentum Tracker</image:title>
+      <image:caption>Live In-Play Football Telemetry &amp; Momentum Tracker — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/set-piece-specialists</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/set-piece-specialists" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/set-piece-specialists" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Designated Penalty Takers, Free-Kick Specialists &amp; Corner Aerial Threat Hub</image:title>
-      <image:caption>Designated Penalty Takers, Free-Kick Specialists &amp; Corner Aerial Threat Hub — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/sharp-money-splits</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>hourly</changefreq>
-    <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/sharp-money-splits" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/sharp-money-splits" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Sharp Money, Public Betting Splits &amp; Reverse Line Movement (RLM) Scanner</image:title>
-      <image:caption>Sharp Money, Public Betting Splits &amp; Reverse Line Movement (RLM) Scanner — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Set-Piece Specialists, Penalty &amp; Aerial Threat Data</image:title>
+      <image:caption>Set-Piece Specialists, Penalty &amp; Aerial Threat Data — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/injury-lineup-impact</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/injury-lineup-impact" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/injury-lineup-impact" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Confirmed Lineups, Key Injury &amp; Suspension xG Impact Analyzer</image:title>
-      <image:caption>Confirmed Lineups, Key Injury &amp; Suspension xG Impact Analyzer — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Lineup Availability, Injuries &amp; Squad Rotation xG Impact</image:title>
+      <image:caption>Lineup Availability, Injuries &amp; Squad Rotation xG Impact — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/stadium-altitude-weather</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/stadium-altitude-weather" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/stadium-altitude-weather" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Stadium Altitude, Weather, Pitch Surface &amp; Travel Fatigue xG Modifier Hub</image:title>
-      <image:caption>Stadium Altitude, Weather, Pitch Surface &amp; Travel Fatigue xG Modifier Hub — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Stadium Altitude, Weather &amp; Travel Fatigue Modeling</image:title>
+      <image:caption>Stadium Altitude, Weather &amp; Travel Fatigue Modeling — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/tactical-mismatch-matrix</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/tactical-mismatch-matrix" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/tactical-mismatch-matrix" />
     <image:image>
@@ -1228,104 +1007,52 @@
     <loc>https://www.predictpro.guru/referee-stats-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/referee-stats-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/referee-stats-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Referee Card Stats, VAR Penalty Rates &amp; Bookings Predictions Today</image:title>
-      <image:caption>Referee Card Stats, VAR Penalty Rates &amp; Bookings Predictions Today — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/booking-codes</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/booking-codes" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/booking-codes" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Free SportyBet, 1xBet, Bet9ja, SportPesa &amp; Betika Booking Codes Today</image:title>
-      <image:caption>Free SportyBet, 1xBet, Bet9ja, SportPesa &amp; Betika Booking Codes Today — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/code-converter</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/code-converter" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/code-converter" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Free Bet Code Converter: Convert SportyBet, 1xBet, Bet9ja &amp; Betway Codes</image:title>
-      <image:caption>Free Bet Code Converter: Convert SportyBet, 1xBet, Bet9ja &amp; Betway Codes — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/rewards</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/rewards" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/rewards" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Daily Rewards, Coin Wheel &amp; Prediction Unlocks | PredictPro</image:title>
-      <image:caption>Daily Rewards, Coin Wheel &amp; Prediction Unlocks | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Referee Card Frequency &amp; Disciplinary Statistics</image:title>
+      <image:caption>Referee Card Frequency &amp; Disciplinary Statistics — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/performance</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
+    <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/performance" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/performance" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Personal Football Betting Performance &amp; ROI Tracker | PredictPro</image:title>
-      <image:caption>Personal Football Betting Performance &amp; ROI Tracker | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/bet-tracker</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/bet-tracker" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/bet-tracker" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Bet Tracker &amp; ROI Ledger | ESPN Auto-Settlement | PredictPro</image:title>
-      <image:caption>Bet Tracker &amp; ROI Ledger | ESPN Auto-Settlement | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Model Calibration &amp; Competition Performance Metrics</image:title>
+      <image:caption>Model Calibration &amp; Competition Performance Metrics — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/in-play-edge</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>hourly</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/in-play-edge" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/in-play-edge" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>In-Play Momentum &amp; Late-Goal Radar | Live xG Pressure</image:title>
-      <image:caption>In-Play Momentum &amp; Late-Goal Radar | Live xG Pressure — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>In-Play Momentum &amp; Late-Match Pressure Index</image:title>
+      <image:caption>In-Play Momentum &amp; Late-Match Pressure Index — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/social-card-studio</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/social-card-studio" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/social-card-studio" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Social Slip &amp; Match Card Studio | High-DPI PNG Exporter</image:title>
-      <image:caption>Social Slip &amp; Match Card Studio | High-DPI PNG Exporter — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Match Stat Card Exporter &amp; Graphic Templates</image:title>
+      <image:caption>Match Stat Card Exporter &amp; Graphic Templates — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1337,60 +1064,34 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/tournament-simulator" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Monte Carlo Tournament Group Simulator | 10,000 Runs</image:title>
-      <image:caption>Monte Carlo Tournament Group Simulator | 10,000 Runs — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Monte Carlo Tournament Group Stage Simulator</image:title>
+      <image:caption>Monte Carlo Tournament Group Stage Simulator — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/live-multiview</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>hourly</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/live-multiview" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/live-multiview" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Multi-Match Live Command Grid | 2x2 Simultaneous Pitch Tracker</image:title>
-      <image:caption>Multi-Match Live Command Grid | 2x2 Simultaneous Pitch Tracker — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/pro-command-center</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/pro-command-center" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/pro-command-center" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Pro Matchday Command Center &amp; SGP Builder | PredictPro</image:title>
-      <image:caption>Pro Matchday Command Center &amp; SGP Builder | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Multi-Match Live Telemetry Grid</image:title>
+      <image:caption>Multi-Match Live Telemetry Grid — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/closing-line-value</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>hourly</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/closing-line-value" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/closing-line-value" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Closing Line Value (CLV) &amp; Steam Move Radar | PredictPro</image:title>
-      <image:caption>Closing Line Value (CLV) &amp; Steam Move Radar | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/sgp-builder</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/sgp-builder" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/sgp-builder" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Same-Game Parlay (SGP) Copula Correlation Lab | PredictPro</image:title>
-      <image:caption>Same-Game Parlay (SGP) Copula Correlation Lab | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Market Line Movement &amp; Calibration Benchmark</image:title>
+      <image:caption>Market Line Movement &amp; Calibration Benchmark — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1415,8 +1116,8 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/xpts-standings" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Expected Points (xPTS) Justice Standings &amp; Regression Radar</image:title>
-      <image:caption>Expected Points (xPTS) Justice Standings &amp; Regression Radar — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Expected Points (xPTS) Justice Standings &amp; Variance</image:title>
+      <image:caption>Expected Points (xPTS) Justice Standings &amp; Variance — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1428,541 +1129,307 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/bracket-simulator" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Tournament Knockout Bracket &amp; Title Odds Simulator</image:title>
-      <image:caption>Tournament Knockout Bracket &amp; Title Odds Simulator — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/community-slips</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/community-slips" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/community-slips" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Community Copy-Bet Feed &amp; Verified Slip Leaderboard</image:title>
-      <image:caption>Community Copy-Bet Feed &amp; Verified Slip Leaderboard — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/cashout-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/cashout-calculator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/cashout-calculator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Acca Cash-Out &amp; Live Hedge Calculator | Lock In Profit</image:title>
-      <image:caption>Acca Cash-Out &amp; Live Hedge Calculator | Lock In Profit — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/arbitrage-finder</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>hourly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/arbitrage-finder" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/arbitrage-finder" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Multi-Bookmaker Arbitrage &amp; Surebet Matrix | PredictPro</image:title>
-      <image:caption>Multi-Bookmaker Arbitrage &amp; Surebet Matrix | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/rollover-challenge</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/rollover-challenge" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/rollover-challenge" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Compound Rollover &amp; Profit-Skim Ladder Simulator | PredictPro</image:title>
-      <image:caption>Compound Rollover &amp; Profit-Skim Ladder Simulator | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Tournament Knockout Bracket Simulator</image:title>
+      <image:caption>Tournament Knockout Bracket Simulator — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/asian-handicap-calculator</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/asian-handicap-calculator" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/asian-handicap-calculator" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Quarter-Ball Asian Handicap &amp; Goal Line Split Matrix | PredictPro</image:title>
-      <image:caption>Quarter-Ball Asian Handicap &amp; Goal Line Split Matrix | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/syndicate-pools</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/syndicate-pools" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/syndicate-pools" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>17-Game Jackpot Syndicate Pools &amp; Private Mini-Leagues | PredictPro</image:title>
-      <image:caption>17-Game Jackpot Syndicate Pools &amp; Private Mini-Leagues | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Quarter-Ball Goal Line Mathematical Matrix</image:title>
+      <image:caption>Quarter-Ball Goal Line Mathematical Matrix — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/corner-stats-scanner</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/corner-stats-scanner" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/corner-stats-scanner" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Corner Kick Tempo, 1st-Half Corners &amp; Set-Piece Scanner | PredictPro</image:title>
-      <image:caption>Corner Kick Tempo, 1st-Half Corners &amp; Set-Piece Scanner | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/cash-out-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/cash-out-calculator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/cash-out-calculator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Cash-Out Equity &amp; Live Hedge Optimizer | PredictPro</image:title>
-      <image:caption>Cash-Out Equity &amp; Live Hedge Optimizer | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Corner Kick Tempo &amp; Territorial Set-Piece Scanner</image:title>
+      <image:caption>Corner Kick Tempo &amp; Territorial Set-Piece Scanner — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/referee-stats-scanner</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/referee-stats-scanner" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/referee-stats-scanner" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Referee Discipline, Yellow/Red Card &amp; Booking Points Matrix</image:title>
-      <image:caption>Referee Discipline, Yellow/Red Card &amp; Booking Points Matrix — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Referee Discipline &amp; Foul Frequency Matrix</image:title>
+      <image:caption>Referee Discipline &amp; Foul Frequency Matrix — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/player-props-lab</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/player-props-lab" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/player-props-lab" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Player Shots on Target (SoT) &amp; Anytime Goalscorer Poisson Lab</image:title>
-      <image:caption>Player Shots on Target (SoT) &amp; Anytime Goalscorer Poisson Lab — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/trixie-yankee-calculator</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/trixie-yankee-calculator" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/trixie-yankee-calculator" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>System Bet &amp; Permutation Simulator: Trixie, Yankee, Lucky 15</image:title>
-      <image:caption>System Bet &amp; Permutation Simulator: Trixie, Yankee, Lucky 15 — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/pick-em-challenge</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/pick-em-challenge" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/pick-em-challenge" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Daily 5-Match Pick&apos;em Challenge &amp; Coin Leaderboard</image:title>
-      <image:caption>Daily 5-Match Pick&apos;em Challenge &amp; Coin Leaderboard — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/alert-center</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/alert-center" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/alert-center" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Telegram, Browser Push &amp; Custom Match Alert Center</image:title>
-      <image:caption>Telegram, Browser Push &amp; Custom Match Alert Center — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/referrals</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/referrals" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/referrals" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Viral Referral Hub &amp; VIP Coin Rewards | PredictPro</image:title>
-      <image:caption>Viral Referral Hub &amp; VIP Coin Rewards | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/ahrefs-opportunities</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/ahrefs-opportunities" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/ahrefs-opportunities" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Ahrefs 12-Pillar Organic Search &amp; Technical SEO Hub</image:title>
-      <image:caption>Ahrefs 12-Pillar Organic Search &amp; Technical SEO Hub — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Player Shots on Target (SoT) &amp; Goal Probability Lab</image:title>
+      <image:caption>Player Shots on Target (SoT) &amp; Goal Probability Lab — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/over-0-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/over-0-5-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/over-0-5-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Over 0.5 Goals Predictions Today: High-Probability Rollover Anchors</image:title>
-      <image:caption>Over 0.5 Goals Predictions Today: High-Probability Rollover Anchors — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Poisson First-Goal Probability Thresholds</image:title>
+      <image:caption>Poisson First-Goal Probability Thresholds — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/double-chance-and-under-3-5-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/double-chance-and-under-3-5-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/double-chance-and-under-3-5-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Double Chance &amp; Under 3.5 Goals Combo Predictions Today (1X / X2)</image:title>
-      <image:caption>Double Chance &amp; Under 3.5 Goals Combo Predictions Today (1X / X2) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Joint Outcome &amp; Total Goal Ceiling Modeling</image:title>
+      <image:caption>Joint Outcome &amp; Total Goal Ceiling Modeling — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/home-over-1-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/home-over-1-5-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/home-over-1-5-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Home Team Over 1.5 Goals Predictions &amp; Host Attacking xG Picks</image:title>
-      <image:caption>Home Team Over 1.5 Goals Predictions &amp; Host Attacking xG Picks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Home Team Scoring Thresholds &amp; Attacking xG</image:title>
+      <image:caption>Home Team Scoring Thresholds &amp; Attacking xG — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/win-and-over-2-5-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/win-and-over-2-5-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/win-and-over-2-5-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Win &amp; Over 2.5 Goals Combo Predictions: Match Winner + 3+ Goals</image:title>
-      <image:caption>Win &amp; Over 2.5 Goals Combo Predictions: Match Winner + 3+ Goals — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>High-Scoring Victory Probability Distributions</image:title>
+      <image:caption>High-Scoring Victory Probability Distributions — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/away-over-1-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/away-over-1-5-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/away-over-1-5-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Away Team Over 1.5 Goals Predictions &amp; Road Transition xG Picks</image:title>
-      <image:caption>Away Team Over 1.5 Goals Predictions &amp; Road Transition xG Picks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Away Team Scoring Thresholds &amp; Transition xG</image:title>
+      <image:caption>Away Team Scoring Thresholds &amp; Transition xG — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/double-chance-and-btts-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/double-chance-and-btts-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/double-chance-and-btts-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Double Chance &amp; BTTS Combo Predictions Today (1X / X2 + GG)</image:title>
-      <image:caption>Double Chance &amp; BTTS Combo Predictions Today (1X / X2 + GG) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Two-Outcome &amp; Both Teams Scoring Correlation</image:title>
+      <image:caption>Two-Outcome &amp; Both Teams Scoring Correlation — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/under-1-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/under-1-5-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/under-1-5-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Under 1.5 Goals Predictions Today: Elite Defensive xGA Picks</image:title>
-      <image:caption>Under 1.5 Goals Predictions Today: Elite Defensive xGA Picks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Low-Event Defensive Structure Modeling</image:title>
+      <image:caption>Low-Event Defensive Structure Modeling — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/shots-on-target-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/shots-on-target-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/shots-on-target-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Shots on Target Predictions Today: Team &amp; Match Tempo xG Props</image:title>
-      <image:caption>Shots on Target Predictions Today: Team &amp; Match Tempo xG Props — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Shots on Target &amp; Shot Quality Conversion Telemetry</image:title>
+      <image:caption>Shots on Target &amp; Shot Quality Conversion Telemetry — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/clean-sheet-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/clean-sheet-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/clean-sheet-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Clean Sheet Predictions Today: Team Defensive xGA Shutout Models</image:title>
-      <image:caption>Clean Sheet Predictions Today: Team Defensive xGA Shutout Models — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Defensive Clean Sheet &amp; xGA Suppression Models</image:title>
+      <image:caption>Defensive Clean Sheet &amp; xGA Suppression Models — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/first-half-btts-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/first-half-btts-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/first-half-btts-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>First Half BTTS Predictions Today: 1H Both Teams to Score Odds</image:title>
-      <image:caption>First Half BTTS Predictions Today: 1H Both Teams to Score Odds — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>First-Half Bilateral Scoring Probability Models</image:title>
+      <image:caption>First-Half Bilateral Scoring Probability Models — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/score-draw-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/score-draw-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/score-draw-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Score Draw Predictions Today (1-1 / 2-2): BTTS + Draw Picks</image:title>
-      <image:caption>Score Draw Predictions Today (1-1 / 2-2): BTTS + Draw Picks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Balanced Draw &amp; Bilateral Scoring Models</image:title>
+      <image:caption>Balanced Draw &amp; Bilateral Scoring Models — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/winning-margin-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/winning-margin-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/winning-margin-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Winning Margin (2+ Goals) Predictions: Margin Spread Splits</image:title>
-      <image:caption>Winning Margin (2+ Goals) Predictions: Margin Spread Splits — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Goal Difference &amp; Winning Margin Distributions</image:title>
+      <image:caption>Goal Difference &amp; Winning Margin Distributions — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/asian-goal-lines-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/asian-goal-lines-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/asian-goal-lines-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Asian Goal Lines (2.25 / 2.75) Predictions: Quarter-Ball Edges</image:title>
-      <image:caption>Asian Goal Lines (2.25 / 2.75) Predictions: Quarter-Ball Edges — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Continuous Total Goals Line Probability Models</image:title>
+      <image:caption>Continuous Total Goals Line Probability Models — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/first-half-over-0-5-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/first-half-over-0-5-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/first-half-over-0-5-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>First Half Over 0.5 Goals Predictions: 42% 1H Poisson Lambda Picks</image:title>
-      <image:caption>First Half Over 0.5 Goals Predictions: 42% 1H Poisson Lambda Picks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>First-Half Scoring Frequency (42% Split Analysis)</image:title>
+      <image:caption>First-Half Scoring Frequency (42% Split Analysis) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/first-half-over-1-5-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/first-half-over-1-5-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/first-half-over-1-5-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>First Half Over 1.5 Goals Predictions: Fast-Start High-Tempo Picks</image:title>
-      <image:caption>First Half Over 1.5 Goals Predictions: Fast-Start High-Tempo Picks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>High-Tempo Opening Half Scoring Profiles</image:title>
+      <image:caption>High-Tempo Opening Half Scoring Profiles — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/second-half-over-1-5-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/second-half-over-1-5-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/second-half-over-1-5-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Second Half Over 1.5 Goals Predictions: 58% Late-Goal Variance Edge</image:title>
-      <image:caption>Second Half Over 1.5 Goals Predictions: 58% Late-Goal Variance Edge — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Second-Half Scoring Surge (58% Split Analysis)</image:title>
+      <image:caption>Second-Half Scoring Surge (58% Split Analysis) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/team-over-0-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/team-over-0-5-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/team-over-0-5-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Team Over 0.5 Goals Predictions: 82%+ Acca &amp; Rollover Scorers</image:title>
-      <image:caption>Team Over 0.5 Goals Predictions: 82%+ Acca &amp; Rollover Scorers — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Single-Team Expected Goal Conversion Models</image:title>
+      <image:caption>Single-Team Expected Goal Conversion Models — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/exact-2-3-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/exact-2-3-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/exact-2-3-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Exact 2–3 Goals Band Predictions: Poisson Total Goal Clusters</image:title>
-      <image:caption>Exact 2–3 Goals Band Predictions: Poisson Total Goal Clusters — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Poisson Total Goals Modal Band (2–3 Goals)</image:title>
+      <image:caption>Poisson Total Goals Modal Band (2–3 Goals) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/win-either-half-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/win-either-half-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/win-either-half-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Win Either Half Predictions Today: Favorite Half-Split Insurance</image:title>
-      <image:caption>Win Either Half Predictions Today: Favorite Half-Split Insurance — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/in-play-repricer</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>always</changefreq>
-    <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/in-play-repricer" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/in-play-repricer" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Live Minute &amp; Red-Card In-Play Re-Pricer &amp; Cash-Out Equity Auditor</image:title>
-      <image:caption>Live Minute &amp; Red-Card In-Play Re-Pricer &amp; Cash-Out Equity Auditor — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/first-team-to-score-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/first-team-to-score-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/first-team-to-score-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>First Team to Score Predictions: Competing Hazard Poisson Model</image:title>
-      <image:caption>First Team to Score Predictions: Competing Hazard Poisson Model — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/highest-scoring-half-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/highest-scoring-half-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/highest-scoring-half-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Highest Scoring Half Predictions: 44/56 Split Poisson Matrix</image:title>
-      <image:caption>Highest Scoring Half Predictions: 44/56 Split Poisson Matrix — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/early-goal-15-minutes-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/early-goal-15-minutes-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/early-goal-15-minutes-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Early Goal 1&apos;–15&apos; Window Predictions: Fast-Start Poisson Intensity</image:title>
-      <image:caption>Early Goal 1&apos;–15&apos; Window Predictions: Fast-Start Poisson Intensity — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/late-goal-75-90-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/late-goal-75-90-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/late-goal-75-90-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Late Goal 76&apos;–90+&apos; Window Predictions: Tactical Fatigue xG Surge</image:title>
-      <image:caption>Late Goal 76&apos;–90+&apos; Window Predictions: Tactical Fatigue xG Surge — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/goal-in-both-halves-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/goal-in-both-halves-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/goal-in-both-halves-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Goal in Both Halves Predictions: Joint 1H &amp; 2H Poisson Probabilities</image:title>
-      <image:caption>Goal in Both Halves Predictions: Joint 1H &amp; 2H Poisson Probabilities — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/odd-even-goals-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/odd-even-goals-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/odd-even-goals-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Odd or Even Total Goals Predictions: Exact Analytical Skellam Parity</image:title>
-      <image:caption>Odd or Even Total Goals Predictions: Exact Analytical Skellam Parity — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Half-by-Half Conditional Performance Analysis</image:title>
+      <image:caption>Half-by-Half Conditional Performance Analysis — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -2138,117 +1605,117 @@
     <loc>https://www.predictpro.guru/asian-handicap-minus-0-25-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/asian-handicap-minus-0-25-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/asian-handicap-minus-0-25-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Asian Handicap -0.25 Predictions: Quarter-Ball 50/50 Split Edges</image:title>
-      <image:caption>Asian Handicap -0.25 Predictions: Quarter-Ball 50/50 Split Edges — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Quarter-Ball Goal Spread (-0.25) Mathematical Analysis</image:title>
+      <image:caption>Quarter-Ball Goal Spread (-0.25) Mathematical Analysis — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/asian-handicap-minus-0-75-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/asian-handicap-minus-0-75-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/asian-handicap-minus-0-75-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Asian Handicap -0.75 Predictions: Margin Half-Win Poisson Value</image:title>
-      <image:caption>Asian Handicap -0.75 Predictions: Margin Half-Win Poisson Value — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Quarter-Ball Goal Spread (-0.75) Margin Analysis</image:title>
+      <image:caption>Quarter-Ball Goal Spread (-0.75) Margin Analysis — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/asian-handicap-plus-0-25-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/asian-handicap-plus-0-25-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/asian-handicap-plus-0-25-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Asian Handicap +0.25 Underdog Predictions &amp; Draw Half-Win Picks</image:title>
-      <image:caption>Asian Handicap +0.25 Underdog Predictions &amp; Draw Half-Win Picks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Quarter-Ball Goal Spread (+0.25) Underdog Analysis</image:title>
+      <image:caption>Quarter-Ball Goal Spread (+0.25) Underdog Analysis — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/home-over-2-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/home-over-2-5-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/home-over-2-5-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Home Team Over 2.5 Goals Predictions: High-npxG Attack Outliers</image:title>
-      <image:caption>Home Team Over 2.5 Goals Predictions: High-npxG Attack Outliers — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>High-Output Host Attacking xG Outlier Profiles</image:title>
+      <image:caption>High-Output Host Attacking xG Outlier Profiles — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/winning-margin-1-goal-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/winning-margin-1-goal-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/winning-margin-1-goal-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Winning Margin Exactly 1 Goal Predictions: Bivariate Poisson Sums</image:title>
-      <image:caption>Winning Margin Exactly 1 Goal Predictions: Bivariate Poisson Sums — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Single-Goal Winning Margin Poisson Sums</image:title>
+      <image:caption>Single-Goal Winning Margin Poisson Sums — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/away-under-0-5-goals-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/away-under-0-5-goals-predictions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/away-under-0-5-goals-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Away Team Under 0.5 Goals (Home Clean Sheet) Poisson Locks</image:title>
-      <image:caption>Away Team Under 0.5 Goals (Home Clean Sheet) Poisson Locks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Home Defensive Clean Sheet Suppression Profiles</image:title>
+      <image:caption>Home Defensive Clean Sheet Suppression Profiles — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/clv-calibration-auditor</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/clv-calibration-auditor" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/clv-calibration-auditor" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Historical CLV &amp; Brier Score Calibration Auditor | PredictPro</image:title>
-      <image:caption>Historical CLV &amp; Brier Score Calibration Auditor | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Historical Brier Score &amp; Calibration Auditor | PredictPro</image:title>
+      <image:caption>Historical Brier Score &amp; Calibration Auditor | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/ah-dutching-lab</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/ah-dutching-lab" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/ah-dutching-lab" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Interactive Asian Handicap &amp; Correct Score Dutching Lab | PredictPro</image:title>
-      <image:caption>Interactive Asian Handicap &amp; Correct Score Dutching Lab | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Interactive Poisson Scoreline Matrix Lab | PredictPro</image:title>
+      <image:caption>Interactive Poisson Scoreline Matrix Lab | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://www.predictpro.guru/lineup-shock-analyzer</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/lineup-shock-analyzer" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/lineup-shock-analyzer" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>AI Starting XI Lineup Shock &amp; Tactical PPDA Delta Analyzer</image:title>
-      <image:caption>AI Starting XI Lineup Shock &amp; Tactical PPDA Delta Analyzer — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Starting XI Lineup Shock &amp; Tactical PPDA Delta Analyzer</image:title>
+      <image:caption>Starting XI Lineup Shock &amp; Tactical PPDA Delta Analyzer — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -4873,34 +4340,8 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/kpl-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>FKF Kenya Premier League Predictions &amp; M-Pesa Tips</image:title>
-      <image:caption>FKF Kenya Premier League Predictions &amp; M-Pesa Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/jackpot-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/jackpot-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/jackpot-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>SportPesa Mega Jackpot &amp; Betika Grand AI Predictions (17 Games)</image:title>
-      <image:caption>SportPesa Mega Jackpot &amp; Betika Grand AI Predictions (17 Games) — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.predictpro.guru/midweek-jackpot-predictions</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/midweek-jackpot-predictions" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/midweek-jackpot-predictions" />
-    <image:image>
-      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Midweek Jackpot Predictions Today: 13 &amp; 15 Games AI Banker Tips</image:title>
-      <image:caption>Midweek Jackpot Predictions Today: 13 &amp; 15 Games AI Banker Tips — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>FKF Kenya Premier League Statistics &amp; Tactical Previews</image:title>
+      <image:caption>FKF Kenya Premier League Statistics &amp; Tactical Previews — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -4912,8 +4353,8 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/us-soccer-predictions" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>US Soccer Picks, MLS Moneyline &amp; Champions League Odds</image:title>
-      <image:caption>US Soccer Picks, MLS Moneyline &amp; Champions League Odds — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>US Soccer &amp; MLS Analytics, Form &amp; Expected Goals</image:title>
+      <image:caption>US Soccer &amp; MLS Analytics, Form &amp; Expected Goals — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -5512,6 +4953,110 @@
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
       <image:title>Paraguayan Primera División Predictions: Cerro Porteño &amp; Olimpia</image:title>
       <image:caption>Paraguayan Primera División Predictions: Cerro Porteño &amp; Olimpia — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/understanding-expected-goals-xg-and-shot-quality</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/blog/understanding-expected-goals-xg-and-shot-quality" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/blog/understanding-expected-goals-xg-and-shot-quality" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Understanding Expected Goals (xG) and Why Shot Quality Matters</image:title>
+      <image:caption>Understanding Expected Goals (xG) and Why Shot Quality Matters — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/evaluating-rolling-team-form-beyond-win-loss-streaks</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/blog/evaluating-rolling-team-form-beyond-win-loss-streaks" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/blog/evaluating-rolling-team-form-beyond-win-loss-streaks" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Evaluating Rolling Team Form Beyond Win-Loss Streaks</image:title>
+      <image:caption>Evaluating Rolling Team Form Beyond Win-Loss Streaks — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/per-90-player-metrics-and-positional-profiles</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/blog/per-90-player-metrics-and-positional-profiles" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/blog/per-90-player-metrics-and-positional-profiles" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Per-90 Player Metrics: Comparing Attackers, Midfielders, and Defenders Fairly</image:title>
+      <image:caption>Per-90 Player Metrics: Comparing Attackers, Midfielders, and Defenders Fairly — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/how-competition-structure-shapes-fixture-congestion</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/blog/how-competition-structure-shapes-fixture-congestion" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/blog/how-competition-structure-shapes-fixture-congestion" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>How Competition Structure and Travel Shape League Scoring Profiles</image:title>
+      <image:caption>How Competition Structure and Travel Shape League Scoring Profiles — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/bivariate-poisson-modeling-for-football-research</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/blog/bivariate-poisson-modeling-for-football-research" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/blog/bivariate-poisson-modeling-for-football-research" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Bivariate Poisson Modeling &amp; Brier Score Calibration Explained Simply</image:title>
+      <image:caption>Bivariate Poisson Modeling &amp; Brier Score Calibration Explained Simply — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/expected-points-xpts-vs-league-table-variance</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/blog/expected-points-xpts-vs-league-table-variance" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/blog/expected-points-xpts-vs-league-table-variance" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Expected Points (xPTS) vs Actual League Tables: Spotting Statistical Regression</image:title>
+      <image:caption>Expected Points (xPTS) vs Actual League Tables: Spotting Statistical Regression — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/using-match-centre-telemetry-for-pre-match-study</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/blog/using-match-centre-telemetry-for-pre-match-study" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/blog/using-match-centre-telemetry-for-pre-match-study" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>How to Read a Match Centre Dossier: Lineups, Form, and Telemetry Disclosures</image:title>
+      <image:caption>How to Read a Match Centre Dossier: Lineups, Form, and Telemetry Disclosures — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/ep-01-xg-detective-companion-guide</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/blog/ep-01-xg-detective-companion-guide" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/blog/ep-01-xg-detective-companion-guide" />
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Beyond the Scoreline Ep. 01 Companion: Reading Shot Maps Like an Analyst</image:title>
+      <image:caption>Beyond the Scoreline Ep. 01 Companion: Reading Shot Maps Like an Analyst — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -6168,13 +5713,13 @@
     <loc>https://www.predictpro.guru/blog</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.85</priority>
+    <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.predictpro.guru/blog" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.predictpro.guru/blog" />
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Football Betting Strategy Blog &amp; AI Prediction Guides</image:title>
-      <image:caption>Football Betting Strategy Blog &amp; AI Prediction Guides — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
+      <image:title>Football Analytics &amp; Quantitative Research Library | PredictPro</image:title>
+      <image:caption>Football Analytics &amp; Quantitative Research Library | PredictPro — Expected Goals (xG) &amp; Bivariate Poisson Football Analytics</image:caption>
     </image:image>
   </url>
   <url>

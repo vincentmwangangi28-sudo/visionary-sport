@@ -137,6 +137,9 @@ export const UnifiedSearchModal: React.FC = () => {
       const updated = saveRecentSearch(query.trim());
       setRecentSearches(updated);
     }
+    void import('@/services/privacyAnalyticsService')
+      .then((m) => m.trackPrivacyEvent('search_query', { category: item.category }))
+      .catch(() => {});
     closeSearch();
     navigate(item.url);
   }, [query, closeSearch, navigate]);

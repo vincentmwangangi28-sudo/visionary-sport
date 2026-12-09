@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
+import { MetricDefinitionsGlossary, EducationalShareTemplatesPanel } from '@/components/MetricDefinitionsGlossary';
 import { Link } from 'react-router-dom';
 import {
   Brain,
@@ -339,6 +340,11 @@ export default function Methodology() {
               </div>
             </div>
           </section>
+        </div>
+
+        <div className="space-y-6 mb-12">
+          <MetricDefinitionsGlossary />
+          <EducationalShareTemplatesPanel />
         </div>
 
         {/* Call to Actions */}

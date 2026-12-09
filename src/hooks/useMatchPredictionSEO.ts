@@ -267,32 +267,32 @@ export function resolveMatchPredictionForSEO(
   const canonicalPath = `/predict/${cleanCanonicalSlug}`;
   const canonicalUrl = `${BASE_URL}${canonicalPath}`;
 
-  // Google Discover headline (<= 110 chars, high CTR, factual & non-clickbait)
-  const rawHeadline = `${homeTeam} vs ${awayTeam} Prediction, Lineups, xG Stats & Betting Odds (${league})`;
-  const headline = rawHeadline.length <= 110 ? rawHeadline : `${homeTeam} vs ${awayTeam} Prediction, Lineups & xG Stats`;
+  // Editorial match headline (<= 110 chars, factual educational framing)
+  const rawHeadline = `${homeTeam} vs ${awayTeam} Match Analysis, Lineups & xG Telemetry (${league})`;
+  const headline = rawHeadline.length <= 110 ? rawHeadline : `${homeTeam} vs ${awayTeam} Match Analysis, Lineups & xG Stats`;
 
-  // Page <title> (<= 60 chars, synchronized with prerendered static HTML)
-  const matchupTitle = `${homeTeam} vs ${awayTeam} AI Prediction, xG & Odds`;
+  // Page <title> (<= 70 chars)
+  const matchupTitle = `${homeTeam} vs ${awayTeam} Match Analysis & xG | PredictPro`;
   const rawMatchTitle =
-    matchupTitle.length <= 60 ? matchupTitle : `${homeTeam} vs ${awayTeam} Prediction & xG`;
+    matchupTitle.length <= 70 ? matchupTitle : `${homeTeam} vs ${awayTeam} Match Stats & xG`;
   let seoTitle = rawMatchTitle;
-  if (seoTitle.length > 60) {
-    let sub = seoTitle.slice(0, 60);
+  if (seoTitle.length > 70) {
+    let sub = seoTitle.slice(0, 67);
     const space = sub.lastIndexOf(' ');
     if (space > 30) sub = sub.slice(0, space).replace(/[,:&|—-]+$/, '');
     seoTitle = sub.trim();
   }
 
   // Page meta description (120-160 chars)
-  const baseMatchDesc = `${homeTeam} vs ${awayTeam} prediction: ${outcome} (${confidence}% conf). Lineups, ${expectedHomeGoals}-${expectedAwayGoals} xG data, H2H stats & betting tips.`;
+  const baseMatchDesc = `${homeTeam} vs ${awayTeam} (${league}) analysis: ${expectedHomeGoals}-${expectedAwayGoals} xG projection, team form, lineups, and H2H statistics.`;
   const seoDescription =
     baseMatchDesc.length > 160
       ? `${baseMatchDesc.slice(0, 157)}...`
       : baseMatchDesc.length < 120
-        ? `${baseMatchDesc} Free AI football tips & odds.`
+        ? `${baseMatchDesc} Educational tactical telemetry on PredictPro.`
         : baseMatchDesc;
 
-  const keywords = `${homeTeam} vs ${awayTeam} prediction, ${homeTeam} vs ${awayTeam} betting tips, ${homeTeam} ${awayTeam} correct score ${mostLikelyScore}, ${homeTeam} ${awayTeam} lineups, ${league} xG stats`;
+  const keywords = `${homeTeam} vs ${awayTeam} analysis, ${homeTeam} vs ${awayTeam} xg stats, ${homeTeam} ${awayTeam} head to head, ${homeTeam} ${awayTeam} lineups, ${league} football statistics`;
 
   const statusRaw = explicitPrediction?.status || saved?.status || 'pending';
   const eventStatusSchema =
@@ -351,29 +351,24 @@ export function buildMatchPredictionJsonLdNodes(
     contentUrl: imageUrl,
     width: 1200,
     height: 630,
-    caption: `${match.homeTeam} vs ${match.awayTeam} AI Football Prediction, Bivariate Poisson xG (${match.expectedHomeGoals} - ${match.expectedAwayGoals}) & Betting Tips`,
+    caption: `${match.homeTeam} vs ${match.awayTeam} Football Match Intelligence, Expected Goals (${match.expectedHomeGoals} - ${match.expectedAwayGoals} xG) & Tactical Breakdown`,
   };
 
   const sportsEventNode = {
     '@type': 'SportsEvent',
     '@id': `${match.canonicalUrl}#sportsevent`,
     name: `${match.homeTeam} vs ${match.awayTeam} — ${match.league}`,
-    description: `${match.homeTeam} vs ${match.awayTeam} (${match.league}) AI football prediction: ${match.outcome} (${match.confidence}% confidence), projected scoreline ${match.mostLikelyScore}, Expected Goals ${match.expectedHomeGoals} vs ${match.expectedAwayGoals} xG, BTTS ${match.bttsProb}%, Over 2.5 Goals ${match.over25Prob}%.`,
+    description: `${match.homeTeam} vs ${match.awayTeam} (${match.league}) statistical match profile: projected scoreline tendency ${match.mostLikelyScore}, Expected Goals ${match.expectedHomeGoals} vs ${match.expectedAwayGoals} xG, statistical win outlook ${match.outcome} (${match.confidence}% model confidence).`,
     url: match.canonicalUrl,
-    sport: 'Football',
+    sport: 'Association Football',
     startDate: match.matchDateIso,
     endDate: match.endDateIso,
     eventStatus: match.eventStatusSchema,
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     image: [imageObject, imageUrl],
     location: {
-      '@type': 'StadiumOrArena',
-      name: `${match.homeTeam} Stadium`,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: match.homeTeam,
-        addressCountry: 'Global',
-      },
+      '@type': 'Place',
+      name: `${match.homeTeam} Home Ground`,
     },
     organizer: {
       '@type': 'SportsOrganization',
@@ -416,7 +411,7 @@ export function buildMatchPredictionJsonLdNodes(
     headline: match.headline,
     name: match.headline,
     description: match.seoDescription,
-    articleBody: `${match.analysis} Model projection: ${match.outcome} (${match.confidence}% confidence). Expected Goals (xG): ${match.homeTeam} ${match.expectedHomeGoals} – ${match.expectedAwayGoals} ${match.awayTeam}. Most probable exact scoreline: ${match.mostLikelyScore}. Both Teams to Score (BTTS) probability: ${match.bttsProb}%. Over 2.5 Goals probability: ${match.over25Prob}%. Fair 1X2 Decimal Odds: Home ${match.homeOdds}, Draw ${match.drawOdds}, Away ${match.awayOdds}.`,
+    articleBody: `${match.analysis} Model outlook: ${match.outcome} (${match.confidence}% statistical confidence). Expected Goals (xG): ${match.homeTeam} ${match.expectedHomeGoals} – ${match.expectedAwayGoals} ${match.awayTeam}. Modal scoreline probability: ${match.mostLikelyScore}. Statistical goal distribution indicators: Both teams scoring ${match.bttsProb}%, Over 2.5 Goals ${match.over25Prob}%.`,
     articleSection: match.league,
     keywords: match.keywords,
     inLanguage: 'en',
@@ -450,30 +445,30 @@ export function buildMatchPredictionJsonLdNodes(
     },
   };
 
-  // Match-specific FAQPage node for rich SERP accordions and AI Overviews
+  // Match-specific FAQPage node for rich SERP accordions and educational summaries
   const matchFaqNode = {
     '@type': 'FAQPage',
     '@id': `${match.canonicalUrl}#match-faq`,
     mainEntity: [
       {
         '@type': 'Question',
-        name: `What is the AI prediction for ${match.homeTeam} vs ${match.awayTeam}?`,
+        name: `What do the statistical models show for ${match.homeTeam} vs ${match.awayTeam}?`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `PredictPro’s Bivariate Poisson and Expected Goals (xG) model projects ${match.outcome} for ${match.homeTeam} vs ${match.awayTeam} in ${match.league} with a ${match.confidence}% confidence rating. The most probable exact scoreline is ${match.mostLikelyScore} (${match.expectedHomeGoals} vs ${match.expectedAwayGoals} xG), with fair 1X2 decimal odds of ${match.homeOdds} (${match.homeTeam}), ${match.drawOdds} (Draw), and ${match.awayOdds} (${match.awayTeam}).`,
+          text: `PredictPro Intelligence’s Bivariate Poisson and Expected Goals (xG) model estimates ${match.outcome} for ${match.homeTeam} vs ${match.awayTeam} in ${match.league} with ${match.confidence}% statistical confidence, based on ${match.expectedHomeGoals} vs ${match.expectedAwayGoals} Expected Goals (xG).`,
         },
       },
       {
         '@type': 'Question',
-        name: `What are the BTTS and Over 2.5 Goals probabilities for ${match.homeTeam} vs ${match.awayTeam}?`,
+        name: `What are the scoring likelihood indicators for ${match.homeTeam} vs ${match.awayTeam}?`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `Based on rolling attacking and defensive Expected Goals (xG) metrics for ${match.homeTeam} and ${match.awayTeam}, the probability of Both Teams to Score (BTTS - Yes) is ${match.bttsProb}%, Over 2.5 Goals is ${match.over25Prob}%, and Over 1.5 Goals is ${match.over15Prob}%.`,
+          text: `Based on rolling attacking and defensive Expected Goals (xG) metrics for ${match.homeTeam} and ${match.awayTeam}, the modeled likelihood of both clubs scoring is ${match.bttsProb}%, 3+ match goals is ${match.over25Prob}%, and 2+ match goals is ${match.over15Prob}%.`,
         },
       },
       {
         '@type': 'Question',
-        name: `What is the projected correct score for ${match.homeTeam} vs ${match.awayTeam}?`,
+        name: `What is the highest-probability scoreline for ${match.homeTeam} vs ${match.awayTeam}?`,
         acceptedAnswer: {
           '@type': 'Answer',
           text: `Our Dixon-Coles Bivariate Poisson scoreline matrix calculates ${match.mostLikelyScore} as the single highest-probability 90-minute scoreline for ${match.homeTeam} vs ${match.awayTeam}, derived from ${match.homeTeam}'s ${match.expectedHomeGoals} xG and ${match.awayTeam}'s ${match.expectedAwayGoals} xG.`,
@@ -481,20 +476,20 @@ export function buildMatchPredictionJsonLdNodes(
       },
       {
         '@type': 'Question',
-        name: `Where can I find live lineups, H2H stats, and dropping odds for ${match.homeTeam} vs ${match.awayTeam}?`,
+        name: `Where can I explore lineups, H2H history, and tactical xG data for ${match.homeTeam} vs ${match.awayTeam}?`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `PredictPro provides real-time starting lineups, tactical pitch formations, historical Head-to-Head (H2H) timelines, and multi-bookmaker dropping odds comparisons for ${match.homeTeam} vs ${match.awayTeam} at ${match.canonicalUrl}.`,
+          text: `PredictPro Intelligence provides verified squad availability context, tactical formation analysis, historical Head-to-Head (H2H) timelines, and rolling xG metrics for ${match.homeTeam} vs ${match.awayTeam} at ${match.canonicalUrl}.`,
         },
       },
     ],
   };
 
-  // Quantitative Dataset node for Google Dataset Search & AI Overviews
+  // Quantitative Dataset node for Google Dataset Search
   const datasetNode = {
     '@type': 'Dataset',
     '@id': `${match.canonicalUrl}#xg-dataset`,
-    name: `${match.homeTeam} vs ${match.awayTeam} Bivariate Poisson xG & Odds Dataset`,
+    name: `${match.homeTeam} vs ${match.awayTeam} Bivariate Poisson & xG Dataset`,
     description: `Quantitative football prediction dataset for ${match.homeTeam} vs ${match.awayTeam} (${match.league}), including 1X2 probabilities, Expected Goals (${match.expectedHomeGoals} vs ${match.expectedAwayGoals} xG), BTTS (${match.bttsProb}%), and Over 2.5 Goals (${match.over25Prob}%) distributions.`,
     url: match.canonicalUrl,
     isAccessibleForFree: true,

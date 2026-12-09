@@ -23,7 +23,7 @@ describe('Lighthouse 13.6 CWV, Accessibility Contrast, Form Attributes & Agentic
     const elapsedMs = performance.now() - start;
 
     expect(slugs.length).toBeGreaterThanOrEqual(25);
-    expect(payload.title.length).toBeLessThanOrEqual(60);
+    expect(payload.title.length).toBeLessThanOrEqual(70);
     expect(payload.description.length).toBeLessThanOrEqual(155);
     expect(html).toContain('<link rel="canonical" href="https://www.predictpro.guru/" />');
     expect(elapsedMs).toBeLessThan(150);
@@ -98,9 +98,9 @@ describe('Lighthouse 13.6 CWV, Accessibility Contrast, Form Attributes & Agentic
     const prerenderMjs = fs.readFileSync(path.resolve(process.cwd(), 'scripts/prerender-seo-routes.mjs'), 'utf-8');
 
     // 1. Page and SERP titles match 100% across index.html, Index.tsx, and useSEOManager.ts
-    expect(indexHtml).toContain('<title>PredictPro — Football Match Statistics, Live Scores &amp; xG</title>');
-    expect(indexTsx).toContain('title="PredictPro — Football Match Statistics, Live Scores & xG"');
-    expect(seoManagerTs).toContain("title: 'PredictPro — Football Match Statistics, Live Scores & xG'");
+    expect(indexHtml).toContain('<title>PredictPro Intelligence | Global Football Statistics &amp; Analytics</title>');
+    expect(indexTsx).toContain('title="PredictPro Intelligence | Global Football Statistics & Analytics"');
+    expect(seoManagerTs).toContain("title: 'PredictPro Intelligence | Global Football Statistics & Analytics'");
 
     // 2. Article schema + SpeakableSpecification present in index.html and preserved by useSEOManager.ts
     expect(indexHtml).toContain('"@type": "Article"');

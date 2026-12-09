@@ -93,7 +93,7 @@ export async function verifyCronOrAdminHeaders(
         authorized: false,
         actor: email || 'non_admin',
         status: 403,
-        reason: `Forbidden: Administrative access restricted exclusively to ${SOLE_ADMIN_EMAIL_LOWER}.`,
+        reason: 'Forbidden: Administrator privileges are required for this endpoint.',
       };
     }
     return { authorized: true, actor: email, status: 200 };

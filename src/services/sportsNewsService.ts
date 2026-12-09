@@ -153,7 +153,6 @@ class SportsNewsService {
           });
         }
       } catch {
-        clearTimeout(timeout);
         // Set 15-minute cooldown if ESPN news endpoint is unreachable or DNS fails
         this.edgeUnavailableUntil = Date.now() + 15 * 60 * 1000;
         break;

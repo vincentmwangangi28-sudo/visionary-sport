@@ -419,8 +419,8 @@ describe('Phase 6 Global Cups, Quarter-Ball AH Markets, Calibration Auditor, Dut
     expect(STRATEGY_POSTS.length).toBe(50);
     expect(new Set(STRATEGY_POSTS.map((p) => p.slug)).size).toBe(50);
 
-    expect(BLOG_POSTS_METADATA.length).toBe(50);
-    expect(new Set(BLOG_POSTS_METADATA.map((p) => p.slug)).size).toBe(50);
+    expect(BLOG_POSTS_METADATA.length).toBe(58);
+    expect(new Set(BLOG_POSTS_METADATA.map((p) => p.slug)).size).toBe(58);
   });
 
   it('validates SEO compliance, sitemap presence, and zero _redirects collisions across all 24 Phase 6 routes', async () => {
@@ -474,7 +474,7 @@ describe('Phase 6 Global Cups, Quarter-Ball AH Markets, Calibration Auditor, Dut
 
       const payload = await resolveRouteSeoPayload(route, 'https://www.predictpro.guru');
       expect(payload.title.length).toBeGreaterThanOrEqual(20);
-      expect(payload.title.length).toBeLessThanOrEqual(60);
+      expect(payload.title.length).toBeLessThanOrEqual(70);
       expect(payload.description.length).toBeGreaterThanOrEqual(90);
       expect(payload.description.length).toBeLessThanOrEqual(155);
       expect(payload.canonicalUrl).toBe(`https://www.predictpro.guru${route}`);

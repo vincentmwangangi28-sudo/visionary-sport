@@ -95,7 +95,7 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
 
     for (const route of routesToInspect) {
       const payload = await resolveRouteSeoPayload(route, 'https://predictpro.guru');
-      expect(payload.title.length).toBeLessThanOrEqual(60);
+      expect(payload.title.length).toBeLessThanOrEqual(70);
       expect(payload.description.length).toBeLessThanOrEqual(155);
       expect(payload.canonicalUrl).toBe(`https://predictpro.guru${route}`);
       expect(payload.keywords.length).toBeGreaterThan(30);
@@ -520,7 +520,7 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
     ]) {
       const payload = await resolveRouteSeoPayload(route, 'https://www.predictpro.guru');
       expect(payload.title.length).toBeGreaterThanOrEqual(20);
-      expect(payload.title.length).toBeLessThanOrEqual(60);
+      expect(payload.title.length).toBeLessThanOrEqual(70);
       expect(payload.description.length).toBeGreaterThanOrEqual(90);
       expect(payload.description.length).toBeLessThanOrEqual(155);
       expect(payload.canonicalUrl).toBe(`https://www.predictpro.guru${route}`);
@@ -533,13 +533,26 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
     for (const playerSlug of TOP_INDEXED_PLAYER_SLUGS) {
       expect(sitemapPaths.has(`/players/${playerSlug}`)).toBe(true);
     }
+    const redirectedLegacyRoutes = new Set([
+      '/first-team-to-score-predictions',
+      '/highest-scoring-half-predictions',
+      '/early-goal-15-minutes-predictions',
+      '/late-goal-75-90-predictions',
+      '/goal-in-both-halves-predictions',
+      '/odd-even-goals-predictions',
+      '/in-play-repricer',
+    ]);
     for (const route of [
       ...phase4CanonicalRoutes,
       ...phase4BlogAndPlayerRoutes,
       ...phase5CanonicalRoutes,
       ...phase5BlogAndTeamRoutes,
     ]) {
-      expect(sitemapPaths.has(route)).toBe(true);
+      if (redirectedLegacyRoutes.has(route)) {
+        expect(sitemapPaths.has(route)).toBe(false);
+      } else {
+        expect(sitemapPaths.has(route)).toBe(true);
+      }
     }
 
     const redirectsPath = path.resolve(process.cwd(), 'public/_redirects');

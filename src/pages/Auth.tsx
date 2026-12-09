@@ -532,8 +532,9 @@ export default function Auth() {
 
         <p className="text-center text-xs text-muted-foreground mt-4">
           By continuing you agree to our{' '}
-          <Link to="/about" className="underline hover:text-foreground">Terms of Service</Link> and{' '}
-          <Link to="/about" className="underline hover:text-foreground">Privacy Policy</Link>
+          <Link to="/terms" className="underline hover:text-foreground">Terms of Service</Link>,{' '}
+          <Link to="/privacy" className="underline hover:text-foreground">Privacy Policy</Link>, and{' '}
+          <Link to="/editorial-policy" className="underline hover:text-foreground">Editorial Policy</Link>.
         </p>
       </div>
     </main>

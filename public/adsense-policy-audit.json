@@ -1,20 +1,20 @@
 {
-  "auditedAt": "2026-12-09T07:55:23.909Z",
+  "auditedAt": "2026-12-09T13:41:18.100Z",
   "publisherId": "ca-pub-1375386376692976",
   "domain": "https://www.predictpro.guru",
   "overallStatus": "COMPLIANT",
   "scorePercent": 100,
   "passedChecks": 8,
   "totalChecks": 8,
-  "editorialWordCount": 759,
-  "mainLinkCount": 37,
+  "editorialWordCount": 725,
+  "mainLinkCount": 38,
   "prohibitedContentScan": {
-    "filesScanned": 635,
+    "filesScanned": 639,
     "patternsChecked": 12,
     "violationsFound": 0
   },
   "adPlacementScan": {
-    "uiFilesScanned": 521,
+    "uiFilesScanned": 524,
     "routesWithAds": 7,
     "totalAdUnits": 7,
     "maxAdsPerPageAllowed": 3,
@@ -59,7 +59,7 @@
     ]
   },
   "popupAndInterstitialScan": {
-    "uiFilesScanned": 521,
+    "uiFilesScanned": 524,
     "windowOpenOrAlertCount": 0,
     "singleOverlayMutexActive": true,
     "mediapartnersExempted": true,
@@ -93,14 +93,14 @@
       "title": "Prohibited Content & Unreliable Claims Codebase Scanner",
       "category": "Prohibited Content",
       "status": "PASS",
-      "detail": "Scanned 635 codebase files & templates across 12 prohibited content patterns: 0 violations found."
+      "detail": "Scanned 639 codebase files & templates across 12 prohibited content patterns: 0 violations found."
     },
     {
       "id": "editorial-depth-and-link-density",
       "title": "Original Editorial Journalism Depth & Anti-Doorway Link Ratio",
       "category": "Valuable Inventory",
       "status": "PASS",
-      "detail": "Verified 759 words of original quantitative football methodology prose and 37 curated hub links in <main> (threshold: >=450 words, <=50 links)."
+      "detail": "Verified 725 words of original quantitative football methodology prose and 38 curated hub links in <main> (threshold: >=450 words, <=50 links)."
     },
     {
       "id": "eeat-legal-and-gdpr-consent",
@@ -114,14 +114,14 @@
       "title": "Non-Compliant Ad Placements, Density & Overlay Audit",
       "category": "Ad Placement Policies",
       "status": "PASS",
-      "detail": "Audited 521 component/page files (7 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
+      "detail": "Audited 524 component/page files (7 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
     },
     {
       "id": "excessive-popups-and-interstitials",
       "title": "Excessive Pop-Ups, window.open & Intrusive Interstitial Scanner",
       "category": "Pop-Up & Interstitial Policy",
       "status": "PASS",
-      "detail": "Scanned 521 UI files: 0 window.open/alert pop-ups, single-overlay mutex enforced, Mediapartners-Google exempted, all modals dismissible."
+      "detail": "Scanned 524 UI files: 0 window.open/alert pop-ups, single-overlay mutex enforced, Mediapartners-Google exempted, all modals dismissible."
     }
   ],
   "violations": []

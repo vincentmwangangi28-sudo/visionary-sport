@@ -76,8 +76,11 @@ export const PWAInstallToast: React.FC = () => {
       } catch {
         // ignore
       }
+      void import('@/services/privacyAnalyticsService')
+        .then((m) => m.trackPrivacyEvent('pwa_prompt_shown', { category: 'pwa' }))
+        .catch(() => {});
 
-      const toastTitle = 'Get PredictPro App';
+      const toastTitle = 'Install PredictPro App';
       const toastDescription = isIOS
         ? 'Add PredictPro to your iPhone or iPad home screen for 1-tap full-screen launch.'
         : isDesktop

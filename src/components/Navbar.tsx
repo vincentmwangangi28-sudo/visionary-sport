@@ -143,7 +143,7 @@ export const Navbar = () => {
                   }`}
                 >
                   {item.isLive && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                   )}
                   <span>{item.label}</span>
                 </Link>
@@ -210,7 +210,7 @@ export const Navbar = () => {
             onClick={toggleTheme}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer select-none shrink-0"
+            className="inline-flex items-center justify-center h-11 w-11 sm:h-9 sm:w-9 rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer select-none shrink-0"
           >
             {isDark ? <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" /> : <Moon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
           </button>
@@ -254,7 +254,7 @@ export const Navbar = () => {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex lg:hidden items-center justify-center h-9 w-9 rounded-lg border border-border bg-background hover:bg-muted text-foreground cursor-pointer"
+            className="inline-flex lg:hidden items-center justify-center h-11 w-11 rounded-lg border border-border bg-background hover:bg-muted text-foreground cursor-pointer"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
           </button>
@@ -274,7 +274,7 @@ export const Navbar = () => {
                   key={item.to}
                   to={item.to}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
+                  className={`min-h-[44px] flex items-center px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
                     active
                       ? 'border-primary bg-primary/10 text-primary font-semibold'
                       : 'border-border/70 bg-background text-foreground hover:bg-muted'
@@ -286,15 +286,15 @@ export const Navbar = () => {
             })}
           </div>
           <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs">
-            <Link to="/methodology" onClick={() => setMobileMenuOpen(false)} className="text-muted-foreground hover:text-foreground">
+            <Link to="/methodology" onClick={() => setMobileMenuOpen(false)} className="min-h-[44px] inline-flex items-center text-muted-foreground hover:text-foreground">
               Data Methodology
             </Link>
             {user ? (
-              <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)} className="font-semibold text-primary">
+              <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)} className="min-h-[44px] inline-flex items-center font-semibold text-primary">
                 My Dashboard
               </Link>
             ) : (
-              <Link to="/auth" onClick={() => setMobileMenuOpen(false)} className="font-semibold text-primary">
+              <Link to="/auth" onClick={() => setMobileMenuOpen(false)} className="min-h-[44px] inline-flex items-center font-semibold text-primary">
                 Sign In
               </Link>
             )}

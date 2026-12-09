@@ -85,7 +85,7 @@ export const MobileBottomNav = () => {
                   <button
                     type="button"
                     onClick={() => setSheetOpen(false)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring select-none cursor-pointer"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring select-none cursor-pointer"
                     aria-label="Close menu"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
@@ -103,7 +103,7 @@ export const MobileBottomNav = () => {
                   aria-haspopup="dialog"
                   aria-label="Download PredictPro App to Home Screen"
                   data-testid="mobile-drawer-download-app-btn"
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 select-none cursor-pointer"
+                  className="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 select-none cursor-pointer"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   <span>Install PredictPro Web App</span>
@@ -126,7 +126,7 @@ export const MobileBottomNav = () => {
                         key={item.to}
                         to={item.to}
                         onClick={() => setSheetOpen(false)}
-                        className="px-3 py-2 rounded-md border border-border bg-muted/30 hover:bg-muted font-medium text-foreground transition-colors"
+                        className="min-h-[44px] flex items-center px-3 py-2 rounded-md border border-border bg-muted/30 hover:bg-muted font-medium text-foreground transition-colors"
                       >
                         {item.label}
                       </Link>
@@ -151,7 +151,7 @@ export const MobileBottomNav = () => {
                         key={item.to}
                         to={item.to}
                         onClick={() => setSheetOpen(false)}
-                        className="px-3 py-2 rounded-md border border-border bg-muted/30 hover:bg-muted font-medium text-foreground transition-colors"
+                        className="min-h-[44px] flex items-center px-3 py-2 rounded-md border border-border bg-muted/30 hover:bg-muted font-medium text-foreground transition-colors"
                       >
                         {item.label}
                       </Link>
@@ -164,7 +164,7 @@ export const MobileBottomNav = () => {
                     <Link
                       to="/admin"
                       onClick={() => setSheetOpen(false)}
-                      className="block px-3 py-2 rounded-md border border-border text-xs font-semibold text-center"
+                      className="min-h-[44px] flex items-center justify-center px-3 py-2 rounded-md border border-border text-xs font-semibold text-center"
                     >
                       Admin Console
                     </Link>
@@ -200,7 +200,7 @@ export const MobileBottomNav = () => {
                 <div className="relative">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   {item.hasBeacon && (
-                    <span className="absolute -top-0.5 -right-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+                    <span className="absolute -top-0.5 -right-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                   )}
                 </div>
                 <span className="text-[10px] leading-none">{item.label}</span>

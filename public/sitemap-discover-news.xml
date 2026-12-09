@@ -3,6 +3,166 @@
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://www.predictpro.guru/blog/understanding-expected-goals-xg-and-shot-quality</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <news:news>
+      <news:publication>
+        <news:name>PredictPro AI Football Analytics</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
+      <news:title>Understanding Expected Goals (xG) and Why Shot Quality Matters</news:title>
+      <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
+    </news:news>
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Understanding Expected Goals (xG) and Why Shot Quality Matters</image:title>
+      <image:caption>Understanding Expected Goals (xG) and Why Shot Quality Matters — PredictPro Quantitative Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/evaluating-rolling-team-form-beyond-win-loss-streaks</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <news:news>
+      <news:publication>
+        <news:name>PredictPro AI Football Analytics</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
+      <news:title>Evaluating Rolling Team Form Beyond Win-Loss Streaks</news:title>
+      <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
+    </news:news>
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Evaluating Rolling Team Form Beyond Win-Loss Streaks</image:title>
+      <image:caption>Evaluating Rolling Team Form Beyond Win-Loss Streaks — PredictPro Quantitative Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/per-90-player-metrics-and-positional-profiles</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <news:news>
+      <news:publication>
+        <news:name>PredictPro AI Football Analytics</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
+      <news:title>Per-90 Player Metrics: Comparing Attackers, Midfielders, and Defenders Fairly</news:title>
+      <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
+    </news:news>
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Per-90 Player Metrics: Comparing Attackers, Midfielders, and Defenders Fairly</image:title>
+      <image:caption>Per-90 Player Metrics: Comparing Attackers, Midfielders, and Defenders Fairly — PredictPro Quantitative Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/how-competition-structure-shapes-fixture-congestion</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <news:news>
+      <news:publication>
+        <news:name>PredictPro AI Football Analytics</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
+      <news:title>How Competition Structure and Travel Shape League Scoring Profiles</news:title>
+      <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
+    </news:news>
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>How Competition Structure and Travel Shape League Scoring Profiles</image:title>
+      <image:caption>How Competition Structure and Travel Shape League Scoring Profiles — PredictPro Quantitative Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/bivariate-poisson-modeling-for-football-research</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <news:news>
+      <news:publication>
+        <news:name>PredictPro AI Football Analytics</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
+      <news:title>Bivariate Poisson Modeling &amp; Brier Score Calibration Explained Simply</news:title>
+      <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
+    </news:news>
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Bivariate Poisson Modeling &amp; Brier Score Calibration Explained Simply</image:title>
+      <image:caption>Bivariate Poisson Modeling &amp; Brier Score Calibration Explained Simply — PredictPro Quantitative Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/expected-points-xpts-vs-league-table-variance</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <news:news>
+      <news:publication>
+        <news:name>PredictPro AI Football Analytics</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
+      <news:title>Expected Points (xPTS) vs Actual League Tables: Spotting Statistical Regression</news:title>
+      <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
+    </news:news>
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Expected Points (xPTS) vs Actual League Tables: Spotting Statistical Regression</image:title>
+      <image:caption>Expected Points (xPTS) vs Actual League Tables: Spotting Statistical Regression — PredictPro Quantitative Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/using-match-centre-telemetry-for-pre-match-study</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <news:news>
+      <news:publication>
+        <news:name>PredictPro AI Football Analytics</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
+      <news:title>How to Read a Match Centre Dossier: Lineups, Form, and Telemetry Disclosures</news:title>
+      <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
+    </news:news>
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>How to Read a Match Centre Dossier: Lineups, Form, and Telemetry Disclosures</image:title>
+      <image:caption>How to Read a Match Centre Dossier: Lineups, Form, and Telemetry Disclosures — PredictPro Quantitative Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.predictpro.guru/blog/ep-01-xg-detective-companion-guide</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <news:news>
+      <news:publication>
+        <news:name>PredictPro AI Football Analytics</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
+      <news:title>Beyond the Scoreline Ep. 01 Companion: Reading Shot Maps Like an Analyst</news:title>
+      <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
+    </news:news>
+    <image:image>
+      <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
+      <image:title>Beyond the Scoreline Ep. 01 Companion: Reading Shot Maps Like an Analyst</image:title>
+      <image:caption>Beyond the Scoreline Ep. 01 Companion: Reading Shot Maps Like an Analyst — PredictPro Quantitative Football Analytics</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.predictpro.guru/blog/how-to-read-football-predictions</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
@@ -1003,7 +1163,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.predictpro.guru/today-predictions</loc>
+    <loc>https://www.predictpro.guru/match-centre</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.95</priority>
@@ -1013,33 +1173,33 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Today&apos;s Football Predictions: Daily AI Match Tips, Expected Goals (xG) &amp; Fair Odds</news:title>
+      <news:title>Match Centre: Fixtures, Expected Goals (xG) &amp; Tactical Analysis</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Today&apos;s Football Predictions: Daily AI Match Tips, Expected Goals (xG) &amp; Fair Odds</image:title>
-      <image:caption>Today&apos;s Football Predictions: Daily AI Match Tips, Expected Goals (xG) &amp; Fair Odds — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Match Centre: Fixtures, Expected Goals (xG) &amp; Tactical Analysis</image:title>
+      <image:caption>Match Centre: Fixtures, Expected Goals (xG) &amp; Tactical Analysis — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.predictpro.guru/slip-generator</loc>
+    <loc>https://www.predictpro.guru/beyond-the-scoreline</loc>
     <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
     <news:news>
       <news:publication>
         <news:name>PredictPro AI Football Analytics</news:name>
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Smart Bet Slip Generator &amp; Universal Booking Code Converter (SportyBet, 1xBet, Bet9ja)</news:title>
+      <news:title>Beyond the Scoreline: Educational Football Analytics Series</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Smart Bet Slip Generator &amp; Universal Booking Code Converter (SportyBet, 1xBet, Bet9ja)</image:title>
-      <image:caption>Smart Bet Slip Generator &amp; Universal Booking Code Converter (SportyBet, 1xBet, Bet9ja) — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Beyond the Scoreline: Educational Football Analytics Series</image:title>
+      <image:caption>Beyond the Scoreline: Educational Football Analytics Series — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1053,13 +1213,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Gor Mahia vs AFC Leopards AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Gor Mahia vs AFC Leopards Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Gor Mahia vs AFC Leopards AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Gor Mahia vs AFC Leopards AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Gor Mahia vs AFC Leopards Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Gor Mahia vs AFC Leopards Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1073,13 +1233,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Arsenal vs Chelsea AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Arsenal vs Chelsea Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Arsenal vs Chelsea AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Arsenal vs Chelsea AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Arsenal vs Chelsea Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Arsenal vs Chelsea Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1093,13 +1253,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Netherlands vs Senegal AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Netherlands vs Senegal Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Netherlands vs Senegal AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Netherlands vs Senegal AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Netherlands vs Senegal Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Netherlands vs Senegal Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1113,13 +1273,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Dortmund vs Leverkusen AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Dortmund vs Leverkusen Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Dortmund vs Leverkusen AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Dortmund vs Leverkusen AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Dortmund vs Leverkusen Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Dortmund vs Leverkusen Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1133,13 +1293,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Spain vs Germany AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Spain vs Germany Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Spain vs Germany AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Spain vs Germany AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Spain vs Germany Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Spain vs Germany Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1153,13 +1313,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Nigeria vs Ghana AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Nigeria vs Ghana Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Nigeria vs Ghana AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Nigeria vs Ghana AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Nigeria vs Ghana Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Nigeria vs Ghana Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1173,13 +1333,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Real Madrid vs Atletico Madrid AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Real Madrid vs Atletico Madrid Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Real Madrid vs Atletico Madrid AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Real Madrid vs Atletico Madrid AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Real Madrid vs Atletico Madrid Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Real Madrid vs Atletico Madrid Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1193,13 +1353,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>PSG vs Lyon AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>PSG vs Lyon Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>PSG vs Lyon AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>PSG vs Lyon AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>PSG vs Lyon Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>PSG vs Lyon Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1213,13 +1373,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>KCB FC vs Nairobi City Stars AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>KCB FC vs Nairobi City Stars Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>KCB FC vs Nairobi City Stars AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>KCB FC vs Nairobi City Stars AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>KCB FC vs Nairobi City Stars Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>KCB FC vs Nairobi City Stars Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1233,13 +1393,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Argentina vs Chile AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Argentina vs Chile Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Argentina vs Chile AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Argentina vs Chile AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Argentina vs Chile Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Argentina vs Chile Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1253,13 +1413,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>West Ham vs Fulham AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>West Ham vs Fulham Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>West Ham vs Fulham AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>West Ham vs Fulham AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>West Ham vs Fulham Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>West Ham vs Fulham Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1273,13 +1433,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Lazio vs Fiorentina AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Lazio vs Fiorentina Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Lazio vs Fiorentina AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Lazio vs Fiorentina AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Lazio vs Fiorentina Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Lazio vs Fiorentina Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1293,13 +1453,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Cameroon vs DR Congo AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Cameroon vs DR Congo Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Cameroon vs DR Congo AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Cameroon vs DR Congo AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Cameroon vs DR Congo Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Cameroon vs DR Congo Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1313,13 +1473,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Barcelona vs Sevilla AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Barcelona vs Sevilla Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Barcelona vs Sevilla AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Barcelona vs Sevilla AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Barcelona vs Sevilla Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Barcelona vs Sevilla Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1333,13 +1493,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>AC Milan vs Napoli AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>AC Milan vs Napoli Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>AC Milan vs Napoli AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>AC Milan vs Napoli AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>AC Milan vs Napoli Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>AC Milan vs Napoli Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1353,13 +1513,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Brighton vs Brentford AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Brighton vs Brentford Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Brighton vs Brentford AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Brighton vs Brentford AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Brighton vs Brentford Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Brighton vs Brentford Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1373,13 +1533,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Tottenham vs Man United AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Tottenham vs Man United Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Tottenham vs Man United AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Tottenham vs Man United AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Tottenham vs Man United Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Tottenham vs Man United Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1393,13 +1553,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Freiburg vs Mainz AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Freiburg vs Mainz Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Freiburg vs Mainz AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Freiburg vs Mainz AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Freiburg vs Mainz Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Freiburg vs Mainz Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1413,13 +1573,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Senegal vs Ivory Coast AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Senegal vs Ivory Coast Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Senegal vs Ivory Coast AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Senegal vs Ivory Coast AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Senegal vs Ivory Coast Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Senegal vs Ivory Coast Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
   <url>
@@ -1433,13 +1593,13 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-09T08:00:00Z</news:publication_date>
-      <news:title>Crystal Palace vs Luton Town AI Prediction, Expected Goals (xG) &amp; Score Matrix</news:title>
+      <news:title>Crystal Palace vs Luton Town Match Analysis &amp; Expected Goals (xG)</news:title>
       <news:keywords>football predictions, Expected Goals xG, Poisson distribution, PredictPro, sports analytics</news:keywords>
     </news:news>
     <image:image>
       <image:loc>https://www.predictpro.guru/og-image.jpg</image:loc>
-      <image:title>Crystal Palace vs Luton Town AI Prediction, Expected Goals (xG) &amp; Score Matrix</image:title>
-      <image:caption>Crystal Palace vs Luton Town AI Prediction, Expected Goals (xG) &amp; Score Matrix — PredictPro Quantitative Football Analytics</image:caption>
+      <image:title>Crystal Palace vs Luton Town Match Analysis &amp; Expected Goals (xG)</image:title>
+      <image:caption>Crystal Palace vs Luton Town Match Analysis &amp; Expected Goals (xG) — PredictPro Quantitative Football Analytics</image:caption>
     </image:image>
   </url>
 </urlset>

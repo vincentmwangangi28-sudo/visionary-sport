@@ -14,15 +14,15 @@ function clampTitleWordBoundary(raw: string): string {
   const text = (raw || '').trim();
   const candidate = text.includes('PredictPro')
     ? text
-    : text.length + 13 <= 60
+    : text.length + 13 <= 70
       ? `${text} | PredictPro`
       : text;
-  if (candidate.length <= 60) return candidate;
+  if (candidate.length <= 70) return candidate;
   const withoutBrand = candidate.replace(/\s*[|—-]\s*PredictPro.*$/i, '').trim();
-  if (withoutBrand.length <= 60 && withoutBrand.length >= 10) {
-    return withoutBrand.length + 13 <= 60 ? `${withoutBrand} | PredictPro` : withoutBrand;
+  if (withoutBrand.length <= 70 && withoutBrand.length >= 10) {
+    return withoutBrand.length + 13 <= 70 ? `${withoutBrand} | PredictPro` : withoutBrand;
   }
-  let truncated = candidate.slice(0, 60);
+  let truncated = candidate.slice(0, 67);
   const lastSpace = truncated.lastIndexOf(' ');
   if (lastSpace > 30) {
     truncated = truncated.slice(0, lastSpace).replace(/[,:&|—-]+$/, '');

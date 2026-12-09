@@ -869,12 +869,12 @@ export default function LiveScores() {
               <span>Central Football Data Engine</span>
               <span aria-hidden="true">·</span>
               {liveCount > 0 ? (
-                <span className="inline-flex items-center gap-1.5 font-mono tabular-nums font-bold text-rose-400">
-                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+                <span aria-live="polite" className="inline-flex items-center gap-1.5 font-mono tabular-nums font-bold text-rose-400">
+                  <span className="w-2 h-2 rounded-full bg-rose-500" aria-hidden="true" />
                   {liveCount} Live Now
                 </span>
               ) : (
-                <span className="font-mono tabular-nums text-[#A7B2BE]">
+                <span aria-live="polite" className="font-mono tabular-nums text-[#A7B2BE]">
                   0 Live Now · {upcomingCount} Upcoming · {finishedCount} Completed
                 </span>
               )}
@@ -882,7 +882,7 @@ export default function LiveScores() {
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
               Live Football Centre &amp; Matchday Telemetry
             </h1>
-            <p className="text-xs text-[#A7B2BE] font-mono tabular-nums">
+            <p aria-live="polite" className="text-xs text-[#A7B2BE] font-mono tabular-nums">
               20s live refresh cycle ·{' '}
               {isLiveFetching
                 ? 'Refreshing match feed...'
@@ -895,25 +895,25 @@ export default function LiveScores() {
               <button
                 type="button"
                 onClick={() => setViewMode('split')}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   viewMode === 'split'
                     ? 'bg-[#16C784] text-[#080D12]'
                     : 'text-[#A7B2BE] hover:text-white'
                 }`}
               >
-                <Columns className="h-3.5 w-3.5" />
+                <Columns className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Split Inspector</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('multiplex')}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   viewMode === 'multiplex'
                     ? 'bg-[#16C784] text-[#080D12]'
                     : 'text-[#A7B2BE] hover:text-white'
                 }`}
               >
-                <LayoutGrid className="h-3.5 w-3.5" />
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Multiplex Grid</span>
               </button>
             </div>
@@ -922,14 +922,14 @@ export default function LiveScores() {
               variant={freeStreamOnly ? 'default' : 'outline'}
               size="sm"
               onClick={() => setFreeStreamOnly((prev) => !prev)}
-              className={`text-xs h-9 gap-1.5 font-semibold whitespace-nowrap ${
+              className={`text-xs min-h-[44px] sm:min-h-0 sm:h-9 gap-1.5 font-semibold whitespace-nowrap ${
                 freeStreamOnly
                   ? 'bg-[#16C784] hover:bg-[#16C784]/90 text-[#080D12] border-[#16C784]'
                   : 'bg-[#141E27] border-slate-800 text-slate-200 hover:bg-slate-800'
               }`}
               data-testid="free-stream-filter-toggle"
             >
-              <Tv className={`h-3.5 w-3.5 ${freeStreamOnly ? 'text-[#080D12]' : 'text-[#16C784]'}`} />
+              <Tv className={`h-3.5 w-3.5 ${freeStreamOnly ? 'text-[#080D12]' : 'text-[#16C784]'}`} aria-hidden="true" />
               <span>FTA Broadcast ({freeStreamCount})</span>
             </Button>
 
@@ -941,12 +941,13 @@ export default function LiveScores() {
                 setAudioChimeEnabled(next);
                 if (next) playLiveEventChime('goal');
               }}
-              className="text-xs h-9 gap-1.5 font-semibold bg-[#141E27] border-slate-800 text-slate-200 hover:bg-slate-800 whitespace-nowrap"
+              aria-label={audioChimeEnabled ? 'Mute goal chime' : 'Enable goal chime'}
+              className="text-xs min-h-[44px] sm:min-h-0 sm:h-9 gap-1.5 font-semibold bg-[#141E27] border-slate-800 text-slate-200 hover:bg-slate-800 whitespace-nowrap"
             >
               {audioChimeEnabled ? (
-                <Volume2 className="h-3.5 w-3.5 text-[#16C784]" />
+                <Volume2 className="h-3.5 w-3.5 text-[#16C784]" aria-hidden="true" />
               ) : (
-                <VolumeX className="h-3.5 w-3.5 text-[#A7B2BE]" />
+                <VolumeX className="h-3.5 w-3.5 text-[#A7B2BE]" aria-hidden="true" />
               )}
               <span className="hidden sm:inline">{audioChimeEnabled ? 'Goal Chime' : 'Muted'}</span>
             </Button>
@@ -977,13 +978,14 @@ export default function LiveScores() {
                   toast.info('Voice Commentary Paused');
                 }
               }}
-              className={`text-xs h-9 gap-1.5 font-semibold whitespace-nowrap ${
+              aria-label={voiceCommentaryEnabled ? 'Pause voice commentary' : 'Enable voice commentary'}
+              className={`text-xs min-h-[44px] sm:min-h-0 sm:h-9 gap-1.5 font-semibold whitespace-nowrap ${
                 voiceCommentaryEnabled
                   ? 'bg-sky-600 hover:bg-sky-700 text-white border-sky-600'
                   : 'bg-[#141E27] border-slate-800 text-slate-200 hover:bg-slate-800'
               }`}
             >
-              <Radio className="h-3.5 w-3.5" />
+              <Radio className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{voiceCommentaryEnabled ? 'Voice ON' : 'Voice'}</span>
             </Button>
 
@@ -1005,14 +1007,15 @@ export default function LiveScores() {
                   toast.success('In-App Live Goal Alerts Enabled');
                 }
               }}
-              className="text-xs h-9 gap-1.5 font-semibold bg-[#141E27] border-slate-800 text-slate-200 hover:bg-slate-800 whitespace-nowrap"
+              aria-label={pushAlertsEnabled ? 'Pause goal push notifications' : 'Enable goal alerts'}
+              className="text-xs min-h-[44px] sm:min-h-0 sm:h-9 gap-1.5 font-semibold bg-[#141E27] border-slate-800 text-slate-200 hover:bg-slate-800 whitespace-nowrap"
             >
-              <Bell className={`h-3.5 w-3.5 ${pushAlertsEnabled ? 'text-[#F5B942]' : 'text-[#A7B2BE]'}`} />
+              <Bell className={`h-3.5 w-3.5 ${pushAlertsEnabled ? 'text-[#F5B942]' : 'text-[#A7B2BE]'}`} aria-hidden="true" />
               <span className="hidden sm:inline">{pushAlertsEnabled ? 'Push ON' : 'Alerts'}</span>
             </Button>
 
-            <div className="flex items-center gap-1.5 px-2.5 h-9 rounded-md border border-slate-800 bg-[#141E27] text-xs font-semibold">
-              <Send className="h-3.5 w-3.5 text-sky-400" />
+            <div className="flex items-center gap-1.5 px-2.5 min-h-[44px] sm:min-h-0 sm:h-9 rounded-md border border-slate-800 bg-[#141E27] text-xs font-semibold">
+              <Send className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
               <span className="hidden sm:inline">Telegram</span>
               <Switch
                 checked={autoAlertsEnabled}
@@ -1033,9 +1036,9 @@ export default function LiveScores() {
               size="sm"
               onClick={() => refresh()}
               disabled={loading || isLiveFetching}
-              className="text-xs h-9 gap-1.5 font-semibold bg-[#141E27] border-slate-800 text-white hover:bg-slate-800 whitespace-nowrap"
+              className="text-xs min-h-[44px] sm:min-h-0 sm:h-9 gap-1.5 font-semibold bg-[#141E27] border-slate-800 text-white hover:bg-slate-800 whitespace-nowrap"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading || isLiveFetching ? 'animate-spin text-[#16C784]' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loading || isLiveFetching ? 'animate-spin text-[#16C784]' : ''}`} aria-hidden="true" />
               <span>{isLiveFetching ? 'Syncing...' : 'Refresh'}</span>
             </Button>
           </div>
@@ -1056,7 +1059,7 @@ export default function LiveScores() {
                     else if (item.offset > 0) setStatusTab('upcoming');
                     else setStatusTab('all');
                   }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
                     active
                       ? 'bg-[#16C784] text-[#080D12] font-black'
                       : 'text-[#A7B2BE] hover:text-white hover:bg-[#141E27] font-semibold'
@@ -1192,7 +1195,7 @@ export default function LiveScores() {
                   type="button"
                   onClick={() => setStatusTab(tab.id as typeof statusTab)}
                   data-testid={`status-tab-${tab.id}`}
-                  className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-md text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     statusTab === tab.id ? tab.activeClass : 'text-[#A7B2BE] hover:text-white'
                   }`}
                 >
@@ -1206,7 +1209,7 @@ export default function LiveScores() {
                 aria-label="Filter by country"
                 value={selectedCountry}
                 onChange={(e) => setSelectedCountry(e.target.value)}
-                className="h-9 rounded-md border border-slate-800 bg-[#141E27] px-2.5 text-xs font-semibold text-white"
+                className="min-h-[44px] sm:h-9 rounded-md border border-slate-800 bg-[#141E27] px-2.5 text-xs font-semibold text-white"
               >
                 <option value="ALL">All Countries ({countries.length})</option>
                 {countries.map((c) => (
@@ -1217,13 +1220,14 @@ export default function LiveScores() {
               </select>
 
               <div className="relative w-full sm:w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#A7B2BE]" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#A7B2BE]" aria-hidden="true" />
                 <Input
                   type="text"
+                  aria-label="Search club, league, or country"
                   placeholder="Search club, league, or country..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8 text-xs h-9 bg-[#141E27] border-slate-800 text-white placeholder:text-[#A7B2BE]"
+                  className="pl-8 text-xs min-h-[44px] sm:h-9 bg-[#141E27] border-slate-800 text-white placeholder:text-[#A7B2BE]"
                 />
               </div>
             </div>
@@ -1235,7 +1239,7 @@ export default function LiveScores() {
               size="sm"
               variant={selectedLeague === 'all' ? 'default' : 'outline'}
               onClick={() => setSelectedLeague('all')}
-              className={`text-xs h-7 px-2.5 font-semibold shrink-0 whitespace-nowrap ${
+              className={`text-xs min-h-[44px] sm:min-h-0 sm:h-7 px-2.5 font-semibold shrink-0 whitespace-nowrap ${
                 selectedLeague === 'all'
                   ? 'bg-[#16C784] text-[#080D12] hover:bg-[#16C784]/90'
                   : 'bg-[#141E27] border-slate-800 text-[#A7B2BE] hover:text-white'
@@ -1251,7 +1255,7 @@ export default function LiveScores() {
                   size="sm"
                   variant={isSelected ? 'default' : 'outline'}
                   onClick={() => setSelectedLeague(isSelected ? 'all' : lg.id)}
-                  className={`text-xs h-7 px-2.5 gap-1.5 font-semibold shrink-0 whitespace-nowrap ${
+                  className={`text-xs min-h-[44px] sm:min-h-0 sm:h-7 px-2.5 gap-1.5 font-semibold shrink-0 whitespace-nowrap ${
                     isSelected
                       ? 'bg-[#16C784] text-[#080D12] hover:bg-[#16C784]/90'
                       : 'bg-[#141E27] border-slate-800 text-[#A7B2BE] hover:text-white'
@@ -1481,7 +1485,7 @@ export default function LiveScores() {
                                       <div className="w-20 shrink-0 text-center">
                                         {isLive ? (
                                           <span className="inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-mono font-black tabular-nums w-full">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping shrink-0" />
+                                            <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" aria-hidden="true" />
                                             {liveClockLabel}
                                           </span>
                                         ) : isFinished ? (
@@ -1554,7 +1558,7 @@ export default function LiveScores() {
                                             data-goal-alert={hasRecentGoal ? 'true' : 'false'}
                                             className={`flex flex-col justify-between items-center min-w-[2.25rem] px-2 py-0.5 rounded-lg border font-mono text-sm font-black tabular-nums shrink-0 ${
                                               hasRecentGoal
-                                                ? 'border-[#16C784] bg-[#16C784]/20 text-emerald-200'
+                                                ? 'border-[#16C784] bg-[#16C784]/20 text-emerald-200 animate-goal-score-pulse'
                                                 : isLive
                                                 ? 'border-rose-500/40 bg-rose-500/10 text-white'
                                                 : 'border-slate-800 bg-[#080D12] text-white'
@@ -1606,34 +1610,35 @@ export default function LiveScores() {
                                           e.stopPropagation();
                                           handleOpenWatchModal(m);
                                         }}
-                                        className="h-7 text-[11px] px-2 gap-1 font-bold bg-[#16C784] hover:bg-[#16C784]/90 text-[#080D12]"
+                                        className="min-h-[44px] sm:min-h-0 sm:h-7 text-[11px] px-2.5 gap-1 font-bold bg-[#16C784] hover:bg-[#16C784]/90 text-[#080D12]"
                                         title={`Broadcast guide: ${broadcastInfo.primaryBroadcaster.name}`}
                                         data-testid={`watch-live-btn-${m.id}`}
                                       >
-                                        <Play className="h-2.5 w-2.5 fill-current" />
+                                        <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
                                         <span className="hidden xl:inline">Watch</span>
                                       </Button>
 
                                       <Link
                                         to={`/match-centre?id=${encodeURIComponent(String(m.id))}`}
                                         onClick={(e) => e.stopPropagation()}
-                                        className="inline-flex items-center gap-1 h-7 px-2 rounded-md border border-slate-800 bg-[#080D12] hover:border-[#16C784]/60 text-[11px] font-bold text-[#16C784] whitespace-nowrap"
+                                        className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 sm:h-7 px-2.5 rounded-md border border-slate-800 bg-[#080D12] hover:border-[#16C784]/60 text-[11px] font-bold text-[#16C784] whitespace-nowrap"
                                       >
                                         <span>Analyze</span>
-                                        <ArrowRight className="h-3 w-3" />
+                                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
                                       </Link>
 
                                       <Button
                                         size="sm"
                                         variant={isExpanded ? 'secondary' : 'outline'}
+                                        aria-label={isExpanded ? `Collapse quick inspector for ${matchTitle}` : `Inspect ${matchTitle}`}
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           setSelectedMatchId(String(m.id));
                                           setExpandedId(isExpanded ? null : m.id);
                                         }}
-                                        className="h-7 text-[11px] px-2 gap-1 font-semibold lg:hidden bg-[#080D12] border-slate-800 text-white"
+                                        className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-7 text-[11px] px-2 gap-1 font-semibold lg:hidden bg-[#080D12] border-slate-800 text-white"
                                       >
-                                        <Crosshair className="h-3 w-3 text-[#16C784]" />
+                                        <Crosshair className="h-3.5 w-3.5 text-[#16C784]" aria-hidden="true" />
                                       </Button>
                                     </div>
                                   </div>

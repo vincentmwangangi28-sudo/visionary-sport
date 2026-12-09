@@ -49,7 +49,7 @@ export const UnifiedSearchTrigger: React.FC<UnifiedSearchTriggerProps> = ({
         size="icon"
         onClick={() => openSearch()}
         aria-haspopup="dialog"
-        className={cn('h-10 w-10 min-h-[42px] min-w-[42px] shrink-0 relative border-border/80 hover:bg-muted/70', className)}
+        className={cn('h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 relative border-border/80 hover:bg-muted/70', className)}
         title="Search (⌘K)"
         aria-label="Open Unified Search"
       >
@@ -66,7 +66,7 @@ export const UnifiedSearchTrigger: React.FC<UnifiedSearchTriggerProps> = ({
         aria-haspopup="dialog"
         aria-label="Search... — Search predictions, matches, teams, and leagues"
         className={cn(
-          'inline-flex items-center justify-center gap-2 h-9 w-9 sm:w-auto min-h-[36px] min-w-[36px] shrink-0 px-0 sm:px-2.5 rounded-lg border border-border/70 bg-muted/40 hover:bg-muted/80 text-xs text-muted-foreground transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer select-none whitespace-nowrap',
+          'inline-flex items-center justify-center gap-2 h-11 w-11 sm:h-9 sm:w-auto min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] shrink-0 px-0 sm:px-2.5 rounded-lg border border-border/70 bg-muted/40 hover:bg-muted/80 text-xs text-muted-foreground transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer select-none whitespace-nowrap',
           className
         )}
         title="Search predictions, matches, teams, and leagues (⌘K or /)"

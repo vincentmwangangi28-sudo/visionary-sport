@@ -1,16 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
-import { useUserPreferences } from '@/hooks/useUserPreferences';
-import { WifiOff, RefreshCw, CheckCircle2, ShieldCheck, X } from 'lucide-react';
+import { WifiOff, RefreshCw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 export const OfflineBanner: React.FC = () => {
-  const { isOffline, hasCachedData, lastSyncedAt, syncOfflineData, isSyncing } = useNetworkStatus();
-  const { formatKickoff } = useUserPreferences();
+  const { isOffline, syncOfflineData, isSyncing } = useNetworkStatus();
   const [dismissed, setDismissed] = useState(false);
 
-  // If user comes back online, reset dismissed so future offline states are alerted
   useEffect(() => {
     if (!isOffline) {
       setDismissed(false);
@@ -25,23 +22,25 @@ export const OfflineBanner: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="sticky top-0 z-50 w-full bg-gradient-to-r from-amber-950/90 via-amber-900/90 to-background/95 border-b border-amber-500/30 backdrop-blur-md px-4 py-2 text-amber-200 shadow-md animate-in slide-in-from-top duration-300"
+      className="sticky top-0 z-50 w-full bg-amber-950/95 border-b border-amber-500/35 backdrop-blur-md px-4 py-2.5 text-amber-100 shadow-md"
     >
       <div className="container mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="p-1 rounded-md bg-amber-500/20 text-amber-400 flex-shrink-0">
-            <WifiOff className="h-4 w-4 animate-pulse" />
+          <div className="p-1.5 rounded-md bg-amber-500/20 text-amber-300 flex-shrink-0">
+            <WifiOff className="h-4 w-4" aria-hidden="true" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-foreground">You are currently offline</span>
-              <Badge variant="outline" className="bg-amber-500/20 text-amber-300 border-amber-500/40 text-[10px] py-0 px-1.5 font-mono">
-                Offline Cache Active
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-bold text-white">You are currently offline</span>
+              <Badge
+                variant="outline"
+                className="bg-amber-500/20 text-amber-200 border-amber-500/40 text-[10px] py-0 px-1.5 font-mono"
+              >
+                Live Updates Paused
               </Badge>
             </div>
-            <p className="text-muted-foreground text-[11px] truncate mt-0.5">
-              Service Worker is serving cached fixtures, AI predictions, and team crests seamlessly.
-              {lastSyncedAt && ` (Cached ${formatKickoff(lastSyncedAt, { includeTimezone: true })})`}
+            <p className="text-amber-100/80 text-[11px] mt-0.5">
+              Live match scores and real-time API feeds require an active connection. Offline fallback prevents stale match data from appearing as live.
             </p>
           </div>
         </div>
@@ -50,7 +49,7 @@ export const OfflineBanner: React.FC = () => {
           <Button
             size="sm"
             variant="outline"
-            className="h-7 text-xs border-amber-500/40 hover:bg-amber-500/20 text-amber-200 gap-1.5"
+            className="min-h-[44px] px-3 text-xs border-amber-500/40 hover:bg-amber-500/20 text-amber-100 gap-1.5"
             onClick={() => {
               if (navigator.onLine) {
                 syncOfflineData();
@@ -59,16 +58,16 @@ export const OfflineBanner: React.FC = () => {
               }
             }}
           >
-            <RefreshCw className={`h-3 w-3 ${isSyncing ? 'animate-spin' : ''}`} />
-            Check Connection
+            <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} aria-hidden="true" />
+            Retry Connection
           </Button>
           <button
             type="button"
             onClick={() => setDismissed(true)}
             aria-label="Dismiss offline banner"
-            className="p-1 text-muted-foreground hover:text-foreground rounded transition-colors"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-amber-200/80 hover:text-white rounded-lg hover:bg-amber-500/15 transition-colors cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>

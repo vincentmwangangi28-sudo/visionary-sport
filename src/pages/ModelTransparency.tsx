@@ -176,7 +176,7 @@ export default function ModelTransparency() {
               id="eval-league-filter"
               value={leagueFilter}
               onChange={(e) => setLeagueFilter(e.target.value)}
-              className="w-full h-9 rounded-md border border-white/15 bg-[#101820] text-white px-2.5 text-xs font-medium"
+              className="w-full min-h-[44px] sm:h-9 rounded-md border border-white/15 bg-[#101820] text-white px-2.5 text-xs font-medium"
             >
               <option value="all">All Supported Competitions</option>
               {supportedCompetitions.map((c) => (
@@ -195,7 +195,7 @@ export default function ModelTransparency() {
               id="eval-version-filter"
               value={versionFilter}
               onChange={(e) => setVersionFilter(e.target.value)}
-              className="w-full h-9 rounded-md border border-white/15 bg-[#101820] text-white px-2.5 text-xs font-medium"
+              className="w-full min-h-[44px] sm:h-9 rounded-md border border-white/15 bg-[#101820] text-white px-2.5 text-xs font-medium"
             >
               <option value="all">All Recorded Versions</option>
               {(report?.availableModelVersions || ['poisson-baseline-v1']).map((ver) => (
@@ -208,7 +208,7 @@ export default function ModelTransparency() {
 
           <div className="space-y-1">
             <span className="text-[11px] font-mono text-[#A7B2BE] block">Evaluation Source</span>
-            <div className="h-9 rounded-md border border-white/10 bg-[#101820] px-3 flex items-center text-xs font-mono text-[#16C784] truncate">
+            <div className="min-h-[44px] sm:h-9 rounded-md border border-white/10 bg-[#101820] px-3 flex items-center text-xs font-mono text-[#16C784] truncate">
               {evalLoading
                 ? 'Loading...'
                 : report?.evaluationSource === 'model_evaluations_db'
@@ -221,7 +221,7 @@ export default function ModelTransparency() {
 
           <div className="space-y-1">
             <span className="text-[11px] font-mono text-[#A7B2BE] block">Last Evaluated</span>
-            <div className="h-9 rounded-md border border-white/10 bg-[#101820] px-3 flex items-center text-xs font-mono text-white truncate">
+            <div className="min-h-[44px] sm:h-9 rounded-md border border-white/10 bg-[#101820] px-3 flex items-center text-xs font-mono text-white truncate">
               {report?.evaluatedAt ? report.evaluatedAt.slice(0, 16).replace('T', ' ') : 'Pending'}
             </div>
           </div>
@@ -317,41 +317,53 @@ export default function ModelTransparency() {
                 </CardHeader>
                 <CardContent>
                   {report.sampleSize >= 6 && report.calibrationBins.length >= 2 ? (
-                    <div className="h-64 w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <LineChart
-                          data={report.calibrationBins}
-                          margin={{ top: 10, right: 18, left: -10, bottom: 0 }}
-                        >
-                          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                          <XAxis dataKey="binLabel" tick={{ fontSize: 11, fill: '#A7B2BE' }} />
-                          <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#A7B2BE' }} />
-                          <Tooltip
-                            contentStyle={{
-                              backgroundColor: '#101820',
-                              borderColor: 'rgba(255,255,255,0.15)',
-                              color: '#FFFFFF',
-                              fontSize: '12px',
-                            }}
-                          />
-                          <Legend wrapperStyle={{ fontSize: '12px' }} />
-                          <ReferenceLine y={50} stroke="rgba(255,255,255,0.2)" strokeDasharray="3 3" />
-                          <Line
-                            type="monotone"
-                            dataKey="expectedPct"
-                            name="Model Expected %"
-                            stroke="#F5B942"
-                            strokeWidth={2}
-                          />
-                          <Line
-                            type="monotone"
-                            dataKey="observedPct"
-                            name="Observed Outcome %"
-                            stroke="#16C784"
-                            strokeWidth={2.5}
-                          />
-                        </LineChart>
-                      </ResponsiveContainer>
+                    <div
+                      role="region"
+                      aria-label={`Calibration reliability chart across ${report.calibrationBins.length} probability bins from ${report.sampleSize} settled matches`}
+                      className="space-y-2.5"
+                    >
+                      <div className="h-64 w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart
+                            data={report.calibrationBins}
+                            margin={{ top: 10, right: 18, left: -10, bottom: 0 }}
+                          >
+                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                            <XAxis dataKey="binLabel" tick={{ fontSize: 11, fill: '#A7B2BE' }} />
+                            <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#A7B2BE' }} />
+                            <Tooltip
+                              contentStyle={{
+                                backgroundColor: '#101820',
+                                borderColor: 'rgba(255,255,255,0.15)',
+                                color: '#FFFFFF',
+                                fontSize: '12px',
+                              }}
+                            />
+                            <Legend wrapperStyle={{ fontSize: '12px' }} />
+                            <ReferenceLine y={50} stroke="rgba(255,255,255,0.2)" strokeDasharray="3 3" />
+                            <Line
+                              type="monotone"
+                              dataKey="expectedPct"
+                              name="Model Expected %"
+                              stroke="#F5B942"
+                              strokeWidth={2}
+                            />
+                            <Line
+                              type="monotone"
+                              dataKey="observedPct"
+                              name="Observed Outcome %"
+                              stroke="#16C784"
+                              strokeWidth={2.5}
+                            />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <p className="text-[11px] font-mono text-[#A7B2BE] leading-relaxed">
+                        Calibration summary ({report.sampleSize} settled matches):{' '}
+                        {report.calibrationBins
+                          .map((b) => `${b.binLabel}: exp ${b.expectedPct}% vs obs ${b.observedPct}%`)
+                          .join(' · ')}
+                      </p>
                     </div>
                   ) : (
                     <div className="py-10 text-center text-xs text-[#A7B2BE] border border-dashed border-white/15 rounded-xl bg-[#101820]">

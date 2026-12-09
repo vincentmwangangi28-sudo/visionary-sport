@@ -35,9 +35,18 @@ Allow: /app-ads.txt
 Allow: /3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt
 Allow: /h2u74xmxq17qqj7na6p7g5w29zwrhhq7.txt
 Allow: /f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt
-Disallow: /_vercel/
 Disallow: /admin
+Disallow: /admin-dashboard
+Disallow: /admin-panel
 Disallow: /auth
+Disallow: /dashboard
+Disallow: /my-dashboard
+Disallow: /preferences
+Disallow: /alert-center
+Disallow: /seo-indexing
+Disallow: /ahrefs-opportunities
+Disallow: /adsense-policy-checker
+Disallow: /api/
 
 User-agent: GPTBot
 Allow: /

@@ -134,7 +134,7 @@ const ARTICLES = [
     category: 'Goals Markets',
   },
   {
-    title: 'Kenya Premier League (FKF) Betting Guide 2026/27: Form Tables & M-Pesa Tips',
+    title: 'Kenya Premier League (FKF) Statistical Analysis 2026/27 & Form Guide',
     slug: 'kpl-betting-guide-kenya',
     description: 'Tactical analysis of the FKF Kenyan Premier League, home-pitch altitude advantages, and low-xG derby patterns.',
     date: '2026-09-14T10:00:00Z',
@@ -267,22 +267,22 @@ function buildRssXml() {
       <pubDate>${pubDate}</pubDate>
       <category>${escapeXml(art.category)}</category>
       <description>${escapeXml(art.description)}</description>
-      <source url="${BASE_URL}/rss.xml">PredictPro AI Football Predictions</source>
+      <source url="${BASE_URL}/rss.xml">PredictPro Intelligence</source>
     </item>`;
   }).join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>PredictPro — AI Football Predictions &amp; Betting Strategy Guides</title>
+    <title>PredictPro Intelligence — Football Research &amp; xG Analytics Library</title>
     <link>${BASE_URL}/blog</link>
-    <description>Daily verified AI football betting tips, Expected Goals (xG) statistics, Poisson score matrices, and quantitative sports analytics.</description>
+    <description>Educational football analytics guides, Expected Goals (xG) telemetry, Poisson score matrices, and tactical research.</description>
     <language>en</language>
     <lastBuildDate>${BUILD_DATE}</lastBuildDate>
     <atom:link href="${BASE_URL}/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>${BASE_URL}/icon-512.png</url>
-      <title>PredictPro</title>
+      <title>PredictPro Intelligence</title>
       <link>${BASE_URL}</link>
     </image>
 ${items}
@@ -310,40 +310,40 @@ function buildAtomXml() {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <title>PredictPro AI Sports Intelligence Feed</title>
-  <subtitle>Daily AI football predictions, Poisson distributions, and quantitative +EV betting tips</subtitle>
+  <title>PredictPro Intelligence Research Feed</title>
+  <subtitle>International football statistics, Poisson distributions, and educational Expected Goals (xG) analysis</subtitle>
   <link href="${BASE_URL}/feed.xml" rel="self" />
   <link href="${BASE_URL}" />
   <id>${BASE_URL}/feed.xml</id>
   <updated>${TODAY_ISO}</updated>
   <author>
     <name>PredictPro Editorial &amp; Data Science Desk</name>
-    <email>vincentmwangangiz@gmail.com</email>
+    <email>editorial@predictpro.guru</email>
   </author>
 ${entries}
 </feed>
 `;
 }
 
-// 3. Build Daily Predictions Feed for Sports Bloggers & Aggregators
+// 3. Build Daily Match Analysis Feed for Publishers & Readers
 function buildPredictionsSyndicationXml() {
   const items = MATCH_PREDICTIONS.map((p) => {
     const url = `${BASE_URL}/predict/${p.slug}`;
     return `    <item>
-      <title>${escapeXml(p.match)}: AI Prediction &amp; Betting Analysis (${escapeXml(p.league)})</title>
+      <title>${escapeXml(p.match)}: Match Analysis &amp; xG Telemetry (${escapeXml(p.league)})</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${BUILD_DATE}</pubDate>
       <category>${escapeXml(p.league)}</category>
       <description>${escapeXml(
-        `${p.match} AI Prediction: ${p.tip}. Projected xG: ${p.xG}. Analysis: ${p.analysis} Full statistical breakdown, lineups, and Poisson probability matrix at PredictPro.`
+        `${p.match} Match Analysis: ${p.tip}. Projected xG: ${p.xG}. Analysis: ${p.analysis} Full statistical breakdown, lineups, and Poisson probability matrix at PredictPro Intelligence.`
       )}</description>
       <content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/"><![CDATA[
         <p><strong>Fixture:</strong> ${p.match} (${p.league})</p>
-        <p><strong>AI Selection:</strong> ${p.tip}</p>
+        <p><strong>Model Summary:</strong> ${p.tip}</p>
         <p><strong>Expected Goals (xG):</strong> ${p.xG}</p>
         <p><strong>Tactical Summary:</strong> ${p.analysis}</p>
-        <p><a href="${url}" rel="dofollow">Read the full ${p.match} prediction, lineups, and live odds on PredictPro</a>.</p>
+        <p><a href="${url}">Read the full ${p.match} statistical breakdown and tactical overview on PredictPro Intelligence</a>.</p>
       ]]></content:encoded>
     </item>`;
   }).join('\n');
@@ -351,9 +351,9 @@ function buildPredictionsSyndicationXml() {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>PredictPro Daily Football Match Predictions Feed</title>
-    <link>${BASE_URL}/best-bets</link>
-    <description>Daily syndication feed for sports publishers, bloggers, and football tipsters featuring verified AI selections and Poisson xG modeling.</description>
+    <title>PredictPro Intelligence Daily Match Analysis Feed</title>
+    <link>${BASE_URL}/match-centre</link>
+    <description>Daily educational football match analysis featuring Expected Goals (xG) telemetry and Bivariate Poisson probability distributions.</description>
     <language>en</language>
     <lastBuildDate>${BUILD_DATE}</lastBuildDate>
     <atom:link href="${BASE_URL}/feed-predictions.xml" rel="self" type="application/rss+xml" />

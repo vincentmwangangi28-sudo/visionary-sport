@@ -66,10 +66,10 @@ function computeEffectiveTitle(rawTitle) {
   if (!rawTitle) return '';
   const candidate = rawTitle.includes('PredictPro')
     ? rawTitle
-    : rawTitle.length + 13 <= 60
+    : rawTitle.length + 13 <= 70
       ? `${rawTitle} | PredictPro`
       : rawTitle;
-  return candidate.length <= 60 ? candidate : `${candidate.slice(0, 57).trim()}...`;
+  return candidate.length <= 70 ? candidate : `${candidate.slice(0, 67).trim()}...`;
 }
 
 function computeEffectiveDescription(rawDesc) {
@@ -194,11 +194,11 @@ testMatchCases.forEach((t) => {
     ? `${rawMatchTitle} | PredictPro`
     : `${rawMatchTitle.slice(0, 52)}... | PredictPro`;
 
-  const baseMatchDesc = `${t.home} vs ${t.away} prediction: ${t.outcome} (${t.confidence}% conf). Lineups, xG data, H2H stats & betting tips.`;
+  const baseMatchDesc = `${t.home} vs ${t.away} analysis: ${t.outcome} (${t.confidence}% conf). Lineups, xG data, H2H stats & tactical overview.`;
   const desc = baseMatchDesc.length > 160
     ? `${baseMatchDesc.slice(0, 157)}...`
     : baseMatchDesc.length < 120
-      ? `${baseMatchDesc} Free AI football tips & odds.`
+      ? `${baseMatchDesc} Educational football stats on PredictPro.`
       : baseMatchDesc;
 
   if (title.length > TITLE_MAX_LIMIT) {
@@ -223,16 +223,16 @@ console.log(`  ✓ Checked ${testMatchCases.length} dynamic match prediction con
 // Test B: BlogPost.tsx dynamic generators
 const testBlogCases = [
   {
-    title: 'How to Read AI Football Predictions Like a Pro',
-    desc: 'Learn to interpret confidence scores, probability percentages and odds in football predictions. Complete guide to using AI tips in your betting strategy.'
+    title: 'How to Read Expected Goals (xG) & Match Probabilities',
+    desc: 'Learn to interpret probability distributions, Expected Goals (xG) differentials, and match telemetry on PredictPro Intelligence.'
   },
   {
-    title: 'SportPesa Mega Jackpot Prediction: How to Win 17 Games Using AI & Advanced Poisson Statistics',
-    desc: 'A comprehensive, step-by-step master guide revealing key mathematical strategies and AI prediction tips to win 17 games in the SportPesa Mega Jackpot.'
+    title: 'Multi-Fixture Bivariate Poisson Matrix: 17-Match Statistical Modeling',
+    desc: 'A comprehensive mathematical guide explaining how Poisson distributions and team form curves model multi-fixture schedules.'
   },
   {
-    title: 'Value Betting in Football: A Complete Guide to Positive Expected Value (+EV)',
-    desc: 'What is value betting, how to calculate expected value (EV) and why AI predictions help you find edges over bookmakers in football betting.'
+    title: 'Expected Points (xPTS) & Justice League Tables Explained',
+    desc: 'Understand Expected Points (xPTS), finishing variance, and why underlying shot quality reveals true team performance.'
   }
 ];
 
@@ -387,7 +387,7 @@ if (auditResults.violations.length === 0) {
   console.log('✅ ALL PAGES AND DYNAMIC ROUTES FULLY COMPLIANT WITH SEO CONSTRAINTS!');
   console.log('   All titles are <= 70 characters.');
   console.log('   All descriptions are <= 160 characters (and >= 25 characters).');
-  console.log('   All canonical & hreflang tags are 100% deduplicated on https://predictpro.guru.\n');
+  console.log('   All canonical & hreflang tags are 100% deduplicated on https://www.predictpro.guru.\n');
   process.exit(0);
 } else {
   console.error('❌ NON-COMPLIANT PAGES DETECTED:\n');
