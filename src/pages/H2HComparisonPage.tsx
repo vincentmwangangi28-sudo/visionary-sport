@@ -441,7 +441,7 @@ export default function H2HComparisonPage() {
       />
       <Navbar />
 
-      <main className="flex-1 max-w-[1440px] mx-auto w-full px-3 sm:px-4 py-8 pb-28 md:pb-16 space-y-6">
+      <main id="main-content" className="flex-1 max-w-[1440px] mx-auto w-full px-3 sm:px-4 py-8 pb-28 md:pb-16 space-y-6">
         {/* Dark Broadcast Header Banner */}
         <div className="bg-slate-900 text-white p-6 rounded-xl border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>

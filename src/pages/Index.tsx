@@ -4,6 +4,7 @@ import { GlobalMatchdayCommandRibbon } from '@/components/GlobalMatchdayCommandR
 import { Hero } from '@/components/Hero';
 import { HomeViewTabs, HomeViewMode } from '@/components/HomeViewTabs';
 import { PredictionsDashboard } from '@/components/PredictionsDashboard';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SEO } from '@/components/SEO';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 
@@ -36,9 +37,24 @@ const FeaturedIntelligenceSection = lazyWithRetry(() =>
   import('@/components/FeaturedIntelligenceSection').then((m) => ({ default: m.FeaturedIntelligenceSection }))
 );
 
+function SectionSuspenseFallback({ label, minHeightClass = 'min-h-[160px]' }: { label: string; minHeightClass?: string }) {
+  return (
+    <div
+      className={`container mx-auto max-w-7xl px-4 sm:px-6 py-6 ${minHeightClass} flex items-center justify-center`}
+      role="status"
+      aria-live="polite"
+    >
+      <div className="w-full rounded-xl border border-border/60 bg-card/60 px-4 py-5 text-center space-y-1.5">
+        <p className="text-xs font-semibold text-foreground">{label}</p>
+        <p className="text-[11px] text-muted-foreground">Preparing football statistics module…</p>
+      </div>
+    </div>
+  );
+}
+
 function DeferredSection({
   children,
-  minHeightClass = 'min-h-[280px]',
+  minHeightClass = 'min-h-[200px]',
 }: {
   children: React.ReactNode;
   minHeightClass?: string;
@@ -62,24 +78,33 @@ function DeferredSection({
       setVisible(true);
     };
 
+    // Guaranteed fallback so restricted/slow IntersectionObserver never leaves content null
+    const fallbackTimer = window.setTimeout(reveal, 250);
+    let observer: IntersectionObserver | null = null;
+
     if (typeof IntersectionObserver !== 'undefined' && hostRef.current) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            reveal();
-            observer.disconnect();
-          }
-        },
-        { rootMargin: '320px 0px' }
-      );
-      observer.observe(hostRef.current);
-      return () => observer.disconnect();
+      try {
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              reveal();
+              observer?.disconnect();
+            }
+          },
+          { rootMargin: '400px 0px' }
+        );
+        observer.observe(hostRef.current);
+      } catch {
+        reveal();
+      }
     }
 
     const events: Array<keyof WindowEventMap> = ['pointerdown', 'touchstart', 'scroll'];
     const onInteract = () => reveal();
     events.forEach((evt) => window.addEventListener(evt, onInteract, { once: true, passive: true }));
     return () => {
+      window.clearTimeout(fallbackTimer);
+      observer?.disconnect();
       events.forEach((evt) => window.removeEventListener(evt, onInteract));
     };
   }, [visible]);
@@ -134,8 +159,12 @@ const Index = () => {
       />
 
       <Navbar />
-      <GlobalMatchdayCommandRibbon />
-      <Hero />
+      <ErrorBoundary compact>
+        <GlobalMatchdayCommandRibbon />
+      </ErrorBoundary>
+      <ErrorBoundary compact>
+        <Hero />
+      </ErrorBoundary>
 
       {/* Workspace Mode Tabs (Match Centre | Team & Player Telemetry | Live Centre | Team News | Results | All Views) */}
       <div className="border-b border-border bg-card/90 md:sticky md:top-16 z-30 backdrop-blur">
@@ -148,29 +177,20 @@ const Index = () => {
       <main id="main-content" className="flex-1 w-full">
         {/* Live, Upcoming & Completed Football Scoreboard */}
         {(activeMode === 'predictions' || activeMode === 'live' || activeMode === 'all') && (
-          <div className="cv-auto">
-            <Suspense fallback={<div className="min-h-[220px]" aria-hidden="true" />}>
+          <ErrorBoundary compact>
+            <Suspense fallback={<SectionSuspenseFallback label="Loading Live Football Centre" minHeightClass="min-h-[160px]" />}>
               <LiveMatches />
             </Suspense>
-          </div>
+          </ErrorBoundary>
         )}
 
         {/* Featured Matchday Probabilities (Bivariate Poisson Statistical Overview) */}
         {(activeMode === 'predictions' || activeMode === 'all') && (
-          <DeferredSection minHeightClass="min-h-[240px]">
-            <Suspense fallback={<div className="min-h-[240px]" aria-hidden="true" />}>
+          <ErrorBoundary compact>
+            <Suspense fallback={<SectionSuspenseFallback label="Loading Featured Matchday Probabilities" minHeightClass="min-h-[180px]" />}>
               <DailyTopFiveBestBets />
             </Suspense>
-          </DeferredSection>
-        )}
-
-        {/* Featured Football Intelligence & Beyond the Scoreline Promo */}
-        {(activeMode === 'predictions' || activeMode === 'all') && (
-          <DeferredSection minHeightClass="min-h-[320px]">
-            <Suspense fallback={<div className="min-h-[320px]" aria-hidden="true" />}>
-              <FeaturedIntelligenceSection />
-            </Suspense>
-          </DeferredSection>
+          </ErrorBoundary>
         )}
 
         {/* Primary Matchday Fixtures & Statistical Dashboard */}
@@ -180,8 +200,19 @@ const Index = () => {
             aria-label="Matchday Fixtures and Statistical Models"
             className="container mx-auto max-w-7xl px-4 sm:px-6 py-6"
           >
-            <PredictionsDashboard />
+            <ErrorBoundary compact>
+              <PredictionsDashboard />
+            </ErrorBoundary>
           </section>
+        )}
+
+        {/* Featured Football Intelligence & Beyond the Scoreline Series */}
+        {(activeMode === 'predictions' || activeMode === 'all') && (
+          <ErrorBoundary compact>
+            <Suspense fallback={<SectionSuspenseFallback label="Loading Featured Football Intelligence" minHeightClass="min-h-[200px]" />}>
+              <FeaturedIntelligenceSection />
+            </Suspense>
+          </ErrorBoundary>
         )}
 
         {/* Team & Player Telemetry Suite */}
@@ -191,54 +222,66 @@ const Index = () => {
             aria-label="Football Team and Player Statistical Telemetry"
             className="container mx-auto max-w-7xl px-4 sm:px-6 py-6"
           >
-            <DeferredSection minHeightClass="min-h-[320px]">
-              <Suspense fallback={<div className="min-h-[320px]" aria-hidden="true" />}>
-                <LiveApiIntelligenceSuite />
-              </Suspense>
-            </DeferredSection>
+            <ErrorBoundary compact>
+              <DeferredSection minHeightClass="min-h-[240px]">
+                <Suspense fallback={<SectionSuspenseFallback label="Loading Team and Player Telemetry" minHeightClass="min-h-[240px]" />}>
+                  <LiveApiIntelligenceSuite />
+                </Suspense>
+              </DeferredSection>
+            </ErrorBoundary>
           </section>
         )}
 
         {/* Team News & Availability Updates View */}
         {(activeMode === 'news' || activeMode === 'all') && (
           <section className="container mx-auto max-w-7xl px-4 sm:px-6 py-6">
-            <Suspense fallback={<div className="min-h-[220px]" aria-hidden="true" />}>
-              <TeamNewsInjuryUpdates />
-            </Suspense>
+            <ErrorBoundary compact>
+              <Suspense fallback={<SectionSuspenseFallback label="Loading Team Availability Updates" minHeightClass="min-h-[180px]" />}>
+                <TeamNewsInjuryUpdates />
+              </Suspense>
+            </ErrorBoundary>
           </section>
         )}
 
         {/* Past Results Archive View */}
         {(activeMode === 'archive' || activeMode === 'all') && (
           <section className="container mx-auto max-w-7xl px-4 sm:px-6 py-6">
-            <Suspense fallback={<div className="min-h-[220px]" aria-hidden="true" />}>
-              <PastResultsArchive />
-            </Suspense>
+            <ErrorBoundary compact>
+              <Suspense fallback={<SectionSuspenseFallback label="Loading Completed Match Archive" minHeightClass="min-h-[180px]" />}>
+                <PastResultsArchive />
+              </Suspense>
+            </ErrorBoundary>
           </section>
         )}
 
         {/* Featured Football Intelligence Modules Grid */}
-        <DeferredSection minHeightClass="min-h-[420px]">
-          <Suspense fallback={<div className="min-h-[420px]" aria-hidden="true" />}>
-            <HomeProToolsGrid />
-          </Suspense>
-        </DeferredSection>
-
-        {/* Contained FAQ Section */}
-        <div className="cv-auto container mx-auto max-w-7xl px-4 sm:px-6">
+        <ErrorBoundary compact>
           <DeferredSection minHeightClass="min-h-[240px]">
-            <Suspense fallback={<div className="min-h-[240px]" aria-hidden="true" />}>
-              <FooterFAQ />
+            <Suspense fallback={<SectionSuspenseFallback label="Loading Football Analytics Modules" minHeightClass="min-h-[240px]" />}>
+              <HomeProToolsGrid />
             </Suspense>
           </DeferredSection>
+        </ErrorBoundary>
+
+        {/* Contained FAQ Section */}
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6">
+          <ErrorBoundary compact>
+            <DeferredSection minHeightClass="min-h-[180px]">
+              <Suspense fallback={<SectionSuspenseFallback label="Loading Methodology FAQ" minHeightClass="min-h-[180px]" />}>
+                <FooterFAQ />
+              </Suspense>
+            </DeferredSection>
+          </ErrorBoundary>
         </div>
       </main>
 
-      <DeferredSection minHeightClass="min-h-[320px]">
-        <Suspense fallback={<div className="min-h-[320px]" aria-hidden="true" />}>
-          <Footer />
-        </Suspense>
-      </DeferredSection>
+      <ErrorBoundary compact>
+        <DeferredSection minHeightClass="min-h-[200px]">
+          <Suspense fallback={<SectionSuspenseFallback label="Loading Site Navigation" minHeightClass="min-h-[200px]" />}>
+            <Footer />
+          </Suspense>
+        </DeferredSection>
+      </ErrorBoundary>
     </div>
   );
 };

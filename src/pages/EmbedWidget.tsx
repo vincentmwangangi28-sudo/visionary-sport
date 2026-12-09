@@ -1,8 +1,9 @@
-import React, { useMemo, useEffect, useState } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
 import { usePredictions } from '@/hooks/usePredictions';
-import { fetchRealtimeLiveMatches, RealtimeMatch } from '@/services/realtimeFootball';
+import { fetchRealtimeLiveMatches } from '@/services/realtimeFootball';
+import type { NormalizedMatch } from '@/lib/matchNormalizer';
 import { Zap, Radio, TrendingUp, Sparkles, BarChart3, ExternalLink, Crosshair, Trophy, Tv } from 'lucide-react';
 
 export default function EmbedWidget() {
@@ -11,14 +12,16 @@ export default function EmbedWidget() {
   const theme = (searchParams.get('theme') || 'dark').toLowerCase();
   const isDark = !theme.includes('light');
 
-  const { data: predictions = [], isLoading } = usePredictions(7);
-  const [liveMatches, setLiveMatches] = useState<RealtimeMatch[]>([]);
+  const { predictions: rawPredictions = [], isLoading } = usePredictions(7);
+  const predictions = Array.isArray(rawPredictions) ? rawPredictions : [];
+  const [liveMatches, setLiveMatches] = useState<NormalizedMatch[]>([]);
 
   useEffect(() => {
     let active = true;
     fetchRealtimeLiveMatches()
       .then((res) => {
-        if (active && Array.isArray(res)) setLiveMatches(res);
+        const list = Array.isArray(res) ? res : Array.isArray(res?.matches) ? res.matches : [];
+        if (active) setLiveMatches(list);
       })
       .catch(() => {});
     return () => {

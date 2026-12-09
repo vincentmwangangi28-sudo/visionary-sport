@@ -83,30 +83,39 @@ function DeferredFeedSection({
       setVisible(true);
     };
 
+    // Guaranteed fallback timer so restricted/slow IntersectionObserver never traps sections as null
+    const fallbackTimer = window.setTimeout(reveal, 250);
+    let observer: IntersectionObserver | null = null;
+
     if (typeof IntersectionObserver !== 'undefined' && hostRef.current) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            reveal();
-            observer.disconnect();
-          }
-        },
-        { rootMargin: '300px 0px' }
-      );
-      observer.observe(hostRef.current);
-      return () => observer.disconnect();
+      try {
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              reveal();
+              observer?.disconnect();
+            }
+          },
+          { rootMargin: '400px 0px' }
+        );
+        observer.observe(hostRef.current);
+      } catch {
+        reveal();
+      }
     }
 
     const events: Array<keyof WindowEventMap> = ['pointerdown', 'touchstart', 'scroll'];
     const onInteract = () => reveal();
     events.forEach((evt) => window.addEventListener(evt, onInteract, { once: true, passive: true }));
     return () => {
+      window.clearTimeout(fallbackTimer);
+      observer?.disconnect();
       events.forEach((evt) => window.removeEventListener(evt, onInteract));
     };
   }, [visible]);
 
   return (
-    <div ref={hostRef} className={`cv-auto ${visible ? '' : minHeightClass}`}>
+    <div ref={hostRef} className={visible ? undefined : minHeightClass}>
       {visible ? children : null}
     </div>
   );
@@ -252,7 +261,13 @@ export const PredictionsDashboard = ({
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [collapsedLeagues, setCollapsedLeagues] = useState<Record<string, boolean>>({});
   const [viewMode, setViewMode] = useState<'card' | 'compact' | 'condensed'>(() => {
-    return (localStorage.getItem('predictpro_view_mode') as 'card' | 'compact' | 'condensed') || 'compact';
+    try {
+      const saved = localStorage.getItem('predictpro_view_mode');
+      if (saved === 'card' || saved === 'compact' || saved === 'condensed') return saved;
+    } catch {
+      // Ignore restricted storage contexts
+    }
+    return 'compact';
   });
 
   const { preferences, setRiskProfile } = useUserPreferences();
@@ -261,10 +276,16 @@ export const PredictionsDashboard = ({
   const { predictions, data, isLoading, pageSize = 12, isFetching, refetch } = usePredictions(page, league);
 
   const allUpcomingPool = useMemo(() => {
-    const rawPool = data?.allPredictions ?? predictions;
-    const sorted = sortMatchesByDatePriority(rawPool.filter((p) => !isPlayedOrPastMatch(p)));
+    const rawPool = Array.isArray(data?.allPredictions)
+      ? data.allPredictions
+      : Array.isArray(predictions)
+      ? predictions
+      : [];
+    const sorted = sortMatchesByDatePriority(rawPool.filter((p) => p && !isPlayedOrPastMatch(p)));
     return sorted.map((p) => {
-      const key = `${p.home_team.toLowerCase()}|${p.away_team.toLowerCase()}`;
+      const home = String(p.home_team || '');
+      const away = String(p.away_team || '');
+      const key = `${home.toLowerCase()}|${away.toLowerCase()}`;
       const liveInfo = liveScoreMap[key];
       if (!liveInfo) return p;
       return {
@@ -334,9 +355,9 @@ export const PredictionsDashboard = ({
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchesTeam =
-          p.home_team.toLowerCase().includes(q) ||
-          p.away_team.toLowerCase().includes(q) ||
-          p.league.toLowerCase().includes(q);
+          String(p.home_team || '').toLowerCase().includes(q) ||
+          String(p.away_team || '').toLowerCase().includes(q) ||
+          String(p.league || '').toLowerCase().includes(q);
         if (!matchesTeam) return false;
       }
 
@@ -428,15 +449,30 @@ export const PredictionsDashboard = ({
 
   if (isLoading) {
     return (
-      <div className="flex flex-col lg:flex-row items-start gap-6 min-h-[760px] animate-fade-in">
+      <div className="flex flex-col lg:flex-row items-start gap-6 min-h-[420px] animate-fade-in" role="status" aria-live="polite">
         <aside className="w-full lg:w-[260px] shrink-0 space-y-5 hidden lg:block" aria-hidden="true">
           <Skeleton className="h-[340px] w-full rounded-xl" />
           <Skeleton className="h-[260px] w-full rounded-xl" />
         </aside>
         <div className="flex-1 min-w-0 w-full space-y-4">
-          <Skeleton className="h-[92px] sm:h-[68px] w-full rounded-xl" />
-          <Skeleton className="h-[112px] sm:h-[68px] w-full rounded-xl" />
-          <PredictionListSkeleton count={6} viewMode={viewMode} />
+          <div className="rounded-xl border border-border bg-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-bold text-foreground">Matchday Fixtures &amp; Statistical Models</h2>
+              <p className="text-xs text-muted-foreground">
+                Synchronizing verified fixture schedules, Expected Goals (xG) telemetry, and Poisson distributions…
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              <Link to="/standings" className="text-primary font-semibold hover:underline">
+                League Standings
+              </Link>
+              <span className="text-muted-foreground">·</span>
+              <Link to="/methodology" className="text-primary font-semibold hover:underline">
+                xG Methodology
+              </Link>
+            </div>
+          </div>
+          <PredictionListSkeleton count={4} viewMode={viewMode} />
         </div>
       </div>
     );
@@ -905,30 +941,54 @@ export const PredictionsDashboard = ({
 
         {/* Competition-Grouped Match Tables */}
         {filteredPredictions.length === 0 ? (
-          <div className="text-center py-14 space-y-3 bg-card rounded-xl border border-border p-8">
-            <p className="font-semibold text-sm text-foreground">
-              {allUpcomingPool.length === 0
-                ? 'Syncing live fixtures...'
-                : dateFilter === 'today' && !searchQuery && !league && dateCounts.today === 0
-                ? 'Today’s match slate has kicked off — upcoming fixtures are ready'
-                : 'No fixtures match your current filter'}
-            </p>
-            <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-              {allUpcomingPool.length === 0
-                ? 'Refresh to pull the latest global matchday slate.'
-                : `View all ${allUpcomingPool.length} upcoming fixtures across Tomorrow & Weekend slates.`}
-            </p>
-            <div className="flex items-center justify-center gap-2">
+          <div className="text-center py-10 space-y-4 bg-card rounded-xl border border-border p-6 sm:p-8">
+            <div className="space-y-1.5">
+              <h2 className="font-bold text-base text-foreground">
+                {allUpcomingPool.length === 0
+                  ? 'Live Fixture Feed Temporarily Unavailable'
+                  : dateFilter === 'today' && !searchQuery && !league && dateCounts.today === 0
+                  ? 'Today’s match slate has kicked off — upcoming fixtures are ready'
+                  : 'No fixtures match your current filter'}
+              </h2>
+              <p className="text-xs text-muted-foreground max-w-lg mx-auto leading-relaxed">
+                {allUpcomingPool.length === 0
+                  ? 'External fixture data is currently unavailable or reconnecting. You can retry syncing live fixtures or continue exploring league tables, team profiles, and statistical models below.'
+                  : `View all ${allUpcomingPool.length} upcoming fixtures across Tomorrow & Weekend slates.`}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2">
               {allUpcomingPool.length === 0 ? (
-                <Button
-                  onClick={() => refetch()}
-                  variant="outline"
-                  size="sm"
-                  className="text-xs"
-                >
-                  <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
-                  Refresh Fixtures
-                </Button>
+                <>
+                  <Button
+                    onClick={() => refetch()}
+                    variant="outline"
+                    size="sm"
+                    className="text-xs"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
+                    Retry Fixture Sync
+                  </Button>
+                  <Link to="/standings">
+                    <Button variant="secondary" size="sm" className="text-xs">
+                      League Standings
+                    </Button>
+                  </Link>
+                  <Link to="/teams">
+                    <Button variant="secondary" size="sm" className="text-xs">
+                      Team Profiles
+                    </Button>
+                  </Link>
+                  <Link to="/player-centre">
+                    <Button variant="secondary" size="sm" className="text-xs">
+                      Player Stats
+                    </Button>
+                  </Link>
+                  <Link to="/poisson-calculator">
+                    <Button variant="secondary" size="sm" className="text-xs">
+                      Poisson Calculator
+                    </Button>
+                  </Link>
+                </>
               ) : (
                 <Button
                   onClick={() => {

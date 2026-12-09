@@ -445,7 +445,7 @@ export default function PlayerSearch() {
         keywords="football player intelligence, player xG per 90, expected assists football, player scouting radar, footballer analytics"
       />
       <Navbar />
-      <main className="container mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 pb-20 flex-1 space-y-5">
+      <main id="main-content" className="container mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 pb-20 flex-1 space-y-5">
         {/* Clean Broadcast Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-4">
           <div className="space-y-1">

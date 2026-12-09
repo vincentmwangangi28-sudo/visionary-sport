@@ -124,6 +124,14 @@ export interface Prediction {
   awayTeam?: string;
   time?: string;
   matchDate?: string;
+  expected_home_goals?: number | null;
+  expected_away_goals?: number | null;
+  home_xg?: number | null;
+  away_xg?: number | null;
+  competition?: string;
+  minute?: string | number | null;
+  home_score?: number | null;
+  away_score?: number | null;
 }
 
 export const getPrediction = (p: Prediction) => p.predicted_outcome ?? p.prediction ?? 'Unknown';

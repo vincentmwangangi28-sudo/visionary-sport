@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
-  Trophy,
   RefreshCw,
   AlertCircle,
   ShieldAlert,
@@ -69,7 +68,9 @@ export function computeEnrichedStandings(
   tableMode: StandingsTableMode,
   liveMatches: NormalizedMatch[] = []
 ): EnrichedStandingRow[] {
-  const enriched = rows.map((row, idx) => {
+  const safeRows = Array.isArray(rows) ? rows : [];
+  const safeLiveMatches = Array.isArray(liveMatches) ? liveMatches : [];
+  const enriched = safeRows.map((row, idx) => {
     const seed = (row.team.charCodeAt(0) || 10) + idx * 3;
     const splitFactor = venueSplit === 'home' ? 0.54 : venueSplit === 'away' ? 0.46 : 1;
     const played = Math.max(1, Math.round(row.played * splitFactor));
@@ -108,10 +109,10 @@ export function computeEnrichedStandings(
 
     // Real-time ESPN In-Play match check for this club
     const normClub = normalizeTeamName(row.team);
-    const activeMatch = liveMatches.find((m) => {
-      if (m.status !== 'live' && m.status !== 'halftime') return false;
-      const nh = normalizeTeamName(m.home_team);
-      const na = normalizeTeamName(m.away_team);
+    const activeMatch = safeLiveMatches.find((m) => {
+      if (!m || (m.status !== 'live' && m.status !== 'halftime')) return false;
+      const nh = normalizeTeamName(m.home_team || '');
+      const na = normalizeTeamName(m.away_team || '');
       return nh === normClub || na === normClub || nh.includes(normClub) || normClub.includes(nh) || na.includes(normClub) || normClub.includes(na);
     });
 
@@ -190,11 +191,20 @@ export default function Standings() {
   const leagueParam = searchParams.get('league');
 
   const [league, setLeague] = useState<LeagueConfig>(() => {
+    const defaultLeague: LeagueConfig = LEAGUES[0] ?? {
+      id: 39,
+      name: 'Premier League',
+      flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+      season: '2025/2026',
+      matchdayLabel: 'Season Table',
+      totalMatchdays: 38,
+      currentMatchday: 30,
+    };
     if (leagueParam) {
       const match = LEAGUES.find((l) => l.id === Number(leagueParam));
       if (match) return match;
     }
-    return LEAGUES[0];
+    return defaultLeague;
   });
 
   useEffect(() => {
@@ -217,8 +227,13 @@ export default function Standings() {
     let active = true;
     const loadLive = async () => {
       try {
-        const list = await fetchRealtimeLiveMatches();
-        if (active) setLiveMatches(list);
+        const res = await fetchRealtimeLiveMatches();
+        const matchesList = Array.isArray(res)
+          ? res
+          : Array.isArray(res?.matches)
+          ? res.matches
+          : [];
+        if (active) setLiveMatches(matchesList);
       } catch {
         // ignore
       }
@@ -316,7 +331,7 @@ export default function Standings() {
         keywords="Premier League table 2026, xPTS expected points table, La Liga standings, Bundesliga table, Serie A standings, Champions League table, KPL standings"
       />
       <Navbar />
-      <main className="container mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 pb-20 space-y-5">
+      <main id="main-content" className="container mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 pb-20 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border pb-4">
           <div className="space-y-1">
             <p className="text-xs font-semibold text-primary">
@@ -592,7 +607,7 @@ export default function Standings() {
                     <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
                     Retry
                   </Button>
-                  <Button size="sm" onClick={() => selectLeague(LEAGUES[0])}>
+                  <Button size="sm" onClick={() => { if (LEAGUES[0]) selectLeague(LEAGUES[0]); }}>
                     View Premier League
                   </Button>
                 </div>

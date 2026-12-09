@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useFootballData, ApiFootballLiveFixture } from '@/hooks/useFootballData';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,7 +11,6 @@ import {
   RefreshCw,
   Radio,
   ShieldAlert,
-  Flame,
   Crosshair,
   Tv,
   Clock,
@@ -52,7 +51,6 @@ export const LiveMatches = () => {
     refetchLive: refresh,
     isServiceUnavailable,
     serviceUnavailableMessage,
-    hasAuthError,
   } = useFootballData({
     livePollInterval: 15_000,
   });
@@ -133,12 +131,19 @@ export const LiveMatches = () => {
     return pool;
   }, [activeFilter, competitionFilter, dateFilter, inPlayMatches, upcomingMatches, finishedMatches]);
 
-  if (loading) {
+  if (loading && matches.length === 0) {
     return (
-      <section className="py-10 bg-muted/20 border-y border-border/40">
-        <div className="container mx-auto px-4 max-w-6xl">
-          <div className="flex items-center gap-3 mb-5">
-            <Skeleton className="h-7 w-48" />
+      <section className="py-8 bg-muted/20 border-y border-border/40" aria-label="Loading live football scoreboard">
+        <div className="container mx-auto px-4 max-w-7xl space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Radio className="h-4 w-4 text-[#16C784] animate-pulse" aria-hidden="true" />
+              <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-foreground">
+                Live Football Centre
+              </h2>
+              <span className="text-xs text-muted-foreground">Synchronizing scoreboard telemetry…</span>
+            </div>
+            <Skeleton className="h-7 w-36" />
           </div>
           <LiveMatchGridSkeleton count={3} />
         </div>
@@ -146,35 +151,80 @@ export const LiveMatches = () => {
     );
   }
 
-  if (isServiceUnavailable && hasAuthError) {
+  if (isServiceUnavailable && matches.length === 0) {
     return (
-      <section className="py-8 bg-amber-500/5 border-y border-amber-500/20">
-        <div className="container mx-auto px-4 max-w-6xl">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200">
-            <div className="flex items-center gap-3">
-              <ShieldAlert className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+      <section className="py-6 bg-amber-500/5 border-y border-amber-500/20" aria-label="Live football feed status">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200">
+            <div className="flex items-start gap-3">
+              <ShieldAlert className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <h2 className="font-bold text-sm">Service Temporarily Unavailable</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">{serviceUnavailableMessage}</p>
+                <h2 className="font-bold text-sm">Live Scoreboard Data Temporarily Unavailable</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {serviceUnavailableMessage || 'Live match feeds are currently refreshing. Historical standings, team profiles, and statistical guides remain available.'}
+                </p>
               </div>
             </div>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => refresh()}
-              disabled={isLiveFetching}
-              className="text-xs min-h-[44px] px-3 gap-1.5"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${isLiveFetching ? 'animate-spin' : ''}`} />
-              Retry Connection
-            </Button>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => refresh()}
+                disabled={isLiveFetching}
+                className="text-xs min-h-[36px] px-3 gap-1.5"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${isLiveFetching ? 'animate-spin' : ''}`} />
+                Retry Connection
+              </Button>
+              <Link to="/standings">
+                <Button size="sm" variant="secondary" className="text-xs min-h-[36px] px-3">
+                  League Tables
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
     );
   }
 
-  if (matches.length === 0) return null;
+  if (matches.length === 0) {
+    return (
+      <section className="py-5 bg-muted/15 border-y border-border/50" aria-label="Live football scoreboard status">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3.5">
+            <div className="flex items-center gap-2.5">
+              <Radio className="h-4 w-4 text-[#16C784] shrink-0" aria-hidden="true" />
+              <div>
+                <h2 className="text-sm font-bold text-foreground">Live Football Centre</h2>
+                <p className="text-xs text-muted-foreground">
+                  No active matches are currently in play. Explore upcoming schedules, completed results, or league standings.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => refresh()}
+                disabled={isLiveFetching}
+                className="gap-1.5 text-xs h-8 px-2.5"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${isLiveFetching ? 'animate-spin' : ''}`} />
+                Refresh Feed
+              </Button>
+              <Link to="/live">
+                <Button size="sm" className="text-xs h-8 px-3 gap-1.5 font-bold bg-[#16C784] text-[#0B0E11] hover:bg-[#16C784]/90">
+                  <Crosshair className="h-3.5 w-3.5" />
+                  <span>Full Live Centre</span>
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const syncCountdown = 15 - (tickSec % 15);
 
@@ -338,15 +388,6 @@ export const LiveMatches = () => {
 
             const homeIdentity = resolveTeamIdentity(m.home_team, m.league, m.home_logo);
             const awayIdentity = resolveTeamIdentity(m.away_team, m.league, m.away_logo);
-
-            const hXg =
-              hasStats && hShots != null && hOnTarget != null
-                ? Number((hShots * 0.08 + hOnTarget * 0.14).toFixed(2))
-                : null;
-            const aXg =
-              hasStats && aShots != null && aOnTarget != null
-                ? Number((aShots * 0.08 + aOnTarget * 0.14).toFixed(2))
-                : null;
 
             const matchSlug = formatMatchSlug(m.home_team, m.away_team, m.match_date);
 
@@ -606,23 +647,24 @@ export const LiveMatches = () => {
               </DialogHeader>
 
               <LivePitchVisualizer
+                matchId={inspectedMatch.id}
                 homeTeam={inspectedMatch.home_team}
                 awayTeam={inspectedMatch.away_team}
                 homeScore={inspectedMatch.home_score ?? 0}
                 awayScore={inspectedMatch.away_score ?? 0}
-                minute={inspectedMatch.minute || 55}
-                homePossession={inspectedMatch.match_stats?.homePossession ?? 54}
-                awayPossession={inspectedMatch.match_stats?.awayPossession ?? 46}
-                homeMomentum={inspectedMatch.match_stats?.homePossession ?? 56}
-                awayMomentum={inspectedMatch.match_stats?.awayPossession ?? 44}
-                isHalftime={inspectedMatch.status === 'halftime'}
-                events={inspectedMatch.match_events?.map((ev) => ({
-                  minute: ev.minute,
-                  type: ev.type,
-                  team: ev.team,
-                  text: ev.text,
-                  player: ev.player,
-                }))}
+                homeXG={
+                  inspectedMatch.match_stats?.homeShots != null && inspectedMatch.match_stats?.homeOnTarget != null
+                    ? Number((inspectedMatch.match_stats.homeShots * 0.08 + inspectedMatch.match_stats.homeOnTarget * 0.14).toFixed(2))
+                    : 1.25
+                }
+                awayXG={
+                  inspectedMatch.match_stats?.awayShots != null && inspectedMatch.match_stats?.awayOnTarget != null
+                    ? Number((inspectedMatch.match_stats.awayShots * 0.08 + inspectedMatch.match_stats.awayOnTarget * 0.14).toFixed(2))
+                    : 1.05
+                }
+                homePossession={inspectedMatch.match_stats?.homePossession ?? 50}
+                awayPossession={inspectedMatch.match_stats?.awayPossession ?? 50}
+                status={inspectedMatch.status}
               />
 
               <MatchDeepSummaryPanel

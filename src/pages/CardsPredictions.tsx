@@ -43,13 +43,15 @@ export default function CardsPredictions() {
     let mounted = true;
     (async () => {
       try {
-        const [liveMatches, finishedMatches] = await Promise.all([
+        const [liveRes, finishedMatches] = await Promise.all([
           fetchRealtimeLiveMatches(),
           fetchOfficialFinishedResults(),
         ]);
         if (!mounted) return;
+        const liveMatches = Array.isArray(liveRes) ? liveRes : Array.isArray(liveRes?.matches) ? liveRes.matches : [];
+        const safeFinished = Array.isArray(finishedMatches) ? finishedMatches : [];
         const map: Record<string, { status: 'LIVE' | 'FT'; totalYellows: number; totalReds: number; scoreLabel: string }> = {};
-        for (const m of finishedMatches) {
+        for (const m of safeFinished) {
           const key = `${normCardTeam(m.home_team)}_${normCardTeam(m.away_team)}`;
           map[key] = {
             status: 'FT',

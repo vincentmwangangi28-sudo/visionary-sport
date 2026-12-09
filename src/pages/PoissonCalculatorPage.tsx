@@ -229,7 +229,7 @@ Powered by PredictPro AI Poisson Calculator: https://predictpro.guru/poisson-cal
       />
       <Navbar />
 
-      <main className="max-w-[1440px] mx-auto w-full px-3 sm:px-4 py-8 pb-24 md:pb-12 max-w-6xl space-y-6">
+      <main id="main-content" className="max-w-[1440px] mx-auto w-full px-3 sm:px-4 py-8 pb-24 md:pb-12 max-w-6xl space-y-6">
         <Breadcrumbs className="mb-1" />
 
         <div className="bg-slate-900 text-white p-6 rounded-xl border border-slate-800 space-y-4">

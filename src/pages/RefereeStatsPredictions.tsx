@@ -224,11 +224,13 @@ export default function RefereeStatsPredictions() {
     let active = true;
     const loadFixtures = async () => {
       try {
-        const [liveList, upcomingList] = await Promise.all([
+        const [liveRes, upcomingList] = await Promise.all([
           fetchRealtimeLiveMatches(),
           fetchRealtimeUpcomingFixtures(),
         ]);
         if (!active) return;
+        const liveList = Array.isArray(liveRes) ? liveRes : Array.isArray(liveRes?.matches) ? liveRes.matches : [];
+        const safeUpcoming = Array.isArray(upcomingList) ? upcomingList : [];
 
         const mapped: EspnFixtureOption[] = [];
         for (const m of liveList.slice(0, 6)) {
@@ -245,7 +247,7 @@ export default function RefereeStatsPredictions() {
             });
           }
         }
-        for (const f of upcomingList.slice(0, 8)) {
+        for (const f of safeUpcoming.slice(0, 8)) {
           const cleanId = String(f.id || f.match_id).replace(/^(real-match-|espn-real-|match-)/i, '');
           if (/^\d+$/.test(cleanId) && !mapped.some((x) => x.eventId === cleanId)) {
             mapped.push({

@@ -5,7 +5,7 @@ import { SEO } from "@/components/SEO";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
-import { BookOpen, Clock, ChevronRight, Filter, Sparkles } from "lucide-react";
+import { BookOpen, Clock, ChevronRight, Filter } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,7 +46,7 @@ export default function Blog() {
           .select('slug, title, description, category, read_time, published_at')
           .order('published_at', { ascending: false })
           .limit(12);
-        setMatchPosts((data ?? []) as DbPost[]);
+        setMatchPosts(Array.isArray(data) ? (data as DbPost[]) : []);
       } catch (err) {
         console.warn('Error fetching dynamic blog posts:', err);
       } finally {
@@ -54,6 +54,12 @@ export default function Blog() {
       }
     })();
   }, []);
+
+  const formatPostDate = (raw: string, opts: Intl.DateTimeFormatOptions) => {
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return 'Recent Update';
+    return parsed.toLocaleDateString('en-GB', opts);
+  };
 
   // Merge database posts and static strategy posts cleanly without duplicates
   const allArticles = useMemo(() => {
@@ -67,16 +73,17 @@ export default function Blog() {
     }> = [];
     const seen = new Set<string>();
 
-    for (const p of matchPosts) {
-      if (!seen.has(p.slug)) {
+    const safeDbPosts = Array.isArray(matchPosts) ? matchPosts : [];
+    for (const p of safeDbPosts) {
+      if (p && p.slug && !seen.has(p.slug)) {
         seen.add(p.slug);
         list.push({
           slug: p.slug,
-          title: p.title,
-          excerpt: p.description,
-          category: p.category,
-          readTime: p.read_time,
-          date: p.published_at,
+          title: p.title || 'Match Tactical Analysis',
+          excerpt: p.description || '',
+          category: p.category || 'Match Preview',
+          readTime: p.read_time || '4 min',
+          date: p.published_at || '',
         });
       }
     }
@@ -110,7 +117,7 @@ export default function Blog() {
   }, [allArticles, selectedCategory]);
 
   const featured = allArticles[0] ?? STRATEGY_POSTS[0];
-  const rest = filteredArticles.filter(p => p.slug !== featured.slug || selectedCategory !== "all");
+  const rest = filteredArticles.filter(p => p.slug !== featured?.slug || selectedCategory !== "all");
 
   return (
     <div className="min-h-screen bg-background">
@@ -125,7 +132,7 @@ export default function Blog() {
         ]}
       />
       <Navbar />
-      <main className="container mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 pb-20 space-y-5">
+      <main id="main-content" className="container mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 pb-20 space-y-5">
         <Breadcrumbs className="mb-1" />
         <div className="space-y-4 border-b border-border pb-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -197,7 +204,7 @@ export default function Blog() {
                 <p className="text-muted-foreground mb-4 line-clamp-2 leading-relaxed">{featured.excerpt}</p>
                 <div className="flex items-center gap-3 text-sm text-muted-foreground pt-2 border-t border-border/40">
                   <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{featured.readTime} read</span>
-                  <span>{new Date(featured.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                  <span>{formatPostDate(featured.date, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
                   <span className="ml-auto text-primary font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
                     Read {featured.category} Strategy Guide <ChevronRight className="h-4 w-4" />
                   </span>
@@ -230,7 +237,7 @@ export default function Blog() {
                         {post.excerpt}
                       </p>
                       <div className="pt-3 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground">
-                        <span>{new Date(post.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · Updated</span>
+                        <span>{formatPostDate(post.date, { day: 'numeric', month: 'short', year: 'numeric' })} · Updated</span>
                         <span className="text-primary font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
                           <span>Read {post.category} Guide</span>
                           <ChevronRight className="h-3.5 w-3.5" />

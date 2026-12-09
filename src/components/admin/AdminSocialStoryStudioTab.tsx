@@ -38,8 +38,9 @@ export const AdminSocialStoryStudioTab: React.FC = () => {
     let active = true;
     if (signals.length === 0) {
       fetchRealtimeLiveMatches()
-        .then((live) => {
+        .then((liveRes) => {
           if (!active) return;
+          const live = Array.isArray(liveRes) ? liveRes : Array.isArray(liveRes?.matches) ? liveRes.matches : [];
           const liveSigs = buildInPlaySignalsFromLiveMatches(live);
           if (liveSigs.length > 0) setSignals(liveSigs);
         })
@@ -87,7 +88,8 @@ export const AdminSocialStoryStudioTab: React.FC = () => {
   };
 
   const handleResetDefaults = async () => {
-    const live = await fetchRealtimeLiveMatches().catch(() => []);
+    const liveRes = await fetchRealtimeLiveMatches().catch(() => []);
+    const live = Array.isArray(liveRes) ? liveRes : Array.isArray(liveRes?.matches) ? liveRes.matches : [];
     const liveSigs = buildInPlaySignalsFromLiveMatches(live);
     setSignals(liveSigs);
     saveInPlayMomentumSignals(liveSigs);

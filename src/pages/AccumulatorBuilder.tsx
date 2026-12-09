@@ -80,11 +80,13 @@ export default function AccumulatorBuilder() {
     let active = true;
     const syncFeed = async () => {
       try {
-        const [liveList, finishedList] = await Promise.all([
+        const [liveRes, finishedList] = await Promise.all([
           fetchRealtimeLiveMatches(),
           fetchOfficialFinishedResults(),
         ]);
         if (!active) return;
+        const liveList = Array.isArray(liveRes) ? liveRes : Array.isArray(liveRes?.matches) ? liveRes.matches : [];
+        const safeFinished = Array.isArray(finishedList) ? finishedList : [];
         setSettlementFeed([
           ...liveList.map((m) => ({
             home_team: m.home_team,
@@ -97,7 +99,7 @@ export default function AccumulatorBuilder() {
             draw_odds: m.draw_odds,
             away_odds: m.away_odds,
           })),
-          ...finishedList,
+          ...safeFinished,
         ]);
       } catch {
         // ignore

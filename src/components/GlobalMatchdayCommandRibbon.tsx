@@ -68,10 +68,16 @@ export const GlobalMatchdayCommandRibbon: React.FC = () => {
   }, [liveOverlayMatches]);
 
   const upcomingStrip = useMemo(() => {
-    const rawPool = data?.allPredictions ?? predictions;
-    const valid = sortMatchesByDatePriority(rawPool.filter((p) => !isPlayedOrPastMatch(p)));
+    const rawPool = Array.isArray(data?.allPredictions)
+      ? data.allPredictions
+      : Array.isArray(predictions)
+      ? predictions
+      : [];
+    const valid = sortMatchesByDatePriority(rawPool.filter((p) => p && !isPlayedOrPastMatch(p)));
     return valid.slice(0, 8).map((item, idx) => {
-      const key = `${item.home_team.toLowerCase()}|${item.away_team.toLowerCase()}`;
+      const home = String(item.home_team || '');
+      const away = String(item.away_team || '');
+      const key = `${home.toLowerCase()}|${away.toLowerCase()}`;
       const liveInfo = liveMap[key];
       const tvChannel = TV_CHANNELS[idx % TV_CHANNELS.length];
       return {

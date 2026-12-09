@@ -37,11 +37,13 @@ export const LiveParlaySettlementBar: React.FC<LiveParlaySettlementBarProps> = (
     let active = true;
     const loadFeed = async () => {
       try {
-        const [liveList, finishedList] = await Promise.all([
+        const [liveRes, finishedList] = await Promise.all([
           fetchRealtimeLiveMatches(),
           fetchOfficialFinishedResults(),
         ]);
         if (!active) return;
+        const liveList = Array.isArray(liveRes) ? liveRes : Array.isArray(liveRes?.matches) ? liveRes.matches : [];
+        const safeFinished = Array.isArray(finishedList) ? finishedList : [];
         const combined = [
           ...liveList.map((m) => ({
             home_team: m.home_team,
@@ -58,7 +60,7 @@ export const LiveParlaySettlementBar: React.FC<LiveParlaySettlementBarProps> = (
             draw_odds: m.draw_odds,
             away_odds: m.away_odds,
           })),
-          ...finishedList,
+          ...safeFinished,
         ];
         setAutoFeed(combined);
       } catch {
