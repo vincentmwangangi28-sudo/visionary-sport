@@ -12,7 +12,7 @@
  * 6. Push Notifications ('push', 'notificationclick', 'pushsubscriptionchange' listeners)
  */
 
-const CACHE_VERSION = 'predictpro-v9';
+const CACHE_VERSION = 'predictpro-v10';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const IMAGES_CACHE = `${CACHE_VERSION}-images`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
@@ -22,8 +22,6 @@ const MAX_IMAGE_CACHE_ENTRIES = 80;
 const MAX_DATA_CACHE_ENTRIES = 60;
 
 const PRECACHE_ASSETS = [
-  '/',
-  '/index.html',
   '/manifest.json',
   '/favicon.svg',
   '/favicon-48x48.png',
@@ -558,7 +556,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         try {
-          const networkResponse = await fetch(request);
+          const networkResponse = await fetch(request, { cache: 'no-store' });
           if (networkResponse && networkResponse.ok) {
             const clone = networkResponse.clone();
             caches

@@ -26,11 +26,6 @@ import {
   Gift,
   CheckCircle2,
   RefreshCw,
-  Wrench,
-  Copy,
-  Check,
-  ChevronDown,
-  ChevronUp,
   Download,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -61,12 +56,7 @@ export default function Auth() {
   const [googleAccountDetected, setGoogleAccountDetected] = useState(false);
   const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
   const [resendingEmail, setResendingEmail] = useState(false);
-
-  // Recovery helper for users redirected to typo domain `https://predicpro.guru/?code=...`
-  const [showRedirectRecovery, setShowRedirectRecovery] = useState(false);
-  const [recoveryInput, setRecoveryInput] = useState('');
   const [exchangingCode, setExchangingCode] = useState(false);
-  const [copiedField, setCopiedField] = useState<string | null>(null);
 
   // Redirect if already logged in
   useEffect(() => { if (user) navigate('/'); }, [user, navigate]);
@@ -84,29 +74,6 @@ export default function Auth() {
     setGoogleLoading(true);
     try { await signInWithGoogle(); }
     catch { setGoogleLoading(false); }
-  };
-
-  const handleCompleteRecoveryCode = async () => {
-    if (!recoveryInput.trim()) {
-      toast.error('Paste the predicpro.guru/?code=... URL or code first');
-      return;
-    }
-    setExchangingCode(true);
-    try {
-      await exchangeOAuthCode(recoveryInput);
-    } finally {
-      setExchangingCode(false);
-    }
-  };
-
-  const handleCopyConfigValue = (label: string, val: string) => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(val).then(() => {
-        setCopiedField(label);
-        toast.success(`Copied ${label} to clipboard`);
-        setTimeout(() => setCopiedField(null), 2000);
-      }).catch(() => {});
-    }
   };
 
   const isGmailAddress = (addr?: string | null) => {
@@ -365,7 +332,7 @@ export default function Auth() {
               <>
                 <Button
                   onClick={handleGoogle}
-                  disabled={googleLoading}
+                  disabled={googleLoading || exchangingCode}
                   variant="outline"
                   className={`w-full gap-3 h-11 border-2 font-medium transition-all ${
                     googleAccountDetected
@@ -373,7 +340,7 @@ export default function Auth() {
                       : 'hover:bg-muted/50'
                   }`}
                 >
-                  {googleLoading ? (
+                  {googleLoading || exchangingCode ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
@@ -383,92 +350,12 @@ export default function Auth() {
                       <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
                     </svg>
                   )}
-                  {googleAccountDetected ? 'Sign In with Google (Detected)' : 'Continue with Google'}
+                  {exchangingCode
+                    ? 'Completing Google Sign-In...'
+                    : googleAccountDetected
+                    ? 'Sign In with Google (Detected)'
+                    : 'Continue with Google'}
                 </Button>
-
-                {/* Recovery helper for Supabase Site URL typo (predicpro.guru/?code=...) */}
-                <div className="rounded-xl border border-border/70 bg-muted/20 px-3 py-2 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setShowRedirectRecovery((prev) => !prev)}
-                    className="w-full flex items-center justify-between gap-2 text-left font-medium text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <Wrench className="h-3.5 w-3.5 text-primary shrink-0" />
-                      <span>Redirected to <code className="text-amber-500 font-mono">predicpro.guru/?code=...</code>? Complete login here</span>
-                    </span>
-                    {showRedirectRecovery ? (
-                      <ChevronUp className="h-3.5 w-3.5 shrink-0" />
-                    ) : (
-                      <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-                    )}
-                  </button>
-
-                  {showRedirectRecovery && (
-                    <div className="mt-2.5 pt-2.5 border-t border-border/60 space-y-2.5">
-                      <p className="text-[11px] text-muted-foreground leading-relaxed">
-                        If Google sign-in redirected to <b className="text-foreground">predicpro.guru/?code=...</b> (missing the &ldquo;t&rdquo;), paste that full URL or code below to finish logging in immediately:
-                      </p>
-                      <div className="flex gap-1.5">
-                        <Input
-                          type="text"
-                          value={recoveryInput}
-                          onChange={(e) => setRecoveryInput(e.target.value)}
-                          placeholder="Paste https://predicpro.guru/?code=... here"
-                          className="h-8 text-xs font-mono"
-                        />
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={exchangingCode}
-                          onClick={handleCompleteRecoveryCode}
-                          className="h-8 px-3 text-xs font-semibold shrink-0"
-                        >
-                          {exchangingCode ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Complete Login'}
-                        </Button>
-                      </div>
-
-                      <div className="rounded-lg bg-background/80 border border-border/60 p-2.5 space-y-1.5 text-[11px]">
-                        <p className="font-semibold text-foreground">
-                          Permanent 10-Second Fix in Supabase Dashboard (Authentication → URL Configuration):
-                        </p>
-                        <div className="flex items-center justify-between gap-2 bg-muted/40 rounded px-2 py-1">
-                          <span className="truncate">
-                            <span className="text-muted-foreground">Site URL: </span>
-                            <code className="text-emerald-500 font-mono font-semibold">https://www.predictpro.guru</code>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyConfigValue('Site URL', 'https://www.predictpro.guru')}
-                            className="inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:underline shrink-0"
-                          >
-                            {copiedField === 'Site URL' ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                            Copy
-                          </button>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 bg-muted/40 rounded px-2 py-1">
-                          <span className="truncate">
-                            <span className="text-muted-foreground">Redirect URLs: </span>
-                            <code className="text-primary font-mono">https://www.predictpro.guru/**</code>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCopyConfigValue(
-                                'Redirect URLs',
-                                'https://www.predictpro.guru/**, https://predictpro.guru/**, https://ais-dev-utwwxl5ytt22cwj5s4o4rd-937574102702.europe-west2.run.app/**, https://ais-pre-utwwxl5ytt22cwj5s4o4rd-937574102702.europe-west2.run.app/**'
-                              )
-                            }
-                            className="inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:underline shrink-0"
-                          >
-                            {copiedField === 'Redirect URLs' ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                            Copy All
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
 
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border"/></div>

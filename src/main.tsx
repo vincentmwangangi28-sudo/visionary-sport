@@ -68,7 +68,7 @@ if ('serviceWorker' in navigator) {
         .then((keys) =>
           Promise.all(
             keys
-              .filter((k) => !k.startsWith('predictpro-v9'))
+              .filter((k) => !k.startsWith('predictpro-v10'))
               .map((k) => caches.delete(k).catch(() => false))
           )
         )
@@ -117,9 +117,18 @@ if (typeof window !== 'undefined') {
       msg.includes("Cannot read properties of null (reading 'use") ||
       msg.includes('Invalid hook call')
     ) {
-      const hasReloaded = sessionStorage.getItem('predictpro_chunk_retry');
+      let hasReloaded: string | null = null;
+      try {
+        hasReloaded = sessionStorage.getItem('predictpro_chunk_retry');
+      } catch {
+        // Ignore restricted storage
+      }
       if (!hasReloaded) {
-        sessionStorage.setItem('predictpro_chunk_retry', 'true');
+        try {
+          sessionStorage.setItem('predictpro_chunk_retry', 'true');
+        } catch {
+          // Ignore restricted storage
+        }
         if ('caches' in window) {
           caches
             .keys()
@@ -148,7 +157,11 @@ if (typeof window !== 'undefined') {
 
   // Clear retry flag on fresh successful mount
   setTimeout(() => {
-    sessionStorage.removeItem('predictpro_chunk_retry');
+    try {
+      sessionStorage.removeItem('predictpro_chunk_retry');
+    } catch {
+      // Ignore restricted storage
+    }
   }, 10000);
 }
 
