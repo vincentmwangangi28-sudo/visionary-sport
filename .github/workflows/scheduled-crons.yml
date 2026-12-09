@@ -1,63 +1,51 @@
-name: 'PredictPro Scheduled Maintenance & Automation'
+name: 'PredictPro Phase 4 Manual & Fallback Scheduler'
 
 on:
-  schedule:
-    # Run every 30 minutes during active fixture hours, and at least once every hour
-    - cron: '*/30 * * * *'
   workflow_dispatch:
     inputs:
-      task:
-        description: 'Task to execute (settle, daily, broadcast, crawl, all)'
+      job:
+        description: 'Phase 4 automation job to execute on Render'
         required: true
-        default: 'all'
+        default: 'tick'
         type: choice
         options:
-          - all
-          - settle
-          - daily
-          - broadcast
-          - recap
-          - value-bets
-          - odds-drift
-          - jackpot
-          - standings
-          - reminders
-          - cleanup
-          - crawl
-          - sitemap
-          - booking-codes
-          - live-momentum
-          - referee-props
-          - gemini-prewarm
-          - daily-briefing
-          - portfolio-digest
-          - weekly-calibration
+          - tick
+          - upcoming-fixtures
+          - live-match-updates
+          - completed-match-results
+          - team-statistics
+          - player-statistics
+          - competition-standings
+          - data-quality-check
+          - database-maintenance
+          - system-health-check
+          - daily-automation-report
 
 jobs:
-  run-cron-tasks:
-    name: 'Execute Scheduled Predictions & Settlement Tasks'
+  trigger-phase4-job:
+    name: 'Dispatch Protected Phase 4 Automation Job'
     runs-on: 'ubuntu-latest'
-    timeout-minutes: 15
+    timeout-minutes: 10
 
     steps:
-      - name: 'Checkout Repository'
-        uses: 'actions/checkout@v4'
-
-      - name: 'Set up Node.js'
-        uses: 'actions/setup-node@v4'
-        with:
-          node-version: '20'
-
-      - name: 'Run Scheduled Maintenance'
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://bhgjlhgevyggkhyytulv.supabase.co' }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '@predictproAi' }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SITE_URL: ${{ secrets.APP_URL || 'https://www.predictpro.guru' }}
-          INDEXNOW_KEY: '3qcm1kxwka5aghtkzahsphxgca1cyc6s'
+      - name: 'Invoke Central Automation Engine via HTTPS'
         run: |
-          TASK="${{ github.event.inputs.task || 'all' }}"
-          node scripts/run-scheduled-tasks.mjs --task="$TASK"
+          TARGET="${{ secrets.APP_URL || 'https://www.predictpro.guru' }}"
+          TARGET="${TARGET%/}"
+          JOB="${{ github.event.inputs.job || 'tick' }}"
+
+          if [ -z "${{ secrets.CRON_SECRET }}" ]; then
+            echo "CRON_SECRET secret is not configured in GitHub Actions; skipping protected dispatch."
+            exit 0
+          fi
+
+          echo "Triggering /api/automation-cron?job=$JOB on $TARGET"
+          HTTP_CODE=$(curl -sS -o /tmp/cron_response.json -w "%{http_code}" --max-time 60 \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            "$TARGET/api/automation-cron?job=$JOB")
+          cat /tmp/cron_response.json || true
+          echo ""
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "Automation dispatch failed with HTTP $HTTP_CODE"
+            exit 1
+          fi

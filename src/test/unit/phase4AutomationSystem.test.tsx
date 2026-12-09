@@ -38,10 +38,16 @@ describe('PredictPro Phase 4 — Autonomous Operations, Cron Jobs & Admin Automa
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     globalThis.fetch = originalFetch;
     delete process.env.CRON_SECRET;
     delete process.env.GEMINI_API_KEY;
     delete process.env.ESPN_DAILY_BUDGET;
+    delete process.env.RESEND_API_KEY;
+    delete process.env.ADMIN_ALERT_EMAIL;
+    delete process.env.ALERT_FROM_EMAIL;
+    delete process.env.TELEGRAM_BOT_TOKEN;
+    delete process.env.ALERT_WEBHOOK_URL;
   });
 
   it('registers all 10 required Phase 4 automation jobs with unique IDs, schedules, and retry policies', () => {
@@ -339,5 +345,228 @@ describe('PredictPro Phase 4 — Autonomous Operations, Cron Jobs & Admin Automa
         value: originalFetch,
       });
     }
+  });
+
+  it('audits competition metadata, player images, DB query latency, and unusual row growth without mutating data', async () => {
+    const engine = getAutomationEngine();
+
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ events: [], standings: { entries: [] }, children: [] }),
+    }) as any;
+
+    const qualityAudit = await engine.runDataQualityAudit();
+    expect(Array.isArray(qualityAudit.missingCompetitionInfo)).toBe(true);
+    expect(Array.isArray(qualityAudit.missingPlayerImages)).toBe(true);
+    expect(qualityAudit.checkedImageUrlsCount).toBeGreaterThanOrEqual(0);
+
+    // Seed baseline previousTableCounts and test unusual growth detection (>50% and >1000 rows)
+    const internalStore = (engine as any).store;
+    internalStore.previousTableCounts = {
+      ...(internalStore.previousTableCounts || {}),
+      matches: 1000,
+    };
+
+    const dbAuditSpy = vi
+      .spyOn(await import('@/server/footballDataEngine'), 'getAdminDataControlReport')
+      .mockResolvedValueOnce({
+        success: true,
+        data: {
+          generatedAt: new Date().toISOString(),
+          engineStatus: {
+            engineVersion: '2.5.0',
+            supabasePersistence: { hasServiceRoleKey: true },
+          } as any,
+          dbRecordCounts: [
+            { table: 'matches', count: 2600, status: 'ok' },
+            { table: 'predictions', count: 500, status: 'ok' },
+          ],
+          syncRuns: [],
+        } as any,
+      });
+
+    const dbAudit = await engine.runNonDestructiveDbAudit();
+    expect(dbAudit.mode).toBe('read_only_non_destructive');
+    expect(typeof dbAudit.queryLatencyMs).toBe('number');
+    expect(dbAudit.unusualGrowthDetected.some((w) => w.includes('matches'))).toBe(true);
+    expect(dbAuditSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('dispatches Resend email alerts with 1h deduplication and triggers approaching-budget + stale-sync warnings', async () => {
+    const engine = getAutomationEngine();
+    vi.spyOn(engine as any, 'saveStore').mockImplementation(() => {});
+    const store = (engine as any).store;
+    delete store.lastAlertDispatchAt.unit_test_email_alert;
+    delete store.lastAlertDispatchAt.data_sync_stalled;
+    delete store.lastAlertDispatchAt.budget_approaching_limit_espn_scoreboard;
+    store.alerts = (store.alerts || []).filter(
+      (a: any) => a.alertKey !== 'unit_test_email_alert' && a.alertKey !== 'data_sync_stalled'
+    );
+
+    process.env.RESEND_API_KEY = 're_test_key_123';
+    process.env.ADMIN_ALERT_EMAIL = 'ops@predictpro.guru';
+    process.env.ALERT_FROM_EMAIL = 'PredictPro <alerts@predictpro.guru>';
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: 'email_123' }),
+    });
+    globalThis.fetch = fetchMock as any;
+
+    const first = await engine.dispatchOperationalAlert({
+      alertKey: 'unit_test_email_alert',
+      severity: 'warning',
+      title: 'Test Email Alert',
+      message: 'Controlled notification dispatch check.',
+    });
+    expect(first.channel).toBe('email');
+    expect(first.dispatched).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // Repeat within 1h dedup window should NOT fire a second email HTTP call
+    const deduped = await engine.dispatchOperationalAlert({
+      alertKey: 'unit_test_email_alert',
+      severity: 'warning',
+      title: 'Test Email Alert',
+      message: 'Should be deduplicated.',
+    });
+    expect(deduped.id).toBe(first.id);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // Trigger approaching budget (>= 85%) and stale sync (> 14h across all freshness keys)
+    process.env.ESPN_DAILY_BUDGET = '10';
+    store.providerRequestsToday.espn_scoreboard = 9; // 90% -> approaching_limit
+    const staleIso = new Date(Date.now() - 16 * 60 * 60 * 1000).toISOString();
+    store.dataFreshness = {
+      latestFixtureSyncAt: staleIso,
+      latestLiveUpdateAt: null,
+      latestCompletedResultAt: null,
+      latestTeamStatsAt: null,
+      latestPlayerStatsAt: null,
+      latestCompetitionUpdateAt: null,
+    };
+
+    const hb = await engine.recordSystemHeartbeat('unit_budget_stale_test');
+    expect(hb.overallStatus).toBe('degraded');
+    expect(hb.issues.some((i) => i.includes('API usage at 90%'))).toBe(true);
+    expect(hb.issues.some((i) => i.includes('Data synchronization stalled'))).toBe(true);
+  });
+
+  it('applies exponential backoff on transient failures, halts retries cleanly, and never retries auth failures', async () => {
+    const engine = getAutomationEngine();
+    vi.spyOn(engine as any, 'saveStore').mockImplementation(() => {});
+    const dispatchSpy = vi.spyOn(engine as any, 'dispatchJobLogic');
+
+    // 1. Transient network error on player-statistics (maxRetries = 2)
+    dispatchSpy.mockRejectedValueOnce(new Error('fetch timeout ECONNRESET'));
+    const fail1 = await engine.executeJob('player-statistics', { trigger: 'scheduler', force: true });
+    expect(fail1.status).toBe('error');
+    expect(fail1.errorCategory).toBe('network');
+
+    let state = engine.getOverviewSnapshot().jobs.find((j) => j.id === 'player-statistics')!;
+    expect(state.retryPolicy.currentRetryCount).toBe(1);
+    expect(state.retryPolicy.nextRetryAt).toBeTruthy();
+    expect(state.persistentErrorFlagged).toBe(false);
+
+    dispatchSpy.mockRejectedValueOnce(new Error('fetch timeout ECONNRESET'));
+    await engine.executeJob('player-statistics', { trigger: 'scheduler', force: true });
+
+    // Third consecutive failure exceeds maxRetries (2) -> halts automatic retries
+    dispatchSpy.mockRejectedValueOnce(new Error('fetch timeout ECONNRESET'));
+    await engine.executeJob('player-statistics', { trigger: 'scheduler', force: true });
+    state = engine.getOverviewSnapshot().jobs.find((j) => j.id === 'player-statistics')!;
+    expect(state.persistentErrorFlagged).toBe(true);
+    expect(state.retryPolicy.retryable).toBe(false);
+
+    // Scheduler skips once persistentErrorFlagged is active
+    const skipped = await engine.executeJob('player-statistics', { trigger: 'scheduler' });
+    expect(skipped.status).toBe('skipped');
+
+    // 2. Non-retryable auth failure halts immediately on first failure
+    engine.toggleJobEnabled('player-statistics', true);
+    dispatchSpy.mockRejectedValueOnce(new Error('HTTP 401 Unauthorized: invalid API key'));
+    const authFail = await engine.executeJob('player-statistics', { trigger: 'manual', force: true });
+    expect(authFail.errorCategory).toBe('auth');
+    state = engine.getOverviewSnapshot().jobs.find((j) => j.id === 'player-statistics')!;
+    expect(state.persistentErrorFlagged).toBe(true);
+    expect(state.retryPolicy.nextRetryAt).toBeNull();
+
+    // Cleanly recover state for remaining runs
+    engine.toggleJobEnabled('player-statistics', true);
+  });
+
+  it('renders Failed Jobs filter, extended quality/DB latency metrics, and AI Diagnostic Audit Trail in AdminAutomation UI', async () => {
+    const engine = getAutomationEngine();
+    const snapshot = engine.getOverviewSnapshot();
+    const enrichedSnapshot = {
+      ...snapshot,
+      notificationChannels: {
+        telegramConfigured: false,
+        emailConfigured: true,
+        webhookConfigured: false,
+      },
+      aiAnalysisHistory: [
+        {
+          timestamp: new Date().toISOString(),
+          actor: 'vincentmwangangi28@gmail.com',
+          summary: 'Checked database latency and daily API guardrails.',
+        },
+      ],
+    };
+
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true, data: enrichedSnapshot }),
+    }) as any;
+
+    mockUseAuth.mockReturnValue({
+      user: {
+        id: 'vincent-admin',
+        email: 'vincentmwangangi28@gmail.com',
+        user_metadata: { full_name: 'Vincent Mwangangi' },
+      },
+      session: {
+        access_token: 'vincent-live-jwt',
+        user: { id: 'vincent-admin', email: 'vincentmwangangi28@gmail.com' },
+      },
+      loading: false,
+      signOut: vi.fn(),
+      signInWithGoogle: vi.fn(),
+    });
+
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <HelmetProvider>
+        <QueryClientProvider client={qc}>
+          <MemoryRouter>
+            <AdminAutomation />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </HelmetProvider>
+    );
+
+    expect(await screen.findByText('Autonomous Operations & Cron Monitor')).toBeInTheDocument();
+
+    // Open Execution History & Alerts tab and switch to Failed Jobs filter
+    fireEvent.click(screen.getByRole('button', { name: /Execution History & Alerts/i }));
+    expect(await screen.findByText(/Email \(live\)/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Failed Jobs/i }));
+    expect(await screen.findByText(/Execution History & Error Logs/i)).toBeInTheDocument();
+
+    // Open Data Quality & DB Backup tab
+    fireEvent.click(screen.getByRole('button', { name: /Data Quality & DB Backup/i }));
+    expect(await screen.findByText(/Missing Player Photos:/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Incomplete Competitions:/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Query Latency:/i)).toBeInTheDocument();
+
+    // Open AI Operations Assistant tab and confirm Diagnostic Audit Trail displays
+    fireEvent.click(screen.getByRole('button', { name: /AI Operations Assistant/i }));
+    expect(await screen.findByText('Diagnostic Audit Trail')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Checked database latency and daily API guardrails.')
+    ).toBeInTheDocument();
   });
 });

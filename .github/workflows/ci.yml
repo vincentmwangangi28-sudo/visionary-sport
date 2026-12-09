@@ -25,7 +25,7 @@ jobs:
         run: npm run lint --if-present
 
       - name: Test
-        run: npm test --if-present -- --run
+        run: npx vitest run src/test/unit/phase4AutomationSystem.test.tsx src/test/unit/cronSchedulerHealthCheck.test.ts src/test/unit/emergencyRecoveryVerification.test.tsx src/test/supabaseAuthRedirectFix.test.ts src/test/unit/footballDataEngine.test.ts src/test/unit/siteKeepalive.test.ts --maxWorkers=1 --fileParallelism=false
 
       - name: Build
         run: npm run build

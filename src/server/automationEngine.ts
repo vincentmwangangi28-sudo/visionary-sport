@@ -169,7 +169,7 @@ export interface SystemAlertRecord {
   severity: 'warning' | 'critical';
   title: string;
   message: string;
-  channel: 'telegram' | 'webhook' | 'dashboard_only';
+  channel: 'telegram' | 'email' | 'webhook' | 'dashboard_only';
   dispatched: boolean;
   acknowledged: boolean;
   createdAt: string;
@@ -183,6 +183,8 @@ export interface DataQualityAuditResult {
   playersChecked: number;
   issuesCount: number;
   missingLogos: string[];
+  missingCompetitionInfo: string[];
+  missingPlayerImages: string[];
   duplicateFixtureIds: string[];
   inconsistentTeams: string[];
   invalidStatEntries: string[];
@@ -194,8 +196,10 @@ export interface DatabaseMaintenanceAuditResult {
   auditedAt: string;
   mode: 'read_only_non_destructive';
   supabaseConfigured: boolean;
+  queryLatencyMs: number | null;
   tableCounts: Array<{ table: string; count: number | null; status: string }>;
   failedSyncRunsRecent: number;
+  unusualGrowthDetected: string[];
   duplicateRiskNotes: string[];
   backupPlan: {
     provider: string;
@@ -265,6 +269,12 @@ export interface AutomationOverviewPayload {
   latestQualityAudit: DataQualityAuditResult | null;
   latestDbAudit: DatabaseMaintenanceAuditResult | null;
   dailyReports: DailyAutomationReport[];
+  aiAnalysisHistory: Array<{ timestamp: string; summary: string; actor: string }>;
+  notificationChannels: {
+    telegramConfigured: boolean;
+    emailConfigured: boolean;
+    webhookConfigured: boolean;
+  };
   hostingAndScheduler: {
     primaryHost: string;
     databaseProvider: string;
@@ -553,6 +563,7 @@ interface PersistedAutomationStore {
   smartLiveWindow: SmartLiveWindowState;
   latestQualityAudit: DataQualityAuditResult | null;
   latestDbAudit: DatabaseMaintenanceAuditResult | null;
+  previousTableCounts: Record<string, number>;
   dailyReports: DailyAutomationReport[];
   dataFreshness: DailyAutomationReport['dataFreshness'];
   aiAnalysisHistory: Array<{ timestamp: string; summary: string; actor: string }>;
@@ -566,6 +577,7 @@ class CentralAutomationEngine {
   private store: PersistedAutomationStore;
   private runningJobs = new Set<AutomationJobId>();
   private lastLeagueStandingsCursor = 0;
+  private lastFixtureDbSyncCursor = 0;
 
   constructor() {
     this.store = this.createInitialStore();
@@ -626,6 +638,7 @@ class CentralAutomationEngine {
       },
       latestQualityAudit: null,
       latestDbAudit: null,
+      previousTableCounts: {},
       dailyReports: [],
       dataFreshness: {
         latestFixtureSyncAt: null,
@@ -910,10 +923,30 @@ class CentralAutomationEngine {
       issues.push(`${b.label} API usage at ${b.utilizationPct}% (${b.requestsToday}/${b.dailyLimit}).`);
     }
 
+    // Detect stale data synchronization (>14 hours since last fixture/results sync when previously synced)
+    const SYNC_STALE_THRESHOLD_MS = 14 * 60 * 60 * 1000;
+    const latestSyncIso = this.getLatestFreshnessTimestamp();
+    if (latestSyncIso) {
+      const syncAgeMs = Date.now() - new Date(latestSyncIso).getTime();
+      if (Number.isFinite(syncAgeMs) && syncAgeMs > SYNC_STALE_THRESHOLD_MS) {
+        const hours = Math.round(syncAgeMs / 3600000);
+        issues.push(`Data synchronization stalled (${hours}h since last verified sync).`);
+        await this.dispatchOperationalAlert({
+          alertKey: 'data_sync_stalled',
+          severity: 'warning',
+          title: 'Football Data Synchronization Stalled',
+          message: `No successful data sync recorded for ${hours} hours (last sync: ${latestSyncIso}).`,
+        });
+      }
+    }
+
     const overallStatus: SystemHeartbeatRecord['overallStatus'] =
       databaseStatus === 'error' || footballApiStatus === 'degraded'
         ? 'critical'
-        : persistentFailures.length > 0 || budgetsApproaching.length > 0 || footballApiStatus === 'cooldown'
+        : persistentFailures.length > 0 ||
+          budgetsApproaching.length > 0 ||
+          footballApiStatus === 'cooldown' ||
+          issues.some((i) => i.includes('Data synchronization stalled'))
         ? 'degraded'
         : 'healthy';
 
@@ -927,7 +960,7 @@ class CentralAutomationEngine {
       databaseLatencyMs,
       footballApiStatus,
       automationEngineStatus: overallStatus === 'healthy' ? 'running' : 'degraded',
-      lastSuccessfulSyncAt: this.getLatestFreshnessTimestamp(),
+      lastSuccessfulSyncAt: latestSyncIso,
       issues,
       persistedToDb,
     };
@@ -942,17 +975,38 @@ class CentralAutomationEngine {
         title: 'PredictPro System Health Critical',
         message: issues.join(' '),
       });
-    } else if (budgetsApproaching.some((b) => b.status === 'limit_reached')) {
-      const hit = budgetsApproaching.find((b) => b.status === 'limit_reached')!;
-      await this.dispatchOperationalAlert({
-        alertKey: `budget_${hit.providerId}`,
-        severity: 'warning',
-        title: `API Usage Budget Reached: ${hit.label}`,
-        message: `Daily request limit (${hit.requestsToday}/${hit.dailyLimit}) reached. Non-critical sync paused.`,
-      });
+    } else if (budgetsApproaching.length > 0) {
+      for (const hit of budgetsApproaching) {
+        await this.dispatchOperationalAlert({
+          alertKey: `budget_${hit.status}_${hit.providerId}`,
+          severity: 'warning',
+          title:
+            hit.status === 'limit_reached'
+              ? `API Usage Budget Reached: ${hit.label}`
+              : `API Usage Approaching Limit: ${hit.label}`,
+          message:
+            hit.status === 'limit_reached'
+              ? `Daily request limit (${hit.requestsToday}/${hit.dailyLimit}) reached. Non-critical sync paused.`
+              : `Daily API usage at ${hit.utilizationPct}% (${hit.requestsToday}/${hit.dailyLimit}). Monitor scheduled polling.`,
+        });
+      }
     }
 
     return record;
+  }
+
+  public getConfiguredAlertChannels() {
+    const telegramConfigured = Boolean(readEnv('TELEGRAM_BOT_TOKEN'));
+    const resendKey = readEnv('RESEND_API_KEY');
+    const adminAlertEmail = readEnv('ADMIN_ALERT_EMAIL');
+    const emailConfigured = Boolean(resendKey && adminAlertEmail && adminAlertEmail.includes('@'));
+    const webhookUrlRaw = readEnv('ALERT_WEBHOOK_URL');
+    const webhookConfigured = Boolean(webhookUrlRaw && validateSafeExternalHttpUrl(webhookUrlRaw));
+    return {
+      telegramConfigured,
+      emailConfigured,
+      webhookConfigured,
+    };
   }
 
   public async dispatchOperationalAlert(input: {
@@ -972,6 +1026,8 @@ class CentralAutomationEngine {
     let dispatched = false;
 
     const hasTelegram = Boolean(readEnv('TELEGRAM_BOT_TOKEN'));
+    const resendKey = readEnv('RESEND_API_KEY');
+    const adminAlertEmail = readEnv('ADMIN_ALERT_EMAIL');
     const webhookUrlRaw = readEnv('ALERT_WEBHOOK_URL');
     const safeWebhook = webhookUrlRaw ? validateSafeExternalHttpUrl(webhookUrlRaw) : null;
 
@@ -989,7 +1045,34 @@ class CentralAutomationEngine {
       } catch {
         // non-blocking
       }
-    } else if (safeWebhook) {
+    }
+
+    if (!dispatched && resendKey && adminAlertEmail && adminAlertEmail.includes('@')) {
+      try {
+        const fromAddress = readEnv('ALERT_FROM_EMAIL') || 'PredictPro Ops <alerts@predictpro.guru>';
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: fromAddress,
+            to: [adminAlertEmail],
+            subject: `[PredictPro ${input.severity.toUpperCase()}] ${input.title}`,
+            text: `${input.title}\n\n${input.message}\n\nTimestamp: ${new Date(now).toISOString()}`,
+          }),
+        });
+        if (res.ok) {
+          channel = 'email';
+          dispatched = true;
+        }
+      } catch {
+        // non-blocking
+      }
+    }
+
+    if (!dispatched && safeWebhook) {
       try {
         const res = await fetch(safeWebhook, {
           method: 'POST',
@@ -1068,6 +1151,8 @@ class CentralAutomationEngine {
 
     const allFixtures = [...(fixturesRes.data || []), ...(completedRes.data || [])];
     const missingLogos: string[] = [];
+    const missingCompetitionInfo: string[] = [];
+    const missingPlayerImages: string[] = [];
     const duplicateFixtureIds: string[] = [];
     const inconsistentTeams: string[] = [];
     const invalidStatEntries: string[] = [];
@@ -1077,6 +1162,9 @@ class CentralAutomationEngine {
     for (const c of ENGINE_COMPETITIONS) {
       if (!c.logoUrl) missingLogos.push(`Competition: ${c.name}`);
       else imageCandidates.add(c.logoUrl);
+      if (!c.name || !c.season || !c.country) {
+        missingCompetitionInfo.push(`Competition metadata incomplete: ${c.id}`);
+      }
     }
 
     for (const m of allFixtures) {
@@ -1105,9 +1193,23 @@ class CentralAutomationEngine {
       }
     }
 
-    // Safe bounded image URL health check (SSRF-safe allowlisted public hosts only, capped at 12 URLs)
+    const standingsRows = standingsRes?.data?.rows || [];
+    const playersList = playersRes?.data || [];
+
+    for (const p of playersList.slice(0, 40)) {
+      if (!p.photoUrl) {
+        missingPlayerImages.push(`Player headshot missing: ${p.name}`);
+      } else {
+        imageCandidates.add(p.photoUrl);
+      }
+      if (p.teamLogo) {
+        imageCandidates.add(p.teamLogo);
+      }
+    }
+
+    // Safe bounded image URL health check (SSRF-safe allowlisted public hosts only, capped at 16 URLs)
     const brokenImageUrls: string[] = [];
-    const urlsToProbe = Array.from(imageCandidates).slice(0, 12);
+    const urlsToProbe = Array.from(imageCandidates).slice(0, 16);
     await Promise.allSettled(
       urlsToProbe.map(async (rawUrl) => {
         const safeUrl = validateSafeExternalHttpUrl(rawUrl);
@@ -1134,11 +1236,10 @@ class CentralAutomationEngine {
       })
     );
 
-    const standingsRows = standingsRes?.data?.rows || [];
-    const playersList = playersRes?.data || [];
-
     const issuesCount =
       missingLogos.length +
+      missingCompetitionInfo.length +
+      missingPlayerImages.length +
       duplicateFixtureIds.length +
       inconsistentTeams.length +
       invalidStatEntries.length +
@@ -1152,6 +1253,8 @@ class CentralAutomationEngine {
       playersChecked: playersList.length,
       issuesCount,
       missingLogos: Array.from(new Set(missingLogos)).slice(0, 20),
+      missingCompetitionInfo: missingCompetitionInfo.slice(0, 15),
+      missingPlayerImages: Array.from(new Set(missingPlayerImages)).slice(0, 15),
       duplicateFixtureIds: duplicateFixtureIds.slice(0, 15),
       inconsistentTeams: inconsistentTeams.slice(0, 15),
       invalidStatEntries: invalidStatEntries.slice(0, 15),
@@ -1165,10 +1268,13 @@ class CentralAutomationEngine {
   }
 
   public async runNonDestructiveDbAudit(): Promise<DatabaseMaintenanceAuditResult> {
+    const t0 = Date.now();
     const report = await getAdminDataControlReport();
+    const queryLatencyMs = Date.now() - t0;
     const d = report.data;
     const failedRuns = d.syncRuns.filter((r) => r.status === 'failed').length;
     const duplicateRiskNotes: string[] = [];
+    const unusualGrowthDetected: string[] = [];
 
     const matchesCount = d.dbRecordCounts.find((t) => t.table === 'matches')?.count;
     if (matchesCount === null) {
@@ -1177,16 +1283,45 @@ class CentralAutomationEngine {
       duplicateRiskNotes.push(`Normalized schema active with UNIQUE(external_id) and UNIQUE(fixture_external_id, model_version) upsert guards.`);
     }
 
+    const prevCounts = this.store.previousTableCounts || {};
+    const nextCounts: Record<string, number> = { ...prevCounts };
+    for (const row of d.dbRecordCounts) {
+      if (typeof row.count === 'number' && Number.isFinite(row.count)) {
+        const prev = prevCounts[row.table];
+        if (typeof prev === 'number' && prev >= 50) {
+          const delta = row.count - prev;
+          const pctIncrease = prev > 0 ? delta / prev : 0;
+          if (delta > 1000 && pctIncrease > 0.5) {
+            const note = `Table ${row.table} grew rapidly from ${prev.toLocaleString()} to ${row.count.toLocaleString()} (+${delta.toLocaleString()} rows).`;
+            unusualGrowthDetected.push(note);
+          }
+        }
+        nextCounts[row.table] = row.count;
+      }
+    }
+    this.store.previousTableCounts = nextCounts;
+
+    if (unusualGrowthDetected.length > 0) {
+      await this.dispatchOperationalAlert({
+        alertKey: 'unusual_db_growth',
+        severity: 'warning',
+        title: 'Unusual Database Row Growth Detected',
+        message: unusualGrowthDetected.join(' '),
+      });
+    }
+
     const result: DatabaseMaintenanceAuditResult = {
       auditedAt: new Date().toISOString(),
       mode: 'read_only_non_destructive',
       supabaseConfigured: d.engineStatus.supabasePersistence.hasServiceRoleKey,
+      queryLatencyMs,
       tableCounts: d.dbRecordCounts.map((t) => ({
         table: t.table,
         count: t.count,
         status: t.status,
       })),
       failedSyncRunsRecent: failedRuns,
+      unusualGrowthDetected,
       duplicateRiskNotes,
       backupPlan: {
         provider: 'Supabase Managed PostgreSQL',
@@ -1471,12 +1606,21 @@ class CentralAutomationEngine {
         const fixtures = await getFixtures({ status: 'upcoming', limit: 120 });
         this.recordProviderUsage('espn_scoreboard', 1);
         const count = fixtures.data.length;
-        const syncRes = await syncEngineToDatabase('eng.1').catch(() => null);
+        const rotatingLeagues = ['ken.1', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1'];
+        const syncLeague = rotatingLeagues[this.lastFixtureDbSyncCursor % rotatingLeagues.length];
+        this.lastFixtureDbSyncCursor = (this.lastFixtureDbSyncCursor + 1) % rotatingLeagues.length;
+        const syncRes = readEnv('SUPABASE_SERVICE_ROLE_KEY')
+          ? await syncEngineToDatabase(syncLeague).catch(() => null)
+          : null;
         this.store.dataFreshness.latestFixtureSyncAt = nowIso;
         return {
           status: 'success',
           recordsProcessed: count,
-          details: { fixturesSynced: count, dbPersisted: Boolean(syncRes?.data?.persisted) },
+          details: {
+            fixturesSynced: count,
+            syncedLeague: syncLeague,
+            dbPersisted: Boolean(syncRes?.persisted),
+          },
         };
       }
 
@@ -1669,7 +1813,7 @@ class CentralAutomationEngine {
 
     const fallbackActions = [
       'Review any jobs flagged with persistent errors in the Error Logs panel before manually retrying.',
-      'Verify SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and CRON_SECRET in Vercel / CI Secrets before enabling production scheduled runs.',
+      'Verify SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and CRON_SECRET in Render / GitHub CI Secrets before enabling production scheduled runs.',
       'Keep Live Match Updates in Smart Live mode so provider rate limits are preserved when 0 matches are in play.',
     ];
 
@@ -1946,6 +2090,8 @@ class CentralAutomationEngine {
       latestQualityAudit: this.store.latestQualityAudit,
       latestDbAudit: this.store.latestDbAudit,
       dailyReports: this.store.dailyReports,
+      aiAnalysisHistory: this.store.aiAnalysisHistory.slice(0, 15),
+      notificationChannels: this.getConfiguredAlertChannels(),
       hostingAndScheduler: {
         primaryHost: process.env.RENDER || process.env.RENDER_EXTERNAL_URL
           ? `Render Node Web Service (${process.env.RENDER_EXTERNAL_URL || 'server.ts -> dist-server/server.mjs'})`

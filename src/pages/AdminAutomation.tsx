@@ -125,6 +125,7 @@ export default function AdminAutomation() {
   const [activeSection, setActiveSection] = useState<ActiveSection>('jobs');
   const [jobSearch, setJobSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
+  const [logFilter, setLogFilter] = useState<'all' | 'errors'>('all');
 
   const fetchOverview = useCallback(async () => {
     if (!isAdmin || !accessToken) return;
@@ -897,13 +898,36 @@ export default function AdminAutomation() {
         {activeSection === 'logs' && (
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div className="lg:col-span-8 rounded-xl border border-[#1E2B38] bg-[#101820] overflow-hidden">
-              <div className="p-4 border-b border-[#1E2B38] flex items-center justify-between">
+              <div className="p-4 border-b border-[#1E2B38] flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-[#F1F5F9]">
                   Execution History &amp; Error Logs
                 </h2>
-                <span className="text-xs font-mono tabular-nums text-[#94A3B8]">
-                  {(overview?.executionHistory ?? []).length} entries
-                </span>
+                <div className="flex items-center gap-2">
+                  <div className="inline-flex items-center rounded-md border border-[#1E2B38] bg-[#0B1219] p-0.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setLogFilter('all')}
+                      className={`px-2.5 py-1 rounded transition-colors ${
+                        logFilter === 'all'
+                          ? 'bg-[#16C784] text-[#080D12] font-semibold'
+                          : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                      }`}
+                    >
+                      All Runs ({(overview?.executionHistory ?? []).length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLogFilter('errors')}
+                      className={`px-2.5 py-1 rounded transition-colors ${
+                        logFilter === 'errors'
+                          ? 'bg-rose-500/20 text-rose-300 font-semibold'
+                          : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                      }`}
+                    >
+                      Failed Jobs ({(overview?.errorLogs ?? []).length})
+                    </button>
+                  </div>
+                </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
@@ -918,7 +942,10 @@ export default function AdminAutomation() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#1E2B38]">
-                    {(overview?.executionHistory ?? []).map((log) => (
+                    {(logFilter === 'errors'
+                      ? overview?.errorLogs ?? []
+                      : overview?.executionHistory ?? []
+                    ).map((log) => (
                       <tr key={log.id} className="hover:bg-[#141E27]/60">
                         <td className="py-2.5 px-4">
                           <p className="font-medium text-[#F1F5F9]">{log.jobName}</p>
@@ -946,10 +973,15 @@ export default function AdminAutomation() {
                         </td>
                       </tr>
                     ))}
-                    {(overview?.executionHistory ?? []).length === 0 && (
+                    {(logFilter === 'errors'
+                      ? overview?.errorLogs ?? []
+                      : overview?.executionHistory ?? []
+                    ).length === 0 && (
                       <tr>
                         <td colSpan={6} className="py-8 text-center text-xs text-[#94A3B8]">
-                          No execution runs recorded yet. Trigger any job from the Cron Jobs Monitor.
+                          {logFilter === 'errors'
+                            ? 'No failed job reports recorded.'
+                            : 'No execution runs recorded yet. Trigger any job from the Cron Jobs Monitor.'}
                         </td>
                       </tr>
                     )}
@@ -959,12 +991,22 @@ export default function AdminAutomation() {
             </div>
 
             <div className="lg:col-span-4 rounded-xl border border-[#1E2B38] bg-[#101820] p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-[#F1F5F9] flex items-center gap-2">
-                  <Bell className="h-4 w-4 text-[#F5B942]" />
-                  Operational Alerts
-                </h2>
-                <span className="text-xs font-mono text-[#94A3B8]">1h dedup</span>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-[#F1F5F9] flex items-center gap-2">
+                    <Bell className="h-4 w-4 text-[#F5B942]" />
+                    Operational Alerts
+                  </h2>
+                  <span className="text-xs font-mono text-[#94A3B8]">1h dedup</span>
+                </div>
+                <p className="text-[11px] text-[#94A3B8] font-mono">
+                  Channels:{' '}
+                  {[
+                    overview?.notificationChannels?.telegramConfigured ? 'Telegram (live)' : 'Telegram (off)',
+                    overview?.notificationChannels?.emailConfigured ? 'Email (live)' : 'Email (off)',
+                    overview?.notificationChannels?.webhookConfigured ? 'Webhook (live)' : 'Webhook (off)',
+                  ].join(' · ')}
+                </p>
               </div>
 
               <div className="space-y-2.5 divide-y divide-[#1E2B38]">
@@ -1145,8 +1187,14 @@ export default function AdminAutomation() {
                     {overview.latestQualityAudit.fixturesChecked} · Issues:{' '}
                     {overview.latestQualityAudit.issuesCount}
                   </p>
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-[#94A3B8]">
+                  <div className="grid grid-cols-2 gap-2 text-[11px] text-[#94A3B8] font-mono tabular-nums">
                     <span>Missing Logos: {overview.latestQualityAudit.missingLogos.length}</span>
+                    <span>
+                      Missing Player Photos: {overview.latestQualityAudit.missingPlayerImages?.length ?? 0}
+                    </span>
+                    <span>
+                      Incomplete Competitions: {overview.latestQualityAudit.missingCompetitionInfo?.length ?? 0}
+                    </span>
                     <span>
                       Duplicate Fixtures: {overview.latestQualityAudit.duplicateFixtureIds.length}
                     </span>
@@ -1196,6 +1244,15 @@ export default function AdminAutomation() {
 
               {overview?.latestDbAudit ? (
                 <div className="space-y-3 border-t border-[#1E2B38] pt-3 text-xs">
+                  <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#94A3B8]">
+                    <span>Audited: {formatTimestamp(overview.latestDbAudit.auditedAt)}</span>
+                    <span>
+                      Query Latency:{' '}
+                      {overview.latestDbAudit.queryLatencyMs !== null
+                        ? `${overview.latestDbAudit.queryLatencyMs} ms`
+                        : '—'}
+                    </span>
+                  </div>
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 font-mono text-[11px]">
                     {overview.latestDbAudit.tableCounts.map((t) => (
                       <div key={t.table} className="flex items-center justify-between">
@@ -1206,6 +1263,14 @@ export default function AdminAutomation() {
                       </div>
                     ))}
                   </div>
+                  {(overview.latestDbAudit.unusualGrowthDetected?.length ?? 0) > 0 && (
+                    <div className="border-t border-[#1E2B38] pt-2 text-[11px] text-[#F5B942] space-y-1">
+                      <p className="font-semibold">Unusual Growth Warnings:</p>
+                      {overview.latestDbAudit.unusualGrowthDetected.map((note, idx) => (
+                        <p key={idx}>{note}</p>
+                      ))}
+                    </div>
+                  )}
                   <div className="border-t border-[#1E2B38] pt-2 text-[11px] text-[#94A3B8] space-y-1">
                     <p>
                       <strong className="text-[#F1F5F9]">Backup Strategy:</strong>{' '}
@@ -1314,6 +1379,22 @@ export default function AdminAutomation() {
               <div className="py-8 text-center text-xs text-[#94A3B8] border-t border-[#1E2B38]">
                 Click Run AI Diagnostics to generate an audited read-only health and error
                 explanation report.
+              </div>
+            )}
+
+            {(overview?.aiAnalysisHistory?.length ?? 0) > 0 && (
+              <div className="border-t border-[#1E2B38] pt-4 space-y-2 text-xs">
+                <h3 className="font-semibold text-[#F1F5F9]">Diagnostic Audit Trail</h3>
+                <div className="divide-y divide-[#1E2B38]">
+                  {(overview?.aiAnalysisHistory ?? []).slice(0, 6).map((entry, idx) => (
+                    <div key={idx} className="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                      <span className="text-[#94A3B8] leading-relaxed">{entry.summary}</span>
+                      <span className="font-mono text-[11px] text-[#64748B] whitespace-nowrap">
+                        {entry.actor} · {formatTimestamp(entry.timestamp)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </section>

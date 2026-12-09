@@ -670,15 +670,11 @@ class AutonomousCronScheduler {
     this.keepalivePings += 1;
     this.lastKeepaliveAt = new Date().toISOString();
     const startPing = Date.now();
+    const port = Number(process.env.PORT) || 3000;
     try {
-      // Local keepalive ping to maintain Node event loop and warm edge/API handler
-      const localRes = await fetch('http://localhost:3000/api/keepalive', {
+      const localRes = await fetch(`http://127.0.0.1:${port}/api/health`, {
         headers: { 'X-Keepalive-Agent': 'PredictPro-Autonomous-Sentinel' },
-      }).catch(async () => {
-        return await fetch('http://localhost:3000/api/health', {
-          headers: { 'X-Keepalive-Agent': 'PredictPro-Autonomous-Sentinel' },
-        }).catch(() => null);
-      });
+      }).catch(() => null);
 
       this.lastKeepaliveLatencyMs = Date.now() - startPing;
 
@@ -688,39 +684,14 @@ class AutonomousCronScheduler {
         this.lastKeepaliveStatus = 'local_ping_standby';
       }
 
-      // External health ping if live site or external URL is configured
-      const externalUrl = process.env.APP_URL || process.env.SITE_URL || 'https://predictpro.guru';
-      if (externalUrl && !externalUrl.includes('localhost')) {
-        fetch(`${externalUrl}/api/keepalive`, {
-          method: 'GET',
-          headers: { 'X-Keepalive-Agent': 'PredictPro-Autonomous-Sentinel' },
-        }).catch(() => {});
-      }
-
-      // Direct lightweight database heartbeat only when Supabase credentials are configured
-      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
-      const serviceKey =
-        process.env.SUPABASE_SERVICE_ROLE_KEY ||
-        process.env.SUPABASE_ANON_KEY ||
-        process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-        process.env.VITE_SUPABASE_ANON_KEY ||
-        '';
-      if (!supabaseUrl || !serviceKey) {
-        this.lastSupabaseStatus = 'unconfigured_in_env';
-      } else {
-        fetch(`${supabaseUrl.replace(/\/$/, '')}/rest/v1/predictions?select=id&limit=1`, {
-          headers: {
-            'apikey': serviceKey,
-            'Authorization': `Bearer ${serviceKey}`,
-          },
-        })
-          .then((r) => {
-            this.lastSupabaseStatus = r.ok ? 'active_unpaused' : `http_${r.status}`;
-          })
-          .catch((err) => {
-            this.lastSupabaseStatus = `err_${err.message}`;
-          });
-      }
+      // Ground DB and integration health in the Central Automation Engine heartbeat
+      const hb = await getAutomationEngine().recordSystemHeartbeat('scheduler_sentinel');
+      this.lastSupabaseStatus =
+        hb.databaseStatus === 'connected'
+          ? 'active_connected'
+          : hb.databaseStatus === 'unconfigured'
+          ? 'unconfigured_in_env'
+          : 'connection_error';
     } catch (err: any) {
       this.lastKeepaliveStatus = `ping_error: ${err.message}`;
     }
@@ -810,7 +781,7 @@ class AutonomousCronScheduler {
         status: this.lastKeepaliveStatus,
         latencyMs: this.lastKeepaliveLatencyMs,
         supabaseStatus: this.lastSupabaseStatus,
-        antiSleepProtected: true,
+        continuousMonitoring: true,
         pingIntervalMinutes: 3,
       },
       healthCheck: {

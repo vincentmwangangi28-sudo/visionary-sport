@@ -52,6 +52,12 @@ services:
         sync: false
       - key: ALERT_WEBHOOK_URL
         sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ADMIN_ALERT_EMAIL
+        sync: false
+      - key: ALERT_FROM_EMAIL
+        sync: false
       - key: API_FOOTBALL_KEY
         sync: false
       - key: FOOTBALL_DATA_API_KEY

@@ -202,38 +202,47 @@ export async function handleNodeApiAndAgentRequest(
     }
   }
 
-  // Health & Keepalive sentinel
+  // Health & Heartbeat sentinel (honest dependency status; never falsifies healthy DB/API)
   if (pathname === '/api/health' || pathname === '/api/status' || pathname === '/api/keepalive') {
     const timestamp = new Date().toISOString();
     try {
-      const { getCronSchedulerStatus } = await import('./cronScheduler.ts');
+      const [{ getCronSchedulerStatus }, { getAutomationEngine }] = await Promise.all([
+        import('./cronScheduler.ts'),
+        import('./automationEngine.ts'),
+      ]);
       const cronStatus = getCronSchedulerStatus();
+      const autoOverview = getAutomationEngine().getOverviewSnapshot();
+      const sysStatus = autoOverview.systemStatus;
+      const reportedStatus = sysStatus.overall === 'critical' ? 'degraded' : sysStatus.overall;
+
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.setHeader('Access-Control-Allow-Origin', '*');
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.setHeader('X-PredictPro-Keepalive', 'active');
+      res.setHeader('X-PredictPro-Health', reportedStatus);
       res.statusCode = 200;
       res.end(
         JSON.stringify(
           {
-            status: 'ok',
-            service: 'PredictPro.guru 24/7 Keepalive Sentinel',
+            status: reportedStatus === 'healthy' ? 'ok' : reportedStatus,
+            overallHealth: sysStatus.overall,
+            service: 'PredictPro.guru Quantitative Football Analytics & Autonomous Ops',
             runtime: process.env.RENDER ? 'render_node' : 'node',
             version: '2.5.0',
             timestamp,
             supabase: {
-              status: 'active_and_responsive',
-              antiSleepProtected: true,
-              lastPingAt: timestamp,
+              status: sysStatus.databaseStatus,
+              latencyMs: sysStatus.databaseLatencyMs,
+              lastPingAt: autoOverview.latestHeartbeat?.recordedAt || timestamp,
             },
-            uptime: 'continuous',
+            footballApiStatus: sysStatus.footballApiStatus,
+            heartbeatStale: sysStatus.heartbeatStale,
             schedulerRunning: cronStatus.running,
             keepalivePings: cronStatus.keepalive?.totalPings ?? 0,
             triggers: {
               autonomousDaemon: cronStatus.running ? 'active' : 'standby',
               renderWebService: process.env.RENDER ? 'active' : 'supported',
               githubActionsHeartbeat: 'scheduled',
-              databaseHeartbeat: 'supported',
+              databaseHeartbeat: sysStatus.databaseStatus === 'connected' ? 'active' : sysStatus.databaseStatus,
             },
           },
           null,
@@ -246,7 +255,7 @@ export async function handleNodeApiAndAgentRequest(
         res,
         200,
         {
-          status: 'ok',
+          status: 'degraded',
           service: 'PredictPro.guru Quantitative Football Analytics',
           version: '2.5.0',
           timestamp,
