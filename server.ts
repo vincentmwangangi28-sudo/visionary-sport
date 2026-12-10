@@ -15,6 +15,7 @@ import {
   handleNodeApiAndAgentRequest,
   prewarmPublicDiscoveryCache,
 } from './src/server/apiRouter.ts';
+import { sendCompressedPayload, serveCachedStaticFile } from './src/server/httpCompression.ts';
 import { injectServerSeoIntoHtml } from './src/server/seoPrerenderService.ts';
 import { startAutonomousScheduler, stopAutonomousScheduler } from './src/server/cronScheduler.ts';
 
@@ -42,6 +43,19 @@ const MIME_TYPES: Record<string, string> = {
   '.woff': 'font/woff',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
+
+const LONG_LIVED_MEDIA_EXTS = new Set([
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.ico',
+  '.svg',
+  '.woff2',
+  '.woff',
+]);
+
+let cachedIndexTemplate: { mtimeMs: number; html: string } | null = null;
 
 function resolveSafeStaticFile(urlPath: string): string | null {
   let decodedPath = urlPath;
@@ -73,19 +87,21 @@ function resolveSafeStaticFile(urlPath: string): string | null {
 
 function getIndexHtmlTemplate(): string | null {
   const indexPath = path.resolve(DIST_DIR, 'index.html');
-  if (!fs.existsSync(indexPath)) return null;
-  return fs.readFileSync(indexPath, 'utf-8');
+  try {
+    const stat = fs.statSync(indexPath);
+    if (!cachedIndexTemplate || cachedIndexTemplate.mtimeMs !== stat.mtimeMs) {
+      cachedIndexTemplate = {
+        mtimeMs: stat.mtimeMs,
+        html: fs.readFileSync(indexPath, 'utf-8'),
+      };
+    }
+    return cachedIndexTemplate.html;
+  } catch {
+    return null;
+  }
 }
 
 prewarmPublicDiscoveryCache();
-
-if (process.env.ENABLE_INTERNAL_AUTOMATION_SCHEDULER !== 'false') {
-  try {
-    startAutonomousScheduler();
-  } catch (err: any) {
-    console.warn('[PredictPro Server] Scheduler init deferred:', err?.message || err);
-  }
-}
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -110,12 +126,13 @@ const server = http.createServer(async (req, res) => {
     if (staticFile) {
       const ext = path.extname(staticFile).toLowerCase();
       const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-      res.setHeader('Content-Type', contentType);
 
       if (pathname.startsWith('/assets/')) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-      } else if (ext === '.html') {
+      } else if (ext === '.html' || pathname === '/sw.js' || pathname === '/ads.txt') {
         res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+      } else if (LONG_LIVED_MEDIA_EXTS.has(ext)) {
+        res.setHeader('Cache-Control', 'public, max-age=2592000');
       } else {
         res.setHeader('Cache-Control', 'public, max-age=3600');
       }
@@ -137,8 +154,7 @@ const server = http.createServer(async (req, res) => {
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       }
 
-      res.statusCode = 200;
-      fs.createReadStream(staticFile).pipe(res);
+      serveCachedStaticFile(req, res, staticFile, contentType);
       return;
     }
 
@@ -177,10 +193,9 @@ const server = http.createServer(async (req, res) => {
     }
 
     const html = await injectServerSeoIntoHtml(template, pathname).catch(() => template);
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-    res.statusCode = 200;
-    res.end(html);
+    sendCompressedPayload(req, res, 200, html, 'text/html; charset=utf-8', {
+      'Cache-Control': 'no-cache, must-revalidate',
+    });
   } catch (err: any) {
     if (!res.headersSent) {
       res.statusCode = 500;
@@ -192,6 +207,17 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`[PredictPro Server] Listening on http://${HOST}:${PORT} (Render=${Boolean(process.env.RENDER)})`);
+
+  // Defer background cron scheduler startup so initial port bind, healthchecks, and crawler requests respond immediately
+  if (process.env.ENABLE_INTERNAL_AUTOMATION_SCHEDULER !== 'false') {
+    setTimeout(() => {
+      try {
+        startAutonomousScheduler();
+      } catch (err: any) {
+        console.warn('[PredictPro Server] Scheduler init deferred:', err?.message || err);
+      }
+    }, 3000).unref();
+  }
 });
 
 function gracefulShutdown(signal: string) {

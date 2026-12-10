@@ -710,17 +710,19 @@ class AutonomousCronScheduler {
       this.tick();
       this.performKeepalivePing();
       this.checkAndReinitializeStalledTasks();
-    }, 1500);
+    }, 1500).unref();
 
     // Heartbeat every 30 seconds
     this.timer = setInterval(() => {
       this.tick();
     }, 30 * 1000);
+    this.timer.unref();
 
     // 24/7 Keepalive Ping every 3 minutes so server containers NEVER go idle
     this.keepaliveTimer = setInterval(() => {
       this.performKeepalivePing();
     }, 3 * 60 * 1000);
+    this.keepaliveTimer.unref();
 
     // Automated 60-min Inactivity Sentinel: checks every 5 minutes
     this.healthCheckTimer = setInterval(() => {
@@ -730,6 +732,7 @@ class AutonomousCronScheduler {
         console.warn('[AutonomousCronScheduler] Health check interval failed:', err);
       }
     }, 5 * 60 * 1000);
+    this.healthCheckTimer.unref();
 
     this.persistState();
     return true;

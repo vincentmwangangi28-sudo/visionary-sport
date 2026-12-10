@@ -84,7 +84,7 @@ function DeferredFeedSection({
     };
 
     // Guaranteed fallback timer so restricted/slow IntersectionObserver never traps sections as null
-    const fallbackTimer = window.setTimeout(reveal, 250);
+    const fallbackTimer = window.setTimeout(reveal, 120);
     let observer: IntersectionObserver | null = null;
 
     if (typeof IntersectionObserver !== 'undefined' && hostRef.current) {
@@ -116,7 +116,14 @@ function DeferredFeedSection({
 
   return (
     <div ref={hostRef} className={visible ? undefined : minHeightClass}>
-      {visible ? children : null}
+      {visible ? (
+        children
+      ) : (
+        <div
+          className={`w-full rounded-xl border border-border/50 bg-card/50 animate-pulse ${minHeightClass}`}
+          aria-hidden="true"
+        />
+      )}
     </div>
   );
 }
@@ -200,15 +207,20 @@ export const PredictionsDashboard = ({
     const loadStandings = async () => {
       try {
         let json: any = null;
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
         try {
           const r = await fetch(`/api/football?type=standings&league=${standingsTab}`, {
             headers: { Accept: 'application/json' },
+            ...(controller ? { signal: controller.signal } : {}),
           });
           if (r.ok && (r.headers.get('content-type') || '').includes('application/json')) {
             json = await r.json();
           }
         } catch {
-          // Fall back to direct handler on static hosts
+          // Fall back to direct handler on static hosts or timeout
+        } finally {
+          if (timeoutId !== null) clearTimeout(timeoutId);
         }
         if (json?.offline || !Array.isArray(json?.standings) || json.standings.length === 0) {
           const { handleFootballRequest } = await import('@/server/footballHandler');
@@ -273,7 +285,7 @@ export const PredictionsDashboard = ({
   const { preferences, setRiskProfile } = useUserPreferences();
   const { isLeaguePinned, isTeamPinned } = usePinnedFavorites();
   const { region, prioritizedLeagues, sortPredictions } = useGeoRegion();
-  const { predictions, data, isLoading, pageSize = 12, isFetching, refetch } = usePredictions(page, league);
+  const { predictions, data, isLoading, isError, pageSize = 12, isFetching, refetch } = usePredictions(page, league);
 
   const allUpcomingPool = useMemo(() => {
     const rawPool = Array.isArray(data?.allPredictions)
@@ -944,7 +956,9 @@ export const PredictionsDashboard = ({
           <div className="text-center py-10 space-y-4 bg-card rounded-xl border border-border p-6 sm:p-8">
             <div className="space-y-1.5">
               <h2 className="font-bold text-base text-foreground">
-                {allUpcomingPool.length === 0
+                {isError && allUpcomingPool.length === 0
+                  ? 'Could Not Synchronize Fixture Feed'
+                  : allUpcomingPool.length === 0
                   ? 'Live Fixture Feed Temporarily Unavailable'
                   : dateFilter === 'today' && !searchQuery && !league && dateCounts.today === 0
                   ? 'Today’s match slate has kicked off — upcoming fixtures are ready'
@@ -961,12 +975,13 @@ export const PredictionsDashboard = ({
                 <>
                   <Button
                     onClick={() => refetch()}
+                    disabled={isFetching}
                     variant="outline"
                     size="sm"
                     className="text-xs"
                   >
-                    <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
-                    Retry Fixture Sync
+                    <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} />
+                    {isFetching ? 'Syncing Fixtures…' : 'Retry Fixture Sync'}
                   </Button>
                   <Link to="/standings">
                     <Button variant="secondary" size="sm" className="text-xs">

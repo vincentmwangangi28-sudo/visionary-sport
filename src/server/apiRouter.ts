@@ -19,9 +19,10 @@ import {
 } from './seoPrerenderService.ts';
 import { resolveReclaimed404Redirect } from '../services/ahrefsOpportunitiesService.ts';
 import { buildTrustedCorsHeaders } from './automationCors.ts';
+import { sendCompressedPayload, appendVaryHeader } from './httpCompression.ts';
 
 const MAX_BODY_BYTES = 1024 * 1024; // 1 MB limit for JSON API payloads
-const STATIC_PUBLIC_CACHE: Record<string, { body: string; contentType: string }> = {};
+const STATIC_PUBLIC_CACHE: Record<string, { body: string; contentType: string; mtimeMs: number }> = {};
 
 export function applySecurityHeaders(res: ServerResponse): void {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -39,21 +40,25 @@ export function getCachedPublicFile(
   relPath: string,
   contentType: string
 ): { body: string; contentType: string } | null {
-  if (STATIC_PUBLIC_CACHE[relPath]) return STATIC_PUBLIC_CACHE[relPath];
   const candidateRoots = [path.resolve(process.cwd(), 'public'), path.resolve(process.cwd(), 'dist')];
   for (const rootDir of candidateRoots) {
     try {
       const abs = path.resolve(rootDir, relPath);
       if (abs.startsWith(rootDir + path.sep) && fs.existsSync(abs)) {
+        const stat = fs.statSync(abs);
+        const existing = STATIC_PUBLIC_CACHE[relPath];
+        if (existing && existing.mtimeMs === stat.mtimeMs) {
+          return existing;
+        }
         const body = fs.readFileSync(abs, 'utf-8');
-        STATIC_PUBLIC_CACHE[relPath] = { body, contentType };
+        STATIC_PUBLIC_CACHE[relPath] = { body, contentType, mtimeMs: stat.mtimeMs };
         return STATIC_PUBLIC_CACHE[relPath];
       }
     } catch {
       // try next root
     }
   }
-  return null;
+  return STATIC_PUBLIC_CACHE[relPath] || null;
 }
 
 export function prewarmPublicDiscoveryCache(): void {
@@ -131,11 +136,10 @@ export async function handleNodeApiAndAgentRequest(
   if (pathname === '/robots.txt') {
     const cached = getCachedPublicFile('robots.txt', 'text/plain; charset=utf-8');
     if (cached) {
-      res.setHeader('Content-Type', cached.contentType);
-      res.setHeader('Cache-Control', 'public, max-age=3600');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.statusCode = 200;
-      res.end(cached.body);
+      sendCompressedPayload(req, res, 200, cached.body, cached.contentType, {
+        'Cache-Control': 'public, max-age=3600',
+        'Access-Control-Allow-Origin': '*',
+      });
       return true;
     }
   }
@@ -143,11 +147,10 @@ export async function handleNodeApiAndAgentRequest(
   if (pathname === '/llms.txt' || pathname === '/.well-known/llms.txt') {
     const cached = getCachedPublicFile('llms.txt', 'text/plain; charset=utf-8');
     if (cached) {
-      res.setHeader('Content-Type', cached.contentType);
-      res.setHeader('Cache-Control', 'public, max-age=3600');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.statusCode = 200;
-      res.end(cached.body);
+      sendCompressedPayload(req, res, 200, cached.body, cached.contentType, {
+        'Cache-Control': 'public, max-age=3600',
+        'Access-Control-Allow-Origin': '*',
+      });
       return true;
     }
   }
@@ -155,11 +158,10 @@ export async function handleNodeApiAndAgentRequest(
   if (pathname === '/llms-full.txt') {
     const cached = getCachedPublicFile('llms-full.txt', 'text/plain; charset=utf-8');
     if (cached) {
-      res.setHeader('Content-Type', cached.contentType);
-      res.setHeader('Cache-Control', 'public, max-age=3600');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.statusCode = 200;
-      res.end(cached.body);
+      sendCompressedPayload(req, res, 200, cached.body, cached.contentType, {
+        'Cache-Control': 'public, max-age=3600',
+        'Access-Control-Allow-Origin': '*',
+      });
       return true;
     }
   }
@@ -176,11 +178,10 @@ export async function handleNodeApiAndAgentRequest(
         'application/json; charset=utf-8'
       ) || getCachedPublicFile('.well-known/ard.json', 'application/json; charset=utf-8');
     if (cached) {
-      res.setHeader('Content-Type', cached.contentType);
-      res.setHeader('Cache-Control', 'public, max-age=3600');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.statusCode = 200;
-      res.end(cached.body);
+      sendCompressedPayload(req, res, 200, cached.body, cached.contentType, {
+        'Cache-Control': 'public, max-age=3600',
+        'Access-Control-Allow-Origin': '*',
+      });
       return true;
     }
   }
@@ -587,7 +588,9 @@ export async function handleNodeApiAndAgentRequest(
         date: bodyParams.date || parsedUrl.searchParams.get('date') || undefined,
         limit: limitParam ? Number(limitParam) : undefined,
       });
-      sendJson(res, 200, data);
+      sendCompressedPayload(req, res, 200, JSON.stringify(data), 'application/json; charset=utf-8', {
+        'Cache-Control': isPrivileged ? 'no-store, max-age=0' : 'public, max-age=30, stale-while-revalidate=120',
+      });
     } catch (err: any) {
       sendJson(res, 500, { success: false, error: err?.message || 'Central Football Data Engine error' });
     }
@@ -602,7 +605,14 @@ export async function handleNodeApiAndAgentRequest(
       const eventId = parsedUrl.searchParams.get('eventId') || undefined;
       const { handleFootballRequest } = await import('./footballHandler.ts');
       const data = await handleFootballRequest({ type, league, eventId });
-      sendJson(res, 200, data, { 'Access-Control-Allow-Origin': '*' });
+      const cacheControl =
+        type === 'live'
+          ? 'public, max-age=15, stale-while-revalidate=45'
+          : 'public, max-age=60, stale-while-revalidate=300';
+      sendCompressedPayload(req, res, 200, JSON.stringify(data), 'application/json; charset=utf-8', {
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': cacheControl,
+      });
     } catch (err: any) {
       sendJson(res, 500, { success: false, error: err?.message || 'Failed to fetch football data' });
     }
@@ -614,7 +624,10 @@ export async function handleNodeApiAndAgentRequest(
       const force = Boolean(rawUrl.includes('force=true') || rawUrl.includes('force=1'));
       const { handleDirectJackpotFetch } = await import('./jackpotDirectHandler.ts');
       const data = await handleDirectJackpotFetch(force);
-      sendJson(res, 200, data, { 'Access-Control-Allow-Origin': '*' });
+      sendCompressedPayload(req, res, 200, JSON.stringify(data), 'application/json; charset=utf-8', {
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+      });
     } catch (err: any) {
       sendJson(res, 500, { error: err?.message || 'Failed to fetch direct jackpots' });
     }
@@ -628,7 +641,10 @@ export async function handleNodeApiAndAgentRequest(
       );
       const { handleHighlightsRequest } = await import('./highlightsHandler.ts');
       const data = await handleHighlightsRequest(force);
-      sendJson(res, 200, data, { 'Access-Control-Allow-Origin': '*' });
+      sendCompressedPayload(req, res, 200, JSON.stringify(data), 'application/json; charset=utf-8', {
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'public, max-age=120, stale-while-revalidate=600',
+      });
     } catch (err: any) {
       sendJson(res, 500, { success: false, error: err?.message || 'Failed to fetch highlights' });
     }
@@ -646,7 +662,7 @@ export async function handleNodeApiAndAgentRequest(
         parsedUrl.searchParams.get('refresh') === 'true';
       const { handleBraveSearchRequest } = await import('./braveSearchHandler.ts');
       const data = await handleBraveSearchRequest({ q, type, count, freshness, force });
-      sendJson(res, 200, data, {
+      sendCompressedPayload(req, res, 200, JSON.stringify(data), 'application/json; charset=utf-8', {
         'Cache-Control': 'public, max-age=120',
         'Access-Control-Allow-Origin': '*',
       });
@@ -904,7 +920,7 @@ export async function handleNodeApiAndAgentRequest(
 
   const canonicalPath = pathname === '/' ? 'https://www.predictpro.guru/' : `https://www.predictpro.guru${pathname}`;
   res.setHeader('Link', buildLinkHeader(canonicalPath));
-  res.setHeader('Vary', 'Accept');
+  appendVaryHeader(res, 'Accept');
   res.setHeader('Content-Signal', 'ai-train=yes, search=yes, ai-input=yes');
 
   const accept = String(req.headers.accept || '').toLowerCase();
@@ -915,11 +931,10 @@ export async function handleNodeApiAndAgentRequest(
     !pathname.startsWith('/@')
   ) {
     const { markdown, tokens } = buildMarkdownForRoute(pathname || '/');
-    res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-    res.setHeader('X-Markdown-Tokens', String(tokens));
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.statusCode = 200;
-    res.end(markdown);
+    sendCompressedPayload(req, res, 200, markdown, 'text/markdown; charset=utf-8', {
+      'X-Markdown-Tokens': String(tokens),
+      'Access-Control-Allow-Origin': '*',
+    });
     return true;
   }
 
@@ -1011,12 +1026,11 @@ export async function handleNodeApiAndAgentRequest(
         crawlSupabase: true,
         persistToPublic: true,
       });
-      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-      res.setHeader('Cache-Control', 'public, max-age=900');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader('X-Robots-Tag', 'all');
-      res.statusCode = 200;
-      res.end(xml);
+      sendCompressedPayload(req, res, 200, xml, 'application/xml; charset=utf-8', {
+        'Cache-Control': 'public, max-age=900',
+        'Access-Control-Allow-Origin': '*',
+        'X-Robots-Tag': 'all',
+      });
     } catch (err: any) {
       res.statusCode = 500;
       res.end(err?.message || 'Failed to generate dynamic matches sitemap');
@@ -1027,11 +1041,10 @@ export async function handleNodeApiAndAgentRequest(
   if (pathname === '/sitemap-discover-news.xml') {
     try {
       const xml = await buildDynamicDiscoverNewsSitemapXml();
-      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-      res.setHeader('Cache-Control', 'public, max-age=900');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.statusCode = 200;
-      res.end(xml);
+      sendCompressedPayload(req, res, 200, xml, 'application/xml; charset=utf-8', {
+        'Cache-Control': 'public, max-age=900',
+        'Access-Control-Allow-Origin': '*',
+      });
     } catch (err: any) {
       res.statusCode = 500;
       res.end(err?.message || 'Failed to generate dynamic Discover News sitemap');
@@ -1042,11 +1055,10 @@ export async function handleNodeApiAndAgentRequest(
   if (pathname === '/feed-predictions.xml') {
     try {
       const xml = await buildDynamicPredictionsRssXml();
-      res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
-      res.setHeader('Cache-Control', 'public, max-age=900');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.statusCode = 200;
-      res.end(xml);
+      sendCompressedPayload(req, res, 200, xml, 'application/rss+xml; charset=utf-8', {
+        'Cache-Control': 'public, max-age=900',
+        'Access-Control-Allow-Origin': '*',
+      });
     } catch (err: any) {
       res.statusCode = 500;
       res.end(err?.message || 'Failed to generate predictions RSS feed');

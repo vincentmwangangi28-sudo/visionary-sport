@@ -27,7 +27,7 @@ export const StadiumHero: React.FC<StadiumHeroProps> = ({
         height={720}
         loading={priority ? 'eager' : 'lazy'}
         {...({ fetchpriority: priority ? 'high' : 'auto' } as React.ImgHTMLAttributes<HTMLImageElement>)}
-        decoding="async"
+        decoding={priority ? 'sync' : 'async'}
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-35 dark:opacity-30"
       />
       <div

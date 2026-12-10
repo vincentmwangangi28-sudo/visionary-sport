@@ -1,57 +1,51 @@
-# PredictPro — AI Football Predictions
+# PredictPro Intelligence — Understand Football Beyond the Scoreline
 
-> PredictPro (https://www.predictpro.guru) is an AI-powered football prediction and quantitative sports analytics platform providing daily match predictions, Expected Goals (xG) models, bivariate Poisson scorelines, +EV value bets, 17-game jackpot picks, live scores, and league standings across 40+ global competitions.
+> PredictPro Intelligence (https://www.predictpro.guru) is an international football intelligence and educational analytics platform providing team statistics, player performance telemetry, Expected Goals (xG) research, Bivariate Poisson match simulations, live scores, and AI-powered football education across international leagues and tournaments.
 
-PredictPro combines historical head-to-head (H2H) records, rolling 10-match Expected Goals (xG and xGA), Dixon-Coles home advantage adjustments, and real-time bookmaker odds movement to generate daily confidence-scored football predictions.
+PredictPro combines historical head-to-head (H2H) records, rolling non-penalty Expected Goals (npxG and xGA), Expected Threat (xT), and club Elo context to explain why matches unfold the way they do. PredictPro publishes strictly educational football analytics and never offers wagering, bookmaker, or gambling services.
 
-## Core Prediction Markets
+## Core Football Intelligence Hubs
 
-- [Today's AI Football Predictions](https://www.predictpro.guru/): Daily AI match predictions, confidence scores, and live fixtures across 40+ global leagues.
-- [Best Banker Bets Today](https://www.predictpro.guru/best-bets): High-confidence (75%+ to 92%) 1X2 straight win and Double Chance banker selections.
-- [Daily Value Bets (+EV)](https://www.predictpro.guru/value-bets): Positive Expected Value wagers where AI Poisson probability exceeds bookmaker implied odds.
-- [BTTS & Over 2.5 Goals Predictions](https://www.predictpro.guru/btts): Both Teams to Score and Over/Under 2.5 goal expectancy tips.
-- [Exact Correct Score Predictions](https://www.predictpro.guru/correct-score): Bivariate Poisson 90-minute scoreline probability matrices.
-- [Smart Accumulator Builder](https://www.predictpro.guru/accumulator): Low-correlation 3-fold and 5-fold multibet slip generator.
-- [Dropping Odds & Sharp Steam Radar](https://www.predictpro.guru/dropping-odds): Real-time bookmaker odds compression and Closing Line Value (CLV) tracker.
+- [Homepage & Matchday Intelligence](https://www.predictpro.guru/): Overview of live matches, upcoming football fixtures, statistical probabilities, and educational explainers.
+- [Live Football Centre](https://www.predictpro.guru/live): Real-time scoreboards, match timelines, possession telemetry, and competition filters.
+- [Match Intelligence Centre](https://www.predictpro.guru/match-centre): In-depth tactical previews pairing Expected Goals (xG), 6x6 Bivariate Poisson score distributions, shots, and head-to-head trends.
+- [Player Intelligence Centre](https://www.predictpro.guru/player-centre): Verified player profiles with appearances, minutes, goals, assists, Expected Goals (xG), Expected Assists (xA), and player-to-player comparisons.
+- [Football Explorer](https://www.predictpro.guru/football-explorer): Search clubs, international competitions, and tournaments worldwide by form and scoring profiles.
+- [AI Football Research Assistant](https://www.predictpro.guru/football-assistant): Ask analytical and educational football questions grounded in verified match statistics and competition context.
+- [Model Transparency & Calibration](https://www.predictpro.guru/model-transparency): Full documentation of Dixon-Coles Bivariate Poisson mathematics, Brier Score evaluation, and uncertainty boundaries.
+- [Beyond the Scoreline Series](https://www.predictpro.guru/beyond-the-scoreline): Interactive educational video explainers breaking down Expected Goals, pressing intensity (PPDA), and match dynamics.
 
-## League Prediction Hubs
+## International Competition Hubs
 
-- [English Premier League Predictions](https://www.predictpro.guru/premier-league-predictions): AI match previews, xG stats, and odds for every EPL fixture.
-- [UEFA Champions League Predictions](https://www.predictpro.guru/champions-league-predictions): 36-team league phase and knockout tie AI predictions.
-- [Spanish La Liga Predictions](https://www.predictpro.guru/la-liga-predictions): Tactical match forecasts and value picks for La Liga.
-- [German Bundesliga Predictions](https://www.predictpro.guru/bundesliga-predictions): High-tempo Over 2.5 goals, BTTS, and 1X2 Bundesliga tips.
-- [Italian Serie A Predictions](https://www.predictpro.guru/serie-a-predictions): Defensive xGA and match outcome forecasts for Serie A.
-- [FKF Kenya Premier League Predictions](https://www.predictpro.guru/kpl-predictions): Kenyan Premier League, Tanzania NBC League, and East African match predictions.
-- [AFCON, CAF & Pan-African Predictions](https://www.predictpro.guru/afcon-predictions): Full continental coverage across all 54 CAF nations including AFCON, CAF Champions League, Nigeria NPFL, South Africa PSL, DR Congo Linafoot, Egyptian Premier League, and Morocco Botola Pro.
-- [17-Game Mega Jackpot Predictions](https://www.predictpro.guru/jackpot-predictions): SportPesa Mega Jackpot, Betika Grand Jackpot, and Mozzart Super Grand Jackpot banker and Double Chance combinations.
-- [FIFA World Cup 2026 Predictions](https://www.predictpro.guru/world-cup-predictions): World Cup qualifiers and tournament knockout simulations.
-- [US Soccer & MLS Predictions](https://www.predictpro.guru/us-soccer-predictions): Major League Soccer moneyline (+/-), goal spreads, and AI picks.
+- [English Premier League Analytics](https://www.predictpro.guru/premier-league-predictions): Match previews, team xG trends, and league standings.
+- [UEFA Champions League Analytics](https://www.predictpro.guru/champions-league-predictions): European club tournament tactical matchups and scoring projections.
+- [Spanish LaLiga Analytics](https://www.predictpro.guru/la-liga-predictions): Club attacking efficiency, possession shares, and match statistics.
+- [German Bundesliga Analytics](https://www.predictpro.guru/bundesliga-predictions): High-tempo shot volume metrics, goal expectancy, and fixtures.
+- [Italian Serie A Analytics](https://www.predictpro.guru/serie-a-predictions): Defensive xGA resilience profiles and match breakdowns.
+- [FKF Kenya Premier League & East Africa Hub](https://www.predictpro.guru/kpl-predictions): East African domestic league coverage, match profiles, and competition tables.
+- [AFCON & CAF Continental Analytics](https://www.predictpro.guru/afcon-predictions): Continental coverage across CAF tournaments, NPFL, PSL, Linafoot, Egyptian Premier League, and Botola Pro.
+- [Major League Soccer (MLS) Analytics](https://www.predictpro.guru/us-soccer-predictions): North American club statistics, form matrices, and match telemetry.
+- [FIFA World Cup Analytics](https://www.predictpro.guru/world-cup-predictions): International tournament qualifiers and team comparison models.
 
-## Interactive Analytics & Strategy Guides
+## Interactive Statistical Tools & Documentation
 
-- [Universal Bookmaker Booking Code Converter](https://www.predictpro.guru/slip-generator): Translate accumulator booking codes across SportyBet, 1xBet, Bet9ja, Betway, SportPesa, and Betika with 2× High-DPI PNG slip export.
-- [Pro Matchday Command Center](https://www.predictpro.guru/pro-command-center): Unified shot maps, expected threat (xT), referee cards, and Gaussian Copula SGP builder.
-- [6×6 Bivariate Poisson & Dixon-Coles Score Matrix](https://www.predictpro.guru/poisson-calculator): Interactive 36-cell exact scoreline probability matrix and fair odds simulator.
-- [Club Expected Goals (xG) & FDR Analytics Hub](https://www.predictpro.guru/teams): Club-specific rolling xG, defensive xGA, and 5-match Fixture Difficulty Ratings (`/teams/arsenal`, `/teams/real-madrid`, `/teams/manchester-city`, etc.).
-- [Interactive AI Match Predictor](https://www.predictpro.guru/predict): Custom club-vs-club Poisson and xG match simulator.
-- [Head-to-Head (H2H) Team Comparison](https://www.predictpro.guru/h2h): Side-by-side statistical comparison and historical H2H records.
-- [Team Winning Streaks Radar](https://www.predictpro.guru/streaks): Consecutive wins, unbeaten runs, and Over 2.5 / BTTS team streaks.
-- [Live Football Scores & In-Play Odds](https://www.predictpro.guru/live): Real-time match trackers, live scores, and in-play momentum.
-- [League Standings & Form Tables](https://www.predictpro.guru/standings): Current league tables, points, and Expected Points (xPTS) Justice Tables.
-- [Quantitative Methodology](https://www.predictpro.guru/methodology): Documentation of PredictPro's bivariate Poisson, Dixon-Coles, xG, and ensemble AI architecture.
-- [Football Strategy & Quantitative Blog](https://www.predictpro.guru/blog): 20+ educational guides on Universal Booking Code Conversion, 6×6 Poisson Matrices, 2-Score Dutching, Referee Prop Modeling, and Kelly Criterion bankroll management.
-- [HTML Sitemap & Google Discover Directory](https://www.predictpro.guru/sitemap): Complete index of 185+ canonical pages, leagues, club xG hubs, tools, and match predictions.
+- [6x6 Bivariate Poisson Matrix Simulator](https://www.predictpro.guru/poisson-calculator): Interactive goal expectancy and exact scoreline probability calculator.
+- [Club xG & Form Profiles](https://www.predictpro.guru/teams): Club attacking and defensive metrics across major international competitions.
+- [Head-to-Head (H2H) Comparison Tool](https://www.predictpro.guru/h2h): Historical club matchups and side-by-side form comparisons.
+- [League Standings & Expected Points (xPTS)](https://www.predictpro.guru/standings): Official tables alongside Expected Points performance comparisons.
+- [Statistical Methodology](https://www.predictpro.guru/methodology): Mathematical overview of PredictPro's Bivariate Poisson, Dixon-Coles, and xG modeling pipeline.
+- [Editorial Policy & Data Attribution](https://www.predictpro.guru/editorial-policy): Data provider disclosures, verification policy, and editorial standards.
+- [Educational Disclaimer](https://www.predictpro.guru/educational-disclaimer): Informational and educational scope disclosure.
+- [HTML Sitemap](https://www.predictpro.guru/sitemap): Complete index of PredictPro public pages and research hubs.
 
-## Machine-Readable Sitemaps, Feeds & Social Card API
+## Machine-Readable Sitemaps & Feeds
 
 - [Master Sitemap Index](https://www.predictpro.guru/sitemap-index.xml): Partitioned XML sitemaps (`/sitemap.xml`, `/sitemap-core.xml`, `/sitemap-leagues.xml`, `/sitemap-matches.xml`, `/sitemap-blog.xml`, `/sitemap-yandex.xml`).
-- [Primary XML Sitemap](https://www.predictpro.guru/sitemap.xml): Unified canonical sitemap with `<image:image>` Google Discover tags and 54 regional hreflang annotations.
-- [RSS 2.0 & Atom 1.0 Syndication Feeds](https://www.predictpro.guru/rss.xml): Also available at `/feed.xml` (Atom 1.0) and `/feed-predictions.xml` (Daily Match Predictions RSS).
-- [Dynamic 1200×630 OpenGraph Card Generator](https://www.predictpro.guru/api/og): Edge-rendered SVG social cards for matches and multibet slips (`max-image-preview:large`).
+- [Primary XML Sitemap](https://www.predictpro.guru/sitemap.xml): Canonical sitemap with `<image:image>` and hreflang annotations.
+- [RSS 2.0 & Atom Feeds](https://www.predictpro.guru/rss.xml): Editorial feeds at `/rss.xml` and `/feed.xml`.
 
-## Publisher & Direct Contact
+## Editorial Desk & Contact
 
-- **Publisher & Lead Engineer**: Vincent Mwangangi
-- **Email**: `vincentmwangangiz@gmail.com` (`mailto:vincentmwangangiz@gmail.com`)
-- **Phone / WhatsApp**: `+254721418238` (`tel:+254721418238`)
-- **Contact Desk**: [https://www.predictpro.guru/contact](https://www.predictpro.guru/contact)
+- **Publisher**: PredictPro Intelligence Editorial Desk
+- **Editorial Email**: `editorial@predictpro.guru`
+- **Contact Page**: [https://www.predictpro.guru/contact](https://www.predictpro.guru/contact)

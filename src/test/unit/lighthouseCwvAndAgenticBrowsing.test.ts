@@ -42,7 +42,7 @@ describe('Lighthouse 13.6 CWV, Accessibility Contrast, Form Attributes & Agentic
 
     const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms.txt'), 'utf-8');
     expect(llmsTxt).toContain('# PredictPro');
-    expect(llmsTxt).toContain('## Core Prediction Markets');
+    expect(llmsTxt).toContain('## Core Football Intelligence Hubs');
 
     const aiCatalogRaw = fs.readFileSync(
       path.resolve(process.cwd(), 'public/.well-known/ai-catalog.json'),

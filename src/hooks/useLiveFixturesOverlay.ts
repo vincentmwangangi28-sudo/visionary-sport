@@ -16,32 +16,65 @@ export interface LiveOverlayMatchRecord {
   match_stats?: unknown;
 }
 
-async function fetchLiveOverlayMatches(): Promise<LiveOverlayMatchRecord[]> {
+let inFlightLivePromise: Promise<LiveOverlayMatchRecord[]> | null = null;
+let lastLiveMatchesCache: { ts: number; data: LiveOverlayMatchRecord[] } | null = null;
+
+export async function fetchSharedLiveMatches(): Promise<LiveOverlayMatchRecord[]> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     return [];
   }
 
-  let json: { offline?: boolean; matches?: LiveOverlayMatchRecord[] } | null = null;
-  try {
-    const r = await fetch('/api/football?type=live', {
-      headers: { Accept: 'application/json' },
-    });
-    if (r.ok && (r.headers.get('content-type') || '').includes('application/json')) {
-      json = await r.json();
+  const now = Date.now();
+  if (lastLiveMatchesCache && now - lastLiveMatchesCache.ts < 12_000) {
+    return lastLiveMatchesCache.data;
+  }
+
+  if (inFlightLivePromise) {
+    return inFlightLivePromise;
+  }
+
+  inFlightLivePromise = (async () => {
+    let json: { offline?: boolean; matches?: LiveOverlayMatchRecord[] } | null = null;
+    try {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
+      try {
+        const r = await fetch('/api/football?type=live', {
+          headers: { Accept: 'application/json' },
+          signal: controller?.signal,
+        });
+        if (r.ok && (r.headers.get('content-type') || '').includes('application/json')) {
+          json = await r.json();
+        }
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    } catch {
+      // Fall back to direct handler on static hosts
     }
-  } catch {
-    // Fall back to direct handler on static hosts
-  }
 
-  if (json?.offline || !Array.isArray(json?.matches) || json.matches.length === 0) {
-    const { handleFootballRequest } = await import('@/server/footballHandler');
-    json = (await handleFootballRequest({ type: 'live' })) as {
-      offline?: boolean;
-      matches?: LiveOverlayMatchRecord[];
-    };
-  }
+    if (json?.offline || !Array.isArray(json?.matches) || json.matches.length === 0) {
+      const { handleFootballRequest } = await import('@/server/footballHandler');
+      json = (await handleFootballRequest({ type: 'live' })) as {
+        offline?: boolean;
+        matches?: LiveOverlayMatchRecord[];
+      };
+    }
 
-  return Array.isArray(json?.matches) ? json.matches : [];
+    const result = Array.isArray(json?.matches) ? json.matches : [];
+    lastLiveMatchesCache = { ts: Date.now(), data: result };
+    return result;
+  })();
+
+  try {
+    return await inFlightLivePromise;
+  } finally {
+    inFlightLivePromise = null;
+  }
+}
+
+async function fetchLiveOverlayMatches(): Promise<LiveOverlayMatchRecord[]> {
+  return fetchSharedLiveMatches();
 }
 
 /**

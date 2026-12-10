@@ -1,47 +1,56 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "PredictPro.guru Quantitative Football Analytics API",
-    "version": "2.4.0",
-    "description": "Enterprise AI football prediction engine delivering daily 1X2 probabilities, Bivariate Poisson exact scorelines, Expected Goals (xG), +EV value bets, and 17-game Mega Jackpot permutations across 40+ global leagues.",
+    "title": "PredictPro Intelligence Football Analytics API",
+    "version": "2.5.0",
+    "description": "Educational football analytics and match intelligence API providing verified schedules, league standings, Bivariate Poisson scoreline distributions, and Expected Goals (xG) telemetry across international competitions.",
     "contact": {
-      "name": "PredictPro.guru API & Editorial Support (Vincent Mwangangi)",
-      "email": "vincentmwangangiz@gmail.com",
-      "url": "https://predictpro.guru/contact"
+      "name": "PredictPro Intelligence Editorial & API Desk",
+      "email": "editorial@predictpro.guru",
+      "url": "https://www.predictpro.guru/contact"
     }
   },
   "x-service-info": {
     "categories": [
       "sports-analytics",
-      "football-predictions",
-      "quantitative-modeling"
+      "football-statistics",
+      "educational-analytics"
     ],
-    "documentation": "https://predictpro.guru/llms-full.txt",
-    "mcpEndpoint": "https://predictpro.guru/mcp"
+    "documentation": "https://www.predictpro.guru/llms-full.txt",
+    "mcpEndpoint": "https://www.predictpro.guru/mcp"
   },
   "servers": [
     {
-      "url": "https://predictpro.guru",
-      "description": "Production Edge Server"
+      "url": "https://www.predictpro.guru",
+      "description": "Production Node.js Server"
     }
   ],
   "paths": {
     "/api/health": {
       "get": {
         "operationId": "getHealthStatus",
-        "summary": "Service health and telemetry status",
+        "summary": "Service health and synchronization status",
         "responses": {
           "200": {
-            "description": "Service is operational"
+            "description": "Service operational telemetry"
           }
         }
       }
     },
-    "/api/predictions": {
+    "/api/football": {
       "get": {
-        "operationId": "getDailyPredictions",
-        "summary": "Retrieve today's AI football predictions, 1X2 probabilities, and Expected Goals (xG)",
+        "operationId": "getFootballData",
+        "summary": "Retrieve live scoreboards, upcoming schedules, or league standings",
         "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["upcoming", "live", "standings", "summary"]
+            }
+          },
           {
             "name": "league",
             "in": "query",
@@ -53,25 +62,28 @@
         ],
         "responses": {
           "200": {
-            "description": "List of verified football predictions"
+            "description": "Verified football competition telemetry"
           }
         }
       }
     },
-    "/api/jackpots": {
+    "/api/engine": {
       "get": {
-        "operationId": "getLiveJackpotPools",
-        "summary": "Retrieve live 17-game SportPesa Mega Jackpot and Betika Midweek Jackpot pools and Banker locks",
-        "x-payment-info": {
-          "intent": "charge",
-          "method": "card",
-          "amount": "0.00",
-          "currency": "USD",
-          "description": "Free public access for standard 1X2 and Double Chance jackpot pool predictions"
-        },
+        "operationId": "queryFootballEngine",
+        "summary": "Query competition profiles, team statistics, or player intelligence summaries",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Active jackpot pools and Poisson probabilities"
+            "description": "Structured football intelligence payload"
           }
         }
       }

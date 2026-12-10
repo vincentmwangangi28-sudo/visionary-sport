@@ -79,7 +79,7 @@ function DeferredSection({
     };
 
     // Guaranteed fallback so restricted/slow IntersectionObserver never leaves content null
-    const fallbackTimer = window.setTimeout(reveal, 250);
+    const fallbackTimer = window.setTimeout(reveal, 120);
     let observer: IntersectionObserver | null = null;
 
     if (typeof IntersectionObserver !== 'undefined' && hostRef.current) {
@@ -111,7 +111,16 @@ function DeferredSection({
 
   return (
     <div ref={hostRef} className={visible ? undefined : minHeightClass}>
-      {visible ? children : null}
+      {visible ? (
+        children
+      ) : (
+        <div
+          className={`container mx-auto max-w-7xl px-4 sm:px-6 py-4 ${minHeightClass}`}
+          aria-hidden="true"
+        >
+          <div className="h-full min-h-[120px] w-full rounded-xl border border-border/50 bg-card/50 animate-pulse" />
+        </div>
+      )}
     </div>
   );
 }

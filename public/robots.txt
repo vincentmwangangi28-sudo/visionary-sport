@@ -1,9 +1,8 @@
-# PredictPro Robots.txt — Search Engine & AI Crawler Directives
+# PredictPro Intelligence Robots.txt
 # Canonical Domain: https://www.predictpro.guru
 # IndexNow Key File: https://www.predictpro.guru/3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt
 
 User-agent: *
-Content-Signal: ai-train=yes, search=yes, ai-input=yes
 Allow: /
 Allow: /.well-known/
 Allow: /auth.md
@@ -48,6 +47,27 @@ Disallow: /ahrefs-opportunities
 Disallow: /adsense-policy-checker
 Disallow: /api/
 
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+Allow: /ads.txt
+
+User-agent: AdsBot-Google-Mobile
+Allow: /
+Allow: /ads.txt
+
+User-agent: Mediapartners-Google
+Allow: /
+Allow: /ads.txt
+
+User-agent: Bingbot
+Allow: /
+
 User-agent: GPTBot
 Allow: /
 
@@ -75,9 +95,6 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-User-agent: CCBot
-Allow: /
-
 User-agent: Yandex
 Allow: /
 Allow: /favicon.ico
@@ -88,59 +105,20 @@ Allow: /favicon-32x32.png
 Allow: /favicon-16x16.png
 Allow: /sitemap.xml
 Allow: /sitemap-yandex.xml
-Allow: /3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt
-Allow: /h2u74xmxq17qqj7na6p7g5w29zwrhhq7.txt
-Allow: /f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt
-Disallow: /_vercel/
+Disallow: /admin
+Disallow: /api/
 
 User-agent: YandexImages
 Allow: /
-Allow: /favicon.ico
-Allow: /favicon.svg
-Allow: /favicon-120x120.png
-Allow: /og-image.jpg
 
 User-agent: YandexFavicons
-Allow: /favicon.ico
-Allow: /favicon.svg
-Allow: /favicon-120x120.png
-Allow: /favicon-48x48.png
-Allow: /favicon-32x32.png
-Allow: /favicon-16x16.png
-Allow: /apple-touch-icon.png
-
-User-agent: Googlebot
 Allow: /
-
-User-agent: Googlebot-Image
-Allow: /
-
-User-agent: AdsBot-Google
-Allow: /
-
-User-agent: AdsBot-Google-Mobile
-Allow: /
-
-User-agent: Mediapartners-Google
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-Allow: /3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt
-Allow: /h2u74xmxq17qqj7na6p7g5w29zwrhhq7.txt
-Allow: /f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt
 
 User-agent: AhrefsBot
 Allow: /
-Allow: /3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt
-Allow: /h2u74xmxq17qqj7na6p7g5w29zwrhhq7.txt
-Allow: /f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt
 
 User-agent: AhrefsSiteAudit
 Allow: /
-Allow: /3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt
-Allow: /h2u74xmxq17qqj7na6p7g5w29zwrhhq7.txt
-Allow: /f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt
 
 Sitemap: https://www.predictpro.guru/sitemap.xml
-
+Sitemap: https://www.predictpro.guru/sitemap-index.xml

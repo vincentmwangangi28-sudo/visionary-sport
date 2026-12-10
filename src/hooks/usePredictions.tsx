@@ -235,27 +235,10 @@ export const usePredictions = (
 
   const cachedInitial = getCachedInitialPredictionsPayload(league);
   const hasInitialData = cachedInitial.payload.allPredictions.length > 0;
-  const [paintReady, setPaintReady] = useState(
-    () => import.meta.env.MODE === 'test' || hasInitialData
-  );
-
-  useEffect(() => {
-    if (paintReady) return;
-    let cancelled = false;
-    const rafId = window.requestAnimationFrame(() => {
-      window.setTimeout(() => {
-        if (!cancelled) setPaintReady(true);
-      }, 0);
-    });
-    return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(rafId);
-    };
-  }, [paintReady]);
 
   const query = useQuery({
     queryKey: queryKeys.predictions.list(leagueKey),
-    enabled: paintReady,
+    enabled: true,
     ...(hasInitialData
       ? {
           initialData: cachedInitial.payload,
@@ -289,6 +272,8 @@ export const usePredictions = (
       if (!isBrowserOffline) {
         try {
           let json: any = null;
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
           try {
             const url =
               league && league !== 'All'
@@ -296,13 +281,16 @@ export const usePredictions = (
                 : '/api/football?type=upcoming';
             const res = await fetch(url, {
               headers: { Accept: 'application/json' },
+              ...(controller ? { signal: controller.signal } : {}),
             });
             const ct = res.headers.get('content-type') || '';
             if (res.ok && ct.includes('application/json')) {
               json = await res.json();
             }
           } catch {
-            // Static host — invoke handleFootballRequest directly
+            // Static host or timeout — fall back to handleFootballRequest below
+          } finally {
+            if (timeoutId !== null) clearTimeout(timeoutId);
           }
 
           const serverFixtures = Array.isArray(json?.fixtures) ? (json.fixtures as Prediction[]) : [];

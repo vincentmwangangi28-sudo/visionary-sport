@@ -68,7 +68,7 @@ if ('serviceWorker' in navigator) {
         .then((keys) =>
           Promise.all(
             keys
-              .filter((k) => !k.startsWith('predictpro-v10'))
+              .filter((k) => !k.startsWith('predictpro-v11'))
               .map((k) => caches.delete(k).catch(() => false))
           )
         )
@@ -171,14 +171,4 @@ const mountApp = () => {
   createRoot(rootEl).render(<App />);
 };
 
-if (
-  import.meta.env.MODE !== "test" &&
-  typeof window !== "undefined" &&
-  typeof window.requestAnimationFrame === "function"
-) {
-  window.requestAnimationFrame(() => {
-    window.setTimeout(mountApp, 0);
-  });
-} else {
-  mountApp();
-}
+mountApp();

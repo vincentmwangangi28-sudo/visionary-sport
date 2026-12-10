@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+
+const getSupabase = () => import('@/integrations/supabase/client').then((m) => m.supabase);
 import type {
   RecentlyViewedRecord,
   SavedArticleRecord,
@@ -137,6 +138,7 @@ async function syncPrefsToSupabase(
   next: StoredPrefs
 ): Promise<'cloud_synced' | 'sync_error'> {
   try {
+    const supabase = await getSupabase();
     const { error } = await (supabase as any)
       .from('user_preferences')
       .upsert(
@@ -258,6 +260,7 @@ export function usePinnedFavorites() {
       existingPromise ||
       (async () => {
         try {
+          const supabase = await getSupabase();
           const { data, error } = await (supabase as any)
             .from('user_preferences')
             .select('favorite_leagues, favorite_teams, saved_matches, recently_viewed, notification_preferences')

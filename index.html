@@ -294,11 +294,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 
-    <!-- Performance: Preconnect (max 4 critical origins) & DNS-prefetch -->
+    <!-- Performance: Preconnect (only active initial origins) & DNS-prefetch -->
     <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
-    <link rel="preconnect" href="https://site.api.espn.com" crossorigin />
     <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
-    <link rel="preconnect" href="https://bhgjlhgevyggkhyytulv.supabase.co" crossorigin />
+    <link rel="dns-prefetch" href="https://site.api.espn.com" />
+    <link rel="dns-prefetch" href="https://bhgjlhgevyggkhyytulv.supabase.co" />
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
     <!-- Third-party GA4 analytics deferred strictly until user interaction -->

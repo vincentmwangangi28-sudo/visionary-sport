@@ -1,9 +1,9 @@
-import heroStadiumNight from '@/assets/images/hero_stadium_night_1796472661269.jpg';
-import episodeXgDetective from '@/assets/images/episode_xg_detective_1796472661567.jpg';
-import episodeFormReputation from '@/assets/images/episode_form_reputation_1796472663102.jpg';
-import episodeRivalryRewind from '@/assets/images/episode_rivalry_rewind_1796472663790.jpg';
-import episodeInsideNumbers from '@/assets/images/episode_inside_numbers_1796472663323.jpg';
-import episodeMatchLab from '@/assets/images/episode_match_lab_1796472663283.jpg';
+import heroStadiumNight from '@/assets/images/hero_stadium_night_1796472661269.webp';
+import episodeXgDetective from '@/assets/images/episode_xg_detective_1796472661567.webp';
+import episodeFormReputation from '@/assets/images/episode_form_reputation_1796472663102.webp';
+import episodeRivalryRewind from '@/assets/images/episode_rivalry_rewind_1796472663790.webp';
+import episodeInsideNumbers from '@/assets/images/episode_inside_numbers_1796472663323.webp';
+import episodeMatchLab from '@/assets/images/episode_match_lab_1796472663283.webp';
 
 export type ImageAssetType =
   | 'team_logo'

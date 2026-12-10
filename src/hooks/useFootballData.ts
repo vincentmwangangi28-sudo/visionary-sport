@@ -27,6 +27,22 @@ import { FALLBACK_STANDINGS, CURRENT_SEASON_STANDINGS, StandingRow } from '@/dat
 import { callEdgeFn } from '@/lib/callEdgeFunction';
 
 /**
+ * Fetch wrapper with bounded timeout so stalled upstreams never hang UI loading states.
+ */
+async function fetchWithTimeout(input: string, init?: RequestInit, timeoutMs = 8000): Promise<Response> {
+  if (typeof AbortController === 'undefined') {
+    return fetch(input, init);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Standardized Football API Error with status codes and debugging metadata
  */
 export class FootballApiError extends Error {
@@ -257,7 +273,7 @@ async function fetchLiveFixturesQuery(leagueId?: number | string): Promise<ApiFo
           ? { 'X-RapidAPI-Key': customKey, 'X-RapidAPI-Host': 'api-football-v1.p.rapidapi.com' }
           : { 'x-apisports-key': customKey };
 
-        const res = await fetch(url, { headers });
+        const res = await fetchWithTimeout(url, { headers }, 8000);
         const valid = await validateFootballApiResponse(res, url, isRapid ? 'API-Football (RapidAPI)' : 'API-Football (Direct)');
 
         if (valid && res.ok) {
@@ -301,25 +317,11 @@ async function fetchLiveFixturesQuery(leagueId?: number | string): Promise<ApiFo
     }
   }
 
-  // 3. Primary real-time ESPN scoreboard + match events + statistics (/api/football?type=live or direct handleFootballRequest on static hosts like Render)
+  // 3. Primary real-time ESPN scoreboard + match events + statistics (/api/football?type=live deduplicated)
   try {
-    let json: any = null;
-    try {
-      const res = await fetch('/api/football?type=live', {
-        headers: { Accept: 'application/json' },
-      });
-      const ct = res.headers.get('content-type') || '';
-      if (res.ok && ct.includes('application/json')) {
-        json = await res.json();
-      }
-    } catch {
-      // Static host or proxy unavailable — use direct handleFootballRequest below
-    }
-
-    if (json?.offline || !Array.isArray(json?.matches) || json.matches.length === 0) {
-      const { handleFootballRequest } = await import('@/server/footballHandler');
-      json = await handleFootballRequest({ type: 'live' });
-    }
+    const { fetchSharedLiveMatches } = await import('@/hooks/useLiveFixturesOverlay');
+    const sharedMatches = await fetchSharedLiveMatches();
+    const json = { matches: sharedMatches };
 
     if (Array.isArray(json?.matches) && json.matches.length > 0) {
       let serverList = json.matches as Array<Record<string, any>>;
@@ -431,7 +433,7 @@ async function fetchLeaguesQuery(country?: string): Promise<ApiFootballLeagueIte
           ? { 'X-RapidAPI-Key': customKey, 'X-RapidAPI-Host': 'api-football-v1.p.rapidapi.com' }
           : { 'x-apisports-key': customKey };
 
-        const res = await fetch(url, { headers });
+        const res = await fetchWithTimeout(url, { headers }, 8000);
         const valid = await validateFootballApiResponse(res, url, isRapid ? 'API-Football (RapidAPI)' : 'API-Football');
 
         if (valid && res.ok) {
@@ -526,9 +528,9 @@ async function fetchStandingsQuery(leagueId: number, season?: number): Promise<{
   try {
     let serverJson: any = null;
     try {
-      const serverRes = await fetch(`/api/football?type=standings&league=${encodeURIComponent(String(leagueId))}`, {
+      const serverRes = await fetchWithTimeout(`/api/football?type=standings&league=${encodeURIComponent(String(leagueId))}`, {
         headers: { Accept: 'application/json' },
-      });
+      }, 8000);
       if (serverRes.ok && (serverRes.headers.get('content-type') || '').includes('application/json')) {
         serverJson = await serverRes.json();
       }
@@ -591,7 +593,7 @@ async function fetchStandingsQuery(leagueId: number, season?: number): Promise<{
           ? { 'X-RapidAPI-Key': customKey, 'X-RapidAPI-Host': 'api-football-v1.p.rapidapi.com' }
           : { 'x-apisports-key': customKey };
 
-        const res = await fetch(url, { headers });
+        const res = await fetchWithTimeout(url, { headers }, 8000);
         const valid = await validateFootballApiResponse(res, url, isRapid ? 'API-Football Standings (RapidAPI)' : 'API-Football Standings');
 
         if (valid && res.ok) {
