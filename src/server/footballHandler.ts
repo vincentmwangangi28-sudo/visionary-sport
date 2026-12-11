@@ -1145,8 +1145,10 @@ export async function fetchServerLiveMatches(): Promise<RawFootballLiveMatch[]> 
 
           const matchDateIso = ev.date ? new Date(ev.date).toISOString() : new Date().toISOString();
           const mKey = `${homeTeam.toLowerCase()}_${awayTeam.toLowerCase()}_${matchDateIso.slice(0, 10)}`;
-          if (seenKeys.has(mKey)) continue;
+          const matchId = `live-${ev.id || mKey}`;
+          if (seenKeys.has(mKey) || seenKeys.has(matchId)) continue;
           seenKeys.add(mKey);
+          seenKeys.add(matchId);
 
           const leagueName = resolveLeagueNameFromEvent(ev, fallbackLeague);
           const homeScore = homeComp?.score !== undefined ? parseInt(String(homeComp.score), 10) : null;
@@ -1174,7 +1176,7 @@ export async function fetchServerLiveMatches(): Promise<RawFootballLiveMatch[]> 
           const realStats = extractRealMatchStats(homeComp, awayComp);
 
           liveMatches.push({
-            id: `live-${ev.id || mKey}`,
+            id: matchId,
             home_team: homeTeam,
             away_team: awayTeam,
             home_logo: homeComp?.team?.logo || null,

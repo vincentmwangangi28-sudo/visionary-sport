@@ -68,7 +68,14 @@ export const LiveMatches = () => {
     return () => clearInterval(timer);
   }, []);
 
-  const { inPlayMatches, upcomingMatches, finishedMatches, availableCompetitions } = useMemo(() => {
+  const { inPlayMatches, upcomingMatches, finishedMatches, availableCompetitions, totalUniqueCount } = useMemo(() => {
+    const seenIds = new Set<string>();
+    const uniqueMatches = matches.filter((m) => {
+      if (!m?.id || seenIds.has(m.id)) return false;
+      seenIds.add(m.id);
+      return true;
+    });
+
     const sortByTopLeagueAndStatus = (list: ApiFootballLiveFixture[]) =>
       [...list].sort((a, b) => {
         const rankStatus = (s?: string) => (s === 'live' || s === 'halftime' ? 0 : s === 'upcoming' ? 1 : 2);
@@ -80,21 +87,22 @@ export const LiveMatches = () => {
       });
 
     const inPlay = sortByTopLeagueAndStatus(
-      matches.filter((m) => m.status === 'live' || m.status === 'halftime')
+      uniqueMatches.filter((m) => m.status === 'live' || m.status === 'halftime')
     );
     const upcoming = sortByTopLeagueAndStatus(
-      matches.filter((m) => m.status === 'upcoming')
+      uniqueMatches.filter((m) => m.status === 'upcoming')
     );
     const finished = sortByTopLeagueAndStatus(
-      matches.filter((m) => m.status === 'finished')
+      uniqueMatches.filter((m) => m.status === 'finished')
     );
-    const comps = Array.from(new Set(matches.map((m) => m.league).filter(Boolean))).sort();
+    const comps = Array.from(new Set(uniqueMatches.map((m) => m.league).filter(Boolean))).sort();
 
     return {
       inPlayMatches: inPlay,
       upcomingMatches: upcoming,
       finishedMatches: finished,
       availableCompetitions: comps,
+      totalUniqueCount: uniqueMatches.length,
     };
   }, [matches]);
 
@@ -259,7 +267,7 @@ export const LiveMatches = () => {
             <div className="inline-flex rounded-lg border border-border bg-card p-0.5 overflow-x-auto no-scrollbar max-w-full" role="group" aria-label="Filter by match status">
               {(
                 [
-                  { id: 'all', label: `All (${matches.length})` },
+                  { id: 'all', label: `All (${totalUniqueCount})` },
                   { id: 'in_play', label: `Live (${inPlayMatches.length})` },
                   { id: 'upcoming', label: `Upcoming (${upcomingMatches.length})` },
                   { id: 'finished', label: `Completed (${finishedMatches.length})` },

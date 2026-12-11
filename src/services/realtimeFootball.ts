@@ -974,6 +974,7 @@ export async function fetchRealtimeLiveMatches(): Promise<RealtimeMatchResult> {
 
   const leagueResults = await Promise.all(livePromises);
   const rawEvents = [...globalEvents, ...leagueResults.flat()];
+  const seenLiveIds = new Set<string>();
 
   for (const ev of rawEvents) {
     const competitions = (ev.competitions as Array<Record<string, unknown>>) || [];
@@ -988,6 +989,10 @@ export async function fetchRealtimeLiveMatches(): Promise<RealtimeMatchResult> {
     const evUid = String(ev.uid || '');
     const evSlug = String((ev.season as Record<string, unknown>)?.slug || '');
     if (evUid.includes('~l:5487~') || evUid.includes('~l:5499~') || /ncaa/i.test(evSlug)) continue;
+
+    const matchId = `espn-${ev.id || `${homeTeam}-${awayTeam}`}`;
+    if (seenLiveIds.has(matchId)) continue;
+    seenLiveIds.add(matchId);
 
     const homeLogo = (homeComp?.team as Record<string, string>)?.logo || null;
     const awayLogo = (awayComp?.team as Record<string, string>)?.logo || null;
@@ -1030,7 +1035,7 @@ export async function fetchRealtimeLiveMatches(): Promise<RealtimeMatchResult> {
     );
 
     matches.push({
-      id: `espn-${ev.id || `${homeTeam}-${awayTeam}`}`,
+      id: matchId,
       home_team: homeTeam,
       away_team: awayTeam,
       competition: (ev._leagueName as string) || 'Football Match',
