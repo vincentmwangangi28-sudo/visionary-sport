@@ -1,1 +1,1 @@
-export { default } from '../../api/subscription-reminders-cron';
+export { default } from '../../src/api/subscription-reminders-cron';

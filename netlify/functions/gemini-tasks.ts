@@ -1,1 +1,1 @@
-export { default } from '../../api/gemini-tasks';
+export { default } from '../../src/api/gemini-tasks';

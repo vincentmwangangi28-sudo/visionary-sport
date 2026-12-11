@@ -1,1 +1,1 @@
-export { default } from '../../api/odds-drift-cron';
+export { default } from '../../src/api/odds-drift-cron';

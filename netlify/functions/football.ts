@@ -1,1 +1,1 @@
-export { default } from '../../api/football';
+export { default } from '../../src/api/football';

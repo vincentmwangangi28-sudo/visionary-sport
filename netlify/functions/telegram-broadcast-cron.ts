@@ -1,1 +1,1 @@
-export { default } from '../../api/telegram-broadcast-cron';
+export { default } from '../../src/api/telegram-broadcast-cron';

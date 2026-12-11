@@ -1,1 +1,1 @@
-export { default } from '../../api/referee-props-cron';
+export { default } from '../../src/api/referee-props-cron';

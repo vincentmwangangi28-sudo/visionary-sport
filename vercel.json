@@ -1256,27 +1256,31 @@
   "rewrites": [
     {
       "source": "/api/ping-search-engines",
-      "destination": "/api/indexing-cron"
+      "destination": "/api/index?__route=indexing-cron"
     },
     {
       "source": "/mcp",
-      "destination": "/api/mcp"
+      "destination": "/api/index?__route=mcp"
     },
     {
       "source": "/api/a2a",
-      "destination": "/api/mcp"
+      "destination": "/api/index?__route=mcp"
     },
     {
       "source": "/api/status",
-      "destination": "/api/health"
+      "destination": "/api/index?__route=health"
     },
     {
       "source": "/api/telegram-config",
-      "destination": "/api/telegram-broadcast?mode=config"
+      "destination": "/api/index?__route=telegram-broadcast&mode=config"
     },
     {
       "source": "/api/highlights",
-      "destination": "/api/football?type=highlights"
+      "destination": "/api/index?__route=football&type=highlights"
+    },
+    {
+      "source": "/api/((?!index$).*)",
+      "destination": "/api/index?__route=$1"
     },
     {
       "source": "/((?!api/|mcp|\\.well-known/|auth\\.md|openapi\\.json|llms\\.txt|llms-full\\.txt|robots\\.txt|ads\\.txt|app-ads\\.txt|.*\\.xml|.*\\.txt|.*\\.json|.*\\.ico|.*\\.png|.*\\.svg|.*\\.jpg|.*\\.webp).*)",
@@ -1287,7 +1291,7 @@
           "value": ".*text/markdown.*"
         }
       ],
-      "destination": "/api/markdown?path=/$1"
+      "destination": "/api/index?__route=markdown&path=/$1"
     },
     {
       "source": "/((?!api/|mcp|assets/|\\.well-known/|auth\\.md|openapi\\.json|llms\\.txt|llms-full\\.txt|3qcm1kxwka5aghtkzahsphxgca1cyc6s\\.txt|h2u74xmxq17qqj7na6p7g5w29zwrhhq7\\.txt|f7qprb5m24wrvjdmkspy56hhvjmhkcn5\\.txt|ccf4ef0c532c4444b096f02474b4320a\\.txt|sitemap\\.xml|sitemap-yandex\\.xml|rss\\.xml|feed\\.xml|feed-predictions\\.xml|robots\\.txt|ads\\.txt|app-ads\\.txt|manifest\\.json|sw\\.js|.*\\.js|.*\\.mjs|.*\\.css|.*\\.woff2|.*\\.json|.*\\.md|.*\\.txt|.*\\.xml|.*\\.html|.*\\.png|.*\\.jpg|.*\\.webp|.*\\.svg|.*\\.ico).*)",
@@ -1685,47 +1689,47 @@
   "crons": [
     {
       "path": "/api/automation-cron?job=tick",
-      "schedule": "*/5 * * * *"
+      "schedule": "0 1 * * *"
     },
     {
       "path": "/api/sync-live-fixtures-cron",
-      "schedule": "*/5 * * * *"
+      "schedule": "5 1 * * *"
     },
     {
       "path": "/api/live-momentum-cron",
-      "schedule": "*/10 * * * *"
+      "schedule": "10 1 * * *"
     },
     {
       "path": "/api/odds-drift-cron",
-      "schedule": "*/15 * * * *"
+      "schedule": "15 1 * * *"
     },
     {
       "path": "/api/value-bets-cron",
-      "schedule": "*/20 * * * *"
+      "schedule": "20 1 * * *"
     },
     {
       "path": "/api/settle-results-cron",
-      "schedule": "*/30 * * * *"
+      "schedule": "30 1 * * *"
     },
     {
       "path": "/api/jackpot-cron",
-      "schedule": "*/30 * * * *"
+      "schedule": "45 1 * * *"
     },
     {
       "path": "/api/booking-codes-cron",
-      "schedule": "0 */2 * * *"
+      "schedule": "0 5 * * *"
     },
     {
       "path": "/api/google-crawl-cron",
-      "schedule": "0 */4 * * *"
+      "schedule": "15 5 * * *"
     },
     {
       "path": "/api/gemini-prewarm-cron",
-      "schedule": "0 */4 * * *"
+      "schedule": "30 5 * * *"
     },
     {
       "path": "/api/referee-props-cron",
-      "schedule": "0 */6 * * *"
+      "schedule": "45 5 * * *"
     },
     {
       "path": "/api/standings-cron",

@@ -1,1 +1,1 @@
-export { default } from '../../api/google-crawl-cron';
+export { default } from '../../src/api/google-crawl-cron';

@@ -1,1 +1,1 @@
-export { default } from '../../api/ahrefs-analytics';
+export { default } from '../../src/api/ahrefs-analytics';

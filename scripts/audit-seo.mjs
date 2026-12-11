@@ -349,8 +349,8 @@ if (fs.existsSync(REDIRECTS_PATH)) {
     'public/sitemap-matches.xml',
     'public/sitemap-blog.xml',
     'public/sitemap-yandex.xml',
-    'api/indexing-cron.ts',
-    'api/sitemap-cron.ts',
+    'src/api/indexing-cron.ts',
+    'src/api/sitemap-cron.ts',
     'scripts/google-crawl-cron.mjs',
     'supabase/functions/ping-search-engines/index.ts'
   ];

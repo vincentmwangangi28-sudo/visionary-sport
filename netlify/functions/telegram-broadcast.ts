@@ -1,1 +1,1 @@
-export { default } from '../../api/telegram-broadcast';
+export { default } from '../../src/api/telegram-broadcast';

@@ -3,7 +3,7 @@
  * Supports `npx wrangler deploy` for project `visionary-sport`.
  */
 import { onRequest as handleApiRequest } from '../functions/api/[[path]]';
-import mcpHandler from '../api/mcp';
+import mcpHandler from './api/mcp';
 
 export interface Env {
   ASSETS?: {

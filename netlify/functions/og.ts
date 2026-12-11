@@ -1,1 +1,1 @@
-export { default } from '../../api/og';
+export { default } from '../../src/api/og';

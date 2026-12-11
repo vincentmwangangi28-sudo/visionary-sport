@@ -1,1 +1,1 @@
-export { default } from '../../api/markdown';
+export { default } from '../../src/api/markdown';

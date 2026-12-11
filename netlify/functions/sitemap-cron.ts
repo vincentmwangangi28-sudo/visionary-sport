@@ -1,1 +1,1 @@
-export { default } from '../../api/sitemap-cron';
+export { default } from '../../src/api/sitemap-cron';

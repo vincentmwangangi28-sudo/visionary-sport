@@ -6,10 +6,10 @@ import { getFreeFootballApiKey, saveFreeFootballApiKey } from '@/services/freeFo
 import { getSportscoreApiKey, saveSportscoreApiKey } from '@/services/sportscoreFootball';
 import { getApiFootballApiKey, saveApiFootballApiKey } from '@/services/apiFootballHighlights';
 import { checkSportmonksEnvDiagnostic } from '@/hooks/useFootballData';
-import settleHandler from '../../../api/settle-results-cron';
-import weeklyCalibrationHandler from '../../../api/weekly-calibration-cron';
-import syncFixturesHandler from '../../../api/sync-live-fixtures-cron';
-import telegramBroadcastHandler from '../../../api/telegram-broadcast';
+import settleHandler from '../../api/settle-results-cron';
+import weeklyCalibrationHandler from '../../api/weekly-calibration-cron';
+import syncFixturesHandler from '../../api/sync-live-fixtures-cron';
+import telegramBroadcastHandler from '../../api/telegram-broadcast';
 
 describe('Phase I Security Hardening & Query Correctness', () => {
   const originalEnv = { ...process.env };

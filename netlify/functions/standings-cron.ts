@@ -1,1 +1,1 @@
-export { default } from '../../api/standings-cron';
+export { default } from '../../src/api/standings-cron';

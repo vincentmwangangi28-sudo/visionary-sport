@@ -872,7 +872,7 @@ export async function handleNodeApiAndAgentRequest(
   // OG Social Image Generator
   if (pathname === '/api/og') {
     try {
-      const ogHandler = (await import('../../api/og.ts')).default;
+      const ogHandler = (await import('../api/og.ts')).default;
       const fullUrl = new URL(rawUrl || '/api/og', 'https://www.predictpro.guru');
       const webReq = new Request(fullUrl.toString(), { method });
       const webRes = await ogHandler(webReq);

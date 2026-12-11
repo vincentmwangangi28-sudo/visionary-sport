@@ -1,1 +1,1 @@
-export { default } from '../../api/cleanup-cron';
+export { default } from '../../src/api/cleanup-cron';

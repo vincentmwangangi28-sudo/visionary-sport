@@ -1,1 +1,1 @@
-export { default } from '../../api/mcp';
+export { default } from '../../src/api/mcp';

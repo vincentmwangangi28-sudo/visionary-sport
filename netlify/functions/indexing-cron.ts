@@ -1,1 +1,1 @@
-export { default } from '../../api/indexing-cron';
+export { default } from '../../src/api/indexing-cron';

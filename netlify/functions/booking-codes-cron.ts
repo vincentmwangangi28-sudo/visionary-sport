@@ -1,1 +1,1 @@
-export { default } from '../../api/booking-codes-cron';
+export { default } from '../../src/api/booking-codes-cron';

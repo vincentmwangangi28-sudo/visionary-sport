@@ -1,1 +1,1 @@
-export { default } from '../../api/daily-predictions-cron';
+export { default } from '../../src/api/daily-predictions-cron';

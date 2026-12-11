@@ -1,1 +1,1 @@
-export { default } from '../../api/jackpots';
+export { default } from '../../src/api/jackpots';

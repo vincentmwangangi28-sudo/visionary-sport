@@ -1,1 +1,1 @@
-export { default } from '../../api/jackpot-cron';
+export { default } from '../../src/api/jackpot-cron';

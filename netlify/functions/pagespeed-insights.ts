@@ -1,1 +1,1 @@
-export { default } from '../../api/pagespeed-insights';
+export { default } from '../../src/api/pagespeed-insights';
