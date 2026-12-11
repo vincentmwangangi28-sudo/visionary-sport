@@ -35,7 +35,8 @@ dist-ssr
 .env
 .env.local
 .data/
+.runtime-data/
+.vercel/
 bun.lock
 bun.lockb
 .wrangler/
-

@@ -9,6 +9,7 @@ type HandlerModule = { default: WebHandler };
 
 const ROUTE_LOADERS: Record<string, () => Promise<HandlerModule>> = {
   'ahrefs-analytics': () => import('../src/api/ahrefs-analytics'),
+  'analytics': () => import('../src/api/analytics'),
   'audit-bet-slip': () => import('../src/api/audit-bet-slip'),
   'automation-cron': () => import('../src/api/automation-cron'),
   'automation': () => import('../src/api/automation'),
@@ -16,6 +17,8 @@ const ROUTE_LOADERS: Record<string, () => Promise<HandlerModule>> = {
   'brave-search': () => import('../src/api/brave-search'),
   'calibration-critique': () => import('../src/api/calibration-critique'),
   'cleanup-cron': () => import('../src/api/cleanup-cron'),
+  'cron-runner': () => import('../src/api/cron-runner'),
+  'cron-status': () => import('../src/api/cron-status'),
   'daily-briefing-cron': () => import('../src/api/daily-briefing-cron'),
   'daily-briefing': () => import('../src/api/daily-briefing'),
   'daily-predictions-cron': () => import('../src/api/daily-predictions-cron'),
@@ -42,6 +45,7 @@ const ROUTE_LOADERS: Record<string, () => Promise<HandlerModule>> = {
   'post-match-summary': () => import('../src/api/post-match-summary'),
   'pre-match-preview': () => import('../src/api/pre-match-preview'),
   'referee-props-cron': () => import('../src/api/referee-props-cron'),
+  'seo-prerender': () => import('../src/api/seo-prerender'),
   'settle-results-cron': () => import('../src/api/settle-results-cron'),
   'sitemap-cron': () => import('../src/api/sitemap-cron'),
   'sitemap-matches': () => import('../src/api/sitemap-matches'),
@@ -67,17 +71,19 @@ async function dispatchWebRequest(request: Request): Promise<Response> {
   const incomingUrl = new URL(request.url, 'https://www.predictpro.guru');
   const routeParam = incomingUrl.searchParams.get('__route');
 
-  let rawKey = '';
+  let subPath = '';
   if (routeParam) {
-    rawKey = routeParam.replace(/^\/+|\/+$/g, '').split('/')[0] || 'health';
+    subPath = routeParam.replace(/^\/+|\/+$/g, '') || 'health';
   } else if (incomingUrl.pathname === '/mcp') {
-    rawKey = 'mcp';
+    subPath = 'mcp';
   } else {
-    rawKey = incomingUrl.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '').split('/')[0] || 'health';
+    subPath = incomingUrl.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '') || 'health';
   }
 
+  let rawKey = subPath.split('/')[0] || 'health';
   if (rawKey === 'index') {
     rawKey = 'health';
+    subPath = 'health';
   }
 
   const alias = ROUTE_ALIASES[rawKey];
@@ -94,7 +100,7 @@ async function dispatchWebRequest(request: Request): Promise<Response> {
     return new Response(
       JSON.stringify({
         success: false,
-        error: `API route not found: /api/${rawKey}`,
+        error: `API route not found: /api/${subPath}`,
       }),
       {
         status: 404,
@@ -117,7 +123,7 @@ async function dispatchWebRequest(request: Request): Promise<Response> {
   }
   rebuiltUrl.pathname = resolvedKey === 'mcp' && incomingUrl.pathname === '/mcp'
     ? '/mcp'
-    : `/api/${rawKey}`;
+    : `/api/${subPath}`;
 
   const method = (request.method || 'GET').toUpperCase();
   const init: RequestInit & { duplex?: 'half' } = {

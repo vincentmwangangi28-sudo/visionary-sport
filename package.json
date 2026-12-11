@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
     "start": "node dist-server/server.mjs",
-    "build": "NODE_ENV=production vite build && node scripts/generate-sitemap.mjs && node scripts/generate-rss-feeds.mjs && node scripts/prerender-seo-routes.mjs && node scripts/audit-adsense-policy.mjs && node scripts/build-server.mjs",
+    "build": "node scripts/generate-sitemap.mjs && node scripts/generate-rss-feeds.mjs && NODE_ENV=production vite build && node scripts/prerender-seo-routes.mjs && node scripts/audit-adsense-policy.mjs && node scripts/build-server.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-server
+dist-ssr
+.data
+.runtime-data
+.wrangler
+coverage
+playwright-report
+test-results
+*.log
+.env
+.env.*
+!.env.example

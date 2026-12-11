@@ -189,7 +189,7 @@ describe('Lighthouse 13.6 CWV, Accessibility Contrast, Form Attributes & Agentic
     expect(publicMatchesXml).toContain('https://www.predictpro.guru/predict/');
 
     const apiEndpointCode = fs.readFileSync(
-      path.resolve(process.cwd(), 'api/sitemap-matches.ts'),
+      path.resolve(process.cwd(), 'src/api/sitemap-matches.ts'),
       'utf-8'
     );
     expect(apiEndpointCode).toContain('buildDynamicMatchesSitemapXml');
