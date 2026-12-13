@@ -33,6 +33,9 @@ describe('Vercel Hobby Configuration & Consolidated API Router', () => {
 
     // Verify cleanUrls compliance: SPA fallback must target "/" (not "/index.html")
     const rewrites = vercelConfig.rewrites || [];
+    expect(rewrites.some((r) => r.source === '/ai-catalog.json' && r.destination === '/.well-known/ai-catalog.json')).toBe(true);
+    expect(rewrites.some((r) => r.source === '/ard.json' && r.destination === '/.well-known/ard.json')).toBe(true);
+    expect(rewrites.some((r) => r.source === '/.well-known/llms.txt' && r.destination === '/llms.txt')).toBe(true);
     const spaFallback = rewrites[rewrites.length - 1];
     expect(spaFallback?.destination).toBe('/');
     for (const r of [...rewrites, ...(vercelConfig.redirects || [])]) {

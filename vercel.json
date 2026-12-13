@@ -1255,6 +1255,18 @@
   ],
   "rewrites": [
     {
+      "source": "/ai-catalog.json",
+      "destination": "/.well-known/ai-catalog.json"
+    },
+    {
+      "source": "/ard.json",
+      "destination": "/.well-known/ard.json"
+    },
+    {
+      "source": "/.well-known/llms.txt",
+      "destination": "/llms.txt"
+    },
+    {
       "source": "/api/ping-search-engines",
       "destination": "/api/index?__route=indexing-cron"
     },
@@ -1385,7 +1397,24 @@
       ]
     },
     {
-      "source": "/(llms\\.txt|llms-full\\.txt)",
+      "source": "/(ai-catalog\\.json|ard\\.json)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/(\\.well-known/)?(llms\\.txt|llms-full\\.txt)",
       "headers": [
         {
           "key": "Content-Type",
