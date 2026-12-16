@@ -37,6 +37,7 @@ function unifiedApiAndCronPlugin(): Plugin {
   return {
     name: "predictpro-unified-api-and-cron",
     configureServer(server) {
+      process.env.PREDICTPRO_VITE_DEV = "1";
       registerMiddlewares(server.middlewares);
     },
     configurePreviewServer(server) {
@@ -50,7 +51,18 @@ function unifiedApiAndCronPlugin(): Plugin {
         }
         try {
           const reqPath = (ctx.originalUrl || ctx.path || "/").split("?")[0] || "/";
-          return await injectServerSeoIntoHtml(html, reqPath);
+          const seoHtml = await injectServerSeoIntoHtml(html, reqPath);
+          return seoHtml.replace(
+            /(<meta http-equiv="Content-Security-Policy" content=")([^"]*)(")/i,
+            (_m, prefix, policy, suffix) => {
+              const devPolicy = String(policy)
+                .replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
+                .replace(/\s*require-trusted-types-for\s+'script';?/gi, "")
+                .replace(/\s*trusted-types\s+[^;]+;?/gi, "")
+                .replace(/\s*upgrade-insecure-requests;?/gi, "");
+              return `${prefix}${devPolicy}${suffix}`;
+            }
+          );
         } catch {
           return html;
         }

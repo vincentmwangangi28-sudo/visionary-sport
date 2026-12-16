@@ -89,12 +89,12 @@ export const NotifyMeButton: React.FC<NotifyMeButtonProps> = ({
           )}
         >
           {subscribed ? (
-            <BellRing className="h-4 w-4 animate-in zoom-in-50" />
+            <BellRing className="h-4 w-4 animate-in zoom-in-50" aria-hidden="true" />
           ) : (
-            <Bell className="h-4 w-4" />
+            <Bell className="h-4 w-4" aria-hidden="true" />
           )}
           {subscribed && (
-            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-background" />
+            <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-background" />
           )}
         </Button>
       ) : variant === 'badge' ? (

@@ -1,14 +1,15 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { 
-  fetchRealtimeLiveMatches, 
-  fetchRealtimeUpcomingFixtures, 
+import {
+  fetchRealtimeLiveMatches,
+  fetchRealtimeUpcomingFixtures,
   fetchRealtimeStandingsTable,
-  LEAGUES_LIST, 
+  LEAGUES_LIST,
   getCustomApiKey,
   LeagueDefinition,
   isHostInCooldown,
   setHostCooldown
 } from '@/services/realtimeFootball';
+import { getLastLiveOverlayMeta } from '@/hooks/useLiveFixturesOverlay';
 import {
   fetchSportmonksLiveScores,
   fetchSportmonksPredictions,
@@ -539,25 +540,18 @@ async function fetchUpcomingFixturesQuery(league?: string, _daysAhead: number = 
 
 // 4. Fetch standings for a specific league from Live Feeds / Sportmonks / API-Football / Cache
 async function fetchStandingsQuery(leagueId: number, season?: number): Promise<{ standings: StandingRow[]; isLive: boolean }> {
-  // 0. Check server-side /api/football?type=standings endpoint first (with client handleFootballRequest fallback)
+  // 0. Check server-side /api/football?type=standings endpoint first
   try {
-    let serverJson: any = null;
-    try {
-      const serverRes = await fetchWithTimeout(`/api/football?type=standings&league=${encodeURIComponent(String(leagueId))}`, {
-        headers: { Accept: 'application/json' },
-      }, 8000);
-      if (serverRes.ok && (serverRes.headers.get('content-type') || '').includes('application/json')) {
-        serverJson = await serverRes.json();
+    const serverRes = await fetchWithTimeout(
+      `/api/football?type=standings&league=${encodeURIComponent(String(leagueId))}`,
+      { headers: { Accept: 'application/json' } },
+      8000
+    );
+    if (serverRes.ok && (serverRes.headers.get('content-type') || '').includes('application/json')) {
+      const serverJson = await serverRes.json();
+      if (Array.isArray(serverJson?.standings) && serverJson.standings.length > 0) {
+        return { standings: serverJson.standings as StandingRow[], isLive: true };
       }
-    } catch {
-      // Static host or proxy unavailable
-    }
-    if (serverJson?.offline || !Array.isArray(serverJson?.standings) || serverJson.standings.length === 0) {
-      const { handleFootballRequest } = await import('@/server/footballHandler');
-      serverJson = await handleFootballRequest({ type: 'standings', league: String(leagueId) });
-    }
-    if (Array.isArray(serverJson?.standings) && serverJson.standings.length > 0) {
-      return { standings: serverJson.standings as StandingRow[], isLive: true };
     }
   } catch {
     // Fallback to client-side fetchRealtimeStandingsTable
@@ -674,26 +668,32 @@ async function fetchStandingsQuery(leagueId: number, season?: number): Promise<{
 }
 
 /**
- * Hook to fetch and auto-refresh live football fixtures with React Query caching & error resiliency
+ * Hook to fetch and auto-refresh live football fixtures with React Query caching & visibility pause
  */
 export function useLiveFixtures(options?: {
   leagueId?: number | string;
   refetchInterval?: number | false;
   enabled?: boolean;
 }) {
-  const { leagueId, refetchInterval = 15_000, enabled = true } = options || {};
+  const { leagueId, refetchInterval = 30_000, enabled = true } = options || {};
 
   return useQuery({
     queryKey: footballQueryKeys.liveFixtures(leagueId),
     queryFn: () => fetchLiveFixturesQuery(leagueId),
-    refetchInterval,
-    staleTime: 10_000, // 10s fresh cache
+    refetchInterval:
+      refetchInterval === false
+        ? false
+        : () =>
+            typeof document !== 'undefined' && document.visibilityState === 'hidden'
+              ? false
+              : refetchInterval,
+    refetchIntervalInBackground: false,
+    staleTime: 25_000,
     enabled,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     retry: (failureCount, error) => {
-      // Do not endlessly retry on 401/403 Auth errors
       if (error instanceof FootballApiError && error.isAuthError) return false;
-      return failureCount < 2;
+      return failureCount < 1;
     },
   });
 }
@@ -715,7 +715,7 @@ export function useFootballLeagues(options?: {
     enabled,
     retry: (failureCount, error) => {
       if (error instanceof FootballApiError && error.isAuthError) return false;
-      return failureCount < 2;
+      return failureCount < 1;
     },
   });
 }
@@ -729,17 +729,24 @@ export function useUpcomingFixtures(options?: {
   refetchInterval?: number | false;
   enabled?: boolean;
 }) {
-  const { league, daysAhead = 7, refetchInterval = 60_000, enabled = true } = options || {};
+  const { league, daysAhead = 7, refetchInterval = 180_000, enabled = true } = options || {};
 
   return useQuery({
     queryKey: footballQueryKeys.upcomingFixtures(league, daysAhead),
     queryFn: () => fetchUpcomingFixturesQuery(league, daysAhead),
-    refetchInterval,
-    staleTime: 45_000, // 45s cache
+    refetchInterval:
+      refetchInterval === false
+        ? false
+        : () =>
+            typeof document !== 'undefined' && document.visibilityState === 'hidden'
+              ? false
+              : refetchInterval,
+    refetchIntervalInBackground: false,
+    staleTime: 120_000,
     enabled,
     retry: (failureCount, error) => {
       if (error instanceof FootballApiError && error.isAuthError) return false;
-      return failureCount < 2;
+      return failureCount < 1;
     },
   });
 }
@@ -757,7 +764,7 @@ export function useStandings(leagueId: number, season?: number, enabled = true) 
     enabled,
     retry: (failureCount, error) => {
       if (error instanceof FootballApiError && error.isAuthError) return false;
-      return failureCount < 2;
+      return failureCount < 1;
     },
   });
 }
@@ -784,14 +791,14 @@ export function useFootballData(options?: {
     league,
     leagueId,
     standingsLeagueId,
-    livePollInterval = 15_000,
+    livePollInterval = 30_000,
     includeUpcoming = false,
     includeLeagues = false,
   } = options || {};
 
-  const liveQuery = useLiveFixtures({ 
-    leagueId, 
-    refetchInterval: livePollInterval 
+  const liveQuery = useLiveFixtures({
+    leagueId,
+    refetchInterval: livePollInterval,
   });
   
   const leaguesQuery = useFootballLeagues({ enabled: includeLeagues });
@@ -843,6 +850,10 @@ export function useFootballData(options?: {
     ]);
   };
 
+  const liveMeta = getLastLiveOverlayMeta();
+  const isLiveUnavailable = liveMeta.cacheState === 'unavailable' && liveFixtures.length === 0;
+  const isLiveStale = liveMeta.cacheState === 'stale';
+
   return {
     // Live Fixtures (returns live query data from active RapidAPI / ESPN / Sportmonks feeds)
     liveFixtures,
@@ -851,14 +862,19 @@ export function useFootballData(options?: {
     liveError: liveQuery.error,
     activeLiveCount,
     refetchLive: liveQuery.refetch,
+    liveCacheState: liveMeta.cacheState,
+    liveCachedAt: liveMeta.cachedAt,
+    isLiveStale,
+    isLiveUnavailable,
 
     // Error & Service Availability States
     isError: liveQuery.isError || upcomingQuery.isError,
     error: liveQuery.error || upcomingQuery.error || standingsQuery.error || null,
     errorMessage: liveQuery.error?.message || upcomingQuery.error?.message || null,
     isServiceUnavailable: Boolean(
-      (liveQuery.isError && (!liveQuery.data || liveQuery.data.length === 0)) &&
-      (upcomingQuery.isError && (!upcomingQuery.data || upcomingQuery.data.length === 0))
+      isLiveUnavailable ||
+      ((liveQuery.isError && (!liveQuery.data || liveQuery.data.length === 0)) &&
+        (upcomingQuery.isError && (!upcomingQuery.data || upcomingQuery.data.length === 0)))
     ),
     serviceUnavailableMessage,
     hasAuthError,

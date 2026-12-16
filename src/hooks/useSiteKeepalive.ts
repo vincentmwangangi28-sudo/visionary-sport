@@ -5,6 +5,7 @@ import {
   isClientSentinelEnabled,
   setClientSentinelEnabled,
   startClientKeepaliveSentinel,
+  stopClientKeepaliveSentinel,
   KEEPALIVE_EVENT,
   KeepaliveTelemetry,
 } from '@/services/siteKeepaliveService';
@@ -28,6 +29,7 @@ export function useSiteKeepalive() {
     window.addEventListener(KEEPALIVE_EVENT, handlePulse);
     return () => {
       window.removeEventListener(KEEPALIVE_EVENT, handlePulse);
+      stopClientKeepaliveSentinel();
     };
   }, []);
 

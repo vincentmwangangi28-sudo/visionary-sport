@@ -1,6 +1,7 @@
 import { callEdgeFn } from '@/lib/callEdgeFunction';
 import { Prediction } from '@/types/prediction';
 import { broadcastCustomMessage } from './telegramTasksService';
+import { backgroundCoordinator } from '@/lib/backgroundCoordinator';
 
 export interface DailyDigestItem {
   type: 'banker' | 'value' | 'goal_rush' | 'upset_alert';
@@ -58,7 +59,7 @@ export const DEFAULT_GEMINI_CRON_SETTINGS: GeminiCronSettings = {
 };
 
 class GeminiDailyCronService {
-  private timer: NodeJS.Timeout | null = null;
+  private stopHeartbeatTask: (() => void) | null = null;
   private edgeUnavailableUntil = 0;
 
   public getSettings(): GeminiCronSettings {
@@ -304,37 +305,37 @@ class GeminiDailyCronService {
    * once per visitor, which multiplies work and cannot be deduplicated.
    */
   public startBackgroundHeartbeat(getPredictions: () => Prediction[]): void {
-    if (this.timer) clearInterval(this.timer);
+    if (this.stopHeartbeatTask) {
+      this.stopHeartbeatTask();
+      this.stopHeartbeatTask = null;
+    }
 
-    const check = () => {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-      if (Date.now() < this.edgeUnavailableUntil) return;
+    this.stopHeartbeatTask = backgroundCoordinator.registerTask({
+      id: 'gemini_daily_digest_heartbeat',
+      label: 'Daily Digest Refresh',
+      intervalMs: 15 * 60 * 1000,
+      initialDelayMs: 45_000,
+      runWhenHidden: false,
+      run: async () => {
+        if (Date.now() < this.edgeUnavailableUntil) return;
+        const settings = this.getSettings();
+        if (!settings.isEnabled) return;
+        // Skip if today's digest already exists locally
+        if (this.getCachedDigest()) return;
 
-      const settings = this.getSettings();
-      if (!settings.isEnabled) return;
-
-      const last = settings.lastRunTimestamp ? new Date(settings.lastRunTimestamp).getTime() : 0;
-      const intervalMs = settings.intervalMinutes * 60 * 1000;
-      const now = Date.now();
-
-      if (now - last >= intervalMs) {
-        this.executeCronCycle(getPredictions()).catch(() => {});
-      }
-    };
-
-    // Defer first background check until well after initial page load completes
-    setTimeout(() => {
-      check();
-    }, 45000);
-
-    // Heartbeat every 5 minutes to evaluate schedule
-    this.timer = setInterval(check, 5 * 60 * 1000);
+        const last = settings.lastRunTimestamp ? new Date(settings.lastRunTimestamp).getTime() : 0;
+        const intervalMs = settings.intervalMinutes * 60 * 1000;
+        if (Date.now() - last >= intervalMs) {
+          await this.executeCronCycle(getPredictions());
+        }
+      },
+    });
   }
 
   public stopHeartbeat(): void {
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
+    if (this.stopHeartbeatTask) {
+      this.stopHeartbeatTask();
+      this.stopHeartbeatTask = null;
     }
   }
 }

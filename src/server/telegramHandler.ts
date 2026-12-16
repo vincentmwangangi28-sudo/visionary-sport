@@ -1,25 +1,37 @@
 // Server-Side Telegram Bot API Integration
 // Uses process.env.TELEGRAM_BOT_TOKEN or dynamically configured tokens,
-// and process.env.TELEGRAM_CHAT_ID to dispatch automated alerts for
-// high-confidence AI predictions, live score updates, bankers, and accumulators.
+// and process.env.TELEGRAM_CHAT_ID to dispatch admin-authorized alerts.
 
-const SUPABASE_BASE_URL = process.env.SUPABASE_URL || 'https://bhgjlhgevyggkhyytulv.supabase.co';
+import {
+  classifyUpstreamError,
+  recordServiceDegraded,
+  recordServiceFailure,
+  recordServiceSuccess,
+  sanitizeHealthErrorMessage,
+} from './systemHealthRegistry.ts';
+
+export const ALLOWED_TELEGRAM_ACTIONS = [
+  'check_bot',
+  'configure_bot',
+  'get_config',
+  'clear_queue',
+  'broadcast',
+  'send_banker',
+  'send_prediction',
+  'send_high_confidence',
+  'send_live_score',
+  'send_live_inplay',
+  'send_acca',
+  'send_value_bet',
+  'send_portfolio_digest',
+] as const;
+
+export type TelegramAction = (typeof ALLOWED_TELEGRAM_ACTIONS)[number];
+const ALLOWED_ACTIONS_SET = new Set<string>(ALLOWED_TELEGRAM_ACTIONS);
+const ALLOWED_PARSE_MODES = new Set(['HTML', 'Markdown', 'MarkdownV2']);
 
 export interface TelegramRequestPayload {
-  action:
-    | 'check_bot'
-    | 'configure_bot'
-    | 'get_config'
-    | 'clear_queue'
-    | 'broadcast'
-    | 'send_banker'
-    | 'send_prediction'
-    | 'send_high_confidence'
-    | 'send_live_score'
-    | 'send_live_inplay'
-    | 'send_acca'
-    | 'send_value_bet'
-    | 'send_portfolio_digest';
+  action: TelegramAction;
   channel?: string;
   chatId?: string;
   chat_id?: string;
@@ -27,6 +39,9 @@ export interface TelegramRequestPayload {
   bot_token?: string;
   message?: string;
   parse_mode?: 'HTML' | 'Markdown' | 'MarkdownV2';
+  dryRun?: boolean;
+  dry_run?: boolean;
+  idempotencyKey?: string;
   banker?: Record<string, any>;
   prediction?: Record<string, any>;
   liveMatch?: Record<string, any>;
@@ -43,17 +58,43 @@ export interface TelegramTransmissionLog {
   chatId: string;
   success: boolean;
   simulated: boolean;
+  dryRun?: boolean;
   status: string;
   preview: string;
   error?: string;
 }
 
-// In-memory runtime state (Edge-runtime safe: no fs/path; state is per-instance and
-// falls back to TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID env vars).
+const TELEGRAM_HTTP_TIMEOUT_MS = 5000;
+const DEDUP_WINDOW_MS = 6 * 60 * 60 * 1000;
+const IDEMPOTENCY_TTL_MS = 30 * 60 * 1000;
+const DISPATCH_RATE_WINDOW_MS = 60_000;
+const DISPATCH_RATE_MAX = 15;
+
 let cachedRuntimeConfig: { botToken?: string; chatId?: string; autoBroadcast?: boolean } | null = null;
 const transmissionLogs: TelegramTransmissionLog[] = [];
 const recentDispatchedHashes = new Map<string, number>();
-const DEDUP_WINDOW_MS = 6 * 60 * 60 * 1000; // 6 hours
+const idempotencyResults = new Map<string, { timestamp: number; response: Record<string, any> }>();
+const dispatchRateTimestamps: number[] = [];
+
+export function resetTelegramRuntimeStateForTests(): void {
+  transmissionLogs.length = 0;
+  recentDispatchedHashes.clear();
+  idempotencyResults.clear();
+  dispatchRateTimestamps.length = 0;
+  cachedRuntimeConfig = null;
+}
+
+function isDispatchRateLimited(): boolean {
+  const now = Date.now();
+  while (dispatchRateTimestamps.length > 0 && now - dispatchRateTimestamps[0]! >= DISPATCH_RATE_WINDOW_MS) {
+    dispatchRateTimestamps.shift();
+  }
+  if (dispatchRateTimestamps.length >= DISPATCH_RATE_MAX) {
+    return true;
+  }
+  dispatchRateTimestamps.push(now);
+  return false;
+}
 
 function isDuplicateTransmission(chatId: string, action: string, text: string): boolean {
   const now = Date.now();
@@ -85,7 +126,7 @@ export function getStoredTelegramConfig(): { botToken: string; chatId: string; a
     chatId: (process.env.TELEGRAM_CHAT_ID || '@predictproAi').trim(),
     autoBroadcast: true,
   };
-  return cachedRuntimeConfig as any;
+  return cachedRuntimeConfig as { botToken: string; chatId: string; autoBroadcast: boolean };
 }
 
 export function saveStoredTelegramConfig(config: { botToken?: string; chatId?: string; autoBroadcast?: boolean }) {
@@ -122,6 +163,66 @@ function stripHtmlTags(input: string): string {
   return input.replace(/<\/?[^>]+(>|$)/g, '');
 }
 
+async function fetchTelegramApiWithTimeout(url: string, init?: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TELEGRAM_HTTP_TIMEOUT_MS);
+  try {
+    return await fetch(url, {
+      ...init,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function validateTelegramPayload(raw: unknown):
+  | { valid: true; payload: TelegramRequestPayload }
+  | { valid: false; error: string } {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { valid: false, error: 'Telegram request body must be a JSON object.' };
+  }
+  const obj = raw as Record<string, unknown>;
+  const action = String(obj.action || '').trim();
+  if (!ALLOWED_ACTIONS_SET.has(action)) {
+    return {
+      valid: false,
+      error: `Invalid or missing Telegram action "${action}". Allowed actions: ${ALLOWED_TELEGRAM_ACTIONS.join(', ')}.`,
+    };
+  }
+
+  if (obj.parse_mode !== undefined && !ALLOWED_PARSE_MODES.has(String(obj.parse_mode))) {
+    return { valid: false, error: 'Invalid parse_mode. Allowed: HTML, Markdown, MarkdownV2.' };
+  }
+
+  if (action === 'broadcast') {
+    const msg = typeof obj.message === 'string' ? obj.message.trim() : '';
+    if (!msg) {
+      return { valid: false, error: 'Broadcast action requires a non-empty "message" string.' };
+    }
+    if (msg.length > 4000) {
+      return { valid: false, error: 'Broadcast message exceeds Telegram 4,000-character limit.' };
+    }
+  } else if (typeof obj.message === 'string' && obj.message.length > 4000) {
+    return { valid: false, error: 'Message exceeds Telegram 4,000-character limit.' };
+  }
+
+  if (obj.idempotencyKey !== undefined) {
+    if (typeof obj.idempotencyKey !== 'string' || obj.idempotencyKey.length > 128) {
+      return { valid: false, error: 'Invalid idempotencyKey.' };
+    }
+  }
+
+  const chatTarget = obj.channel ?? obj.chatId ?? obj.chat_id;
+  if (chatTarget !== undefined) {
+    if (typeof chatTarget !== 'string' || chatTarget.length > 120 || Array.from(chatTarget).some((ch) => ch.charCodeAt(0) < 32)) {
+      return { valid: false, error: 'Invalid Telegram target chatId/channel.' };
+    }
+  }
+
+  return { valid: true, payload: obj as unknown as TelegramRequestPayload };
+}
+
 export function buildTelegramAlertHtml(payload: TelegramRequestPayload): string {
   const { action } = payload;
 
@@ -140,13 +241,13 @@ export function buildTelegramAlertHtml(payload: TelegramRequestPayload): string 
     const reason = escapeHtml(b.reasoning || b.analysis || 'Strong Bivariate Poisson & ELO statistical edge.');
 
     return [
-      `🔒 <b>PREDICTPRO AI BANKER OF THE DAY</b> 🔒`,
+      `🔒 <b>PREDICTPRO AI FEATURED MATCH BRIEF</b> 🔒`,
       ``,
       `⚽ <b>${home} vs ${away}</b>`,
       `🏆 <i>${league}</i>`,
-      `🎯 <b>Recommended Pick:</b> ${pick}`,
-      `💰 <b>Market Odds:</b> ${odds}`,
-      `📊 <b>AI Confidence:</b> ${conf}%`,
+      `🎯 <b>Model Projection:</b> ${pick}`,
+      `📐 <b>Implied Index:</b> ${odds}`,
+      `📊 <b>Model Confidence:</b> ${conf}%`,
       ``,
       `🧠 <b>Quantitative Rationale:</b>`,
       `${reason}`,
@@ -163,7 +264,7 @@ export function buildTelegramAlertHtml(payload: TelegramRequestPayload): string 
     const pick = escapeHtml(p.predicted_outcome || p.prediction || 'Home Win');
     const conf = Number(p.confidence_score ?? p.confidence ?? 82);
     const score = escapeHtml(p.correct_score || p.projected_score || '2-1');
-    const odds =
+    const indexVal =
       p.odds ||
       (pick.toLowerCase().includes('away')
         ? p.away_odds
@@ -176,11 +277,11 @@ export function buildTelegramAlertHtml(payload: TelegramRequestPayload): string 
     );
 
     return [
-      `🚨 <b>HIGH-CONFIDENCE AI PREDICTION (${conf}%)</b> 🚨`,
+      `🚨 <b>HIGH-CONFIDENCE AI PROJECTION (${conf}%)</b> 🚨`,
       ``,
       `⚽ <b>${home} vs ${away}</b>`,
       `🏆 <i>${league}</i>`,
-      `🎯 <b>AI Verdict:</b> ${pick} (Odds: ${Number(odds).toFixed(2)})`,
+      `🎯 <b>AI Verdict:</b> ${pick} (Index: ${Number(indexVal).toFixed(2)})`,
       `🔢 <b>Projected Scoreline:</b> ${score}`,
       `📈 <b>Model Confidence:</b> ${conf}%`,
       ``,
@@ -200,7 +301,7 @@ export function buildTelegramAlertHtml(payload: TelegramRequestPayload): string 
     );
     const minute = escapeHtml(m.minute ?? m.status ?? 'LIVE');
     const eventType = escapeHtml(m.eventType || 'LIVE SCORE UPDATE');
-    const tip = m.tip ? `\n🎯 <b>In-Play AI Edge:</b> ${escapeHtml(m.tip)}` : '';
+    const tip = m.tip ? `\n🎯 <b>In-Play Telemetry:</b> ${escapeHtml(m.tip)}` : '';
     const pulse = m.tacticalPulse ? `\n⚡ <i>${escapeHtml(m.tacticalPulse)}</i>` : '';
 
     return [
@@ -209,29 +310,27 @@ export function buildTelegramAlertHtml(payload: TelegramRequestPayload): string 
       `🏟️ <b>${home}  [ ${score} ]  ${away}</b>`,
       `🏆 <i>${league}</i>${tip}${pulse}`,
       ``,
-      `📡 <a href="https://www.predictpro.guru/live">Track Live Match &amp; In-Play Odds</a>`,
+      `📡 <a href="https://www.predictpro.guru/live">Track Live Match &amp; Telemetry</a>`,
     ].join('\n');
   }
 
   if (action === 'send_acca' && payload.acca) {
     const a = payload.acca;
-    const title = escapeHtml(a.title || 'PredictPro AI Smart Accumulator');
-    const totalOdds = Number(a.totalOdds || 1).toFixed(2);
+    const title = escapeHtml(a.title || 'PredictPro Multi-Match Statistical Slate');
     const legs = Array.isArray(a.selections) ? a.selections : [];
     const legsText = legs
       .map((l: any, idx: number) => {
         const matchName = escapeHtml(l.match || `${l.homeTeam || ''} vs ${l.awayTeam || ''}`);
-        return `${idx + 1}. <b>${matchName}</b> — ${escapeHtml(l.market)} (@${Number(l.odds || 1.5).toFixed(2)})`;
+        return `${idx + 1}. <b>${matchName}</b> — ${escapeHtml(l.market)}`;
       })
       .join('\n');
 
     return [
-      `🎟️ <b>${title.toUpperCase()}</b> 🎟️`,
+      `📊 <b>${title.toUpperCase()}</b> 📊`,
       ``,
       legsText,
       ``,
-      `🔥 <b>Combined Odds:</b> ${totalOdds}x`,
-      `🔗 <a href="https://www.predictpro.guru/accumulator">Load Slip on PredictPro.guru</a>`,
+      `🔗 <a href="https://www.predictpro.guru/accumulator">View Analysis on PredictPro.guru</a>`,
     ].join('\n');
   }
 
@@ -241,64 +340,58 @@ export function buildTelegramAlertHtml(payload: TelegramRequestPayload): string 
     const away = escapeHtml(v.away_team || v.awayTeam || 'Away');
     const league = escapeHtml(v.league || 'Football');
     const market = escapeHtml(v.market || 'Home Win');
-    const odds = Number(v.odds || 2.1).toFixed(2);
     const aiProb = Number(v.aiProbability || 55).toFixed(1);
-    const ev = Number(v.valuePct || 6.5).toFixed(1);
+    const edge = Number(v.valuePct || 6.5).toFixed(1);
 
     return [
-      `💎 <b>POSITIVE EV (+${ev}%) VALUE BET ALERT</b> 💎`,
+      `💎 <b>STATISTICAL MODEL DIFFERENTIAL (+${edge}%)</b> 💎`,
       ``,
       `⚽ <b>${home} vs ${away}</b> (${league})`,
-      `🎯 <b>Market:</b> ${market} @ <b>${odds}</b>`,
-      `📊 <b>AI True Probability:</b> ${aiProb}% (+${ev}% Edge)`,
+      `🎯 <b>Projection:</b> ${market}`,
+      `📊 <b>AI True Probability:</b> ${aiProb}% (+${edge}% Differential)`,
       ``,
-      `🔗 <a href="https://www.predictpro.guru/value-bets">View Value Scanner on PredictPro.guru</a>`,
+      `🔗 <a href="https://www.predictpro.guru/value-bets">View Analytics on PredictPro.guru</a>`,
     ].join('\n');
   }
 
   if (action === 'send_portfolio_digest' && payload.portfolioDigest) {
     const d = payload.portfolioDigest;
-    const headline = escapeHtml(d.headline || 'PredictPro AI 3-Tier Matchday Portfolio');
-    const riskLevel = escapeHtml(d.slateRiskLevel || 'MEDIUM');
-    const kellyTotal = Number(d.recommendedKellyUnits || 4.75).toFixed(2);
-    const riskNote = escapeHtml(d.riskWatchNote || 'Keep tiers across uncorrelated leagues.');
+    const headline = escapeHtml(d.headline || 'PredictPro AI Matchday Analytical Digest');
+    const riskNote = escapeHtml(d.riskWatchNote || 'Cross-league uncorrelated statistical digest.');
 
     const formatTier = (label: string, tier: Record<string, any> | undefined) => {
       if (!tier) return '';
-      const combinedOdds = Number(tier.combinedOdds || 1).toFixed(2);
-      const stake = Number(tier.kellyStakeUnits || 1).toFixed(2);
       const legs = Array.isArray(tier.legs) ? tier.legs : [];
       const legsLines = legs
         .map(
           (l: any, idx: number) =>
-            `  ${idx + 1}. <b>${escapeHtml(l.match)}</b> — ${escapeHtml(l.market)} (@${Number(l.odds || 1.5).toFixed(2)})`
+            `  ${idx + 1}. <b>${escapeHtml(l.match)}</b> — ${escapeHtml(l.market)}`
         )
         .join('\n');
-      return `<b>${escapeHtml(label)}</b> (${combinedOdds}x · ${stake}u Kelly)\n${legsLines}`;
+      return `<b>${escapeHtml(label)}</b>\n${legsLines}`;
     };
 
     const sections = [
-      formatTier('1. Banker Low-Correlation Lock', d.bankerTier),
-      formatTier('2. Balanced Value Tier', d.balancedDoubleTier),
-      formatTier('3. Asymmetric +EV Longshot', d.valueLongshotTier),
+      formatTier('1. Primary Analytical Focus', d.bankerTier),
+      formatTier('2. Balanced Form Focus', d.balancedDoubleTier),
+      formatTier('3. High-Variance Watchlist', d.valueLongshotTier),
     ].filter(Boolean);
 
     return [
       `📊 <b>${headline.toUpperCase()}</b>`,
-      `<i>Risk Profile: ${riskLevel} · Total Kelly Allocation: ${kellyTotal}u</i>`,
       ``,
       ...sections.flatMap((s) => [s, ``]),
-      `⚠️ <i>${riskNote}</i>`,
+      `ℹ️ <i>${riskNote}</i>`,
       ``,
-      `🔗 <a href="https://www.predictpro.guru/value-bets">Load Full Portfolio on PredictPro.guru</a>`,
+      `🔗 <a href="https://www.predictpro.guru/value-bets">Open Analytics on PredictPro.guru</a>`,
     ].join('\n');
   }
 
-  return payload.message || '🔥 <b>PredictPro.guru AI Alert</b>';
+  return payload.message || '🔥 <b>PredictPro.guru Analytical Brief</b>';
 }
 
 /**
- * Resilient Telegram dispatcher with rate-limit backoff and HTML entity recovery
+ * Resilient Telegram dispatcher with rate-limit backoff, 5s request timeout, and HTML entity recovery.
  */
 async function dispatchTelegramMessageDirect(
   botToken: string,
@@ -306,7 +399,7 @@ async function dispatchTelegramMessageDirect(
   text: string,
   parseMode: 'HTML' | 'Markdown' | 'MarkdownV2' = 'HTML',
   retries = 2
-): Promise<{ success: boolean; data?: any; error?: string; usedFallback?: boolean }> {
+): Promise<{ success: boolean; statusCode?: number; data?: any; error?: string; usedFallback?: boolean }> {
   const apiBase = `https://api.telegram.org/bot${botToken}`;
 
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -323,7 +416,7 @@ async function dispatchTelegramMessageDirect(
         bodyObj.parse_mode = mode;
       }
 
-      const res = await fetch(`${apiBase}/sendMessage`, {
+      const res = await fetchTelegramApiWithTimeout(`${apiBase}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(bodyObj),
@@ -335,16 +428,16 @@ async function dispatchTelegramMessageDirect(
         return { success: true, data: json.result, usedFallback: attempt > 0 };
       }
 
-      // 429 Too Many Requests -> wait retry_after
+      // 429 Too Many Requests -> bounded wait
       if (res.status === 429 && json?.parameters?.retry_after && attempt < retries) {
-        const waitSec = Number(json.parameters.retry_after) || 1;
-        await new Promise((r) => setTimeout(r, (waitSec + 0.5) * 1000));
+        const waitSec = Math.min(3, Number(json.parameters.retry_after) || 1);
+        await new Promise((r) => setTimeout(r, (waitSec + 0.25) * 1000));
         continue;
       }
 
-      // 400 Bad Request: can't parse entities -> immediately retry with stripped plain text
+      // 400 Bad Request: can't parse entities -> retry stripped plain text
       if (res.status === 400 && json?.description?.toLowerCase().includes('parse') && attempt < retries) {
-        const plainRes = await fetch(`${apiBase}/sendMessage`, {
+        const plainRes = await fetchTelegramApiWithTimeout(`${apiBase}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -362,44 +455,85 @@ async function dispatchTelegramMessageDirect(
       if (attempt === retries) {
         return {
           success: false,
-          error: json?.description || `Telegram API HTTP ${res.status}`,
+          statusCode: res.status >= 500 ? 502 : res.status,
+          error: sanitizeHealthErrorMessage(json?.description || `Telegram API HTTP ${res.status}`),
         };
       }
     } catch (err: any) {
       if (attempt === retries) {
-        return { success: false, error: err?.message || 'Network dispatch failure' };
+        return {
+          success: false,
+          statusCode: err?.name === 'AbortError' ? 504 : 502,
+          error: sanitizeHealthErrorMessage(err),
+        };
       }
-      await new Promise((r) => setTimeout(r, 800));
+      await new Promise((r) => setTimeout(r, 400));
     }
   }
 
-  return { success: false, error: 'Max delivery attempts exceeded' };
+  return { success: false, statusCode: 502, error: 'Max delivery attempts exceeded' };
 }
 
 export async function handleTelegramRequest(payload: TelegramRequestPayload): Promise<Record<string, any>> {
-  const stored = getStoredTelegramConfig();
-  const botToken = (payload.botToken || payload.bot_token || stored.botToken || '').trim();
-  const targetChatId = (payload.channel || payload.chatId || payload.chat_id || stored.chatId || '@predictproAi').trim();
+  const startMs = Date.now();
+  const validation = validateTelegramPayload(payload);
+  if (!validation.valid) {
+    return {
+      success: false,
+      statusCode: 400,
+      errorCategory: 'validation_error',
+      error: validation.error,
+    };
+  }
 
-  // Action: configure_bot (saves credentials dynamically from UI or admin tab)
-  if (payload.action === 'configure_bot') {
+  const validPayload = validation.payload;
+  const stored = getStoredTelegramConfig();
+  const botToken = (validPayload.botToken || validPayload.bot_token || stored.botToken || '').trim();
+  const targetChatId = (
+    validPayload.channel ||
+    validPayload.chatId ||
+    validPayload.chat_id ||
+    stored.chatId ||
+    '@predictproAi'
+  ).trim();
+  const isDryRun = Boolean(validPayload.dryRun || validPayload.dry_run);
+
+  // Action: clear_queue
+  if (validPayload.action === 'clear_queue') {
+    recentDispatchedHashes.clear();
+    idempotencyResults.clear();
+    return {
+      success: true,
+      statusCode: 200,
+      cleared: true,
+      message: 'Telegram deduplication queue cleared.',
+    };
+  }
+
+  // Action: configure_bot
+  if (validPayload.action === 'configure_bot') {
     const newConfig = saveStoredTelegramConfig({
-      botToken: payload.botToken || payload.bot_token,
-      chatId: payload.channel || payload.chatId || payload.chat_id,
+      botToken: validPayload.botToken || validPayload.bot_token,
+      chatId: validPayload.channel || validPayload.chatId || validPayload.chat_id,
     });
 
     let pingResult: any = { ok: false };
-    if (newConfig.botToken) {
+    if (newConfig.botToken && !isDryRun) {
       try {
-        const res = await fetch(`https://api.telegram.org/bot${newConfig.botToken}/getMe`);
+        const res = await fetchTelegramApiWithTimeout(`https://api.telegram.org/bot${newConfig.botToken}/getMe`);
         pingResult = await res.json().catch(() => ({ ok: false }));
-      } catch {}
+      } catch {
+        // non-fatal
+      }
     }
 
     return {
       success: true,
+      statusCode: 200,
       configured: Boolean(newConfig.botToken),
-      botTokenMasked: newConfig.botToken ? `${newConfig.botToken.slice(0, 6)}...${newConfig.botToken.slice(-4)}` : null,
+      botTokenMasked: newConfig.botToken
+        ? `${newConfig.botToken.slice(0, 6)}...${newConfig.botToken.slice(-4)}`
+        : null,
       chatId: newConfig.chatId,
       bot: pingResult?.result || null,
       message: pingResult?.ok
@@ -409,9 +543,10 @@ export async function handleTelegramRequest(payload: TelegramRequestPayload): Pr
   }
 
   // Action: get_config
-  if (payload.action === 'get_config') {
+  if (validPayload.action === 'get_config') {
     return {
       success: true,
+      statusCode: 200,
       configured: Boolean(botToken),
       botTokenMasked: botToken ? `${botToken.slice(0, 6)}...${botToken.slice(-4)}` : null,
       chatId: targetChatId,
@@ -421,36 +556,70 @@ export async function handleTelegramRequest(payload: TelegramRequestPayload): Pr
   }
 
   // Action: check_bot
-  if (payload.action === 'check_bot') {
+  if (validPayload.action === 'check_bot') {
     if (!botToken) {
+      recordServiceDegraded('telegram', {
+        errorCategory: 'missing_credentials',
+        errorMessage: 'Telegram bot token not configured on server',
+        latencyMs: Math.max(1, Date.now() - startMs),
+        cacheState: 'unavailable',
+      });
       return {
         success: true,
+        statusCode: 200,
         configured: false,
         chatId: targetChatId,
-        message: 'No Telegram bot token configured. Running in preview simulation mode.',
+        errorCategory: 'missing_credentials',
+        message: 'No Telegram bot token configured. Admin dry-run preview mode is available.',
+      };
+    }
+
+    if (isDryRun) {
+      return {
+        success: true,
+        statusCode: 200,
+        configured: true,
+        dryRun: true,
+        chatId: targetChatId,
+        message: `Dry-run validated for ${targetChatId}.`,
       };
     }
 
     try {
       const apiBase = `https://api.telegram.org/bot${botToken}`;
       const [meRes, chatRes] = await Promise.all([
-        fetch(`${apiBase}/getMe`),
-        fetch(`${apiBase}/getChat?chat_id=${encodeURIComponent(targetChatId)}`).catch(() => null),
+        fetchTelegramApiWithTimeout(`${apiBase}/getMe`),
+        fetchTelegramApiWithTimeout(`${apiBase}/getChat?chat_id=${encodeURIComponent(targetChatId)}`).catch(() => null),
       ]);
       const meJson = await meRes.json().catch(() => null);
       const chatJson = chatRes ? await chatRes.json().catch(() => null) : null;
 
       if (!meJson?.ok) {
+        const msg = sanitizeHealthErrorMessage(meJson?.description || 'Invalid Telegram bot token');
+        recordServiceFailure('telegram', {
+          errorCategory: 'auth_error',
+          errorMessage: msg,
+          latencyMs: Math.max(1, Date.now() - startMs),
+        });
         return {
           success: false,
+          statusCode: 502,
           configured: false,
           chatId: targetChatId,
-          error: meJson?.description || 'Invalid Telegram bot token',
+          errorCategory: 'auth_error',
+          error: msg,
         };
       }
 
+      recordServiceSuccess('telegram', {
+        latencyMs: Math.max(1, Date.now() - startMs),
+        cacheState: 'fresh',
+        details: { botUsername: meJson.result?.username || 'configured', chatId: targetChatId },
+      });
+
       return {
         success: true,
+        statusCode: 200,
         configured: true,
         chatId: targetChatId,
         bot: meJson.result,
@@ -458,89 +627,184 @@ export async function handleTelegramRequest(payload: TelegramRequestPayload): Pr
         message: `Connected to @${meJson.result?.username || 'Bot'} (Target: ${targetChatId})`,
       };
     } catch (err: any) {
+      const cat = classifyUpstreamError(err);
+      const msg = sanitizeHealthErrorMessage(err);
+      recordServiceFailure('telegram', {
+        errorCategory: cat,
+        errorMessage: msg,
+        latencyMs: Math.max(1, Date.now() - startMs),
+      });
       return {
         success: false,
+        statusCode: cat === 'upstream_timeout' ? 504 : 502,
         configured: false,
         chatId: targetChatId,
-        error: err?.message || 'Telegram connection check failed',
+        errorCategory: cat,
+        error: msg,
+      };
+    }
+  }
+
+  // Idempotency replay protection
+  if (validPayload.idempotencyKey) {
+    const now = Date.now();
+    for (const [k, rec] of idempotencyResults.entries()) {
+      if (now - rec.timestamp > IDEMPOTENCY_TTL_MS) idempotencyResults.delete(k);
+    }
+    const existing = idempotencyResults.get(validPayload.idempotencyKey);
+    if (existing) {
+      return {
+        ...existing.response,
+        deduplicated: true,
+        idempotentReplay: true,
       };
     }
   }
 
   // Formatting message
-  const text = buildTelegramAlertHtml(payload);
+  const text = buildTelegramAlertHtml(validPayload);
+
+  // Dry-run admin test mode (never hits api.telegram.org)
+  if (isDryRun) {
+    recordTransmission({
+      id: `tx-dry-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      action: validPayload.action,
+      chatId: targetChatId,
+      success: true,
+      simulated: true,
+      dryRun: true,
+      status: 'dry_run_validated',
+      preview: text.slice(0, 150),
+    });
+    const dryResp = {
+      success: true,
+      statusCode: 200,
+      dryRun: true,
+      simulated: true,
+      configured: Boolean(botToken),
+      chatId: targetChatId,
+      previewText: text,
+      message: `Dry-run validated without external Telegram dispatch (Target: ${targetChatId}).`,
+    };
+    if (validPayload.idempotencyKey) {
+      idempotencyResults.set(validPayload.idempotencyKey, { timestamp: Date.now(), response: dryResp });
+    }
+    return dryResp;
+  }
 
   // Deduplicate identical automated broadcasts within 6h window
-  if (payload.action !== 'broadcast' && isDuplicateTransmission(targetChatId, payload.action, text)) {
+  if (validPayload.action !== 'broadcast' && isDuplicateTransmission(targetChatId, validPayload.action, text)) {
     return {
       success: true,
+      statusCode: 200,
       deduplicated: true,
       simulated: !botToken,
       chatId: targetChatId,
       previewText: text,
-      message: `Alert already dispatched to ${targetChatId} within deduplication window`,
+      message: `Alert already dispatched to ${targetChatId} within deduplication window.`,
     };
   }
 
-  // 1. Live dispatch if bot token is present
+  // Rate limit live dispatches
+  if (isDispatchRateLimited()) {
+    return {
+      success: false,
+      statusCode: 429,
+      errorCategory: 'rate_limited',
+      error: 'Telegram dispatch rate limit exceeded. Wait 60 seconds before sending more broadcasts.',
+    };
+  }
+
+  // Live dispatch if bot token is present
   if (botToken) {
     const result = await dispatchTelegramMessageDirect(
       botToken,
       targetChatId,
       text,
-      payload.parse_mode || 'HTML'
+      validPayload.parse_mode || 'HTML'
     );
 
+    const safeErr = result.error ? sanitizeHealthErrorMessage(result.error) : undefined;
     recordTransmission({
       id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       timestamp: new Date().toISOString(),
-      action: payload.action,
+      action: validPayload.action,
       chatId: targetChatId,
       success: result.success,
       simulated: false,
       status: result.success ? (result.usedFallback ? 'dispatched_plain_fallback' : 'dispatched_ok') : 'failed',
       preview: text.slice(0, 150),
-      error: result.error,
+      error: safeErr,
     });
 
     if (result.success) {
-      return {
+      recordServiceSuccess('telegram', {
+        latencyMs: Math.max(1, Date.now() - startMs),
+        cacheState: 'fresh',
+        details: { lastAction: validPayload.action, chatId: targetChatId },
+      });
+      const resp = {
         success: true,
+        statusCode: 200,
         simulated: false,
         chatId: targetChatId,
         previewText: text,
         message: `Alert dispatched to ${targetChatId}`,
         data: result.data,
       };
-    } else {
-      return {
-        success: false,
-        simulated: false,
-        chatId: targetChatId,
-        previewText: text,
-        error: result.error || 'Failed to dispatch to Telegram',
-      };
+      if (validPayload.idempotencyKey) {
+        idempotencyResults.set(validPayload.idempotencyKey, { timestamp: Date.now(), response: resp });
+      }
+      return resp;
     }
+
+    recordServiceFailure('telegram', {
+      errorCategory: result.statusCode === 504 ? 'upstream_timeout' : 'upstream_http_error',
+      errorMessage: safeErr || 'Telegram dispatch failed',
+      latencyMs: Math.max(1, Date.now() - startMs),
+    });
+
+    return {
+      success: false,
+      statusCode: result.statusCode || 502,
+      simulated: false,
+      chatId: targetChatId,
+      previewText: text,
+      errorCategory: result.statusCode === 504 ? 'upstream_timeout' : 'upstream_http_error',
+      error: safeErr || 'Failed to dispatch to Telegram.',
+    };
   }
 
-  // 2. Simulated preview mode with persistent log recording
+  // No bot token configured -> simulated preview for admin
   recordTransmission({
     id: `tx-sim-${Date.now()}`,
     timestamp: new Date().toISOString(),
-    action: payload.action,
+    action: validPayload.action,
     chatId: targetChatId,
     success: true,
     simulated: true,
     status: 'simulated_preview',
     preview: text.slice(0, 150),
   });
+  recordServiceDegraded('telegram', {
+    errorCategory: 'missing_credentials',
+    errorMessage: 'Telegram bot token not configured; running preview mode',
+    latencyMs: Math.max(1, Date.now() - startMs),
+    cacheState: 'unavailable',
+  });
 
-  return {
+  const simResp = {
     success: true,
+    statusCode: 200,
     simulated: true,
+    configured: false,
     chatId: targetChatId,
     previewText: text,
-    message: `Alert formatted in preview mode (Target: ${targetChatId}). Add Bot Token in Admin / Telegram Hub for live delivery.`,
+    message: `Alert formatted in preview mode (Target: ${targetChatId}). Configure TELEGRAM_BOT_TOKEN on the server for live delivery.`,
   };
+  if (validPayload.idempotencyKey) {
+    idempotencyResults.set(validPayload.idempotencyKey, { timestamp: Date.now(), response: simResp });
+  }
+  return simResp;
 }
-

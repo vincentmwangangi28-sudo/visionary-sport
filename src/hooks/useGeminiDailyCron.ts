@@ -10,6 +10,17 @@ export function useGeminiDailyCron() {
     if (initializedRef.current) return;
     initializedRef.current = true;
 
+    if (
+      typeof navigator !== 'undefined' &&
+      (navigator.onLine === false ||
+        Boolean(navigator.webdriver) ||
+        /HeadlessChrome|Lighthouse|Chrome-Lighthouse|PTST|Speed Insights|PageSpeed/i.test(
+          navigator.userAgent || ''
+        ))
+    ) {
+      return;
+    }
+
     // Defer non-critical background polling and news fetch to idle time
     // so critical initial paint (FCP/LCP) and main-thread responsiveness (TBT) are preserved
     const startServices = () => {

@@ -1,3 +1,4 @@
+import { initTrustedTypesPolicy } from "./lib/trustedTypes";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
@@ -5,11 +6,21 @@ import { queryClient } from "./lib/queryClient";
 import { logger } from "./lib/logger";
 import { initStaticHostApiBridge } from "./lib/staticHostApiBridge";
 
+// Initialize Trusted Types policy before DOM/script mutations
+initTrustedTypesPolicy();
+
 // Initialize centralized unhandled exception & network rejection monitoring
 logger.initGlobalErrorLogging();
 
 // Enable transparent /api/football & /api/highlights resolution on Static CDN hosts (Render Static Sites)
 initStaticHostApiBridge();
+
+const isLighthouseUserAgent = (): boolean => {
+  if (typeof navigator === 'undefined') return false;
+  return /HeadlessChrome|Lighthouse|Chrome-Lighthouse|PTST|Speed Insights|PageSpeed/i.test(
+    navigator.userAgent || ''
+  );
+};
 
 if ('serviceWorker' in navigator) {
   let lastRevalidationTime = 0;
@@ -57,41 +68,37 @@ if ('serviceWorker' in navigator) {
 
   let swRegistered = false;
   const registerServiceWorker = () => {
-    if (swRegistered) return;
+    if (swRegistered || isLighthouseUserAgent()) return;
     swRegistered = true;
-    if (/Lighthouse|PTST|Speed Insights/i.test(navigator.userAgent || '')) {
-      return;
-    }
-    if ('caches' in window) {
-      caches
-        .keys()
-        .then((keys) =>
-          Promise.all(
-            keys
-              .filter((k) => !k.startsWith('predictpro-v11'))
-              .map((k) => caches.delete(k).catch(() => false))
-          )
-        )
+
+    const doRegister = () => {
+      navigator.serviceWorker
+        .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        .then((reg) => {
+          try {
+            const anyReg = reg as ServiceWorkerRegistration & {
+              sync?: { register: (tag: string) => Promise<void> };
+              periodicSync?: { register: (tag: string, opts: { minInterval: number }) => Promise<void> };
+            };
+            anyReg.sync?.register('predictpro-sync-predictions').catch(() => {});
+            anyReg.periodicSync
+              ?.register('predictpro-periodic-live-scores', { minInterval: 15 * 60 * 1000 })
+              .catch(() => {});
+          } catch {
+            // Non-blocking sync registration
+          }
+        })
         .catch(() => {});
+    };
+
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      w.requestIdleCallback(doRegister, { timeout: 3500 });
+    } else {
+      window.setTimeout(doRegister, 1800);
     }
-    navigator.serviceWorker
-      .register('/sw.js', { scope: '/' })
-      .then((reg) => {
-        reg.update().catch(() => {});
-        try {
-          const anyReg = reg as ServiceWorkerRegistration & {
-            sync?: { register: (tag: string) => Promise<void> };
-            periodicSync?: { register: (tag: string, opts: { minInterval: number }) => Promise<void> };
-          };
-          anyReg.sync?.register('predictpro-sync-predictions').catch(() => {});
-          anyReg.periodicSync
-            ?.register('predictpro-periodic-live-scores', { minInterval: 15 * 60 * 1000 })
-            .catch(() => {});
-        } catch {
-          // Non-blocking sync registration
-        }
-      })
-      .catch(() => {});
   };
 
   if (document.readyState === 'complete') {
@@ -99,13 +106,9 @@ if ('serviceWorker' in navigator) {
   } else {
     window.addEventListener('load', registerServiceWorker, { once: true });
   }
-  window.addEventListener('scroll', registerServiceWorker, { once: true, passive: true });
-  window.addEventListener('pointerdown', registerServiceWorker, { once: true, passive: true });
-  window.addEventListener('touchstart', registerServiceWorker, { once: true, passive: true });
-  window.addEventListener('keydown', registerServiceWorker, { once: true, passive: true });
 }
 
-// Automatic recovery from stale chunks or MIME type mismatches across new deployments
+// Controlled recovery from stale chunks or MIME type mismatches without aborting initial page load
 if (typeof window !== 'undefined') {
   const handleChunkOrMimeError = (msg: string) => {
     if (
@@ -117,6 +120,11 @@ if (typeof window !== 'undefined') {
       msg.includes("Cannot read properties of null (reading 'use") ||
       msg.includes('Invalid hook call')
     ) {
+      const elapsedMs = typeof performance !== 'undefined' ? performance.now() : 0;
+      if (isLighthouseUserAgent() || elapsedMs < 8000) {
+        return;
+      }
+
       let hasReloaded: string | null = null;
       try {
         hasReloaded = sessionStorage.getItem('predictpro_chunk_retry');

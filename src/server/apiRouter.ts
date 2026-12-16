@@ -24,16 +24,43 @@ import { sendCompressedPayload, appendVaryHeader } from './httpCompression.ts';
 const MAX_BODY_BYTES = 1024 * 1024; // 1 MB limit for JSON API payloads
 const STATIC_PUBLIC_CACHE: Record<string, { body: string; contentType: string; mtimeMs: number }> = {};
 
+export const PRODUCTION_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-XcAlx62M9LoisIrhDdjPy62rtm4kWdDFEiTYufVFqWo=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://pagead2.googlesyndication.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://partner.googleadservices.com https://tpc.googlesyndication.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' https: data: blob:",
+  "font-src 'self' data:",
+  "media-src 'self' https: data: blob:",
+  "connect-src 'self' https: wss:",
+  "frame-src 'self' https:",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://checkout.stripe.com",
+  "frame-ancestors 'self'",
+  "require-trusted-types-for 'script'",
+  "trusted-types default goog#html googlesyndication#default 'allow-duplicates'",
+  "upgrade-insecure-requests",
+].join('; ') + ';';
+
 export function applySecurityHeaders(res: ServerResponse): void {
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self' https: http: data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' https: http: wss: ws:; img-src 'self' https: http: data: blob:; media-src 'self' https: http: data: blob:; frame-src 'self' https: http:; frame-ancestors *; object-src 'none'; base-uri 'self';"
-  );
+
+  const csp =
+    process.env.PREDICTPRO_VITE_DEV === '1'
+      ? PRODUCTION_CSP.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
+          .replace("frame-ancestors 'self'; ", '')
+          .replace(/\s*require-trusted-types-for\s+'script';?/gi, '')
+          .replace(/\s*trusted-types\s+[^;]+;?/gi, '')
+          .replace(/\s*upgrade-insecure-requests;?/gi, '')
+      : PRODUCTION_CSP;
+  res.setHeader('Content-Security-Policy', csp);
 }
 
 export function getCachedPublicFile(
@@ -113,6 +140,76 @@ function applyCorsHeaders(
   const cors = buildTrustedCorsHeaders(originHeader, methods);
   for (const [k, v] of Object.entries(cors)) {
     res.setHeader(k, v);
+  }
+}
+
+async function dispatchToWebApiHandler(
+  req: IncomingMessage,
+  res: ServerResponse,
+  loadHandler: () => Promise<{ default: (request: Request) => Promise<Response> }>,
+  overridePath?: string
+): Promise<boolean> {
+  try {
+    const method = (req.method || 'GET').toUpperCase();
+    const rawUrl = overridePath || req.url || '/';
+    const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim() || 'http';
+    const host = String(req.headers.host || 'localhost:3000').split(',')[0].trim();
+    const fullUrl = new URL(rawUrl, `${proto}://${host}`);
+
+    const headers = new Headers();
+    for (const [k, v] of Object.entries(req.headers || {})) {
+      const lower = k.toLowerCase();
+      if (lower === 'host' || lower === 'content-length' || lower === 'transfer-encoding' || lower === 'connection') {
+        continue;
+      }
+      if (Array.isArray(v)) {
+        v.forEach((item) => headers.append(k, String(item)));
+      } else if (v !== undefined) {
+        headers.set(k, String(v));
+      }
+    }
+
+    let body: string | undefined;
+    if (method !== 'GET' && method !== 'HEAD') {
+      body = await readRequestBody(req);
+    }
+
+    const webRequest = new Request(fullUrl.toString(), {
+      method,
+      headers,
+      ...(body !== undefined && body.length > 0 ? { body } : {}),
+    });
+
+    const mod = await loadHandler();
+    const webResponse = await mod.default(webRequest);
+
+    const extraHeaders: Record<string, string> = {};
+    webResponse.headers.forEach((value, key) => {
+      const lower = key.toLowerCase();
+      if (lower !== 'content-encoding' && lower !== 'content-length' && lower !== 'transfer-encoding') {
+        extraHeaders[key] = value;
+      }
+    });
+
+    const contentType = extraHeaders['content-type'] || extraHeaders['Content-Type'] || 'application/json; charset=utf-8';
+    const outText = await webResponse.text();
+    if (!outText || webResponse.status === 204) {
+      for (const [k, v] of Object.entries(extraHeaders)) {
+        res.setHeader(k, v);
+      }
+      res.statusCode = webResponse.status;
+      res.end();
+      return true;
+    }
+
+    sendCompressedPayload(req, res, webResponse.status, outText, contentType, extraHeaders);
+    return true;
+  } catch (err: any) {
+    sendJson(res, 503, {
+      success: false,
+      error: err?.message?.includes('1 MB') ? 'Payload too large' : 'Service temporarily unavailable',
+    });
+    return true;
   }
 }
 
@@ -267,78 +364,14 @@ export async function handleNodeApiAndAgentRequest(
     }
   }
 
-  // Privacy-Conscious Aggregate Analytics (Zero PII)
-  if (pathname === '/api/analytics/event') {
-    if (method === 'OPTIONS') {
-      res.statusCode = 204;
-      applyCorsHeaders(res, req.headers.origin, 'POST, OPTIONS');
-      res.end();
-      return true;
-    }
-    if (method !== 'POST') {
-      sendJson(res, 405, { success: false, error: 'Method not allowed' });
-      return true;
-    }
-    try {
-      const raw = await readRequestBody(req);
-      let parsed: Record<string, unknown> = {};
-      try {
-        parsed = JSON.parse(raw || '{}');
-      } catch {
-        parsed = {};
-      }
-      const { isValidPrivacyEventType, recordPrivacyAnalyticsEvent } = await import(
-        './privacyAnalyticsStore.ts'
-      );
-      if (!isValidPrivacyEventType(parsed.eventType)) {
-        sendJson(res, 400, {
-          success: false,
-          error: 'Invalid or unsupported analytics eventType.',
-        });
-        return true;
-      }
-      const outcome = recordPrivacyAnalyticsEvent(parsed.eventType, parsed.context);
-      applyCorsHeaders(res, req.headers.origin, 'POST, OPTIONS');
-      sendJson(res, 202, { success: true, ...outcome }, { 'Cache-Control': 'no-store' });
-    } catch (err: any) {
-      sendJson(res, 500, { success: false, error: err?.message || 'Analytics event error' });
-    }
-    return true;
+  // Privacy-Conscious Aggregate Analytics (Zero PII) -> unified handler
+  if (pathname === '/api/analytics/event' || pathname === '/api/analytics/summary') {
+    return dispatchToWebApiHandler(req, res, () => import('../api/analytics.ts'));
   }
 
-  if (pathname === '/api/analytics/summary') {
-    if (method === 'OPTIONS') {
-      res.statusCode = 204;
-      applyCorsHeaders(res, req.headers.origin, 'GET, OPTIONS');
-      res.end();
-      return true;
-    }
-    if (method !== 'GET') {
-      sendJson(res, 405, { success: false, error: 'Method not allowed' });
-      return true;
-    }
-    try {
-      const { verifyCronOrAdminHeaders } = await import('./cronAuthGuard.ts');
-      const authCheck = await verifyCronOrAdminHeaders(req.headers || {});
-      applyCorsHeaders(res, req.headers.origin, 'GET, OPTIONS');
-      if (!authCheck.authorized) {
-        sendJson(res, authCheck.status, {
-          success: false,
-          error: authCheck.reason || 'Unauthorized',
-        });
-        return true;
-      }
-      const { getPrivacyAnalyticsSummary } = await import('./privacyAnalyticsStore.ts');
-      sendJson(
-        res,
-        200,
-        { success: true, summary: getPrivacyAnalyticsSummary() },
-        { 'Cache-Control': 'no-store, max-age=0' }
-      );
-    } catch (err: any) {
-      sendJson(res, 500, { success: false, error: err?.message || 'Analytics summary error' });
-    }
-    return true;
+  // Protected Admin System Health Console Telemetry
+  if (pathname === '/api/system-health') {
+    return dispatchToWebApiHandler(req, res, () => import('../api/system-health.ts'));
   }
 
   // Protected Phase 4 Automation Control Plane
@@ -472,68 +505,19 @@ export async function handleNodeApiAndAgentRequest(
     return true;
   }
 
-  // Protected Telegram Config & Broadcast
+  // Protected Telegram Config & Broadcast -> unified handler
   if (pathname === '/api/telegram-config') {
-    if (method === 'OPTIONS') {
-      res.statusCode = 204;
-      applyCorsHeaders(res, req.headers.origin, 'GET, POST, OPTIONS');
-      res.end();
-      return true;
-    }
-    try {
-      const { verifyCronOrAdminHeaders } = await import('./cronAuthGuard.ts');
-      const authCheck = await verifyCronOrAdminHeaders(req.headers || {});
-      applyCorsHeaders(res, req.headers.origin, 'GET, POST, OPTIONS');
-      if (!authCheck.authorized) {
-        sendJson(res, authCheck.status, {
-          success: false,
-          error: authCheck.reason || 'Unauthorized',
-        });
-        return true;
-      }
-      const { handleTelegramRequest } = await import('./telegramHandler.ts');
-      if (method === 'POST') {
-        const raw = await readRequestBody(req);
-        const parsed = JSON.parse(raw || '{}');
-        const result = await handleTelegramRequest({ action: 'configure_bot', ...parsed });
-        sendJson(res, 200, result);
-      } else {
-        const result = await handleTelegramRequest({ action: 'get_config' });
-        sendJson(res, 200, result);
-      }
-    } catch (err: any) {
-      sendJson(res, 500, { error: err?.message || 'Failed to configure Telegram' });
-    }
-    return true;
+    const querySuffix = parsedUrl.search ? `${parsedUrl.search}&mode=config` : '?mode=config';
+    return dispatchToWebApiHandler(
+      req,
+      res,
+      () => import('../api/telegram-broadcast.ts'),
+      `/api/telegram-broadcast${querySuffix}`
+    );
   }
 
   if (pathname === '/api/telegram-broadcast') {
-    if (method === 'OPTIONS') {
-      res.statusCode = 204;
-      applyCorsHeaders(res, req.headers.origin, 'POST, OPTIONS');
-      res.end();
-      return true;
-    }
-    try {
-      const { verifyCronOrAdminHeaders } = await import('./cronAuthGuard.ts');
-      const authCheck = await verifyCronOrAdminHeaders(req.headers || {});
-      applyCorsHeaders(res, req.headers.origin, 'POST, OPTIONS');
-      if (!authCheck.authorized) {
-        sendJson(res, authCheck.status, {
-          success: false,
-          error: authCheck.reason || 'Unauthorized',
-        });
-        return true;
-      }
-      const raw = await readRequestBody(req);
-      const parsed = JSON.parse(raw || '{"action":"check_bot"}');
-      const { handleTelegramRequest } = await import('./telegramHandler.ts');
-      const result = await handleTelegramRequest(parsed);
-      sendJson(res, 200, result);
-    } catch (err: any) {
-      sendJson(res, 500, { success: false, error: err?.message || 'Telegram handler failed' });
-    }
-    return true;
+    return dispatchToWebApiHandler(req, res, () => import('../api/telegram-broadcast.ts'));
   }
 
   // Central Football Data Engine
@@ -557,7 +541,14 @@ export async function handleNodeApiAndAgentRequest(
       const action = String(
         bodyParams.action || parsedUrl.searchParams.get('action') || parsedUrl.searchParams.get('type') || 'status'
       );
-      const { handleEngineRequest, verifyEngineAdminRequest } = await import('./footballDataEngine.ts');
+      const [
+        { handleEngineRequest, verifyEngineAdminRequest, registerCronStatusProvider },
+        { getCronSchedulerStatus },
+      ] = await Promise.all([
+        import('./footballDataEngine.ts'),
+        import('./cronScheduler.ts'),
+      ]);
+      registerCronStatusProvider(() => getCronSchedulerStatus());
       const actionLower = action.toLowerCase();
       const isPrivileged = actionLower === 'sync' || actionLower === 'data_control';
 
@@ -599,24 +590,7 @@ export async function handleNodeApiAndAgentRequest(
 
   // Public Football, Jackpot, Highlights & SEO Data Endpoints
   if (pathname === '/api/football') {
-    try {
-      const type = parsedUrl.searchParams.get('type') || 'upcoming';
-      const league = parsedUrl.searchParams.get('league') || undefined;
-      const eventId = parsedUrl.searchParams.get('eventId') || undefined;
-      const { handleFootballRequest } = await import('./footballHandler.ts');
-      const data = await handleFootballRequest({ type, league, eventId });
-      const cacheControl =
-        type === 'live'
-          ? 'public, max-age=15, stale-while-revalidate=45'
-          : 'public, max-age=60, stale-while-revalidate=300';
-      sendCompressedPayload(req, res, 200, JSON.stringify(data), 'application/json; charset=utf-8', {
-        'Access-Control-Allow-Origin': '*',
-        'Cache-Control': cacheControl,
-      });
-    } catch (err: any) {
-      sendJson(res, 500, { success: false, error: err?.message || 'Failed to fetch football data' });
-    }
-    return true;
+    return dispatchToWebApiHandler(req, res, () => import('../api/football.ts'));
   }
 
   if (pathname === '/api/jackpots') {
@@ -652,24 +626,7 @@ export async function handleNodeApiAndAgentRequest(
   }
 
   if (pathname === '/api/brave-search') {
-    try {
-      const q = parsedUrl.searchParams.get('q') || parsedUrl.searchParams.get('query') || undefined;
-      const type = parsedUrl.searchParams.get('type') || 'all';
-      const count = parsedUrl.searchParams.get('count') || '8';
-      const freshness = parsedUrl.searchParams.get('freshness') || undefined;
-      const force =
-        parsedUrl.searchParams.get('force') === 'true' ||
-        parsedUrl.searchParams.get('refresh') === 'true';
-      const { handleBraveSearchRequest } = await import('./braveSearchHandler.ts');
-      const data = await handleBraveSearchRequest({ q, type, count, freshness, force });
-      sendCompressedPayload(req, res, 200, JSON.stringify(data), 'application/json; charset=utf-8', {
-        'Cache-Control': 'public, max-age=120',
-        'Access-Control-Allow-Origin': '*',
-      });
-    } catch (err: any) {
-      sendJson(res, 500, { success: false, error: err?.message || 'Brave Search API failed' });
-    }
-    return true;
+    return dispatchToWebApiHandler(req, res, () => import('../api/brave-search.ts'));
   }
 
   if (pathname === '/api/ahrefs-analytics' || pathname === '/api/ahrefs-site-audit-issues') {

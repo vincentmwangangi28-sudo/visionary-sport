@@ -47,9 +47,9 @@ export function useTelegramAlerts(options?: UseTelegramAlertsOptions) {
   const [autoAlertsEnabled, setAutoAlertsEnabledState] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(AUTO_ALERTS_ENABLED_KEY);
-      return saved ? saved === 'true' : true;
+      return saved === 'true';
     } catch {
-      return true;
+      return false;
     }
   });
 
@@ -98,7 +98,7 @@ export function useTelegramAlerts(options?: UseTelegramAlertsOptions) {
   }, [channel]);
 
   useEffect(() => {
-    if (options?.autoCheckOnMount !== false) {
+    if (options?.autoCheckOnMount === true) {
       verifyBotConnection();
     }
   }, [options?.autoCheckOnMount, verifyBotConnection]);
@@ -306,47 +306,11 @@ export function useTelegramAlerts(options?: UseTelegramAlertsOptions) {
 }
 
 /**
- * Global background automation runner: runs continuously in App layout
- * Checks for high-confidence picks, dispatches to Telegram, and respects user config
+ * Global background automation hook.
+ * Telegram broadcasting is restricted to server crons and authenticated Admin controls,
+ * so anonymous visitor sessions never issue automated /api/telegram-broadcast requests.
  */
 export function useGlobalTelegramAutomation() {
-  const { autoDispatchHighConfidencePredictions } = useTelegramAlerts({ autoCheckOnMount: false });
-
-  useEffect(() => {
-    let warmupTimeout: ReturnType<typeof setTimeout> | null = null;
-    let pollInterval: ReturnType<typeof setInterval> | null = null;
-
-    const checkAndDispatch = async () => {
-      try {
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-        // Only auto-dispatch from browser if admin/user explicitly enabled auto-alerts in localStorage
-        const explicitOptIn = localStorage.getItem(AUTO_ALERTS_ENABLED_KEY) === 'true';
-        if (!explicitOptIn) return;
-
-        const { getSystemConfig } = await import('@/services/systemConfigService');
-        const config = getSystemConfig();
-        if (!config.telegramAutoBroadcast) return;
-
-        const { getSavedPredictionsList } = await import('@/services/predictionStorage');
-        const predictions = getSavedPredictionsList();
-        if (predictions && predictions.length > 0) {
-          await autoDispatchHighConfidencePredictions(predictions, config.minBankerConfidence || 82);
-        }
-      } catch {
-        // Non-blocking background poll
-      }
-    };
-
-    // Warm-up after initial render (25 seconds)
-    warmupTimeout = setTimeout(() => {
-      checkAndDispatch();
-      // Then check every 10 minutes
-      pollInterval = setInterval(checkAndDispatch, 10 * 60 * 1000);
-    }, 25000);
-
-    return () => {
-      if (warmupTimeout) clearTimeout(warmupTimeout);
-      if (pollInterval) clearInterval(pollInterval);
-    };
-  }, [autoDispatchHighConfidencePredictions]);
+  // Intentionally passive on public visitor sessions.
 }
+

@@ -67,11 +67,15 @@ export const INTERVAL_MS_MAP: Record<CronInterval, number> = {
   '24h': 24 * 60 * 60 * 1000,
 };
 
+import { backgroundCoordinator } from '@/lib/backgroundCoordinator';
+
+const ADMIN_INDEXING_TASK_ID = 'admin_google_indexing_cron';
+
 class GoogleIndexingCronService {
   private settings: GoogleIndexingSettings;
   private logs: IndexingLogEntry[] = [];
   private totalIndexedCount = 0;
-  private timerId: number | null = null;
+  private stopScheduler: (() => void) | null = null;
   private listeners: Set<() => void> = new Set();
   private isRunning = false;
   private indexingCooldownUntil = 0;
@@ -81,7 +85,6 @@ class GoogleIndexingCronService {
     this.logs = this.loadLogs();
     this.totalIndexedCount = this.loadTotalIndexed();
     this.scheduleNextRun();
-    this.initBackgroundTimer();
   }
 
   public subscribe(callback: () => void): () => void {
@@ -119,7 +122,9 @@ class GoogleIndexingCronService {
     this.settings = { ...this.settings, ...newSettings };
     this.saveSettings();
     this.scheduleNextRun();
-    this.initBackgroundTimer();
+    if (this.stopScheduler) {
+      this.initBackgroundTimer();
+    }
     this.notify();
   }
 
@@ -210,28 +215,37 @@ class GoogleIndexingCronService {
     this.saveSettings();
   }
 
-  private initBackgroundTimer() {
-    if (this.timerId) {
-      window.clearInterval(this.timerId);
-      this.timerId = null;
+  public initBackgroundTimer() {
+    if (this.stopScheduler) {
+      this.stopScheduler();
+      this.stopScheduler = null;
     }
 
-    if (!this.settings.isEnabled) return;
+    if (!this.settings.isEnabled || typeof window === 'undefined') return;
 
-    // Check every 30 seconds if it's time to run
-    this.timerId = window.setInterval(() => {
-      if (!this.settings.isEnabled || this.isRunning) return;
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-      if (Date.now() < this.indexingCooldownUntil) return;
+    this.stopScheduler = backgroundCoordinator.registerTask({
+      id: ADMIN_INDEXING_TASK_ID,
+      label: 'Admin SEO Indexing Schedule',
+      intervalMs: 5 * 60_000,
+      runWhenHidden: false,
+      run: async () => {
+        if (!this.settings.isEnabled || this.isRunning) return;
+        if (Date.now() < this.indexingCooldownUntil) return;
+        const nextRun = this.settings.nextRunTimestamp
+          ? new Date(this.settings.nextRunTimestamp).getTime()
+          : 0;
+        if (Date.now() >= nextRun && nextRun > 0) {
+          await this.runCronNow('auto');
+        }
+      },
+    });
+  }
 
-      const nextRun = this.settings.nextRunTimestamp
-        ? new Date(this.settings.nextRunTimestamp).getTime()
-        : 0;
-
-      if (Date.now() >= nextRun && nextRun > 0) {
-        this.runCronNow('auto');
-      }
-    }, 30000);
+  public stopBackgroundTimer() {
+    if (this.stopScheduler) {
+      this.stopScheduler();
+      this.stopScheduler = null;
+    }
   }
 
   /**

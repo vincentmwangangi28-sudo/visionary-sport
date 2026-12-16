@@ -78,8 +78,18 @@ function DeferredSection({
       setVisible(true);
     };
 
-    // Guaranteed fallback so restricted/slow IntersectionObserver never leaves content null
-    const fallbackTimer = window.setTimeout(reveal, 120);
+    let fallbackTimer: number | undefined;
+    let idleId: number | undefined;
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      idleId = w.requestIdleCallback(reveal, { timeout: 4500 });
+    } else {
+      fallbackTimer = window.setTimeout(reveal, 4500);
+    }
+
     let observer: IntersectionObserver | null = null;
 
     if (typeof IntersectionObserver !== 'undefined' && hostRef.current) {
@@ -91,7 +101,7 @@ function DeferredSection({
               observer?.disconnect();
             }
           },
-          { rootMargin: '400px 0px' }
+          { rootMargin: '250px 0px' }
         );
         observer.observe(hostRef.current);
       } catch {
@@ -103,7 +113,8 @@ function DeferredSection({
     const onInteract = () => reveal();
     events.forEach((evt) => window.addEventListener(evt, onInteract, { once: true, passive: true }));
     return () => {
-      window.clearTimeout(fallbackTimer);
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
       observer?.disconnect();
       events.forEach((evt) => window.removeEventListener(evt, onInteract));
     };
@@ -171,19 +182,19 @@ const Index = () => {
       <ErrorBoundary compact>
         <GlobalMatchdayCommandRibbon />
       </ErrorBoundary>
-      <ErrorBoundary compact>
-        <Hero />
-      </ErrorBoundary>
-
-      {/* Workspace Mode Tabs (Match Centre | Team & Player Telemetry | Live Centre | Team News | Results | All Views) */}
-      <div className="border-b border-border bg-card/90 md:sticky md:top-16 z-30 backdrop-blur">
-        <HomeViewTabs
-          activeMode={activeMode}
-          onModeChange={(nextMode) => startTransition(() => setActiveMode(nextMode))}
-        />
-      </div>
 
       <main id="main-content" className="flex-1 w-full">
+        <ErrorBoundary compact>
+          <Hero />
+        </ErrorBoundary>
+
+        {/* Workspace Mode Tabs (Match Centre | Team & Player Telemetry | Live Centre | Team News | Results | All Views) */}
+        <div className="border-b border-border bg-card/90 md:sticky md:top-16 z-30 backdrop-blur">
+          <HomeViewTabs
+            activeMode={activeMode}
+            onModeChange={(nextMode) => startTransition(() => setActiveMode(nextMode))}
+          />
+        </div>
         {/* Live, Upcoming & Completed Football Scoreboard */}
         {(activeMode === 'predictions' || activeMode === 'live' || activeMode === 'all') && (
           <ErrorBoundary compact>

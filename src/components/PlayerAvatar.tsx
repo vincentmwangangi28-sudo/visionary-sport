@@ -375,13 +375,7 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = memo(
     const isSyntheticPlaceholder = /#\d+\s+(striker|playmaker)/i.test(normalizedName);
 
     const explicitCandidate = sanitizeImageAssetUrl(photoUrl);
-    const idCandidate =
-      !isSyntheticPlaceholder && typeof playerId === 'number' && playerId > 0
-        ? `https://media.api-sports.io/football/players/${playerId}.png`
-        : null;
-    const knownCandidate = !isSyntheticPlaceholder ? resolveKnownPlayerHeadshot(name) : null;
-
-    const rawCandidate = explicitCandidate || idCandidate || knownCandidate;
+    const rawCandidate = !isSyntheticPlaceholder ? explicitCandidate : null;
 
     useEffect(() => {
       setImgFailed(false);

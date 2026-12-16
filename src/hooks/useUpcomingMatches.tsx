@@ -10,6 +10,7 @@ import {
   isPlayedOrPastMatch,
   sortMatchesByDatePriority,
 } from '@/lib/dateFilterUtils';
+import { backgroundCoordinator } from '@/lib/backgroundCoordinator';
 
 export interface UpcomingMatch extends Prediction {
   ai_prediction?: string;
@@ -139,14 +140,6 @@ export const useUpcomingMatches = () => {
           // Static host — use direct handleFootballRequest below
         }
 
-        const serverFixtures = Array.isArray(json?.fixtures) ? (json.fixtures as Prediction[]) : [];
-        const hasUpcoming = !json?.offline && serverFixtures.some((f) => f && !isPlayedOrPastMatch(f));
-
-        if (!hasUpcoming) {
-          const { handleFootballRequest } = await import('@/server/footballHandler');
-          json = await handleFootballRequest({ type: 'upcoming' });
-        }
-
         if (Array.isArray(json?.fixtures) && json.fixtures.length > 0) {
           for (const f of json.fixtures as Prediction[]) {
             const m = toUpcomingMatch(f, true);
@@ -196,9 +189,16 @@ export const useUpcomingMatches = () => {
 
   useEffect(() => {
     refresh();
-    const interval = setInterval(refresh, 60_000); // 60-second fixture sync & played-match pruning
+    const unregister = backgroundCoordinator.registerTask({
+      id: 'upcoming_matches_sync',
+      label: 'Upcoming Matches Feed',
+      intervalMs: 180_000,
+      runWhenHidden: false,
+      resumeOnVisible: true,
+      run: () => refresh(),
+    });
     return () => {
-      clearInterval(interval);
+      unregister();
     };
   }, [refresh]);
 

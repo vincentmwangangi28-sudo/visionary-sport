@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { FOOTER_FAQS } from '@/data/footerFaqData';
+import { safeJsonLd } from '@/lib/safeJsonLd';
 
 export const FooterFAQ: React.FC = () => {
   const [openIndices, setOpenIndices] = useState<number[]>([0, 1]);
@@ -30,10 +31,7 @@ export const FooterFAQ: React.FC = () => {
       className="border-t border-border pt-10 pb-8"
     >
       {/* Schema.org FAQPage structured data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      <script type="application/ld+json">{safeJsonLd(faqSchema)}</script>
 
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>

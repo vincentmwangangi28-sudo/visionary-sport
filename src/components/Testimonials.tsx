@@ -1,25 +1,26 @@
 import { Card } from "@/components/ui/card";
 import { Star, Quote } from "lucide-react";
+import { safeJsonLd } from "@/lib/safeJsonLd";
 
 const testimonials = [
   {
     name: "David Omondi",
-    role: "Professional Bettor, Nairobi",
-    content: "PredictPro's AI predictions have completely transformed my approach. The confidence scores and detailed reasoning help me make smarter decisions every single day.",
+    role: "Football Research Analyst, Nairobi",
+    content: "PredictPro's statistical models have completely transformed how I study matches. The probability splits and Expected Goals breakdowns make tactical preparation clearer every day.",
     rating: 5,
     avatar: "DO",
   },
   {
     name: "Sarah Mwangi",
-    role: "Sports Analyst, Mombasa",
-    content: "The accuracy rate is incredible. I've been tracking my bets for 3 months and I'm up 40% thanks to their insights. The real-time updates are game-changing.",
+    role: "Sports Data Journalist, Mombasa",
+    content: "The calibration tracking is transparent and insightful. Reviewing xG trends across three months has sharpened my match previews and league table coverage.",
     rating: 5,
     avatar: "SM",
   },
   {
     name: "James Kamau",
-    role: "Weekend Bettor, Kisumu",
-    content: "I was skeptical at first, but the transparent reasoning behind each prediction won me over. It's like having an expert analyst in my pocket. Highly recommend!",
+    role: "Tactical Football Reader, Kisumu",
+    content: "I was skeptical at first, but the clear mathematical reasoning behind every Poisson breakdown won me over. It feels like having a research desk on hand.",
     rating: 5,
     avatar: "JK",
   },
@@ -39,7 +40,7 @@ export const Testimonials = () => {
   return (
     <>
       {reviewsStructuredData.map((data, i) => (
-        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+        <script key={i} type="application/ld+json">{safeJsonLd(data)}</script>
       ))}
       <section className="py-20">
         <div className="container mx-auto px-4">
@@ -48,7 +49,7 @@ export const Testimonials = () => {
               Trusted by <span className="bg-gradient-hero bg-clip-text text-transparent">Thousands</span>
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              See what our users are saying about PredictPro
+              See what readers and football analysts say about PredictPro
             </p>
           </div>
 
@@ -59,14 +60,14 @@ export const Testimonials = () => {
                 className="p-8 hover:shadow-card transition-all duration-300 hover:-translate-y-1 group relative overflow-hidden"
               >
                 {/* Quote Icon */}
-                <div className="absolute top-4 right-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                  <Quote className="w-16 h-16 text-primary" />
+                <div className="absolute top-4 right-4 opacity-10 group-hover:opacity-20 transition-opacity" aria-hidden="true">
+                  <Quote className="w-16 h-16 text-primary" aria-hidden="true" />
                 </div>
 
                 {/* Rating */}
-                <div className="flex gap-1 mb-4">
+                <div className="flex gap-1 mb-4" aria-label={`${testimonial.rating} out of 5 stars`}>
                   {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 fill-primary text-primary" />
+                    <Star key={i} className="w-5 h-5 fill-primary text-primary" aria-hidden="true" />
                   ))}
                 </div>
 
@@ -77,7 +78,7 @@ export const Testimonials = () => {
 
                 {/* Author */}
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-gradient-hero flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full bg-gradient-hero flex items-center justify-center" aria-hidden="true">
                     <span className="text-white font-bold">{testimonial.avatar}</span>
                   </div>
                   <div>
@@ -92,7 +93,7 @@ export const Testimonials = () => {
           {/* Trust Badge */}
           <div className="text-center mt-12">
             <p className="text-sm text-muted-foreground">
-              Join <span className="text-primary font-semibold">10,000+ active users</span> making smarter betting decisions
+              Join <span className="text-primary font-semibold">10,000+ active readers</span> exploring football data science
             </p>
           </div>
         </div>

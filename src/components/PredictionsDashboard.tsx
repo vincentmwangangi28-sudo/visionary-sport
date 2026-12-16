@@ -83,8 +83,18 @@ function DeferredFeedSection({
       setVisible(true);
     };
 
-    // Guaranteed fallback timer so restricted/slow IntersectionObserver never traps sections as null
-    const fallbackTimer = window.setTimeout(reveal, 120);
+    let fallbackTimer: number | undefined;
+    let idleId: number | undefined;
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      idleId = w.requestIdleCallback(reveal, { timeout: 4500 });
+    } else {
+      fallbackTimer = window.setTimeout(reveal, 4500);
+    }
+
     let observer: IntersectionObserver | null = null;
 
     if (typeof IntersectionObserver !== 'undefined' && hostRef.current) {
@@ -96,7 +106,7 @@ function DeferredFeedSection({
               observer?.disconnect();
             }
           },
-          { rootMargin: '400px 0px' }
+          { rootMargin: '250px 0px' }
         );
         observer.observe(hostRef.current);
       } catch {
@@ -108,7 +118,8 @@ function DeferredFeedSection({
     const onInteract = () => reveal();
     events.forEach((evt) => window.addEventListener(evt, onInteract, { once: true, passive: true }));
     return () => {
-      window.clearTimeout(fallbackTimer);
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
       observer?.disconnect();
       events.forEach((evt) => window.removeEventListener(evt, onInteract));
     };
@@ -223,8 +234,11 @@ export const PredictionsDashboard = ({
           if (timeoutId !== null) clearTimeout(timeoutId);
         }
         if (json?.offline || !Array.isArray(json?.standings) || json.standings.length === 0) {
-          const { handleFootballRequest } = await import('@/server/footballHandler');
-          json = await handleFootballRequest({ type: 'standings', league: standingsTab });
+          const { fetchRealtimeStandingsTable } = await import('@/services/realtimeFootball');
+          const rows = await fetchRealtimeStandingsTable(Number(standingsTab) || 39);
+          if (rows && rows.length > 0) {
+            json = { standings: rows };
+          }
         }
         if (cancelled || !Array.isArray(json?.standings) || json.standings.length === 0) return;
         setLiveStandingsMap((prev) => ({
@@ -983,26 +997,18 @@ export const PredictionsDashboard = ({
                     <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} />
                     {isFetching ? 'Syncing Fixtures…' : 'Retry Fixture Sync'}
                   </Button>
-                  <Link to="/standings">
-                    <Button variant="secondary" size="sm" className="text-xs">
-                      League Standings
-                    </Button>
-                  </Link>
-                  <Link to="/teams">
-                    <Button variant="secondary" size="sm" className="text-xs">
-                      Team Profiles
-                    </Button>
-                  </Link>
-                  <Link to="/player-centre">
-                    <Button variant="secondary" size="sm" className="text-xs">
-                      Player Stats
-                    </Button>
-                  </Link>
-                  <Link to="/poisson-calculator">
-                    <Button variant="secondary" size="sm" className="text-xs">
-                      Poisson Calculator
-                    </Button>
-                  </Link>
+                  <Button asChild variant="secondary" size="sm" className="text-xs">
+                    <Link to="/standings">League Standings</Link>
+                  </Button>
+                  <Button asChild variant="secondary" size="sm" className="text-xs">
+                    <Link to="/teams">Team Profiles</Link>
+                  </Button>
+                  <Button asChild variant="secondary" size="sm" className="text-xs">
+                    <Link to="/player-centre">Player Stats</Link>
+                  </Button>
+                  <Button asChild variant="secondary" size="sm" className="text-xs">
+                    <Link to="/poisson-calculator">Poisson Calculator</Link>
+                  </Button>
                 </>
               ) : (
                 <Button
@@ -1115,9 +1121,8 @@ export const PredictionsDashboard = ({
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div
+              <nav
                 className="flex items-center justify-between px-4 py-3 rounded-xl border border-border bg-card shadow-sm"
-                role="navigation"
                 aria-label="Fixtures pagination"
               >
                 <span className="text-xs text-muted-foreground font-mono tabular-nums">
@@ -1132,7 +1137,7 @@ export const PredictionsDashboard = ({
                     disabled={currentPage <= 1 || isFetching}
                     className="h-8 px-3 text-xs"
                   >
-                    <ChevronLeft className="h-3.5 w-3.5 mr-1" /> Prev
+                    <ChevronLeft className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Prev
                   </Button>
                   <span className="text-xs font-mono tabular-nums text-foreground font-semibold px-1">
                     {currentPage} / {totalPages}
@@ -1144,10 +1149,10 @@ export const PredictionsDashboard = ({
                     disabled={currentPage >= totalPages || isFetching}
                     className="h-8 px-3 text-xs"
                   >
-                    Next <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                    Next <ChevronRight className="h-3.5 w-3.5 ml-1" aria-hidden="true" />
                   </Button>
                 </div>
-              </div>
+              </nav>
             )}
           </div>
         )}

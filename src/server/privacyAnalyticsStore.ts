@@ -1,5 +1,10 @@
 import fs from 'fs';
 import path from 'path';
+import {
+  recordServiceDegraded,
+  recordServiceSuccess,
+  sanitizeHealthErrorMessage,
+} from './systemHealthRegistry.ts';
 
 export const PRIVACY_ANALYTICS_EVENT_TYPES = [
   'homepage_view',
@@ -25,10 +30,18 @@ export interface PrivacyAnalyticsSummary {
   dailyCounts: Record<string, Partial<Record<PrivacyAnalyticsEventType, number>>>;
   topCategories: Record<string, number>;
   lastUpdated: string;
+  storageMode: 'disk_backed' | 'memory_fallback';
 }
 
 const RUNTIME_DIR = path.resolve(process.cwd(), '.runtime-data');
 const ANALYTICS_FILE = path.join(RUNTIME_DIR, 'privacy-analytics.json');
+
+// Bounded sliding-window rate-limiter & duplicate suppression (anonymous caller key -> timestamps)
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_EVENTS = 45;
+const DUPLICATE_SUPPRESSION_MS = 2500;
+const callerRateWindows = new Map<string, number[]>();
+const recentEventDedupe = new Map<string, number>();
 
 function createEmptyTotals(): Record<PrivacyAnalyticsEventType, number> {
   return {
@@ -53,6 +66,7 @@ function createEmptySummary(): PrivacyAnalyticsSummary {
     dailyCounts: {},
     topCategories: {},
     lastUpdated: new Date().toISOString(),
+    storageMode: 'memory_fallback',
   };
 }
 
@@ -81,17 +95,18 @@ function loadSummaryFromDisk(): PrivacyAnalyticsSummary {
           base.lastUpdated = parsed.lastUpdated;
         }
       }
+      base.storageMode = 'disk_backed';
       inMemorySummary = base;
       return base;
     }
   } catch {
-    // fallback to clean memory store
+    // Fallback cleanly to in-memory summary on restricted runtimes
   }
   inMemorySummary = createEmptySummary();
   return inMemorySummary;
 }
 
-function persistSummaryToDisk(summary: PrivacyAnalyticsSummary): void {
+function persistSummaryToDisk(summary: PrivacyAnalyticsSummary): boolean {
   try {
     if (!fs.existsSync(RUNTIME_DIR)) {
       fs.mkdirSync(RUNTIME_DIR, { recursive: true });
@@ -99,8 +114,12 @@ function persistSummaryToDisk(summary: PrivacyAnalyticsSummary): void {
     const tmpFile = `${ANALYTICS_FILE}.tmp`;
     fs.writeFileSync(tmpFile, JSON.stringify(summary, null, 2), 'utf-8');
     fs.renameSync(tmpFile, ANALYTICS_FILE);
+    summary.storageMode = 'disk_backed';
+    return true;
   } catch {
-    // non-fatal on read-only environments
+    // Read-only serverless filesystems (e.g. Vercel /var/task) stay safely memory-backed without throwing 500
+    summary.storageMode = 'memory_fallback';
+    return false;
   }
 }
 
@@ -111,8 +130,8 @@ export function isValidPrivacyEventType(value: unknown): value is PrivacyAnalyti
 /**
  * Strips any potential PII keys and retains only safe coarse category tags (e.g. 'match', 'club', 'premier-league').
  */
-function sanitizeContextCategory(rawContext: unknown): string | null {
-  if (!rawContext || typeof rawContext !== 'object') return null;
+export function sanitizeContextCategory(rawContext: unknown): string | null {
+  if (!rawContext || typeof rawContext !== 'object' || Array.isArray(rawContext)) return null;
   const candidate = (rawContext as Record<string, unknown>).category;
   if (typeof candidate !== 'string') return null;
   const cleaned = candidate
@@ -125,13 +144,76 @@ function sanitizeContextCategory(rawContext: unknown): string | null {
   return cleaned;
 }
 
+export function checkAnalyticsRateLimit(callerKey: string): { allowed: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  const normalizedKey = callerKey.slice(0, 64) || 'anonymous';
+  if (callerRateWindows.size > 500) {
+    for (const [k, stamps] of callerRateWindows.entries()) {
+      const fresh = stamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+      if (fresh.length === 0) callerRateWindows.delete(k);
+      else callerRateWindows.set(k, fresh);
+    }
+  }
+
+  const timestamps = (callerRateWindows.get(normalizedKey) || []).filter(
+    (ts) => now - ts < RATE_LIMIT_WINDOW_MS
+  );
+  if (timestamps.length >= RATE_LIMIT_MAX_EVENTS) {
+    const oldest = timestamps[0] || now;
+    const retryAfterSec = Math.max(1, Math.ceil((RATE_LIMIT_WINDOW_MS - (now - oldest)) / 1000));
+    callerRateWindows.set(normalizedKey, timestamps);
+    return { allowed: false, retryAfterSec };
+  }
+
+  timestamps.push(now);
+  callerRateWindows.set(normalizedKey, timestamps);
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+export function resetPrivacyAnalyticsStateForTests(): void {
+  callerRateWindows.clear();
+  recentEventDedupe.clear();
+  inMemorySummary = null;
+}
+
 export function recordPrivacyAnalyticsEvent(
   eventType: PrivacyAnalyticsEventType,
-  rawContext?: unknown
-): { recorded: true; eventType: PrivacyAnalyticsEventType; totalForEvent: number } {
+  rawContext?: unknown,
+  callerKey = 'anonymous'
+): {
+  recorded: boolean;
+  accepted: true;
+  deduplicated: boolean;
+  eventType: PrivacyAnalyticsEventType;
+  totalForEvent: number;
+  storageMode: 'disk_backed' | 'memory_fallback';
+} {
+  const startMs = Date.now();
   const summary = loadSummaryFromDisk();
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const safeCategory = sanitizeContextCategory(rawContext);
 
+  // Deduplicate rapid double-triggers for the exact same page/event within 2.5s
+  const now = Date.now();
+  if (recentEventDedupe.size > 500) {
+    for (const [k, ts] of recentEventDedupe.entries()) {
+      if (now - ts >= DUPLICATE_SUPPRESSION_MS) recentEventDedupe.delete(k);
+    }
+  }
+  const dedupeKey = `${callerKey.slice(0, 40)}::${eventType}::${safeCategory || 'none'}`;
+  const prevTs = recentEventDedupe.get(dedupeKey);
+  if (prevTs && now - prevTs < DUPLICATE_SUPPRESSION_MS) {
+    return {
+      recorded: false,
+      accepted: true,
+      deduplicated: true,
+      eventType,
+      totalForEvent: summary.totals[eventType] || 0,
+      storageMode: summary.storageMode,
+    };
+  }
+  recentEventDedupe.set(dedupeKey, now);
+
+  const todayKey = new Date().toISOString().slice(0, 10);
   summary.totals[eventType] = (summary.totals[eventType] || 0) + 1;
   summary.totalEvents = Object.values(summary.totals).reduce((a, b) => a + b, 0);
 
@@ -140,7 +222,7 @@ export function recordPrivacyAnalyticsEvent(
   }
   summary.dailyCounts[todayKey][eventType] = (summary.dailyCounts[todayKey][eventType] || 0) + 1;
 
-  // Prune daily buckets older than 90 days to bound file growth
+  // Prune daily buckets older than 90 days
   const dayKeys = Object.keys(summary.dailyCounts).sort();
   if (dayKeys.length > 90) {
     for (const oldKey of dayKeys.slice(0, dayKeys.length - 90)) {
@@ -148,7 +230,6 @@ export function recordPrivacyAnalyticsEvent(
     }
   }
 
-  const safeCategory = sanitizeContextCategory(rawContext);
   if (
     safeCategory &&
     (Object.prototype.hasOwnProperty.call(summary.topCategories, safeCategory) ||
@@ -158,12 +239,32 @@ export function recordPrivacyAnalyticsEvent(
   }
 
   summary.lastUpdated = new Date().toISOString();
-  persistSummaryToDisk(summary);
+  const persisted = persistSummaryToDisk(summary);
+
+  const latencyMs = Math.max(1, Date.now() - startMs);
+  if (persisted) {
+    recordServiceSuccess('analytics', {
+      latencyMs,
+      cacheState: 'fresh',
+      details: { totalEvents: summary.totalEvents, storageMode: 'disk_backed' },
+    });
+  } else {
+    recordServiceDegraded('analytics', {
+      errorCategory: 'storage_unavailable',
+      errorMessage: sanitizeHealthErrorMessage('Using ephemeral in-memory analytics fallback'),
+      latencyMs,
+      cacheState: 'cached',
+      details: { totalEvents: summary.totalEvents, storageMode: 'memory_fallback' },
+    });
+  }
 
   return {
     recorded: true,
+    accepted: true,
+    deduplicated: false,
     eventType,
     totalForEvent: summary.totals[eventType],
+    storageMode: summary.storageMode,
   };
 }
 

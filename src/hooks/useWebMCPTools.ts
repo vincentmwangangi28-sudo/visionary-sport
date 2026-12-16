@@ -40,7 +40,7 @@ export function useWebMCPTools(): void {
       {
         name: 'search_football_predictions',
         description:
-          'Search daily AI football match predictions, Expected Goals (xG) statistics, and betting tips by club or competition.',
+          'Search daily AI football match forecasts, Expected Goals (xG) statistics, and statistical breakdowns by club or competition.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -65,13 +65,13 @@ export function useWebMCPTools(): void {
       {
         name: 'view_prediction_market_hub',
         description:
-          'Navigate directly to a specialized AI football prediction market hub (Banker Bets, Value Bets +EV, BTTS & Over 2.5, Correct Score, Accumulator Builder, or Mega Jackpot).',
+          'Navigate directly to a specialized football analytics hub (High Consensus, Statistical Value, BTTS & Over 2.5, Exact Score Matrix, Multi-Match Builder, or Live Scores).',
         inputSchema: {
           type: 'object',
           properties: {
             market: {
               type: 'string',
-              description: 'Target football prediction market hub',
+              description: 'Target football analytics hub',
               enum: [
                 'best-bets',
                 'value-bets',
@@ -100,7 +100,7 @@ export function useWebMCPTools(): void {
       {
         name: 'open_member_signup_modal',
         description:
-          'Open the PredictPro free account creation dialog so the user can save bet slips and claim 50 welcome coins.',
+          'Open the PredictPro free account creation dialog so the user can save favorite clubs, watchlists, and statistical match notes.',
         inputSchema: {
           type: 'object',
           properties: {},

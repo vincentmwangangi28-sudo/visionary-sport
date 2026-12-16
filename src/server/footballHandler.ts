@@ -1,6 +1,17 @@
 // Server-side Direct Real Football Fixture, Live Score, Deep Match Summary, Odds Movement & Standings Handler
-// Fetches 100% real official matches, DraftKings opening/closing moneyline odds, team form, statistics,
-// starting lineups, formations, H2H, commentary, and live match events directly from ESPN APIs.
+// Fetches official matches, opening/closing reference data, team form, statistics,
+// starting lineups, formations, H2H, commentary, and live match events from ESPN APIs.
+
+import {
+  classifyUpstreamError,
+  recordCacheEvent,
+  recordServiceDegraded,
+  recordServiceFailure,
+  recordServiceSuccess,
+  sanitizeHealthErrorMessage,
+  type CacheFreshnessState,
+  type ErrorCategory,
+} from './systemHealthRegistry.ts';
 
 const CHROME_HEADERS: Record<string, string> =
   typeof window !== 'undefined'
@@ -447,13 +458,61 @@ function resolveLeagueNameFromEvent(ev: Record<string, any>, fallbackLeagueName:
   return 'International Club & League Fixture';
 }
 
+const FOOTBALL_FRESH_TTL = {
+  UPCOMING: 3 * 60_000,
+  LIVE: 25_000,
+  FINISHED: 90_000,
+  STANDINGS: 10 * 60_000,
+  NEWS: 10 * 60_000,
+  LEADERS: 15 * 60_000,
+  SUMMARY: 45_000,
+};
+const FOOTBALL_STALE_MAX_MS = 12 * 60 * 60_000;
+
+interface FootballResponseMeta {
+  cacheState: CacheFreshnessState;
+  stale: boolean;
+  cachedAt: string | null;
+  upstreamOk: boolean;
+  errorCategory: ErrorCategory | null;
+  errorMessage?: string;
+}
+
 let cachedUpcoming: { timestamp: number; data: RawFootballFixture[] } | null = null;
+const cachedUpcomingByLeague = new Map<string, { timestamp: number; data: RawFootballFixture[] }>();
 let cachedLive: { timestamp: number; data: RawFootballLiveMatch[] } | null = null;
 let cachedFinished: { timestamp: number; data: RawFootballLiveMatch[] } | null = null;
 const cachedSummaries = new Map<string, { timestamp: number; data: ServerMatchSummary }>();
 
+let lastUpcomingMeta: FootballResponseMeta = {
+  cacheState: 'unavailable',
+  stale: false,
+  cachedAt: null,
+  upstreamOk: true,
+  errorCategory: null,
+};
+let lastLiveMeta: FootballResponseMeta = {
+  cacheState: 'unavailable',
+  stale: false,
+  cachedAt: null,
+  upstreamOk: true,
+  errorCategory: null,
+};
+let lastStandingsMeta: FootballResponseMeta = {
+  cacheState: 'unavailable',
+  stale: false,
+  cachedAt: null,
+  upstreamOk: true,
+  errorCategory: null,
+};
+
+const inflightUpcomingMap = new Map<string, Promise<RawFootballFixture[]>>();
+let inflightLivePromise: Promise<RawFootballLiveMatch[]> | null = null;
+const inflightStandingsMap = new Map<string, Promise<Array<Record<string, any>>>>();
+
 export function invalidateFootballCaches(): void {
   cachedUpcoming = null;
+  cachedUpcomingByLeague.clear();
   cachedLive = null;
   cachedFinished = null;
   cachedSummaries.clear();
@@ -745,11 +804,12 @@ function formatEspnDateYmd(ms: number): string {
 let espnCooldownUntil = 0;
 let espnActiveCount = 0;
 const espnWaitQueue: Array<() => void> = [];
-const espnInflightMap = new Map<string, Promise<{ ok: boolean; status: number; text: string }>>();
+const espnInflightMap = new Map<string, Promise<{ ok: boolean; status: number; text: string; errorCategory?: ErrorCategory; errorMessage?: string }>>();
 const espnResponseCache = new Map<string, { expiresAt: number; status: number; text: string }>();
 
 async function acquireEspnSlot(): Promise<void> {
-  if (espnActiveCount < 2) {
+  const maxConcurrent = typeof window !== 'undefined' ? 2 : 4;
+  if (espnActiveCount < maxConcurrent) {
     espnActiveCount++;
     return;
   }
@@ -798,9 +858,9 @@ function markEspnCooldown(durationMs = 30_000, persistSession = false): void {
   }
 }
 
-async function fetchWithBrowserSafeTimeout(url: string, timeoutMs = 4000): Promise<Response> {
+async function fetchWithBrowserSafeTimeout(url: string, timeoutMs = 4200): Promise<Response> {
   if (isEspnInCooldown()) {
-    return new Response('{}', { status: 503 });
+    return new Response('{}', { status: 503, statusText: 'Upstream cooldown active' });
   }
 
   const now = Date.now();
@@ -818,36 +878,63 @@ async function fetchWithBrowserSafeTimeout(url: string, timeoutMs = 4000): Promi
       await acquireEspnSlot();
       try {
         if (isEspnInCooldown()) {
-          return { ok: false, status: 503, text: '{}' };
+          return { ok: false, status: 503, text: '{}', errorCategory: 'rate_limited' as ErrorCategory };
         }
-        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-        try {
-          const res = await fetch(url, {
-            headers: CHROME_HEADERS,
-            ...(controller ? { signal: controller.signal } : {}),
-          });
-          if (timer) clearTimeout(timer);
-          if (!res.ok) {
-            if (res.status === 429 || res.status === 403) {
-              markEspnCooldown(180_000, true);
+
+        const attemptFetch = async (): Promise<{ ok: boolean; status: number; text: string; errorCategory?: ErrorCategory; errorMessage?: string }> => {
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+          try {
+            const res = await fetch(url, {
+              headers: CHROME_HEADERS,
+              ...(controller ? { signal: controller.signal } : {}),
+            });
+            if (timer) clearTimeout(timer);
+            if (!res.ok) {
+              if (res.status === 429 || res.status === 403) {
+                markEspnCooldown(120_000, true);
+              }
+              return {
+                ok: false,
+                status: res.status,
+                text: '{}',
+                errorCategory: classifyUpstreamError(null, res.status),
+                errorMessage: `HTTP ${res.status}`,
+              };
             }
-            return { ok: false, status: res.status, text: '{}' };
+            const text = await res.text();
+            if (espnResponseCache.size > 120) {
+              espnResponseCache.clear();
+            }
+            espnResponseCache.set(url, {
+              expiresAt: Date.now() + 25_000,
+              status: res.status,
+              text,
+            });
+            return { ok: true, status: res.status, text };
+          } catch (err: any) {
+            if (timer) clearTimeout(timer);
+            const cat = classifyUpstreamError(err);
+            return {
+              ok: false,
+              status: cat === 'upstream_timeout' ? 504 : 503,
+              text: '{}',
+              errorCategory: cat,
+              errorMessage: sanitizeHealthErrorMessage(err),
+            };
           }
-          const text = await res.text();
-          espnResponseCache.set(url, {
-            expiresAt: Date.now() + 25_000,
-            status: res.status,
-            text,
-          });
-          return { ok: true, status: res.status, text };
-        } catch (err: any) {
-          if (timer) clearTimeout(timer);
-          if (err?.name !== 'AbortError') {
-            markEspnCooldown(15_000, false);
-          }
-          return { ok: false, status: 503, text: '{}' };
+        };
+
+        let attempt = await attemptFetch();
+        // Single bounded retry ONLY on transient 5xx / network failures (not rate-limit or abort timeout)
+        if (!attempt.ok && attempt.status >= 500 && attempt.errorCategory !== 'upstream_timeout' && !isEspnInCooldown()) {
+          await new Promise((r) => setTimeout(r, 250));
+          attempt = await attemptFetch();
         }
+        if (!attempt.ok && attempt.errorCategory === 'network_error') {
+          markEspnCooldown(15_000, false);
+        }
+        return attempt;
       } finally {
         releaseEspnSlot();
       }
@@ -860,41 +947,80 @@ async function fetchWithBrowserSafeTimeout(url: string, timeoutMs = 4000): Promi
   const result = await pending;
   return new Response(result.text, {
     status: result.status,
+    statusText: result.errorMessage || '',
     headers: { 'Content-Type': 'application/json' },
   });
 }
 
 export async function fetchServerUpcomingFixtures(leagueFilter?: string): Promise<RawFootballFixture[]> {
-
+  const normalizedKey = (leagueFilter || 'All').trim().toLowerCase();
   const now = Date.now();
-  if (cachedUpcoming && now - cachedUpcoming.timestamp < 2 * 60 * 1000 && !leagueFilter) {
-    return cachedUpcoming.data;
+
+  // 1. Fresh cache hit check
+  const freshCache = normalizedKey === 'all' ? cachedUpcoming : cachedUpcomingByLeague.get(normalizedKey);
+  if (freshCache && now - freshCache.timestamp < FOOTBALL_FRESH_TTL.UPCOMING) {
+    recordCacheEvent('hit');
+    lastUpcomingMeta = {
+      cacheState: 'cached',
+      stale: false,
+      cachedAt: new Date(freshCache.timestamp).toISOString(),
+      upstreamOk: true,
+      errorCategory: null,
+    };
+    return freshCache.data;
   }
 
-  const isBrowserRuntime = typeof window !== 'undefined';
-  const fixtures: RawFootballFixture[] = [];
-  const seenKeys = new Set<string>();
+  // 2. Singleflight coalescing for concurrent identical requests
+  const existingInflight = inflightUpcomingMap.get(normalizedKey);
+  if (existingInflight) {
+    return existingInflight;
+  }
 
-  // Query single dates for Today (0) through Day+6 (+6) to capture full 7-day official schedule including weekend top flights
-  const dateOffsets = isBrowserRuntime ? [0, 1] : [0, 1, 2, 3, 4, 5, 6];
-  const dateYmds = dateOffsets.map((offset) => formatEspnDateYmd(now + offset * 86_400_000));
+  const runFetch = (async (): Promise<RawFootballFixture[]> => {
+    const startMs = Date.now();
+    const isBrowserRuntime = typeof window !== 'undefined';
+    const fixtures: RawFootballFixture[] = [];
+    const seenKeys = new Set<string>();
 
-  const urlsToFetch: Array<{ url: string; fallbackLeague: string }> = [];
+    // Bounded date & league fan-out (prevents serverless 71-request storm timeouts!)
+    const dateOffsets = isBrowserRuntime ? [0, 1] : [0, 1, 2, 3];
+    const dateYmds = dateOffsets.map((offset) => formatEspnDateYmd(now + offset * 86_400_000));
+    const urlsToFetch: Array<{ url: string; fallbackLeague: string }> = [];
 
-  if (!leagueFilter || leagueFilter === 'All') {
-    for (const ymd of dateYmds) {
-      urlsToFetch.push({
-        url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${ymd}`,
-        fallbackLeague: 'All',
-      });
-    }
-    if (!isBrowserRuntime) {
-      for (const league of SERVER_LEAGUES.slice(0, 16)) {
+    if (!leagueFilter || leagueFilter === 'All') {
+      for (const ymd of dateYmds) {
+        urlsToFetch.push({
+          url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${ymd}`,
+          fallbackLeague: 'All',
+        });
+      }
+      if (!isBrowserRuntime) {
+        for (const league of SERVER_LEAGUES.slice(0, 6)) {
+          urlsToFetch.push({
+            url: `https://site.api.espn.com/apis/site/v2/sports/soccer/${league.code}/scoreboard`,
+            fallbackLeague: league.name,
+          });
+        }
+      }
+    } else {
+      const normalizedFilter = leagueFilter.toLowerCase().trim();
+      const mappedCode = STANDINGS_LEAGUE_MAP[normalizedFilter];
+      const matchedLeagues = SERVER_LEAGUES.filter(
+        (l) =>
+          (mappedCode && l.code.toLowerCase() === mappedCode) ||
+          l.name.toLowerCase().includes(normalizedFilter) ||
+          l.code.toLowerCase().includes(normalizedFilter)
+      );
+      const activeLeagues = (matchedLeagues.length > 0 ? matchedLeagues : SERVER_LEAGUES.slice(0, 5)).slice(
+        0,
+        isBrowserRuntime ? 2 : 4
+      );
+      for (const league of activeLeagues) {
         urlsToFetch.push({
           url: `https://site.api.espn.com/apis/site/v2/sports/soccer/${league.code}/scoreboard`,
           fallbackLeague: league.name,
         });
-        for (const ymd of dateYmds.slice(0, 3)) {
+        for (const ymd of dateYmds.slice(0, isBrowserRuntime ? 1 : 2)) {
           urlsToFetch.push({
             url: `https://site.api.espn.com/apis/site/v2/sports/soccer/${league.code}/scoreboard?dates=${ymd}`,
             fallbackLeague: league.name,
@@ -902,337 +1028,451 @@ export async function fetchServerUpcomingFixtures(leagueFilter?: string): Promis
         }
       }
     }
-  } else {
-    const normalizedFilter = leagueFilter.toLowerCase().trim();
-    const mappedCode = STANDINGS_LEAGUE_MAP[normalizedFilter];
-    const matchedLeagues = SERVER_LEAGUES.filter(
-      (l) =>
-        (mappedCode && l.code.toLowerCase() === mappedCode) ||
-        l.name.toLowerCase().includes(normalizedFilter) ||
-        l.code.toLowerCase().includes(normalizedFilter)
-    );
-    const activeLeagues = (matchedLeagues.length > 0 ? matchedLeagues : SERVER_LEAGUES.slice(0, 10)).slice(
-      0,
-      isBrowserRuntime ? 2 : 10
-    );
-    for (const league of activeLeagues) {
-      urlsToFetch.push({
-        url: `https://site.api.espn.com/apis/site/v2/sports/soccer/${league.code}/scoreboard`,
-        fallbackLeague: league.name,
-      });
-      for (const ymd of dateYmds.slice(0, isBrowserRuntime ? 1 : dateYmds.length)) {
-        urlsToFetch.push({
-          url: `https://site.api.espn.com/apis/site/v2/sports/soccer/${league.code}/scoreboard?dates=${ymd}`,
-          fallbackLeague: league.name,
-        });
-      }
-    }
-  }
 
-  await Promise.all(
-    urlsToFetch.map(async ({ url, fallbackLeague }) => {
-      try {
-        const res = await fetchWithBrowserSafeTimeout(url, isBrowserRuntime ? 4000 : 8000);
-        if (!res.ok) return;
+    let okCount = 0;
+    let lastErrCategory: ErrorCategory = 'upstream_http_error';
+    let lastErrMessage = 'Upstream football feed unreachable';
 
-        const json = await res.json();
-        const events = (json.events as Array<Record<string, any>>) || [];
-
-        for (const ev of events) {
-          const comp = ev.competitions?.[0];
-          if (!comp) continue;
-
-          const competitors = (comp.competitors as Array<Record<string, any>>) || [];
-          const homeComp = competitors.find((c) => c.homeAway === 'home');
-          const awayComp = competitors.find((c) => c.homeAway === 'away');
-
-          const homeTeam = homeComp?.team?.displayName || homeComp?.team?.name;
-          const awayTeam = awayComp?.team?.displayName || awayComp?.team?.name;
-          if (!homeTeam || !awayTeam || isInvalidOrAmateurEvent(ev, homeTeam, awayTeam)) continue;
-
-          const statusState = String(ev.status?.type?.state || '').toLowerCase();
-          const completed = Boolean(ev.status?.type?.completed);
-          if (completed || statusState === 'post' || statusState === 'in') {
-            continue;
+    await Promise.all(
+      urlsToFetch.map(async ({ url, fallbackLeague }) => {
+        try {
+          const res = await fetchWithBrowserSafeTimeout(url, isBrowserRuntime ? 3800 : 4500);
+          if (!res.ok) {
+            lastErrCategory = classifyUpstreamError(res.statusText, res.status);
+            lastErrMessage = res.statusText || `HTTP ${res.status}`;
+            return;
           }
 
-          const matchDateIso = ev.date ? new Date(ev.date).toISOString() : '';
-          const matchTimeMs = matchDateIso ? new Date(matchDateIso).getTime() : NaN;
-          if (isNaN(matchTimeMs) || matchTimeMs <= now - 30 * 60 * 1000) {
-            continue;
-          }
+          const json = await res.json();
+          okCount++;
+          const events = (json.events as Array<Record<string, any>>) || [];
 
-          const mKey = `${homeTeam.toLowerCase()}_${awayTeam.toLowerCase()}_${matchDateIso.slice(0, 10)}`;
-          if (seenKeys.has(mKey)) continue;
-          seenKeys.add(mKey);
+          for (const ev of events) {
+            const comp = ev.competitions?.[0];
+            if (!comp) continue;
 
-          const leagueName = resolveLeagueNameFromEvent(ev, fallbackLeague);
-          const homeLogo = homeComp?.team?.logo || null;
-          const awayLogo = awayComp?.team?.logo || null;
-          const homeForm = typeof homeComp?.form === 'string' ? homeComp.form : undefined;
-          const awayForm = typeof awayComp?.form === 'string' ? awayComp.form : undefined;
-          const homeRecord = typeof homeComp?.records?.[0]?.summary === 'string' ? homeComp.records[0].summary : undefined;
-          const awayRecord = typeof awayComp?.records?.[0]?.summary === 'string' ? awayComp.records[0].summary : undefined;
-          const venue = comp?.venue?.fullName || ev.venue?.displayName || 'Official Matchday Stadium';
+            const competitors = (comp.competitors as Array<Record<string, any>>) || [];
+            const homeComp = competitors.find((c) => c.homeAway === 'home');
+            const awayComp = competitors.find((c) => c.homeAway === 'away');
 
-          const modeling = extractRealOddsAndModeling(
-            comp,
-            homeTeam,
-            awayTeam,
-            homeForm,
-            awayForm
-          );
+            const homeTeam = homeComp?.team?.displayName || homeComp?.team?.name;
+            const awayTeam = awayComp?.team?.displayName || awayComp?.team?.name;
+            if (!homeTeam || !awayTeam || isInvalidOrAmateurEvent(ev, homeTeam, awayTeam)) continue;
 
-          const realEvents = extractRealMatchEvents(
-            comp,
-            String(homeComp?.team?.id || ''),
-            homeTeam,
-            awayTeam
-          );
-          const realStats = extractRealMatchStats(homeComp, awayComp);
+            const statusState = String(ev.status?.type?.state || '').toLowerCase();
+            const completed = Boolean(ev.status?.type?.completed);
+            if (completed || statusState === 'post' || statusState === 'in') {
+              continue;
+            }
 
-          const formContext =
-            homeForm && awayForm
-              ? `Recent Form: ${homeTeam} (${homeForm}${homeRecord ? `, ${homeRecord}` : ''}) vs ${awayTeam} (${awayForm}${awayRecord ? `, ${awayRecord}` : ''}).`
+            const matchDateIso = ev.date ? new Date(ev.date).toISOString() : '';
+            const matchTimeMs = matchDateIso ? new Date(matchDateIso).getTime() : NaN;
+            if (isNaN(matchTimeMs) || matchTimeMs <= now - 30 * 60 * 1000) {
+              continue;
+            }
+
+            const mKey = `${homeTeam.toLowerCase()}_${awayTeam.toLowerCase()}_${matchDateIso.slice(0, 10)}`;
+            if (seenKeys.has(mKey)) continue;
+            seenKeys.add(mKey);
+
+            const leagueName = resolveLeagueNameFromEvent(ev, fallbackLeague);
+            const homeLogo = homeComp?.team?.logo || null;
+            const awayLogo = awayComp?.team?.logo || null;
+            const homeForm = typeof homeComp?.form === 'string' ? homeComp.form : undefined;
+            const awayForm = typeof awayComp?.form === 'string' ? awayComp.form : undefined;
+            const homeRecord = typeof homeComp?.records?.[0]?.summary === 'string' ? homeComp.records[0].summary : undefined;
+            const awayRecord = typeof awayComp?.records?.[0]?.summary === 'string' ? awayComp.records[0].summary : undefined;
+            const venue = comp?.venue?.fullName || ev.venue?.displayName || 'Official Matchday Stadium';
+
+            const modeling = extractRealOddsAndModeling(
+              comp,
+              homeTeam,
+              awayTeam,
+              homeForm,
+              awayForm
+            );
+
+            const realEvents = extractRealMatchEvents(
+              comp,
+              String(homeComp?.team?.id || ''),
+              homeTeam,
+              awayTeam
+            );
+            const realStats = extractRealMatchStats(homeComp, awayComp);
+
+            const formContext =
+              homeForm && awayForm
+                ? `Recent Form: ${homeTeam} (${homeForm}${homeRecord ? `, ${homeRecord}` : ''}) vs ${awayTeam} (${awayForm}${awayRecord ? `, ${awayRecord}` : ''}).`
+                : '';
+            const lineContext = modeling.sportsbookLine
+              ? `Reference Line: ${modeling.sportsbookLine}${modeling.overUnderLine ? ` | O/U ${modeling.overUnderLine}` : ''}.`
               : '';
-          const lineContext = modeling.sportsbookLine
-            ? `Live Sportsbook Line: ${modeling.sportsbookLine}${modeling.overUnderLine ? ` | O/U ${modeling.overUnderLine}` : ''}.`
-            : '';
 
-          fixtures.push({
-            id: `espn-real-${ev.id || mKey}`,
-            match_id: `match-${ev.id || mKey}`,
-            home_team: homeTeam,
-            away_team: awayTeam,
-            home_logo: homeLogo,
-            away_logo: awayLogo,
-            league: leagueName,
-            match_date: matchDateIso,
-            prediction: modeling.prediction,
-            predicted_outcome: modeling.prediction,
-            confidence: modeling.confidence,
-            confidence_score: modeling.confidence,
-            home_odds: modeling.homeOdds,
-            draw_odds: modeling.drawOdds,
-            away_odds: modeling.awayOdds,
-            home_odds_open: modeling.homeOddsOpen,
-            draw_odds_open: modeling.drawOddsOpen,
-            away_odds_open: modeling.awayOddsOpen,
-            odds_movement_pct: modeling.oddsMovementPct,
-            clv_edge_pct: modeling.clvEdgePct,
-            home_win_probability: modeling.homeProb,
-            draw_probability: modeling.drawProb,
-            away_win_probability: modeling.awayProb,
-            home_form: homeForm,
-            away_form: awayForm,
-            home_record: homeRecord,
-            away_record: awayRecord,
-            over_under_line: modeling.overUnderLine,
-            sportsbook_line: modeling.sportsbookLine,
-            match_events: realEvents,
-            match_stats: realStats,
-            is_realtime: true,
-            analysis: `Official ${leagueName} fixture at ${venue}. ${formContext} ${lineContext} Implied probabilities (${modeling.homeProb}% / ${modeling.drawProb}% / ${modeling.awayProb}%) favor ${modeling.prediction}.`.trim(),
-            reasoning: `${venue} · ${formContext || `Confirmed ${leagueName} matchday fixture.`} ${lineContext}`.trim(),
-            is_premium: modeling.confidence >= 80,
-            status: 'pending',
-            venue,
-            created_at: new Date().toISOString(),
-            ai_model: 'espn-live-odds-v2',
-          });
+            fixtures.push({
+              id: `espn-real-${ev.id || mKey}`,
+              match_id: `match-${ev.id || mKey}`,
+              home_team: homeTeam,
+              away_team: awayTeam,
+              home_logo: homeLogo,
+              away_logo: awayLogo,
+              league: leagueName,
+              match_date: matchDateIso,
+              prediction: modeling.prediction,
+              predicted_outcome: modeling.prediction,
+              confidence: modeling.confidence,
+              confidence_score: modeling.confidence,
+              home_odds: modeling.homeOdds,
+              draw_odds: modeling.drawOdds,
+              away_odds: modeling.awayOdds,
+              home_odds_open: modeling.homeOddsOpen,
+              draw_odds_open: modeling.drawOddsOpen,
+              away_odds_open: modeling.awayOddsOpen,
+              odds_movement_pct: modeling.oddsMovementPct,
+              clv_edge_pct: modeling.clvEdgePct,
+              home_win_probability: modeling.homeProb,
+              draw_probability: modeling.drawProb,
+              away_win_probability: modeling.awayProb,
+              home_form: homeForm,
+              away_form: awayForm,
+              home_record: homeRecord,
+              away_record: awayRecord,
+              over_under_line: modeling.overUnderLine,
+              sportsbook_line: modeling.sportsbookLine,
+              match_events: realEvents,
+              match_stats: realStats,
+              is_realtime: true,
+              analysis: `Official ${leagueName} fixture at ${venue}. ${formContext} ${lineContext} Model probabilities (${modeling.homeProb}% / ${modeling.drawProb}% / ${modeling.awayProb}%) lean ${modeling.prediction}.`.trim(),
+              reasoning: `${venue} · ${formContext || `Confirmed ${leagueName} matchday fixture.`} ${lineContext}`.trim(),
+              is_premium: modeling.confidence >= 80,
+              status: 'pending',
+              venue,
+              created_at: new Date().toISOString(),
+              ai_model: 'espn-live-odds-v2',
+            });
+          }
+        } catch (err) {
+          lastErrCategory = classifyUpstreamError(err);
+          lastErrMessage = sanitizeHealthErrorMessage(err);
         }
-      } catch {
-        // Continue other URLs
+      })
+    );
+
+    fixtures.sort((a, b) => new Date(a.match_date).getTime() - new Date(b.match_date).getTime());
+    const boundedFixtures = fixtures.slice(0, 90);
+    const latencyMs = Math.max(1, Date.now() - startMs);
+
+    if (okCount > 0) {
+      recordCacheEvent('miss');
+      if (boundedFixtures.length > 0) {
+        if (normalizedKey === 'all') {
+          cachedUpcoming = { timestamp: now, data: boundedFixtures };
+        }
+        cachedUpcomingByLeague.set(normalizedKey, { timestamp: now, data: boundedFixtures });
       }
-    })
-  );
+      lastUpcomingMeta = {
+        cacheState: 'fresh',
+        stale: false,
+        cachedAt: new Date(now).toISOString(),
+        upstreamOk: true,
+        errorCategory: null,
+      };
+      recordServiceSuccess('football_upcoming', {
+        latencyMs,
+        cacheState: 'fresh',
+        details: { fixtureCount: boundedFixtures.length, upstreamCalls: urlsToFetch.length },
+      });
+      return boundedFixtures;
+    }
 
-  // Only return authentic ESPN / official API fixtures (no mockPredictions fallback)
-  fixtures.sort((a, b) => new Date(a.match_date).getTime() - new Date(b.match_date).getTime());
+    // All upstream calls failed -> serve stale cache if retained within FOOTBALL_STALE_MAX_MS
+    const staleEntry = normalizedKey === 'all' ? cachedUpcoming : (cachedUpcomingByLeague.get(normalizedKey) || cachedUpcoming);
+    if (staleEntry && now - staleEntry.timestamp < FOOTBALL_STALE_MAX_MS && staleEntry.data.length > 0) {
+      recordCacheEvent('stale');
+      lastUpcomingMeta = {
+        cacheState: 'stale',
+        stale: true,
+        cachedAt: new Date(staleEntry.timestamp).toISOString(),
+        upstreamOk: false,
+        errorCategory: lastErrCategory,
+        errorMessage: lastErrMessage,
+      };
+      recordServiceDegraded('football_upcoming', {
+        errorCategory: lastErrCategory,
+        errorMessage: lastErrMessage,
+        latencyMs,
+        cacheState: 'stale',
+        details: { staleCount: staleEntry.data.length },
+      });
+      return staleEntry.data;
+    }
 
-  if (!leagueFilter && fixtures.length > 0) {
-    cachedUpcoming = { timestamp: now, data: fixtures };
-  }
+    lastUpcomingMeta = {
+      cacheState: 'unavailable',
+      stale: false,
+      cachedAt: null,
+      upstreamOk: false,
+      errorCategory: lastErrCategory,
+      errorMessage: lastErrMessage,
+    };
+    recordServiceFailure('football_upcoming', {
+      errorCategory: lastErrCategory,
+      errorMessage: lastErrMessage,
+      latencyMs,
+    });
+    return [];
+  })().finally(() => {
+    inflightUpcomingMap.delete(normalizedKey);
+  });
 
-  return fixtures;
+  inflightUpcomingMap.set(normalizedKey, runFetch);
+  return runFetch;
 }
 
 export async function fetchServerLiveMatches(): Promise<RawFootballLiveMatch[]> {
-
   const now = Date.now();
-  if (cachedLive && now - cachedLive.timestamp < 20 * 1000) {
+  if (cachedLive && now - cachedLive.timestamp < FOOTBALL_FRESH_TTL.LIVE) {
+    recordCacheEvent('hit');
+    lastLiveMeta = {
+      cacheState: 'cached',
+      stale: false,
+      cachedAt: new Date(cachedLive.timestamp).toISOString(),
+      upstreamOk: true,
+      errorCategory: null,
+    };
     return cachedLive.data;
   }
 
-  const isBrowserRuntime = typeof window !== 'undefined';
-  const liveMatches: RawFootballLiveMatch[] = [];
-  const seenKeys = new Set<string>();
-
-  const twoDaysAgoYmd = formatEspnDateYmd(now - 2 * 86_400_000);
-  const yesterdayYmd = formatEspnDateYmd(now - 86_400_000);
-  const todayYmd = formatEspnDateYmd(now);
-  const tomorrowYmd = formatEspnDateYmd(now + 86_400_000);
-  const twoDaysAheadYmd = formatEspnDateYmd(now + 2 * 86_400_000);
-
-  const urlsToFetch: Array<{ url: string; fallbackLeague: string }> = isBrowserRuntime
-    ? [
-        {
-          url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${todayYmd}`,
-          fallbackLeague: 'All',
-        },
-        {
-          url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${yesterdayYmd}`,
-          fallbackLeague: 'All',
-        },
-      ]
-    : [
-        {
-          url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${todayYmd}`,
-          fallbackLeague: 'All',
-        },
-        {
-          url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${yesterdayYmd}`,
-          fallbackLeague: 'All',
-        },
-        {
-          url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${twoDaysAgoYmd}`,
-          fallbackLeague: 'All',
-        },
-        {
-          url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${tomorrowYmd}`,
-          fallbackLeague: 'All',
-        },
-        {
-          url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${twoDaysAheadYmd}`,
-          fallbackLeague: 'All',
-        },
-        ...SERVER_LEAGUES.slice(0, 12).map((l) => ({
-          url: `https://site.api.espn.com/apis/site/v2/sports/soccer/${l.code}/scoreboard`,
-          fallbackLeague: l.name,
-        })),
-      ];
-
-  await Promise.all(
-    urlsToFetch.map(async ({ url, fallbackLeague }) => {
-      try {
-        const res = await fetchWithBrowserSafeTimeout(url, isBrowserRuntime ? 4000 : 8000);
-        if (!res.ok) return;
-
-        const json = await res.json();
-        const events = (json.events as Array<Record<string, any>>) || [];
-
-        for (const ev of events) {
-          const comp = ev.competitions?.[0];
-          if (!comp) continue;
-
-          const competitors = (comp.competitors as Array<Record<string, any>>) || [];
-          const homeComp = competitors.find((c) => c.homeAway === 'home');
-          const awayComp = competitors.find((c) => c.homeAway === 'away');
-
-          const homeTeam = homeComp?.team?.displayName || homeComp?.team?.name;
-          const awayTeam = awayComp?.team?.displayName || awayComp?.team?.name;
-          if (!homeTeam || !awayTeam || isInvalidOrAmateurEvent(ev, homeTeam, awayTeam)) continue;
-
-          const statusState = String(ev.status?.type?.state || '').toLowerCase();
-          const detail = String(ev.status?.type?.detail || ev.status?.type?.description || '');
-
-          let matchStatus: 'live' | 'halftime' | 'upcoming' | 'finished' = 'upcoming';
-          if (statusState === 'in') {
-            matchStatus = detail.toLowerCase().includes('half') ? 'halftime' : 'live';
-          } else if (statusState === 'post') {
-            matchStatus = 'finished';
-          }
-
-          const matchDateIso = ev.date ? new Date(ev.date).toISOString() : new Date().toISOString();
-          const mKey = `${homeTeam.toLowerCase()}_${awayTeam.toLowerCase()}_${matchDateIso.slice(0, 10)}`;
-          const matchId = `live-${ev.id || mKey}`;
-          if (seenKeys.has(mKey) || seenKeys.has(matchId)) continue;
-          seenKeys.add(mKey);
-          seenKeys.add(matchId);
-
-          const leagueName = resolveLeagueNameFromEvent(ev, fallbackLeague);
-          const homeScore = homeComp?.score !== undefined ? parseInt(String(homeComp.score), 10) : null;
-          const awayScore = awayComp?.score !== undefined ? parseInt(String(awayComp.score), 10) : null;
-          const homeForm = typeof homeComp?.form === 'string' ? homeComp.form : undefined;
-          const awayForm = typeof awayComp?.form === 'string' ? awayComp.form : undefined;
-          const homeRecord = typeof homeComp?.records?.[0]?.summary === 'string' ? homeComp.records[0].summary : undefined;
-          const awayRecord = typeof awayComp?.records?.[0]?.summary === 'string' ? awayComp.records[0].summary : undefined;
-          const venue = comp?.venue?.fullName || ev.venue?.displayName || 'Matchday Stadium';
-
-          const modeling = extractRealOddsAndModeling(
-            comp,
-            homeTeam,
-            awayTeam,
-            homeForm,
-            awayForm
-          );
-
-          const realEvents = extractRealMatchEvents(
-            comp,
-            String(homeComp?.team?.id || ''),
-            homeTeam,
-            awayTeam
-          );
-          const realStats = extractRealMatchStats(homeComp, awayComp);
-
-          liveMatches.push({
-            id: matchId,
-            home_team: homeTeam,
-            away_team: awayTeam,
-            home_logo: homeComp?.team?.logo || null,
-            away_logo: awayComp?.team?.logo || null,
-            league: leagueName,
-            match_date: matchDateIso,
-            status: matchStatus,
-            minute: ev.status?.displayClock || detail || null,
-            home_score: isNaN(homeScore as number) ? null : homeScore,
-            away_score: isNaN(awayScore as number) ? null : awayScore,
-            prediction: modeling.prediction,
-            confidence: modeling.confidence,
-            home_odds: modeling.homeOdds,
-            draw_odds: modeling.drawOdds,
-            away_odds: modeling.awayOdds,
-            home_odds_open: modeling.homeOddsOpen,
-            draw_odds_open: modeling.drawOddsOpen,
-            away_odds_open: modeling.awayOddsOpen,
-            odds_movement_pct: modeling.oddsMovementPct,
-            clv_edge_pct: modeling.clvEdgePct,
-            home_form: homeForm,
-            away_form: awayForm,
-            home_record: homeRecord,
-            away_record: awayRecord,
-            venue,
-            over_under_line: modeling.overUnderLine,
-            sportsbook_line: modeling.sportsbookLine,
-            match_events: realEvents,
-            match_stats: realStats,
-            is_realtime: true,
-          });
-        }
-      } catch {
-        // Continue other URLs
-      }
-    })
-  );
-
-  // Strictly preserve truthful ESPN statuses: never fabricate fake live scores or inject fake derbies.
-  // Sort: genuine live/halftime first, then today's real upcoming kickoffs, then recent finished results.
-  liveMatches.sort((a, b) => {
-    const rank = (s: RawFootballLiveMatch['status']) =>
-      s === 'live' || s === 'halftime' ? 0 : s === 'upcoming' ? 1 : 2;
-    const rDiff = rank(a.status) - rank(b.status);
-    if (rDiff !== 0) return rDiff;
-    if (a.status === 'finished' && b.status === 'finished') {
-      return new Date(b.match_date).getTime() - new Date(a.match_date).getTime();
-    }
-    return new Date(a.match_date).getTime() - new Date(b.match_date).getTime();
-  });
-
-  if (liveMatches.length > 0) {
-    cachedLive = { timestamp: now, data: liveMatches };
+  if (inflightLivePromise) {
+    return inflightLivePromise;
   }
 
-  return liveMatches;
+  inflightLivePromise = (async (): Promise<RawFootballLiveMatch[]> => {
+    const startMs = Date.now();
+    const isBrowserRuntime = typeof window !== 'undefined';
+    const liveMatches: RawFootballLiveMatch[] = [];
+    const seenKeys = new Set<string>();
+
+    const yesterdayYmd = formatEspnDateYmd(now - 86_400_000);
+    const todayYmd = formatEspnDateYmd(now);
+    const tomorrowYmd = formatEspnDateYmd(now + 86_400_000);
+
+    // Bounded upstream live fan-out: global scoreboard today/yesterday/tomorrow + top 5 leagues
+    const urlsToFetch: Array<{ url: string; fallbackLeague: string }> = isBrowserRuntime
+      ? [
+          {
+            url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${todayYmd}`,
+            fallbackLeague: 'All',
+          },
+          {
+            url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${yesterdayYmd}`,
+            fallbackLeague: 'All',
+          },
+        ]
+      : [
+          {
+            url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${todayYmd}`,
+            fallbackLeague: 'All',
+          },
+          {
+            url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${yesterdayYmd}`,
+            fallbackLeague: 'All',
+          },
+          {
+            url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${tomorrowYmd}`,
+            fallbackLeague: 'All',
+          },
+          ...SERVER_LEAGUES.slice(0, 5).map((l) => ({
+            url: `https://site.api.espn.com/apis/site/v2/sports/soccer/${l.code}/scoreboard`,
+            fallbackLeague: l.name,
+          })),
+        ];
+
+    let okCount = 0;
+    let lastErrCategory: ErrorCategory = 'upstream_http_error';
+    let lastErrMessage = 'Upstream live feed unreachable';
+
+    await Promise.all(
+      urlsToFetch.map(async ({ url, fallbackLeague }) => {
+        try {
+          const res = await fetchWithBrowserSafeTimeout(url, isBrowserRuntime ? 3800 : 4500);
+          if (!res.ok) {
+            lastErrCategory = classifyUpstreamError(res.statusText, res.status);
+            lastErrMessage = res.statusText || `HTTP ${res.status}`;
+            return;
+          }
+
+          const json = await res.json();
+          okCount++;
+          const events = (json.events as Array<Record<string, any>>) || [];
+
+          for (const ev of events) {
+            const comp = ev.competitions?.[0];
+            if (!comp) continue;
+
+            const competitors = (comp.competitors as Array<Record<string, any>>) || [];
+            const homeComp = competitors.find((c) => c.homeAway === 'home');
+            const awayComp = competitors.find((c) => c.homeAway === 'away');
+
+            const homeTeam = homeComp?.team?.displayName || homeComp?.team?.name;
+            const awayTeam = awayComp?.team?.displayName || awayComp?.team?.name;
+            if (!homeTeam || !awayTeam || isInvalidOrAmateurEvent(ev, homeTeam, awayTeam)) continue;
+
+            const statusState = String(ev.status?.type?.state || '').toLowerCase();
+            const detail = String(ev.status?.type?.detail || ev.status?.type?.description || '');
+
+            let matchStatus: 'live' | 'halftime' | 'upcoming' | 'finished' = 'upcoming';
+            if (statusState === 'in') {
+              matchStatus = detail.toLowerCase().includes('half') ? 'halftime' : 'live';
+            } else if (statusState === 'post') {
+              matchStatus = 'finished';
+            }
+
+            const matchDateIso = ev.date ? new Date(ev.date).toISOString() : new Date().toISOString();
+            const mKey = `${homeTeam.toLowerCase()}_${awayTeam.toLowerCase()}_${matchDateIso.slice(0, 10)}`;
+            const matchId = `live-${ev.id || mKey}`;
+            if (seenKeys.has(mKey) || seenKeys.has(matchId)) continue;
+            seenKeys.add(mKey);
+            seenKeys.add(matchId);
+
+            const leagueName = resolveLeagueNameFromEvent(ev, fallbackLeague);
+            const homeScore = homeComp?.score !== undefined ? parseInt(String(homeComp.score), 10) : null;
+            const awayScore = awayComp?.score !== undefined ? parseInt(String(awayComp.score), 10) : null;
+            const homeForm = typeof homeComp?.form === 'string' ? homeComp.form : undefined;
+            const awayForm = typeof awayComp?.form === 'string' ? awayComp.form : undefined;
+            const homeRecord = typeof homeComp?.records?.[0]?.summary === 'string' ? homeComp.records[0].summary : undefined;
+            const awayRecord = typeof awayComp?.records?.[0]?.summary === 'string' ? awayComp.records[0].summary : undefined;
+            const venue = comp?.venue?.fullName || ev.venue?.displayName || 'Matchday Stadium';
+
+            const modeling = extractRealOddsAndModeling(
+              comp,
+              homeTeam,
+              awayTeam,
+              homeForm,
+              awayForm
+            );
+
+            const realEvents = extractRealMatchEvents(
+              comp,
+              String(homeComp?.team?.id || ''),
+              homeTeam,
+              awayTeam
+            );
+            const realStats = extractRealMatchStats(homeComp, awayComp);
+
+            liveMatches.push({
+              id: matchId,
+              home_team: homeTeam,
+              away_team: awayTeam,
+              home_logo: homeComp?.team?.logo || null,
+              away_logo: awayComp?.team?.logo || null,
+              league: leagueName,
+              match_date: matchDateIso,
+              status: matchStatus,
+              minute: ev.status?.displayClock || detail || null,
+              home_score: isNaN(homeScore as number) ? null : homeScore,
+              away_score: isNaN(awayScore as number) ? null : awayScore,
+              prediction: modeling.prediction,
+              confidence: modeling.confidence,
+              home_odds: modeling.homeOdds,
+              draw_odds: modeling.drawOdds,
+              away_odds: modeling.awayOdds,
+              home_odds_open: modeling.homeOddsOpen,
+              draw_odds_open: modeling.drawOddsOpen,
+              away_odds_open: modeling.awayOddsOpen,
+              odds_movement_pct: modeling.oddsMovementPct,
+              clv_edge_pct: modeling.clvEdgePct,
+              home_form: homeForm,
+              away_form: awayForm,
+              home_record: homeRecord,
+              away_record: awayRecord,
+              venue,
+              over_under_line: modeling.overUnderLine,
+              sportsbook_line: modeling.sportsbookLine,
+              match_events: realEvents,
+              match_stats: realStats,
+              is_realtime: true,
+            });
+          }
+        } catch (err) {
+          lastErrCategory = classifyUpstreamError(err);
+          lastErrMessage = sanitizeHealthErrorMessage(err);
+        }
+      })
+    );
+
+    liveMatches.sort((a, b) => {
+      const rank = (s: RawFootballLiveMatch['status']) =>
+        s === 'live' || s === 'halftime' ? 0 : s === 'upcoming' ? 1 : 2;
+      const rDiff = rank(a.status) - rank(b.status);
+      if (rDiff !== 0) return rDiff;
+      if (a.status === 'finished' && b.status === 'finished') {
+        return new Date(b.match_date).getTime() - new Date(a.match_date).getTime();
+      }
+      return new Date(a.match_date).getTime() - new Date(b.match_date).getTime();
+    });
+
+    const boundedLive = liveMatches.slice(0, 90);
+    const latencyMs = Math.max(1, Date.now() - startMs);
+
+    if (okCount > 0) {
+      recordCacheEvent('miss');
+      if (boundedLive.length > 0) {
+        cachedLive = { timestamp: now, data: boundedLive };
+      }
+      lastLiveMeta = {
+        cacheState: 'fresh',
+        stale: false,
+        cachedAt: new Date(now).toISOString(),
+        upstreamOk: true,
+        errorCategory: null,
+      };
+      recordServiceSuccess('football_live', {
+        latencyMs,
+        cacheState: 'fresh',
+        details: { matchCount: boundedLive.length, upstreamCalls: urlsToFetch.length },
+      });
+      return boundedLive;
+    }
+
+    if (cachedLive && now - cachedLive.timestamp < FOOTBALL_STALE_MAX_MS && cachedLive.data.length > 0) {
+      recordCacheEvent('stale');
+      lastLiveMeta = {
+        cacheState: 'stale',
+        stale: true,
+        cachedAt: new Date(cachedLive.timestamp).toISOString(),
+        upstreamOk: false,
+        errorCategory: lastErrCategory,
+        errorMessage: lastErrMessage,
+      };
+      recordServiceDegraded('football_live', {
+        errorCategory: lastErrCategory,
+        errorMessage: lastErrMessage,
+        latencyMs,
+        cacheState: 'stale',
+        details: { staleCount: cachedLive.data.length },
+      });
+      return cachedLive.data;
+    }
+
+    lastLiveMeta = {
+      cacheState: 'unavailable',
+      stale: false,
+      cachedAt: null,
+      upstreamOk: false,
+      errorCategory: lastErrCategory,
+      errorMessage: lastErrMessage,
+    };
+    recordServiceFailure('football_live', {
+      errorCategory: lastErrCategory,
+      errorMessage: lastErrMessage,
+      latencyMs,
+    });
+    return [];
+  })().finally(() => {
+    inflightLivePromise = null;
+  });
+
+  return inflightLivePromise;
 }
 
 /**
@@ -1694,58 +1934,157 @@ export async function fetchServerStandings(leagueParam = 'EPL') {
   const espnCode = STANDINGS_LEAGUE_MAP[key] || 'eng.1';
   const now = Date.now();
   const hit = cachedStandings.get(espnCode);
-  if (hit && now - hit.timestamp < 10 * 60 * 1000) {
+  if (hit && now - hit.timestamp < FOOTBALL_FRESH_TTL.STANDINGS) {
+    recordCacheEvent('hit');
+    lastStandingsMeta = {
+      cacheState: 'cached',
+      stale: false,
+      cachedAt: new Date(hit.timestamp).toISOString(),
+      upstreamOk: true,
+      errorCategory: null,
+    };
     return hit.data;
   }
 
-  try {
-    const url = `https://site.api.espn.com/apis/v2/sports/soccer/${espnCode}/standings`;
-    const res = await fetchWithBrowserSafeTimeout(url, 4000);
-    if (!res.ok) return [];
-    const json = await res.json();
-    const entries = (json.children?.[0]?.standings?.entries as Array<Record<string, any>>) || [];
-    const rows = entries.slice(0, 24).map((e, idx) => {
-      const stats = (e.stats as Array<Record<string, any>>) || [];
-      const getStat = (name: string) => Number(stats.find((s) => s.name === name)?.value ?? 0);
-      const team = String(e.team?.displayName || e.team?.name || 'Club');
-      const logo = e.team?.logos?.[0]?.href || undefined;
-      const played = getStat('gamesPlayed');
-      const won = getStat('wins');
-      const drawn = getStat('ties');
-      const lost = getStat('losses');
-      const gf = getStat('pointsFor');
-      const ga = getStat('pointsAgainst');
-      const pts = getStat('points');
-      const gdNum = getStat('pointDifferential') || (gf - ga);
-      const gd = gdNum > 0 ? `+${gdNum}` : `${gdNum}`;
-      const xPts = Number(Math.max(0, pts + gdNum * 0.1).toFixed(1));
-      const formRaw = String(e.form || '').replace(/[^WDL]/gi, '').toUpperCase().slice(0, 5);
-      return {
-        position: idx + 1,
-        rank: idx + 1,
-        team,
-        logo,
-        played,
-        won,
-        drawn,
-        lost,
-        gf,
-        ga,
-        gd: gdNum,
-        gdLabel: gd,
-        points: pts,
-        pts,
-        xPts,
-        form: formRaw,
+  const pending = inflightStandingsMap.get(espnCode);
+  if (pending) return pending;
+
+  const task = (async () => {
+    const startMs = Date.now();
+    try {
+      const url = `https://site.api.espn.com/apis/v2/sports/soccer/${espnCode}/standings`;
+      const res = await fetchWithBrowserSafeTimeout(url, 4200);
+      if (!res.ok) {
+        const cat = classifyUpstreamError(res.statusText, res.status);
+        const msg = res.statusText || `HTTP ${res.status}`;
+        if (hit && now - hit.timestamp < FOOTBALL_STALE_MAX_MS && hit.data.length > 0) {
+          recordCacheEvent('stale');
+          lastStandingsMeta = {
+            cacheState: 'stale',
+            stale: true,
+            cachedAt: new Date(hit.timestamp).toISOString(),
+            upstreamOk: false,
+            errorCategory: cat,
+            errorMessage: msg,
+          };
+          recordServiceDegraded('football_standings', {
+            errorCategory: cat,
+            errorMessage: msg,
+            latencyMs: Date.now() - startMs,
+            cacheState: 'stale',
+          });
+          return hit.data;
+        }
+        lastStandingsMeta = {
+          cacheState: 'unavailable',
+          stale: false,
+          cachedAt: null,
+          upstreamOk: false,
+          errorCategory: cat,
+          errorMessage: msg,
+        };
+        recordServiceFailure('football_standings', {
+          errorCategory: cat,
+          errorMessage: msg,
+          latencyMs: Date.now() - startMs,
+        });
+        return [];
+      }
+      const json = await res.json();
+      const entries = (json.children?.[0]?.standings?.entries as Array<Record<string, any>>) || [];
+      const rows = entries.slice(0, 24).map((e, idx) => {
+        const stats = (e.stats as Array<Record<string, any>>) || [];
+        const getStat = (name: string) => Number(stats.find((s) => s.name === name)?.value ?? 0);
+        const team = String(e.team?.displayName || e.team?.name || 'Club');
+        const logo = e.team?.logos?.[0]?.href || undefined;
+        const played = getStat('gamesPlayed');
+        const won = getStat('wins');
+        const drawn = getStat('ties');
+        const lost = getStat('losses');
+        const gf = getStat('pointsFor');
+        const ga = getStat('pointsAgainst');
+        const pts = getStat('points');
+        const gdNum = getStat('pointDifferential') || (gf - ga);
+        const gd = gdNum > 0 ? `+${gdNum}` : `${gdNum}`;
+        const xPts = Number(Math.max(0, pts + gdNum * 0.1).toFixed(1));
+        const formRaw = String(e.form || '').replace(/[^WDL]/gi, '').toUpperCase().slice(0, 5);
+        return {
+          position: idx + 1,
+          rank: idx + 1,
+          team,
+          logo,
+          played,
+          won,
+          drawn,
+          lost,
+          gf,
+          ga,
+          gd: gdNum,
+          gdLabel: gd,
+          points: pts,
+          pts,
+          xPts,
+          form: formRaw,
+        };
+      });
+      if (rows.length > 0) {
+        cachedStandings.set(espnCode, { timestamp: now, data: rows });
+      }
+      lastStandingsMeta = {
+        cacheState: 'fresh',
+        stale: false,
+        cachedAt: new Date(now).toISOString(),
+        upstreamOk: true,
+        errorCategory: null,
       };
-    });
-    if (rows.length > 0) {
-      cachedStandings.set(espnCode, { timestamp: now, data: rows });
+      recordServiceSuccess('football_standings', {
+        latencyMs: Date.now() - startMs,
+        cacheState: 'fresh',
+        details: { league: espnCode, rows: rows.length },
+      });
+      return rows;
+    } catch (err) {
+      const cat = classifyUpstreamError(err);
+      const msg = sanitizeHealthErrorMessage(err);
+      if (hit && now - hit.timestamp < FOOTBALL_STALE_MAX_MS && hit.data.length > 0) {
+        recordCacheEvent('stale');
+        lastStandingsMeta = {
+          cacheState: 'stale',
+          stale: true,
+          cachedAt: new Date(hit.timestamp).toISOString(),
+          upstreamOk: false,
+          errorCategory: cat,
+          errorMessage: msg,
+        };
+        recordServiceDegraded('football_standings', {
+          errorCategory: cat,
+          errorMessage: msg,
+          latencyMs: Date.now() - startMs,
+          cacheState: 'stale',
+        });
+        return hit.data;
+      }
+      lastStandingsMeta = {
+        cacheState: 'unavailable',
+        stale: false,
+        cachedAt: null,
+        upstreamOk: false,
+        errorCategory: cat,
+        errorMessage: msg,
+      };
+      recordServiceFailure('football_standings', {
+        errorCategory: cat,
+        errorMessage: msg,
+        latencyMs: Date.now() - startMs,
+      });
+      return [];
     }
-    return rows;
-  } catch {
-    return [];
-  }
+  })().finally(() => {
+    inflightStandingsMap.delete(espnCode);
+  });
+
+  inflightStandingsMap.set(espnCode, task);
+  return task;
 }
 
 const cachedNews = new Map<string, { timestamp: number; data: any[] }>();
@@ -1976,6 +2315,57 @@ export async function fetchServerReferees(leagueParam = 'EPL') {
   return verifiedOfficials;
 }
 
+export const ALLOWED_FOOTBALL_REQUEST_TYPES = [
+  'upcoming',
+  'live',
+  'standings',
+  'news',
+  'leaders',
+  'injuries',
+  'referees',
+  'summary',
+  'results',
+  'highlights',
+] as const;
+
+const ALLOWED_FOOTBALL_TYPES_SET = new Set<string>(ALLOWED_FOOTBALL_REQUEST_TYPES);
+
+export function validateFootballRequestParams(params: {
+  type?: string;
+  league?: string;
+  eventId?: string;
+  homeTeam?: string;
+  awayTeam?: string;
+  query?: string;
+  date?: string;
+}): { valid: true; normalizedType: string } | { valid: false; error: string } {
+  const rawType = String(params.type ?? 'upcoming').trim().toLowerCase();
+  if (!ALLOWED_FOOTBALL_TYPES_SET.has(rawType)) {
+    return {
+      valid: false,
+      error: `Unsupported type "${rawType}". Allowed values: ${ALLOWED_FOOTBALL_REQUEST_TYPES.join(', ')}.`,
+    };
+  }
+  const stringFields: Array<[string, string | undefined, number]> = [
+    ['league', params.league, 80],
+    ['eventId', params.eventId, 64],
+    ['homeTeam', params.homeTeam, 80],
+    ['awayTeam', params.awayTeam, 80],
+    ['query', params.query, 120],
+    ['date', params.date, 32],
+  ];
+  for (const [field, val, maxLen] of stringFields) {
+    if (val === undefined) continue;
+    if (typeof val !== 'string' || val.length > maxLen || Array.from(val).some((ch) => ch.charCodeAt(0) < 32)) {
+      return { valid: false, error: `Invalid parameter "${field}".` };
+    }
+  }
+  if (rawType === 'summary' && !params.eventId && !params.query) {
+    return { valid: false, error: 'Parameter "eventId" is required when type=summary.' };
+  }
+  return { valid: true, normalizedType: rawType };
+}
+
 export async function handleFootballRequest(params: {
   type?: string;
   league?: string;
@@ -1984,8 +2374,19 @@ export async function handleFootballRequest(params: {
   awayTeam?: string;
   query?: string;
   date?: string;
-}) {
-  const type = params.type || 'upcoming';
+}): Promise<Record<string, any>> {
+  const validation = validateFootballRequestParams(params);
+  if (!validation.valid) {
+    return {
+      success: false,
+      statusCode: 400,
+      cacheState: 'unavailable',
+      errorCategory: 'validation_error',
+      error: validation.error,
+    };
+  }
+
+  const type = validation.normalizedType;
 
   if (type === 'highlights') {
     const { handleHighlightsRequest } = await import('./highlightsHandler.ts');
@@ -2004,6 +2405,8 @@ export async function handleFootballRequest(params: {
       success: true,
       type: 'news',
       league: params.league || 'EPL',
+      cacheState: articles.length > 0 ? 'fresh' : 'unavailable',
+      stale: false,
       count: articles.length,
       articles,
       updatedAt: new Date().toISOString(),
@@ -2016,6 +2419,8 @@ export async function handleFootballRequest(params: {
       success: true,
       type: 'leaders',
       league: params.league || 'EPL',
+      cacheState: leaders.length > 0 ? 'fresh' : 'unavailable',
+      stale: false,
       count: leaders.length,
       leaders,
       updatedAt: new Date().toISOString(),
@@ -2028,6 +2433,8 @@ export async function handleFootballRequest(params: {
       success: true,
       type: 'injuries',
       league: params.league || 'EPL',
+      cacheState: injuries.length > 0 ? 'fresh' : 'unavailable',
+      stale: false,
       count: injuries.length,
       injuries,
       updatedAt: new Date().toISOString(),
@@ -2040,6 +2447,8 @@ export async function handleFootballRequest(params: {
       success: true,
       type: 'referees',
       league: params.league || 'EPL',
+      cacheState: referees.length > 0 ? 'fresh' : 'unavailable',
+      stale: false,
       count: referees.length,
       referees,
       updatedAt: new Date().toISOString(),
@@ -2052,6 +2461,8 @@ export async function handleFootballRequest(params: {
       success: Boolean(summary),
       type: 'summary',
       eventId: params.eventId,
+      cacheState: summary ? 'fresh' : 'unavailable',
+      stale: false,
       summary,
       updatedAt: new Date().toISOString(),
     };
@@ -2062,6 +2473,8 @@ export async function handleFootballRequest(params: {
     return {
       success: true,
       type: 'results',
+      cacheState: results.length > 0 ? 'fresh' : 'unavailable',
+      stale: false,
       count: results.length,
       results,
       updatedAt: new Date().toISOString(),
@@ -2070,10 +2483,18 @@ export async function handleFootballRequest(params: {
 
   if (type === 'standings') {
     const standings = await fetchServerStandings(params.league || 'EPL');
+    const unavailable = !lastStandingsMeta.upstreamOk && standings.length === 0;
     return {
-      success: true,
+      success: !unavailable,
+      statusCode: unavailable ? 503 : 200,
       type: 'standings',
       league: params.league || 'EPL',
+      cacheState: lastStandingsMeta.cacheState,
+      stale: lastStandingsMeta.stale,
+      cachedAt: lastStandingsMeta.cachedAt,
+      upstreamOk: lastStandingsMeta.upstreamOk,
+      errorCategory: lastStandingsMeta.errorCategory,
+      ...(unavailable ? { error: lastStandingsMeta.errorMessage || 'Upstream standings temporarily unavailable.' } : {}),
       count: standings.length,
       standings,
       updatedAt: new Date().toISOString(),
@@ -2082,9 +2503,17 @@ export async function handleFootballRequest(params: {
 
   if (type === 'live') {
     const matches = await fetchServerLiveMatches();
+    const unavailable = !lastLiveMeta.upstreamOk && matches.length === 0;
     return {
-      success: true,
+      success: !unavailable,
+      statusCode: unavailable ? 503 : 200,
       type: 'live',
+      cacheState: lastLiveMeta.cacheState,
+      stale: lastLiveMeta.stale,
+      cachedAt: lastLiveMeta.cachedAt,
+      upstreamOk: lastLiveMeta.upstreamOk,
+      errorCategory: lastLiveMeta.errorCategory,
+      ...(unavailable ? { error: lastLiveMeta.errorMessage || 'Live match provider is temporarily unavailable.' } : {}),
       count: matches.length,
       matches,
       updatedAt: new Date().toISOString(),
@@ -2092,9 +2521,17 @@ export async function handleFootballRequest(params: {
   }
 
   const fixtures = await fetchServerUpcomingFixtures(params.league);
+  const unavailable = !lastUpcomingMeta.upstreamOk && fixtures.length === 0;
   return {
-    success: true,
+    success: !unavailable,
+    statusCode: unavailable ? 503 : 200,
     type: 'upcoming',
+    cacheState: lastUpcomingMeta.cacheState,
+    stale: lastUpcomingMeta.stale,
+    cachedAt: lastUpcomingMeta.cachedAt,
+    upstreamOk: lastUpcomingMeta.upstreamOk,
+    errorCategory: lastUpcomingMeta.errorCategory,
+    ...(unavailable ? { error: lastUpcomingMeta.errorMessage || 'Upcoming fixtures provider is temporarily unavailable.' } : {}),
     count: fixtures.length,
     fixtures,
     updatedAt: new Date().toISOString(),

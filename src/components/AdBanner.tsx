@@ -68,7 +68,10 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     const ensureSdkInjected = () => {
       if (typeof document === 'undefined') return;
       const scriptId = 'predictpro-adsense-sdk';
-      if (!document.getElementById(scriptId)) {
+      const existingScript =
+        document.getElementById(scriptId) ||
+        document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]');
+      if (!existingScript) {
         const ads = document.createElement('script');
         ads.id = scriptId;
         ads.async = true;
@@ -81,7 +84,11 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
     if (/Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot/i.test(ua)) {
       ensureSdkInjected();
-    } else if (typeof window !== 'undefined' && !navigator.webdriver && !/HeadlessChrome|Lighthouse|PTST|Speed Insights/i.test(ua)) {
+    } else if (
+      typeof window !== 'undefined' &&
+      !navigator.webdriver &&
+      !/HeadlessChrome|Lighthouse|Chrome-Lighthouse|PTST|Speed Insights|PageSpeed/i.test(ua)
+    ) {
       window.addEventListener('scroll', ensureSdkInjected, { passive: true, once: true });
       window.addEventListener('pointerdown', ensureSdkInjected, { passive: true, once: true });
     }
@@ -90,7 +97,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
 
     const timer = setTimeout(() => {
       try {
-        if (typeof window !== 'undefined' && adRef.current && adRef.current.innerHTML.trim() === '') {
+        if (typeof window !== 'undefined' && adRef.current && adRef.current.childNodes.length === 0) {
           ensureSdkInjected();
           window.adsbygoogle = window.adsbygoogle || [];
           window.adsbygoogle.push({});

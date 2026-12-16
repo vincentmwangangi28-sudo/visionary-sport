@@ -58,33 +58,58 @@ const ChartContainer = React.forwardRef<
 });
 ChartContainer.displayName = "Chart";
 
-const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
-  const colorConfig = Object.entries(config).filter(([_, config]) => config.theme || config.color);
+const SAFE_CHART_IDENTIFIER_RE = /^[a-zA-Z0-9_-]+$/;
+const SAFE_CSS_COLOR_RE =
+  /^(?:#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla)\(\s*[0-9.%\s,/+-]+\s*\)|var\(--[a-zA-Z0-9_-]+\)|[a-zA-Z]{3,24})$/;
 
+function sanitizeChartIdentifier(value: string, fallback = "chart"): string {
+  return SAFE_CHART_IDENTIFIER_RE.test(value) ? value : fallback;
+}
+
+function sanitizeChartColor(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed || /[;{}<>'"\\]|url\s*\(|expression\s*\(|javascript:/i.test(trimmed)) {
+    return null;
+  }
+  return SAFE_CSS_COLOR_RE.test(trimmed) ? trimmed : null;
+}
+
+function buildSafeChartCss(id: string, config: ChartConfig): string {
+  const safeId = sanitizeChartIdentifier(id);
+  const colorConfig = Object.entries(config).filter(
+    ([key, itemConfig]) => SAFE_CHART_IDENTIFIER_RE.test(key) && (itemConfig.theme || itemConfig.color),
+  );
   if (!colorConfig.length) {
+    return "";
+  }
+
+  return Object.entries(THEMES)
+    .map(([theme, prefix]) => {
+      const declarations = colorConfig
+        .map(([key, itemConfig]) => {
+          const rawColor = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color;
+          const safeColor = sanitizeChartColor(rawColor);
+          return safeColor ? `  --color-${key}: ${safeColor};` : null;
+        })
+        .filter(Boolean)
+        .join("\n");
+      if (!declarations) return null;
+      const selector = prefix ? `${prefix} [data-chart="${safeId}"]` : `[data-chart="${safeId}"]`;
+      return `${selector} {\n${declarations}\n}`;
+    })
+    .filter(Boolean)
+    .join("\n");
+}
+
+const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
+  const cssText = buildSafeChartCss(id, config);
+
+  if (!cssText) {
     return null;
   }
 
-  return (
-    <style
-      dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
-${colorConfig
-  .map(([key, itemConfig]) => {
-    const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color;
-    return color ? `  --color-${key}: ${color};` : null;
-  })
-  .join("\n")}
-}
-`,
-          )
-          .join("\n"),
-      }}
-    />
-  );
+  return <style>{cssText}</style>;
 };
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
@@ -300,4 +325,13 @@ function getPayloadConfigFromPayload(config: ChartConfig, payload: unknown, key:
   return configLabelKey in config ? config[configLabelKey] : config[key as keyof typeof config];
 }
 
-export { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent, ChartStyle };
+export {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+  ChartStyle,
+  buildSafeChartCss,
+  sanitizeChartColor,
+};

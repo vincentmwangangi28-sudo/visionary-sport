@@ -36,10 +36,9 @@ const DEFAULT_TELEMETRY: KeepaliveTelemetry = {
   history: [],
 };
 
-let activeInterval: any = null;
+let stopKeepaliveTask: (() => void) | null = null;
 let isPinging = false;
 let keepaliveNetworkCooldownUntil = 0;
-let visibilityListenerAttached = false;
 
 export function isClientSentinelEnabled(): boolean {
   try {
@@ -54,10 +53,9 @@ export function setClientSentinelEnabled(enabled: boolean): void {
   try {
     localStorage.setItem(KEEPALIVE_CONFIG_KEY, String(enabled));
   } catch {}
-  if (!enabled && activeInterval) {
-    clearInterval(activeInterval);
-    activeInterval = null;
-  } else if (enabled && !activeInterval) {
+  if (!enabled) {
+    stopClientKeepaliveSentinel();
+  } else if (!stopKeepaliveTask) {
     startClientKeepaliveSentinel();
   }
 }
@@ -205,63 +203,31 @@ export async function triggerKeepalivePulse(source = 'manual_trigger'): Promise<
 }
 
 /**
- * Initializes the client-side background sentinel.
- * Automatically pings every 15 minutes while the tab/app is running and online.
+ * Initializes the client-side background sentinel via backgroundCoordinator.
+ * Automatically skips when tab is hidden or browser is offline and cleans up cleanly on unmount.
  */
 export function startClientKeepaliveSentinel(): void {
   if (typeof window === 'undefined') return;
   if (!isClientSentinelEnabled()) return;
-  if (activeInterval) return;
+  if (stopKeepaliveTask) return;
 
-  // Non-blocking warmup pulse after 60 seconds if online and tab is visible
-  setTimeout(() => {
-    if (
-      (typeof navigator === 'undefined' || navigator.onLine !== false) &&
-      (typeof document === 'undefined' || document.visibilityState === 'visible')
-    ) {
-      triggerKeepalivePulse('client_boot').catch(() => {});
-    }
-  }, 60000);
-
-  // Ping every 15 minutes (900,000 ms)
-  activeInterval = setInterval(() => {
-    if (
-      (typeof navigator === 'undefined' || navigator.onLine !== false) &&
-      (typeof document === 'undefined' || document.visibilityState === 'visible')
-    ) {
-      triggerKeepalivePulse('heartbeat_timer').catch(() => {});
-    }
-  }, 15 * 60 * 1000);
-
-  if (!visibilityListenerAttached) {
-    visibilityListenerAttached = true;
-    document.addEventListener(
-      'visibilitychange',
-      () => {
-        if (document.visibilityState !== 'visible') return;
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-        if (Date.now() < keepaliveNetworkCooldownUntil) return;
-        // Defer work off the synchronous visibilitychange event tick to prevent [Violation] warnings
-        setTimeout(() => {
-          const current = getKeepaliveTelemetry();
-          if (!current.lastPingAt) {
-            triggerKeepalivePulse('visibility_resume').catch(() => {});
-            return;
-          }
-          const elapsedMs = Date.now() - new Date(current.lastPingAt).getTime();
-          if (elapsedMs > 10 * 60 * 1000) {
-            triggerKeepalivePulse('visibility_resume').catch(() => {});
-          }
-        }, 150);
-      },
-      { passive: true }
-    );
-  }
+  void import('@/lib/backgroundCoordinator').then(({ backgroundCoordinator }) => {
+    if (stopKeepaliveTask) return;
+    stopKeepaliveTask = backgroundCoordinator.registerTask({
+      id: 'site_keepalive_sentinel',
+      label: 'Site Keepalive Sentinel',
+      intervalMs: 15 * 60 * 1000,
+      initialDelayMs: 60_000,
+      runWhenHidden: false,
+      resumeOnVisible: true,
+      run: () => triggerKeepalivePulse('heartbeat_timer'),
+    });
+  });
 }
 
 export function stopClientKeepaliveSentinel(): void {
-  if (activeInterval) {
-    clearInterval(activeInterval);
-    activeInterval = null;
+  if (stopKeepaliveTask) {
+    stopKeepaliveTask();
+    stopKeepaliveTask = null;
   }
 }

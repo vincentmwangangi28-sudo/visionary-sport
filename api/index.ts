@@ -52,6 +52,7 @@ const ROUTE_LOADERS: Record<string, () => Promise<HandlerModule>> = {
   'standings-cron': () => import('../src/api/standings-cron'),
   'subscription-reminders-cron': () => import('../src/api/subscription-reminders-cron'),
   'sync-live-fixtures-cron': () => import('../src/api/sync-live-fixtures-cron'),
+  'system-health': () => import('../src/api/system-health'),
   'telegram-broadcast-cron': () => import('../src/api/telegram-broadcast-cron'),
   'telegram-broadcast': () => import('../src/api/telegram-broadcast'),
   'value-bets-cron': () => import('../src/api/value-bets-cron'),
@@ -126,13 +127,27 @@ async function dispatchWebRequest(request: Request): Promise<Response> {
     : `/api/${subPath}`;
 
   const method = (request.method || 'GET').toUpperCase();
-  const init: RequestInit & { duplex?: 'half' } = {
+  const forwardedHeaders = new Headers();
+  request.headers.forEach((value, key) => {
+    const lower = key.toLowerCase();
+    if (lower !== 'host' && lower !== 'content-length' && lower !== 'transfer-encoding' && lower !== 'connection') {
+      forwardedHeaders.append(key, value);
+    }
+  });
+
+  const init: RequestInit = {
     method,
-    headers: request.headers,
+    headers: forwardedHeaders,
   };
-  if (method !== 'GET' && method !== 'HEAD' && request.body) {
-    init.body = request.body;
-    init.duplex = 'half';
+  if (method !== 'GET' && method !== 'HEAD') {
+    try {
+      const buf = await request.arrayBuffer();
+      if (buf && buf.byteLength > 0) {
+        init.body = buf;
+      }
+    } catch {
+      // ignore empty/unreadable body and let downstream handler validate cleanly
+    }
   }
 
   const forwardedRequest = new Request(rebuiltUrl.toString(), init);
@@ -200,10 +215,11 @@ export default async function handler(req: any, res?: any): Promise<any> {
     if (res && !res.headersSent) {
       res.statusCode = 500;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store, max-age=0');
       res.end(
         JSON.stringify({
           success: false,
-          error: err?.message || 'Vercel API router execution error',
+          error: 'API router execution error',
         })
       );
       return;

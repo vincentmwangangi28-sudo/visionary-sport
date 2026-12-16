@@ -38,7 +38,6 @@ export const LiveMatches = () => {
   const [activeFilter, setActiveFilter] = useState<LiveSectionTab>('all');
   const [competitionFilter, setCompetitionFilter] = useState<string>('ALL');
   const [dateFilter, setDateFilter] = useState<LiveDateScope>('all');
-  const [tickSec, setTickSec] = useState<number>(24);
   const [lastSyncedAt, setLastSyncedAt] = useState<Date>(() => new Date());
   const [inspectedMatch, setInspectedMatch] = useState<ApiFootballLiveFixture | null>(null);
 
@@ -51,22 +50,18 @@ export const LiveMatches = () => {
     refetchLive: refresh,
     isServiceUnavailable,
     serviceUnavailableMessage,
+    liveCachedAt,
+    isLiveStale,
+    isLiveUnavailable,
   } = useFootballData({
-    livePollInterval: 15_000,
+    livePollInterval: 30_000,
   });
 
   useEffect(() => {
     if (matches.length > 0) {
-      setLastSyncedAt(new Date());
+      setLastSyncedAt(liveCachedAt ? new Date(liveCachedAt) : new Date());
     }
-  }, [matches]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTickSec((prev) => (prev + 1) % 60);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+  }, [matches, liveCachedAt]);
 
   const { inPlayMatches, upcomingMatches, finishedMatches, availableCompetitions, totalUniqueCount } = useMemo(() => {
     const seenIds = new Set<string>();
@@ -145,7 +140,7 @@ export const LiveMatches = () => {
         <div className="container mx-auto px-4 max-w-7xl space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
-              <Radio className="h-4 w-4 text-[#16C784] animate-pulse" aria-hidden="true" />
+              <Radio className="h-4 w-4 text-emerald-800 dark:text-[#16C784] animate-pulse" aria-hidden="true" />
               <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-foreground">
                 Live Football Centre
               </h2>
@@ -159,7 +154,7 @@ export const LiveMatches = () => {
     );
   }
 
-  if (isServiceUnavailable && matches.length === 0) {
+  if ((isServiceUnavailable || isLiveUnavailable) && matches.length === 0) {
     return (
       <section className="py-6 bg-amber-500/5 border-y border-amber-500/20" aria-label="Live football feed status">
         <div className="container mx-auto px-4 max-w-7xl">
@@ -181,14 +176,12 @@ export const LiveMatches = () => {
                 disabled={isLiveFetching}
                 className="text-xs min-h-[36px] px-3 gap-1.5"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${isLiveFetching ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 ${isLiveFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
                 Retry Connection
               </Button>
-              <Link to="/standings">
-                <Button size="sm" variant="secondary" className="text-xs min-h-[36px] px-3">
-                  League Tables
-                </Button>
-              </Link>
+              <Button asChild size="sm" variant="secondary" className="text-xs min-h-[36px] px-3">
+                <Link to="/standings">League Tables</Link>
+              </Button>
             </div>
           </div>
         </div>
@@ -202,7 +195,7 @@ export const LiveMatches = () => {
         <div className="container mx-auto px-4 max-w-7xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3.5">
             <div className="flex items-center gap-2.5">
-              <Radio className="h-4 w-4 text-[#16C784] shrink-0" aria-hidden="true" />
+              <Radio className="h-4 w-4 text-emerald-800 dark:text-[#16C784] shrink-0" aria-hidden="true" />
               <div>
                 <h2 className="text-sm font-bold text-foreground">Live Football Centre</h2>
                 <p className="text-xs text-muted-foreground">
@@ -218,15 +211,15 @@ export const LiveMatches = () => {
                 disabled={isLiveFetching}
                 className="gap-1.5 text-xs h-8 px-2.5"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${isLiveFetching ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 ${isLiveFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
                 Refresh Feed
               </Button>
-              <Link to="/live">
-                <Button size="sm" className="text-xs h-8 px-3 gap-1.5 font-bold bg-[#16C784] text-[#0B0E11] hover:bg-[#16C784]/90">
-                  <Crosshair className="h-3.5 w-3.5" />
+              <Button asChild size="sm" className="text-xs h-8 px-3 gap-1.5 font-bold bg-[#16C784] text-[#0B0E11] hover:bg-[#16C784]/90">
+                <Link to="/live">
+                  <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Full Live Centre</span>
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         </div>
@@ -234,7 +227,9 @@ export const LiveMatches = () => {
     );
   }
 
-  const syncCountdown = 15 - (tickSec % 15);
+  const formattedCachedTime = liveCachedAt
+    ? new Date(liveCachedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : null;
 
   return (
     <section className="py-8 bg-muted/15 border-y border-border/50" aria-label="Live, Upcoming and Completed Matches">
@@ -243,16 +238,26 @@ export const LiveMatches = () => {
           <div className="space-y-1">
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#16C784] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#16C784]"></span>
+                {!isLiveStale && (
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#16C784] opacity-75"></span>
+                )}
+                <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${isLiveStale ? 'bg-amber-500' : 'bg-[#16C784]'}`}></span>
               </span>
               <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight flex items-center gap-2">
-                <Radio className="h-5 w-5 text-[#16C784]" aria-hidden="true" />
+                <Radio className="h-5 w-5 text-emerald-800 dark:text-[#16C784]" aria-hidden="true" />
                 <span>Live Football Centre</span>
               </h2>
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#16C784]/10 border border-[#16C784]/30 text-[10px] font-mono font-bold text-[#16C784]">
-                {inPlayMatches.length} LIVE · {upcomingMatches.length} SCHEDULED · {finishedMatches.length} COMPLETED · {syncCountdown}s
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-600/30 dark:border-[#16C784]/30 text-[10px] font-mono font-bold text-emerald-800 dark:text-[#16C784]">
+                {inPlayMatches.length} LIVE · {upcomingMatches.length} SCHEDULED · {finishedMatches.length} COMPLETED · 30s SYNC
               </span>
+              {isLiveStale && (
+                <span
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[10px] font-mono font-semibold text-amber-800 dark:text-amber-300"
+                  title="Showing last verified snapshot while live provider reconnects"
+                >
+                  CACHED{formattedCachedTime ? ` · ${formattedCachedTime}` : ''}
+                </span>
+              )}
             </div>
             <p className="text-xs text-muted-foreground">
               Real-time scoreboard clearly partitioned into live matches, scheduled fixtures, and historical results · Synced{' '}
@@ -323,25 +328,29 @@ export const LiveMatches = () => {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => {
+              aria-label="Refresh live scoreboard"
+              title="Refresh live scoreboard"
+              onClick={async () => {
                 hapticService.selection();
-                refresh();
-                setLastSyncedAt(new Date());
-                toast.success('Synchronized match scoreboard');
+                const res = await refresh();
+                if (!res.isError) {
+                  setLastSyncedAt(new Date());
+                  toast.success('Synchronized match scoreboard');
+                }
               }}
               disabled={isLiveFetching}
               className="gap-1.5 text-xs h-8 px-2.5"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${isLiveFetching ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${isLiveFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
               <span className="hidden sm:inline">Refresh</span>
             </Button>
 
-            <Link to="/live">
-              <Button size="sm" className="text-xs h-8 px-3 gap-1.5 font-bold bg-[#16C784] text-[#0B0E11] hover:bg-[#16C784]/90">
-                <Crosshair className="h-3.5 w-3.5" />
+            <Button asChild size="sm" className="text-xs h-8 px-3 gap-1.5 font-bold bg-[#16C784] text-[#0B0E11] hover:bg-[#16C784]/90">
+              <Link to="/live">
+                <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Full Live Centre</span>
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
 
@@ -419,11 +428,7 @@ export const LiveMatches = () => {
             return (
               <Card
                 key={m.id}
-                onClick={() => {
-                  hapticService.selection();
-                  setInspectedMatch(m);
-                }}
-                className={`bg-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-pointer h-full ${
+                className={`bg-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md h-full ${
                   isLiveOrHt
                     ? 'border-rose-500/35 hover:border-rose-500/70'
                     : isFinished
@@ -452,8 +457,8 @@ export const LiveMatches = () => {
                           COMPLETED · FT
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] bg-[#F5B942]/15 text-[#F5B942] border border-[#F5B942]/35 px-2 py-0.5 rounded font-mono font-bold tabular-nums">
-                          <Clock className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1 text-[10px] bg-amber-500/15 text-amber-900 dark:text-[#F5B942] border border-amber-600/35 dark:border-[#F5B942]/35 px-2 py-0.5 rounded font-mono font-bold tabular-nums">
+                          <Clock className="h-3 w-3" aria-hidden="true" />
                           SCHEDULED · {clockStr}
                         </span>
                       )}
@@ -477,7 +482,7 @@ export const LiveMatches = () => {
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] font-mono text-[#16C784] block">
+                          <span className="text-[10px] font-mono text-emerald-800 dark:text-[#16C784] block">
                             {hShots != null ? `${hShots} shots` : m.home_record || 'Home'}
                             {!isUpcoming && hPoss != null ? ` · ${hPoss}%` : ''}
                           </span>
@@ -506,7 +511,7 @@ export const LiveMatches = () => {
                             )}
                             <span className="font-extrabold text-xs sm:text-sm truncate">{m.away_team}</span>
                           </div>
-                          <span className="text-[10px] font-mono text-[#F5B942] block">
+                          <span className="text-[10px] font-mono text-amber-900 dark:text-[#F5B942] block">
                             {aShots != null ? `${aShots} shots` : m.away_record || 'Away'}
                             {!isUpcoming && aPoss != null ? ` · ${aPoss}%` : ''}
                           </span>
@@ -573,14 +578,13 @@ export const LiveMatches = () => {
 
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
+                          onClick={() => {
                             hapticService.selection();
                             setInspectedMatch(m);
                           }}
-                          className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold shrink-0 inline-flex items-center gap-0.5 hover:underline cursor-pointer"
+                          className="text-[10px] text-emerald-800 dark:text-emerald-400 font-bold shrink-0 inline-flex items-center gap-0.5 hover:underline cursor-pointer"
                         >
-                          <Tv className="h-2.5 w-2.5" /> Match Inspector
+                          <Tv className="h-2.5 w-2.5" aria-hidden="true" /> Match Inspector
                         </button>
                       </div>
                     </div>
@@ -593,10 +597,9 @@ export const LiveMatches = () => {
                     </span>
                     <Link
                       to={`/predict/${matchSlug}`}
-                      onClick={(e) => e.stopPropagation()}
                       className="text-[10px] font-bold text-primary hover:underline inline-flex items-center gap-0.5 shrink-0"
                     >
-                      Match Intelligence <ExternalLink className="h-2.5 w-2.5" />
+                      Match Intelligence <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
                     </Link>
                   </div>
                 </CardContent>

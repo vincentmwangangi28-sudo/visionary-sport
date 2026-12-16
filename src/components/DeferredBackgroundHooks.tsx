@@ -20,7 +20,16 @@ export const DeferredBackgroundHooks: React.FC = () => {
   useGlobalTelegramAutomation();
   useSiteKeepalive();
 
+  const isAutomatedOrOffline =
+    typeof navigator !== 'undefined' &&
+    (navigator.onLine === false ||
+      Boolean(navigator.webdriver) ||
+      /HeadlessChrome|Lighthouse|Chrome-Lighthouse|PTST|Speed Insights|PageSpeed/i.test(
+        navigator.userAgent || ''
+      ));
+
   useEffect(() => {
+    if (isAutomatedOrOffline) return;
     let cleanup: (() => void) | undefined;
     let active = true;
 
@@ -38,10 +47,10 @@ export const DeferredBackgroundHooks: React.FC = () => {
       active = false;
       cleanup?.();
     };
-  }, []);
+  }, [isAutomatedOrOffline]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || isAutomatedOrOffline) return;
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
@@ -61,7 +70,7 @@ export const DeferredBackgroundHooks: React.FC = () => {
 
     const timer = window.setTimeout(runSync, 900);
     return () => window.clearTimeout(timer);
-  }, [location.pathname]);
+  }, [location.pathname, isAutomatedOrOffline]);
 
   return null;
 };

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { lazy, Suspense, useEffect, useState, useCallback } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Card, CardContent } from '@/components/ui/card';
@@ -15,12 +15,6 @@ import {
   Smartphone, Trophy, Flame, Image as ImageIcon, Send, Code2, Languages,
   MessageSquare, CreditCard, Search, Command as CommandIcon
 } from 'lucide-react';
-import { GeminiTelegramAutomationHub } from '@/components/GeminiTelegramAutomationHub';
-import { AdminCronJobsManager } from '@/components/AdminCronJobsManager';
-import { GoogleSearchConsoleHub } from '@/components/GoogleSearchConsoleHub';
-import { SEOSiteAuditSuite } from '@/components/SEOSiteAuditSuite';
-import { LiveServerSeoInspector } from '@/components/LiveServerSeoInspector';
-import { AdSensePolicyAuditor } from '@/components/AdSensePolicyAuditor';
 import { SEO } from '@/components/SEO';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -31,37 +25,44 @@ import {
   CommandGroup,
   CommandItem,
 } from '@/components/ui/command';
-import { AdminOverviewTab } from '@/components/admin/AdminOverviewTab';
-import { AdminPredictionsTab } from '@/components/admin/AdminPredictionsTab';
-import { AdminUsersTab } from '@/components/admin/AdminUsersTab';
-import { AdminErrorsTab } from '@/components/admin/AdminErrorsTab';
-import { AdminRevenueTab } from '@/components/admin/AdminRevenueTab';
-import { AdminTrendsVisualization } from '@/components/admin/AdminTrendsVisualization';
-import { AdminBroadcastBannerManager } from '@/components/admin/AdminBroadcastBannerManager';
-import { AdminPromoCodesManager } from '@/components/admin/AdminPromoCodesManager';
-import { AdminAutoSettlerTab } from '@/components/admin/AdminAutoSettlerTab';
-import { AdminSystemConfigTab } from '@/components/admin/AdminSystemConfigTab';
-import { AdminAuditLogTab } from '@/components/admin/AdminAuditLogTab';
-import { AdminDiagnosticsTab } from '@/components/admin/AdminDiagnosticsTab';
-import { AdminUserRolesManager } from '@/components/admin/AdminUserRolesManager';
-import { AdminExternalApisTab } from '@/components/admin/AdminExternalApisTab';
-import { AdminDatabaseTab } from '@/components/admin/AdminDatabaseTab';
-import { AdminGoogleIndexingSuite } from '@/components/admin/AdminGoogleIndexingSuite';
-import { AdminAppStoreStudioTab } from '@/components/admin/AdminAppStoreStudioTab';
-import { AdminAppStoreMetadataTab } from '@/components/admin/AdminAppStoreMetadataTab';
-import { AdminJackpotAndCodesManagerTab } from '@/components/admin/AdminJackpotAndCodesManagerTab';
-import { AdminLiveMatchOverrideTab } from '@/components/admin/AdminLiveMatchOverrideTab';
-import { AdminAffiliateManagerTab } from '@/components/admin/AdminAffiliateManagerTab';
-import { AdminSocialProofStudioTab } from '@/components/admin/AdminSocialProofStudioTab';
-import { AdminTelegramWebhookTab } from '@/components/admin/AdminTelegramWebhookTab';
-import { AdminPartnerWidgetStudioTab } from '@/components/admin/AdminPartnerWidgetStudioTab';
-import { AdminClvAndLocalizationTab } from '@/components/admin/AdminClvAndLocalizationTab';
-import { AdminSocialStoryStudioTab } from '@/components/admin/AdminSocialStoryStudioTab';
-import { AdminUserAnalysisTab } from '@/components/admin/AdminUserAnalysisTab';
-import { AdminAnalyticsSummary } from '@/components/admin/AdminAnalyticsSummary';
-import { AdminPrivacyAnalyticsCard } from '@/components/admin/AdminPrivacyAnalyticsCard';
-import { AdminCommunityAndContestsTab } from '@/components/admin/AdminCommunityAndContestsTab';
-import { AdminPaymentsAndStoreTab } from '@/components/admin/AdminPaymentsAndStoreTab';
+
+const GeminiTelegramAutomationHub = lazy(() => import('@/components/GeminiTelegramAutomationHub').then((m) => ({ default: m.GeminiTelegramAutomationHub })));
+const AdminCronJobsManager = lazy(() => import('@/components/AdminCronJobsManager').then((m) => ({ default: m.AdminCronJobsManager })));
+const GoogleSearchConsoleHub = lazy(() => import('@/components/GoogleSearchConsoleHub').then((m) => ({ default: m.GoogleSearchConsoleHub })));
+const SEOSiteAuditSuite = lazy(() => import('@/components/SEOSiteAuditSuite').then((m) => ({ default: m.SEOSiteAuditSuite })));
+const LiveServerSeoInspector = lazy(() => import('@/components/LiveServerSeoInspector').then((m) => ({ default: m.LiveServerSeoInspector })));
+const AdSensePolicyAuditor = lazy(() => import('@/components/AdSensePolicyAuditor').then((m) => ({ default: m.AdSensePolicyAuditor })));
+const AdminOverviewTab = lazy(() => import('@/components/admin/AdminOverviewTab').then((m) => ({ default: m.AdminOverviewTab })));
+const AdminPredictionsTab = lazy(() => import('@/components/admin/AdminPredictionsTab').then((m) => ({ default: m.AdminPredictionsTab })));
+const AdminUsersTab = lazy(() => import('@/components/admin/AdminUsersTab').then((m) => ({ default: m.AdminUsersTab })));
+const AdminErrorsTab = lazy(() => import('@/components/admin/AdminErrorsTab').then((m) => ({ default: m.AdminErrorsTab })));
+const AdminRevenueTab = lazy(() => import('@/components/admin/AdminRevenueTab').then((m) => ({ default: m.AdminRevenueTab })));
+const AdminTrendsVisualization = lazy(() => import('@/components/admin/AdminTrendsVisualization').then((m) => ({ default: m.AdminTrendsVisualization })));
+const AdminBroadcastBannerManager = lazy(() => import('@/components/admin/AdminBroadcastBannerManager').then((m) => ({ default: m.AdminBroadcastBannerManager })));
+const AdminPromoCodesManager = lazy(() => import('@/components/admin/AdminPromoCodesManager').then((m) => ({ default: m.AdminPromoCodesManager })));
+const AdminAutoSettlerTab = lazy(() => import('@/components/admin/AdminAutoSettlerTab').then((m) => ({ default: m.AdminAutoSettlerTab })));
+const AdminSystemConfigTab = lazy(() => import('@/components/admin/AdminSystemConfigTab').then((m) => ({ default: m.AdminSystemConfigTab })));
+const AdminAuditLogTab = lazy(() => import('@/components/admin/AdminAuditLogTab').then((m) => ({ default: m.AdminAuditLogTab })));
+const AdminDiagnosticsTab = lazy(() => import('@/components/admin/AdminDiagnosticsTab').then((m) => ({ default: m.AdminDiagnosticsTab })));
+const AdminUserRolesManager = lazy(() => import('@/components/admin/AdminUserRolesManager').then((m) => ({ default: m.AdminUserRolesManager })));
+const AdminExternalApisTab = lazy(() => import('@/components/admin/AdminExternalApisTab').then((m) => ({ default: m.AdminExternalApisTab })));
+const AdminDatabaseTab = lazy(() => import('@/components/admin/AdminDatabaseTab').then((m) => ({ default: m.AdminDatabaseTab })));
+const AdminGoogleIndexingSuite = lazy(() => import('@/components/admin/AdminGoogleIndexingSuite').then((m) => ({ default: m.AdminGoogleIndexingSuite })));
+const AdminAppStoreStudioTab = lazy(() => import('@/components/admin/AdminAppStoreStudioTab').then((m) => ({ default: m.AdminAppStoreStudioTab })));
+const AdminAppStoreMetadataTab = lazy(() => import('@/components/admin/AdminAppStoreMetadataTab').then((m) => ({ default: m.AdminAppStoreMetadataTab })));
+const AdminJackpotAndCodesManagerTab = lazy(() => import('@/components/admin/AdminJackpotAndCodesManagerTab').then((m) => ({ default: m.AdminJackpotAndCodesManagerTab })));
+const AdminLiveMatchOverrideTab = lazy(() => import('@/components/admin/AdminLiveMatchOverrideTab').then((m) => ({ default: m.AdminLiveMatchOverrideTab })));
+const AdminAffiliateManagerTab = lazy(() => import('@/components/admin/AdminAffiliateManagerTab').then((m) => ({ default: m.AdminAffiliateManagerTab })));
+const AdminSocialProofStudioTab = lazy(() => import('@/components/admin/AdminSocialProofStudioTab').then((m) => ({ default: m.AdminSocialProofStudioTab })));
+const AdminTelegramWebhookTab = lazy(() => import('@/components/admin/AdminTelegramWebhookTab').then((m) => ({ default: m.AdminTelegramWebhookTab })));
+const AdminPartnerWidgetStudioTab = lazy(() => import('@/components/admin/AdminPartnerWidgetStudioTab').then((m) => ({ default: m.AdminPartnerWidgetStudioTab })));
+const AdminClvAndLocalizationTab = lazy(() => import('@/components/admin/AdminClvAndLocalizationTab').then((m) => ({ default: m.AdminClvAndLocalizationTab })));
+const AdminSocialStoryStudioTab = lazy(() => import('@/components/admin/AdminSocialStoryStudioTab').then((m) => ({ default: m.AdminSocialStoryStudioTab })));
+const AdminUserAnalysisTab = lazy(() => import('@/components/admin/AdminUserAnalysisTab').then((m) => ({ default: m.AdminUserAnalysisTab })));
+const AdminAnalyticsSummary = lazy(() => import('@/components/admin/AdminAnalyticsSummary').then((m) => ({ default: m.AdminAnalyticsSummary })));
+const AdminPrivacyAnalyticsCard = lazy(() => import('@/components/admin/AdminPrivacyAnalyticsCard').then((m) => ({ default: m.AdminPrivacyAnalyticsCard })));
+const AdminCommunityAndContestsTab = lazy(() => import('@/components/admin/AdminCommunityAndContestsTab').then((m) => ({ default: m.AdminCommunityAndContestsTab })));
+const AdminPaymentsAndStoreTab = lazy(() => import('@/components/admin/AdminPaymentsAndStoreTab').then((m) => ({ default: m.AdminPaymentsAndStoreTab })));
 
 interface DailyStat {
   date: string;
@@ -360,7 +361,18 @@ export default function AdminDashboard() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Link to="/admin/system-health">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5 text-xs px-2.5 border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20"
+              >
+                <Activity className="h-3.5 w-3.5" />
+                <span>System Health</span>
+              </Button>
+            </Link>
             <Link to="/admin/automation">
               <Button
                 type="button"
@@ -573,6 +585,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Overview Tab */}
+          <Suspense fallback={<div className="p-6 text-xs text-muted-foreground">Loading module...</div>}>
           <TabsContent value="overview" className="space-y-6">
             <AdSensePolicyAuditor />
             <AdminPrivacyAnalyticsCard accessToken={session?.access_token} />
@@ -777,6 +790,7 @@ export default function AdminDashboard() {
           <TabsContent value="errors" className="space-y-6">
             <AdminErrorsTab />
           </TabsContent>
+          </Suspense>
         </Tabs>
       </main>
 

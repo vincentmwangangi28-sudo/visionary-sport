@@ -67,6 +67,21 @@ import {
   fetchServerUpcomingFixtures,
 } from './footballHandler.ts';
 
+type CronStatusSnapshot = {
+  running?: boolean;
+  totalRuns?: number;
+  totalFails?: number;
+  startedAt?: string | null;
+};
+
+let cronStatusProvider: (() => CronStatusSnapshot | null) | null = null;
+
+export function registerCronStatusProvider(
+  provider: () => CronStatusSnapshot | null
+): void {
+  cronStatusProvider = provider;
+}
+
 // ---------------------------------------------------------------------------
 // Supported Competitions Registry (Single Source of Truth)
 // ---------------------------------------------------------------------------
@@ -1852,14 +1867,15 @@ export async function getAdminDataControlReport(): Promise<FootballEngineRespons
 
   let cronDaemonStatus: AdminDataControlReport['cronDaemonStatus'] = null;
   try {
-    const { getCronSchedulerStatus } = await import('./cronScheduler.ts');
-    const st = getCronSchedulerStatus();
-    cronDaemonStatus = {
-      running: Boolean(st?.running),
-      totalRuns: Number(st?.totalRuns ?? 0),
-      totalFails: Number(st?.totalFails ?? 0),
-      startedAt: st?.startedAt ? String(st.startedAt) : null,
-    };
+    const st = cronStatusProvider ? cronStatusProvider() : null;
+    if (st) {
+      cronDaemonStatus = {
+        running: Boolean(st.running),
+        totalRuns: Number(st.totalRuns ?? 0),
+        totalFails: Number(st.totalFails ?? 0),
+        startedAt: st.startedAt ? String(st.startedAt) : null,
+      };
+    }
   } catch {
     cronDaemonStatus = null;
   }

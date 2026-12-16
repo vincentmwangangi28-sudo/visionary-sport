@@ -138,13 +138,9 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
   if (viewMode === 'condensed') {
     return (
       <>
-        <div
+        <article
           data-testid="prediction-card-condensed"
-          onClick={() => {
-            hapticService.selection();
-            setShowAnalytics(true);
-          }}
-          className="py-2.5 px-4 bg-card hover:bg-muted/40 transition-all duration-200 ease-out hover:scale-[1.005] animate-card-reveal cursor-pointer grid grid-cols-[52px_1fr_auto] sm:grid-cols-[64px_1fr_130px_168px] items-center gap-3 text-xs"
+          className="py-2.5 px-4 bg-card hover:bg-muted/40 transition-all duration-200 ease-out hover:scale-[1.005] animate-card-reveal grid grid-cols-[52px_1fr_auto] sm:grid-cols-[64px_1fr_130px_168px] items-center gap-3 text-xs"
         >
           <span className="font-mono tabular-nums text-muted-foreground">
             {formattedTime}
@@ -152,10 +148,13 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
 
           <div className="flex items-center gap-2 min-w-0 truncate">
             <TeamLogo team={p.home_team} logoUrl={p.home_logo} league={p.league} size="xs" />
-            <span className="font-medium truncate text-foreground">{p.home_team}</span>
-            <span className="text-muted-foreground">vs</span>
+            <Link
+              to={matchUrl}
+              className="font-medium truncate text-foreground hover:text-primary transition-colors"
+            >
+              {p.home_team} vs {p.away_team}
+            </Link>
             <TeamLogo team={p.away_team} logoUrl={p.away_logo} league={p.league} size="xs" />
-            <span className="font-medium truncate text-foreground">{p.away_team}</span>
           </div>
 
           <div className="hidden sm:flex items-center justify-end gap-2 text-xs">
@@ -189,7 +188,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
               );
             })}
           </div>
-        </div>
+        </article>
 
         {showAnalytics && (
           <Suspense fallback={null}>
@@ -203,13 +202,9 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
   if (viewMode === 'compact') {
     return (
       <>
-        <div
+        <article
           data-testid="prediction-card-compact"
-          onClick={() => {
-            hapticService.selection();
-            setShowAnalytics(true);
-          }}
-          className="px-4 py-3 bg-card hover:bg-muted/30 transition-all duration-200 ease-out hover:scale-[1.01] hover:shadow-xs animate-card-reveal cursor-pointer grid grid-cols-1 sm:grid-cols-[64px_1fr_130px_168px] items-center gap-3"
+          className="px-4 py-3 bg-card hover:bg-muted/30 transition-all duration-200 ease-out hover:scale-[1.01] hover:shadow-xs animate-card-reveal grid grid-cols-1 sm:grid-cols-[64px_1fr_130px_168px] items-center gap-3"
         >
           <div className="flex sm:flex-col items-center sm:items-start justify-between sm:justify-center gap-2 sm:gap-0.5 font-mono tabular-nums sm:border-r sm:border-border/60 sm:pr-3">
             <div className="flex items-center gap-1.5">
@@ -254,7 +249,6 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
             <div className="flex items-center justify-between gap-3">
               <Link
                 to={matchUrl}
-                onClick={(e) => e.stopPropagation()}
                 className="flex items-center gap-2 min-w-0 group/team"
               >
                 <TeamLogo team={p.home_team} logoUrl={p.home_logo} league={p.league} size="xs" />
@@ -271,7 +265,6 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
             <div className="flex items-center justify-between gap-3">
               <Link
                 to={matchUrl}
-                onClick={(e) => e.stopPropagation()}
                 className="flex items-center gap-2 min-w-0 group/team"
               >
                 <TeamLogo team={p.away_team} logoUrl={p.away_logo} league={p.league} size="xs" />
@@ -358,7 +351,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
               );
             })}
           </div>
-        </div>
+        </article>
 
         {showAnalytics && (
           <Suspense fallback={null}>
@@ -373,11 +366,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
     <>
       <Card
         data-testid="prediction-card"
-        onClick={() => {
-          hapticService.selection();
-          setShowAnalytics(true);
-        }}
-        className="group overflow-hidden cursor-pointer transition-all duration-200 ease-out hover:scale-[1.015] hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 animate-card-reveal border border-border bg-card flex flex-col justify-between shadow-sm"
+        className="group overflow-hidden transition-all duration-200 ease-out hover:scale-[1.015] hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 animate-card-reveal border border-border bg-card flex flex-col justify-between shadow-sm"
       >
         <CardHeader className="pb-3 pt-4 px-4 space-y-3">
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -390,7 +379,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
               </span>
             </div>
 
-            <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 aria-pressed={isLeaguePinned(p.league)}
@@ -490,7 +479,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5 font-mono tabular-nums" onClick={(e) => e.stopPropagation()}>
+          <div className="grid grid-cols-3 gap-1.5 font-mono tabular-nums">
             {[
               { label: 'Home Win', key: '1', prob: winProbabilities.home },
               { label: 'Draw', key: 'X', prob: winProbabilities.draw },
@@ -526,7 +515,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
             </p>
           )}
 
-          <div className="flex items-center justify-between pt-2 border-t border-border/70 text-xs" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center justify-between pt-2 border-t border-border/70 text-xs">
             <div className="flex items-center gap-2.5">
               <button
                 type="button"

@@ -8,6 +8,8 @@
  * 4. Granular cache keys for leagues, dates, standings, and live scores
  */
 
+export type CacheFreshnessState = 'fresh' | 'cached' | 'stale' | 'unavailable';
+
 export const CACHE_TTLS = {
   LIVE_MATCHES: 35_000,            // 35 seconds for live matches
   LIVE_SCORES: 35_000,             // 35 seconds for live scoreboards
@@ -18,10 +20,22 @@ export const CACHE_TTLS = {
   H2H_AND_DETAILS: 30 * 60_000,    // 30 minutes for h2h / fixture details
 };
 
+export const STALE_RETENTION_MS = 24 * 60 * 60_000; // Retain last-known-good snapshots up to 24h for outage fallback
+
 interface CacheRecord<T> {
   data: T;
   timestamp: number;
   expiresAt: number;
+  staleExpiresAt?: number;
+}
+
+export interface CacheLookupMeta<T> {
+  data: T | null;
+  stale: boolean;
+  cacheState: CacheFreshnessState;
+  cachedAt: string | null;
+  cachedAtMs: number | null;
+  expiresAt: number | null;
 }
 
 const memoryCache = new Map<string, CacheRecord<unknown>>();
@@ -137,16 +151,22 @@ export function clearHostCooldown(host?: string): void {
 /**
  * Return current in-memory football cache statistics for admin monitoring.
  */
-export function getFootballCacheStats(): { activeEntries: number; keys: string[] } {
+export function getFootballCacheStats(): { activeEntries: number; staleEntries: number; keys: string[] } {
   const now = Date.now();
   const validKeys: string[] = [];
+  let staleEntries = 0;
   for (const [key, record] of memoryCache.entries()) {
+    const staleExp = record.staleExpiresAt ?? record.expiresAt;
     if (now < record.expiresAt) {
+      validKeys.push(key);
+    } else if (now < staleExp) {
+      staleEntries++;
       validKeys.push(key);
     }
   }
   return {
-    activeEntries: validKeys.length,
+    activeEntries: validKeys.length - staleEntries,
+    staleEntries,
     keys: validKeys,
   };
 }
@@ -157,6 +177,7 @@ function isCacheablePayload(data: unknown): boolean {
   if (typeof data === 'object') {
     const obj = data as Record<string, unknown>;
     if (obj.offline === true || obj.success === false || obj.source === 'unavailable') return false;
+    if (obj.cacheState === 'unavailable') return false;
     if (Array.isArray(obj.matches)) return obj.matches.length > 0;
     if (Array.isArray(obj.fixtures)) return obj.fixtures.length > 0;
     if (Array.isArray(obj.standings)) return obj.standings.length > 0;
@@ -167,37 +188,53 @@ function isCacheablePayload(data: unknown): boolean {
   return true;
 }
 
+function resolveRecordState<T>(record: CacheRecord<T>, now: number): { fresh: boolean; staleValid: boolean } {
+  const fresh = now < record.expiresAt && isCacheablePayload(record.data);
+  const staleLimit = record.staleExpiresAt ?? record.expiresAt + STALE_RETENTION_MS;
+  const staleValid = !fresh && now < staleLimit && isCacheablePayload(record.data);
+  return { fresh, staleValid };
+}
+
 /**
- * Retrieve cached data from in-memory or sessionStorage.
+ * Retrieve cached data alongside explicit freshness metadata ('cached', 'stale', or 'unavailable').
  */
-export function getFootballCache<T>(key: string): T | null {
+export function getFootballCacheWithMeta<T>(key: string): CacheLookupMeta<T> {
   const now = Date.now();
 
-  // 1. Check in-memory Map
   const mem = memoryCache.get(key) as CacheRecord<T> | undefined;
   if (mem) {
-    if (now < mem.expiresAt && isCacheablePayload(mem.data)) {
-      return mem.data;
+    const { fresh, staleValid } = resolveRecordState(mem, now);
+    if (fresh || staleValid) {
+      return {
+        data: mem.data,
+        stale: !fresh,
+        cacheState: fresh ? 'cached' : 'stale',
+        cachedAt: new Date(mem.timestamp).toISOString(),
+        cachedAtMs: mem.timestamp,
+        expiresAt: mem.expiresAt,
+      };
     }
     memoryCache.delete(key);
   }
 
-  // 2. Check SessionStorage
   try {
     if (typeof window !== 'undefined') {
       const raw = sessionStorage.getItem(`${SESSION_PREFIX}${key}`);
       if (raw) {
         const parsed = JSON.parse(raw) as CacheRecord<T>;
-        if (
-          parsed &&
-          typeof parsed.expiresAt === 'number' &&
-          now < parsed.expiresAt &&
-          isCacheablePayload(parsed.data)
-        ) {
-          // Restore back to memory cache
-          memoryCache.set(key, parsed as CacheRecord<unknown>);
-          return parsed.data;
-        } else {
+        if (parsed && typeof parsed.expiresAt === 'number') {
+          const { fresh, staleValid } = resolveRecordState(parsed, now);
+          if (fresh || staleValid) {
+            memoryCache.set(key, parsed as CacheRecord<unknown>);
+            return {
+              data: parsed.data,
+              stale: !fresh,
+              cacheState: fresh ? 'cached' : 'stale',
+              cachedAt: typeof parsed.timestamp === 'number' ? new Date(parsed.timestamp).toISOString() : null,
+              cachedAtMs: typeof parsed.timestamp === 'number' ? parsed.timestamp : null,
+              expiresAt: parsed.expiresAt,
+            };
+          }
           sessionStorage.removeItem(`${SESSION_PREFIX}${key}`);
         }
       }
@@ -206,30 +243,57 @@ export function getFootballCache<T>(key: string): T | null {
     // Storage access error or quota exceeded
   }
 
-  return null;
+  return {
+    data: null,
+    stale: false,
+    cacheState: 'unavailable',
+    cachedAt: null,
+    cachedAtMs: null,
+    expiresAt: null,
+  };
 }
 
 /**
- * Store data into in-memory and sessionStorage cache with TTL.
+ * Retrieve cached data from in-memory or sessionStorage.
+ * Preserves expired records up to STALE_RETENTION_MS for explicit stale-while-outage reads.
  */
-export function setFootballCache<T>(key: string, data: T, ttlMs = CACHE_TTLS.UPCOMING_FIXTURES): void {
+export function getFootballCache<T>(key: string, options?: { allowStale?: boolean }): T | null {
+  const meta = getFootballCacheWithMeta<T>(key);
+  if (!meta.data) return null;
+  if (meta.stale && !options?.allowStale) {
+    return null;
+  }
+  return meta.data;
+}
+
+/**
+ * Store data into in-memory and sessionStorage cache with TTL + stale retention window.
+ * Never overwrites valid cached entries with empty/error payloads.
+ */
+export function setFootballCache<T>(
+  key: string,
+  data: T,
+  ttlMs = CACHE_TTLS.UPCOMING_FIXTURES,
+  staleRetentionMs = STALE_RETENTION_MS
+): void {
   if (!isCacheablePayload(data)) return;
   const now = Date.now();
   const record: CacheRecord<T> = {
     data,
     timestamp: now,
     expiresAt: now + ttlMs,
+    staleExpiresAt: now + Math.max(ttlMs, staleRetentionMs),
   };
 
   // Enforce memory bounds to prevent memory bloat over prolonged sessions
   if (memoryCache.size >= 150) {
     for (const [k, rec] of memoryCache.entries()) {
-      if (now >= rec.expiresAt) {
+      const staleExp = rec.staleExpiresAt ?? rec.expiresAt;
+      if (now >= staleExp) {
         memoryCache.delete(k);
       }
     }
     if (memoryCache.size >= 150) {
-      // Evict oldest entries
       let evicted = 0;
       for (const k of memoryCache.keys()) {
         memoryCache.delete(k);
@@ -246,6 +310,17 @@ export function setFootballCache<T>(key: string, data: T, ttlMs = CACHE_TTLS.UPC
     }
   } catch {
     // Storage quota fallback
+  }
+}
+
+export function clearFootballCacheKey(key: string): void {
+  memoryCache.delete(key);
+  try {
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem(`${SESSION_PREFIX}${key}`);
+    }
+  } catch {
+    // Ignore storage error
   }
 }
 
@@ -272,30 +347,41 @@ export async function coalesceRequest<T>(key: string, fn: () => Promise<T>): Pro
 }
 
 /**
- * High-level helper: Fetches with cache check, TTL expiry, and request deduplication.
+ * High-level helper: Fetches with cache check, TTL expiry, request deduplication,
+ * and automatic stale-while-outage fallback when the upstream fetcher fails.
  */
 export async function fetchWithCacheAndDeduplication<T>(
   key: string,
   ttlMs: number,
   fetcher: () => Promise<T>
 ): Promise<T> {
-  const cached = getFootballCache<T>(key);
-  if (cached !== null) {
-    return cached;
+  const existingMeta = getFootballCacheWithMeta<T>(key);
+  if (existingMeta.data !== null && !existingMeta.stale) {
+    return existingMeta.data;
   }
 
   return coalesceRequest<T>(key, async () => {
-    // Double check cache in case a parallel coalesced call just populated it
-    const doubleCheck = getFootballCache<T>(key);
-    if (doubleCheck !== null) {
-      return doubleCheck;
+    const doubleCheck = getFootballCacheWithMeta<T>(key);
+    if (doubleCheck.data !== null && !doubleCheck.stale) {
+      return doubleCheck.data;
     }
 
-    const fresh = await fetcher();
-    if (isCacheablePayload(fresh)) {
-      setFootballCache<T>(key, fresh, ttlMs);
+    try {
+      const fresh = await fetcher();
+      if (isCacheablePayload(fresh)) {
+        setFootballCache<T>(key, fresh, ttlMs);
+        return fresh;
+      }
+      if (doubleCheck.data !== null) {
+        return doubleCheck.data;
+      }
+      return fresh;
+    } catch (err) {
+      if (doubleCheck.data !== null) {
+        return doubleCheck.data;
+      }
+      throw err;
     }
-    return fresh;
   });
 }
 

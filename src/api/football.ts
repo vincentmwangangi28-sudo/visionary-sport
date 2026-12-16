@@ -1,19 +1,33 @@
-import { handleFootballRequest } from '../server/footballHandler';
+import { handleFootballRequest } from '../server/footballHandler.ts';
+import { sanitizeHealthErrorMessage } from '../server/systemHealthRegistry.ts';
 
-export default async function handler(request: Request) {
-  if (request.method === 'OPTIONS') {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type',
-      },
-    });
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Accept',
+};
+
+export default async function handler(request: Request): Promise<Response> {
+  const method = (request.method || 'GET').toUpperCase();
+  if (method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+
+  if (method !== 'GET' && method !== 'POST') {
+    return new Response(
+      JSON.stringify({ success: false, error: `Method ${method} not allowed.` }),
+      {
+        status: 405,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          ...CORS_HEADERS,
+        },
+      }
+    );
   }
 
   try {
-    const url = new URL(request.url);
+    const url = new URL(request.url || '/api/football', 'https://www.predictpro.guru');
     const isHighlights = url.pathname.includes('/api/highlights') || url.searchParams.get('type') === 'highlights';
     let params: {
       type?: string;
@@ -33,32 +47,74 @@ export default async function handler(request: Request) {
       date: url.searchParams.get('date') || undefined,
     };
 
-    if (request.method === 'POST') {
-      const body = await request.json().catch(() => ({}));
-      params = {
-        ...params,
-        ...body,
-        type: isHighlights && !body.type ? 'highlights' : (body.type || params.type),
-      };
+    if (method === 'POST') {
+      const rawBody = await request.text();
+      if (rawBody.length > 16_384) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Request payload too large.' }),
+          {
+            status: 413,
+            headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS },
+          }
+        );
+      }
+      if (rawBody.trim().length > 0) {
+        let parsed: Record<string, unknown>;
+        try {
+          parsed = JSON.parse(rawBody) as Record<string, unknown>;
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            throw new Error('Body must be a JSON object');
+          }
+        } catch {
+          return new Response(
+            JSON.stringify({ success: false, error: 'Malformed JSON request body.' }),
+            {
+              status: 400,
+              headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS },
+            }
+          );
+        }
+        params = {
+          ...params,
+          ...parsed,
+          type: isHighlights && !parsed.type ? 'highlights' : (typeof parsed.type === 'string' ? parsed.type : params.type),
+        };
+      }
     }
 
     const data = await handleFootballRequest(params);
+    const statusCode =
+      typeof data?.statusCode === 'number' && data.statusCode >= 400 && data.statusCode <= 599
+        ? data.statusCode
+        : 200;
+
     return new Response(JSON.stringify(data), {
-      status: 200,
+      status: statusCode,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Access-Control-Allow-Origin': '*',
-        'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
+        ...CORS_HEADERS,
+        'Cache-Control':
+          statusCode === 200
+            ? data?.type === 'live'
+              ? 'public, s-maxage=25, stale-while-revalidate=60'
+              : 'public, s-maxage=120, stale-while-revalidate=300'
+            : 'no-store, max-age=0',
       },
     });
-  } catch (err: any) {
+  } catch (err) {
     return new Response(
-      JSON.stringify({ success: false, error: err?.message || 'Failed to fetch football data' }),
+      JSON.stringify({
+        success: false,
+        cacheState: 'unavailable',
+        errorCategory: 'unexpected_error',
+        error: sanitizeHealthErrorMessage(err),
+      }),
       {
-        status: 500,
+        status: 503,
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
-          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'no-store, max-age=0',
+          ...CORS_HEADERS,
         },
       }
     );

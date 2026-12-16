@@ -28,8 +28,9 @@ export const RealtimeIndicator = ({
     if (!lastUpdate) return;
 
     const updateTimer = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       const seconds = Math.floor((Date.now() - lastUpdate.getTime()) / 1000);
-      if (seconds < 5) {
+      if (seconds < 10) {
         setTimeSinceUpdate('just now');
       } else if (seconds < 60) {
         setTimeSinceUpdate(`${seconds}s ago`);
@@ -41,9 +42,22 @@ export const RealtimeIndicator = ({
     };
 
     updateTimer();
-    const interval = setInterval(updateTimer, 1000);
+    const interval = setInterval(updateTimer, 15_000);
+    const onVisibility = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        updateTimer();
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibility, { passive: true });
+    }
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibility);
+      }
+    };
   }, [lastUpdate]);
 
   const handleManualRefresh = () => {

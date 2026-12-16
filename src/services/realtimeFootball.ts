@@ -645,23 +645,24 @@ export async function fetchRealtimeLiveMatches(): Promise<RealtimeMatchResult> {
       };
     }
 
-    // 0. Query internal proxy /api/football?type=live first (or direct handleFootballRequest on static hosts)
+    // 0. Query internal proxy /api/football?type=live first
     try {
       let json: any = null;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
       try {
         const apiRes = await fetch('/api/football?type=live', {
           headers: { Accept: 'application/json' },
+          ...(controller ? { signal: controller.signal } : {}),
         });
         const ct = apiRes.headers.get('content-type') || '';
         if (apiRes.ok && ct.includes('application/json')) {
           json = await apiRes.json();
         }
       } catch {
-        // Static host or proxy unavailable — continue to direct client ESPN handler
-      }
-      if (json?.offline || !Array.isArray(json?.matches) || json.matches.length === 0) {
-        const { handleFootballRequest } = await import('@/server/footballHandler');
-        json = await handleFootballRequest({ type: 'live' });
+        // Proxy unavailable — continue to direct client ESPN handler
+      } finally {
+        if (timeoutId !== null) clearTimeout(timeoutId);
       }
       if (json?.success && Array.isArray(json.matches) && json.matches.length > 0) {
         const mapped: NormalizedMatch[] = json.matches.map((m: Record<string, any>) => ({
@@ -1077,40 +1078,28 @@ export async function fetchRealtimeUpcomingFixtures(leagueFilter?: string): Prom
       return [];
     }
 
-    // 0. Query internal proxy /api/football endpoint first (or direct handleFootballRequest on static hosts)
+    // 0. Query internal proxy /api/football endpoint first
     try {
       let json: any = null;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
       try {
         const q = leagueFilter && leagueFilter !== 'All' ? `?type=upcoming&league=${encodeURIComponent(leagueFilter)}` : '?type=upcoming';
         const apiRes = await fetch(`/api/football${q}`, {
           headers: { Accept: 'application/json' },
+          ...(controller ? { signal: controller.signal } : {}),
         });
         const ct = apiRes.headers.get('content-type') || '';
         if (apiRes.ok && ct.includes('application/json')) {
           json = await apiRes.json();
         }
       } catch {
-        // Static host or proxy unavailable — continue to direct client ESPN handler
+        // Proxy unavailable — continue to direct client ESPN handler
+      } finally {
+        if (timeoutId !== null) clearTimeout(timeoutId);
       }
 
-      const nowMsCheck = Date.now();
-      const rawServerFixtures = Array.isArray(json?.fixtures) ? (json.fixtures as Prediction[]) : [];
-      const hasValidServerFixtures =
-        !json?.offline &&
-        rawServerFixtures.some((p) => {
-          const t = new Date(p.match_date).getTime();
-          return !isNaN(t) && t > nowMsCheck - 30 * 60_000;
-        });
-
-      if (!hasValidServerFixtures) {
-        const { handleFootballRequest } = await import('@/server/footballHandler');
-        json = await handleFootballRequest({
-          type: 'upcoming',
-          league: leagueFilter && leagueFilter !== 'All' ? leagueFilter : undefined,
-        });
-      }
-
-      if (json?.success && Array.isArray(json.fixtures) && json.fixtures.length > 0) {
+      if (!json?.offline && json?.success && Array.isArray(json.fixtures) && json.fixtures.length > 0) {
         const nowMs = Date.now();
         const validFixtures: Prediction[] = json.fixtures.filter((p: Prediction) => {
           const t = new Date(p.match_date).getTime();

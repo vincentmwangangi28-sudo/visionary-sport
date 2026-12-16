@@ -31,15 +31,26 @@ export const queryClient = new QueryClient({
   }),
   defaultOptions: {
     queries: {
-      // Keep data fresh for 2 minutes, cache for 10min
-      staleTime: 2 * 60_000,
+      // Keep data fresh for 3 minutes, cache for 10min
+      staleTime: 3 * 60_000,
       gcTime: 10 * 60_000,
-      // Retry once on failure, with exponential backoff
-      retry: 1,
-      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 5_000),
-      // Prevent CPU and network thrashing on tab focus
+      // Never aggressively retry HTTP 4xx, 429, 503, or aborted timeouts
+      retry: (failureCount, error: unknown) => {
+        if (failureCount >= 1) return false;
+        const msg = error instanceof Error ? error.message.toLowerCase() : '';
+        const status = typeof (error as any)?.statusCode === 'number'
+          ? (error as any).statusCode
+          : typeof (error as any)?.status === 'number'
+            ? (error as any).status
+            : null;
+        if (status && [400, 401, 403, 404, 413, 429, 503, 504].includes(status)) return false;
+        if (msg.includes('abort') || msg.includes('timeout') || msg.includes('offline')) return false;
+        return true;
+      },
+      retryDelay: (attempt) => Math.min(1500 * 2 ** attempt, 6_000),
+      // Prevent CPU and network thrashing on tab focus/reconnect
       refetchOnWindowFocus: false,
-      refetchOnReconnect: 'always',
+      refetchOnReconnect: false,
     },
     mutations: {
       retry: 0,

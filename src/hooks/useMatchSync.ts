@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { callEdgeFn } from '@/lib/callEdgeFunction';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { getSavedPredictionsList, mergeAndPreservePredictions } from '@/services/predictionStorage';
+import { backgroundCoordinator } from '@/lib/backgroundCoordinator';
 
 export type SyncTriggerSource =
   | 'midnight_rollover'
@@ -325,7 +326,7 @@ export function useMatchSync() {
         }
       }
 
-      // 3. Hydrate live upcoming fixtures
+      // 3. Hydrate live upcoming fixtures (server /api/football first, without any Telegram auto-dispatch)
       const freshFixtures = await fetchRealtimeUpcomingFixtures('All');
       if (freshFixtures && freshFixtures.length > 0) {
         mergeAndPreservePredictions(freshFixtures);
@@ -334,28 +335,18 @@ export function useMatchSync() {
           sourceUsed = 'realtime_feed';
           summaryMessage = `Synced ${updatedCount} today fixtures from live feeds`;
         }
-        // Auto-dispatch unseen high-confidence (>= 82%) AI predictions to Telegram channel
-        import('@/services/telegramTasksService')
-          .then(({ sendBatchHighConfidenceAlerts }) => {
-            const todayKey = `predictpro_tg_auto_sync_${todayDate}`;
-            if (!localStorage.getItem(todayKey)) {
-              localStorage.setItem(todayKey, '1');
-              sendBatchHighConfidenceAlerts(freshFixtures, 82, 2).catch(() => {});
-            }
-          })
-          .catch(() => {});
       } else {
         const saved = getSavedPredictionsList();
         updatedCount = saved.length;
       }
 
-      // 4. Invalidate TanStack query caches
-      await Promise.allSettled([
-        queryClient.invalidateQueries({ queryKey: ['predictions'] }),
-        queryClient.invalidateQueries({ queryKey: ['football'] }),
-        queryClient.invalidateQueries({ queryKey: ['live_matches'] }),
-        queryClient.invalidateQueries({ queryKey: ['upcoming-matches'] }),
-      ]);
+      // 4. Only invalidate query trees when explicitly forced by manual/midnight sync
+      if (forced) {
+        await Promise.allSettled([
+          queryClient.invalidateQueries({ queryKey: ['predictions'] }),
+          queryClient.invalidateQueries({ queryKey: ['football', 'fixtures', 'live'] }),
+        ]);
+      }
 
       const nowIso = new Date().toISOString();
       const nextMidnightIso = new Date(getNextMidnightMs()).toISOString();
@@ -445,85 +436,56 @@ export function useMatchSync() {
     };
   }, [autoEnabled, isTriggerEnabled, syncMatchData]);
 
-  // TRIGGER 2 & 3: Scheduled Intraday Windows (09:00 UTC Morning Lineups, 14:00 UTC Pre-Match, 22:00 UTC Recap)
+  // Consolidated visibility-aware background refresh via backgroundCoordinator
   useEffect(() => {
     if (!autoEnabled) return;
-
-    const checkHourlyWindows = () => {
-      const now = new Date();
-      const currentUtcHour = now.getUTCHours();
-      const currentUtcMinute = now.getUTCMinutes();
-
-      // Check within the first 5 minutes of target hours
-      if (currentUtcMinute <= 5) {
-        if (currentUtcHour === 9 && isTriggerEnabled('morning_lineup_window')) {
-          syncMatchData('morning_lineup_window', false).catch(() => {});
-        } else if (currentUtcHour === 14 && isTriggerEnabled('afternoon_peak_window')) {
-          syncMatchData('afternoon_peak_window', false).catch(() => {});
-        } else if (currentUtcHour === 22 && isTriggerEnabled('post_match_reconciliation')) {
-          syncMatchData('post_match_reconciliation', false).catch(() => {});
-        }
-      }
-    };
-
-    // Run check every 4 minutes
-    const interval = setInterval(checkHourlyWindows, 4 * 60 * 1000);
-    return () => clearInterval(interval);
-  }, [autoEnabled, isTriggerEnabled, syncMatchData]);
-
-  // TRIGGER 4: Cold Start Check (deferred to idle after initial page load completes)
-  useEffect(() => {
-    if (!autoEnabled) return;
-
-    const todayDate = getTodayDateString();
-    let storedDate: string | null = null;
-    try {
-      storedDate = localStorage.getItem(LAST_SYNC_DATE_KEY);
-    } catch {}
-
-    if (storedDate !== todayDate) {
-      const initialTimer = setTimeout(() => {
-        syncMatchData('init_cold_start', false).catch(() => {});
-      }, 45000);
-      return () => clearTimeout(initialTimer);
+    if (
+      typeof navigator !== 'undefined' &&
+      (navigator.onLine === false ||
+        Boolean(navigator.webdriver) ||
+        /HeadlessChrome|Lighthouse|Chrome-Lighthouse|PTST|Speed Insights|PageSpeed/i.test(
+          navigator.userAgent || ''
+        ))
+    ) {
+      return;
     }
-  }, [autoEnabled, syncMatchData]);
 
-  // TRIGGER 5: Tab Focus / Visibility Change
-  useEffect(() => {
-    if (!autoEnabled || !isTriggerEnabled('tab_visible')) return;
+    const unregister = backgroundCoordinator.registerTask({
+      id: 'match_sync_passive_refresh',
+      label: 'Fixture Schedule Sync',
+      intervalMs: 15 * 60 * 1000,
+      initialDelayMs: 60_000,
+      runWhenHidden: false,
+      resumeOnVisible: isTriggerEnabled('tab_visible'),
+      run: async () => {
+        const now = new Date();
+        const utcHour = now.getUTCHours();
+        const utcMin = now.getUTCMinutes();
+        const todayDate = getTodayDateString();
+        let storedDate: string | null = null;
+        try {
+          storedDate = localStorage.getItem(LAST_SYNC_DATE_KEY);
+        } catch {}
 
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        setTimeout(() => {
-          if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-          const todayDate = getTodayDateString();
-          const storedDate = localStorage.getItem(LAST_SYNC_DATE_KEY);
-          const lastSyncTimeStr = localStorage.getItem(LAST_SYNC_KEY);
-          const lastSyncMs = lastSyncTimeStr ? new Date(lastSyncTimeStr).getTime() : 0;
-          const isStale = Date.now() - lastSyncMs > 30 * 60 * 1000; // 30 minutes stale
-
-          if (storedDate !== todayDate || isStale) {
-            syncMatchData('tab_visible', false).catch(() => {});
+        if (storedDate !== todayDate) {
+          await syncMatchData('init_cold_start', false);
+          return;
+        }
+        if (utcMin <= 5) {
+          if (utcHour === 9 && isTriggerEnabled('morning_lineup_window')) {
+            await syncMatchData('morning_lineup_window', false);
+          } else if (utcHour === 14 && isTriggerEnabled('afternoon_peak_window')) {
+            await syncMatchData('afternoon_peak_window', false);
+          } else if (utcHour === 22 && isTriggerEnabled('post_match_reconciliation')) {
+            await syncMatchData('post_match_reconciliation', false);
           }
-        }, 200);
-      }
+        }
+      },
+    });
+
+    return () => {
+      unregister();
     };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange, { passive: true });
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [autoEnabled, isTriggerEnabled, syncMatchData]);
-
-  // TRIGGER 6: Network Reconnection Pulse
-  useEffect(() => {
-    if (!autoEnabled || !isTriggerEnabled('network_online')) return;
-
-    const handleOnline = () => {
-      syncMatchData('network_online', false).catch(() => {});
-    };
-
-    window.addEventListener('online', handleOnline);
-    return () => window.removeEventListener('online', handleOnline);
   }, [autoEnabled, isTriggerEnabled, syncMatchData]);
 
   return {

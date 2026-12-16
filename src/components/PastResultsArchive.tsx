@@ -45,23 +45,31 @@ export const PastResultsArchive = () => {
     if (isManual) setSyncing(true);
     let resolved: ResolvedPick[] = [];
 
-    // 1. Fetch real-time ESPN finished matches (/api/football?type=live or direct footballHandler)
+    // 1. Fetch real-time ESPN finished matches (/api/football?type=live, coalesced via shared fetcher)
     try {
       let json: any = null;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
       try {
         const res = await fetch('/api/football?type=live', {
           headers: { Accept: 'application/json' },
+          ...(controller ? { signal: controller.signal } : {}),
         });
         const ct = res.headers.get('content-type') || '';
         if (res.ok && ct.includes('application/json')) {
           json = await res.json();
         }
       } catch {
-        // Static host fallback below
+        // Fallback below
+      } finally {
+        if (timeoutId !== null) clearTimeout(timeoutId);
       }
       if (!json || json.offline || !Array.isArray(json.matches) || json.matches.length === 0) {
-        const { handleFootballRequest } = await import('@/server/footballHandler');
-        json = await handleFootballRequest({ type: 'live' });
+        const { fetchRealtimeFinishedMatches } = await import('@/services/realtimeFootball');
+        const finishedMatches = await fetchRealtimeFinishedMatches();
+        if (finishedMatches.length > 0) {
+          json = { matches: finishedMatches };
+        }
       }
 
       if (Array.isArray(json?.matches) && json.matches.length > 0) {

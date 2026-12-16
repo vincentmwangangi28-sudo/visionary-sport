@@ -19,6 +19,7 @@ import {
   Flame,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { safeJsonLd } from "@/lib/safeJsonLd";
 
 const FREE_PLATFORM_MODULES = [
   {
@@ -80,38 +81,35 @@ export default function Shop() {
         canonical="/shop"
         keywords="free football predictions, free expected goals xg analytics, open access soccer predictions, free correct score model"
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Product",
-            "@id": "https://predictpro.guru/shop#product",
-            name: "PredictPro Open-Access Football Analytics & VIP Pass",
-            description:
-              "All PredictPro AI football predictions, Expected Goals (xG) models, Correct Score Poisson matrices, and 40+ league analytics are 100% free with zero paywalls.",
-            image: "https://predictpro.guru/og-image.jpg",
-            brand: {
-              "@type": "Brand",
-              name: "PredictPro",
-            },
-            offers: {
-              "@type": "Offer",
-              url: "https://predictpro.guru/shop",
-              priceCurrency: "USD",
-              price: "0.00",
-              priceValidUntil: "2027-12-31",
-              availability: "https://schema.org/InStock",
-              itemCondition: "https://schema.org/NewCondition",
-            },
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: "4.9",
-              reviewCount: "128",
-            },
-          }),
-        }}
-      />
+      <script type="application/ld+json">
+        {safeJsonLd({
+          "@context": "https://schema.org",
+          "@type": "Product",
+          "@id": "https://predictpro.guru/shop#product",
+          name: "PredictPro Open-Access Football Analytics & VIP Pass",
+          description:
+            "All PredictPro AI football predictions, Expected Goals (xG) models, Correct Score Poisson matrices, and 40+ league analytics are 100% free with zero paywalls.",
+          image: "https://predictpro.guru/og-image.jpg",
+          brand: {
+            "@type": "Brand",
+            name: "PredictPro",
+          },
+          offers: {
+            "@type": "Offer",
+            url: "https://predictpro.guru/shop",
+            priceCurrency: "USD",
+            price: "0.00",
+            priceValidUntil: "2027-12-31",
+            availability: "https://schema.org/InStock",
+            itemCondition: "https://schema.org/NewCondition",
+          },
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: "4.9",
+            reviewCount: "128",
+          },
+        })}
+      </script>
       <Navbar />
       <main className="container mx-auto px-4 py-24 pb-20 md:pb-12 max-w-6xl">
         <div className="text-center mb-10">
@@ -144,12 +142,12 @@ export default function Shop() {
                 </p>
               </div>
             </div>
-            <Link to="/today-predictions" className="shrink-0">
-              <Button className="gap-2 font-bold">
-                <Sparkles className="h-4 w-4" />
+            <Button asChild className="gap-2 font-bold shrink-0">
+              <Link to="/today-predictions">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
                 Explore Today&apos;s Forecasts
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </CardContent>
         </Card>
 
@@ -162,9 +160,9 @@ export default function Shop() {
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between mb-2">
                     <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center">
-                      <Icon className="h-5 w-5 text-primary" />
+                      <Icon className="h-5 w-5 text-primary" aria-hidden="true" />
                     </div>
-                    <Badge variant="outline" className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/5">
+                    <Badge variant="outline" className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/5">
                       {mod.badge}
                     </Badge>
                   </div>
@@ -174,12 +172,12 @@ export default function Shop() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="mt-auto pt-3">
-                  <Link to={mod.to}>
-                    <Button variant="outline" size="sm" className="w-full justify-between text-xs font-bold">
+                  <Button asChild variant="outline" size="sm" className="w-full justify-between text-xs font-bold">
+                    <Link to={mod.to}>
                       <span>{mod.cta}</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Button>
-                  </Link>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </Button>
                 </CardContent>
               </Card>
             );

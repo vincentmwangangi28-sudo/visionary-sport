@@ -224,7 +224,7 @@ export const UnifiedSearchModal: React.FC = () => {
 
         {/* Search Input Bar */}
         <div className="relative flex items-center border-b border-border/80 px-4 py-3 bg-muted/20">
-          <Search className="h-5 w-5 shrink-0 text-muted-foreground mr-3" />
+          <Search className="h-5 w-5 shrink-0 text-muted-foreground mr-3" aria-hidden="true" />
           <input
             id="unified-global-search-input"
             name="q"
@@ -244,10 +244,11 @@ export const UnifiedSearchModal: React.FC = () => {
                 setQuery('');
                 inputRef.current?.focus();
               }}
+              aria-label="Clear search"
               className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
               title="Clear search"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : (
             <kbd className="hidden sm:inline-flex h-5 select-none items-center gap-0.5 rounded border border-border bg-muted/60 px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
@@ -332,25 +333,18 @@ export const UnifiedSearchModal: React.FC = () => {
           {/* 1. ZERO-STATE: Popular & Recent Searches */}
           {!query.trim() && (
             <div className="p-3 sm:p-4 space-y-4">
-              {/* AI Recommendations Hub Shortcut Banner */}
-              <div
-                role="button"
-                tabIndex={0}
+              {/* Statistical Consensus Hub Shortcut Banner */}
+              <button
+                type="button"
                 onClick={() => {
                   closeSearch();
                   navigate('/recommendations');
                 }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    closeSearch();
-                    navigate('/recommendations');
-                  }
-                }}
-                className="p-3 rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent hover:border-primary/60 cursor-pointer transition-all flex items-center justify-between group"
+                className="w-full text-left p-3 rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent hover:border-primary/60 cursor-pointer transition-all flex items-center justify-between group"
               >
                 <div className="flex items-center gap-2.5">
                   <div className="p-2 rounded-lg bg-primary/20 text-primary">
-                    <Sparkles className="h-4 w-4" />
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
@@ -358,16 +352,16 @@ export const UnifiedSearchModal: React.FC = () => {
                         AI Recommendations Hub
                       </span>
                       <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/20 py-0 px-1.5 h-4">
-                        85%+ Consensus & +EV
+                        85%+ Consensus &amp; xG
                       </Badge>
                     </div>
                     <p className="text-[11px] text-muted-foreground">
-                      Browse algorithmic consensus forecasts, goal models & high-EV picks
+                      Browse algorithmic consensus forecasts, goal models &amp; statistical insights
                     </p>
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-              </div>
+                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" aria-hidden="true" />
+              </button>
 
               {recentSearches.length > 0 && (
                 <div>
@@ -484,21 +478,24 @@ export const UnifiedSearchModal: React.FC = () => {
                   const formattedOdd = formatOdds(m.odds.home, oddsFormat);
 
                   return (
-                    <div
+                    <article
                       key={m.id}
                       data-index={index}
-                      onClick={() => handleSelectResult(m)}
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={cn(
-                        'group flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl border transition-all cursor-pointer gap-2 sm:gap-4',
+                        'group flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl border transition-all gap-2 sm:gap-4',
                         isSelected
                           ? 'bg-primary/5 border-primary/40 shadow-xs'
                           : 'bg-card/70 border-border/60 hover:bg-muted/50 hover:border-border'
                       )}
                     >
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div className="mt-0.5 p-2 rounded-lg bg-amber-500/10 text-amber-600 border border-amber-500/20 shrink-0">
-                          <Zap className="h-4 w-4" />
+                      <button
+                        type="button"
+                        onClick={() => handleSelectResult(m)}
+                        className="flex items-start gap-3 min-w-0 flex-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+                      >
+                        <div className="mt-0.5 p-2 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 shrink-0">
+                          <Zap className="h-4 w-4" aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -511,7 +508,7 @@ export const UnifiedSearchModal: React.FC = () => {
                           </div>
                           <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5">
                             <span className="flex items-center gap-1">
-                              <Calendar className="h-3 w-3" />
+                              <Calendar className="h-3 w-3" aria-hidden="true" />
                               {new Date(m.matchDate).toLocaleDateString(undefined, {
                                 month: 'short',
                                 day: 'numeric',
@@ -520,11 +517,11 @@ export const UnifiedSearchModal: React.FC = () => {
                               })}
                             </span>
                             <span className="text-foreground/80 font-medium">
-                              Tip: <span className="text-primary font-semibold">{m.prediction}</span>
+                              Model Lean: <span className="text-primary font-semibold">{m.prediction}</span>
                             </span>
                           </div>
                         </div>
-                      </div>
+                      </button>
 
                       {/* Right Meta & Actions */}
                       <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-border/40">
@@ -533,8 +530,8 @@ export const UnifiedSearchModal: React.FC = () => {
                             className={cn(
                               'text-xs font-bold px-2 py-0.5',
                               m.confidence >= 80
-                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
-                                : 'bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30'
+                                ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30'
+                                : 'bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/30'
                             )}
                           >
                             {m.confidence}% AI
@@ -551,24 +548,24 @@ export const UnifiedSearchModal: React.FC = () => {
                           onClick={(e) => handleAddToSlip(e, m)}
                           className={cn(
                             'h-7 px-2 text-xs gap-1',
-                            isSelectedInSlip ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30' : ''
+                            isSelectedInSlip ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-500/30' : ''
                           )}
-                          title={isSelectedInSlip ? 'In bet slip' : 'Add to bet slip'}
+                          title={isSelectedInSlip ? 'Saved in analysis slip' : 'Save to analysis slip'}
                         >
                           {isSelectedInSlip ? (
                             <>
-                              <Check className="h-3 w-3 text-emerald-600" />
-                              <span className="hidden sm:inline">Added</span>
+                              <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                              <span className="hidden sm:inline">Saved</span>
                             </>
                           ) : (
                             <>
-                              <Plus className="h-3 w-3" />
-                              <span className="hidden sm:inline">Bet Slip</span>
+                              <Plus className="h-3 w-3" aria-hidden="true" />
+                              <span className="hidden sm:inline">Save Pick</span>
                             </>
                           )}
                         </Button>
                       </div>
-                    </div>
+                    </article>
                   );
                 }
 
@@ -576,20 +573,23 @@ export const UnifiedSearchModal: React.FC = () => {
                 if (item.type === 'league') {
                   const l = item as LeagueSearchResult;
                   return (
-                    <div
+                    <article
                       key={l.id}
                       data-index={index}
-                      onClick={() => handleSelectResult(l)}
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={cn(
-                        'group flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer gap-3',
+                        'group flex items-center justify-between p-3 rounded-xl border transition-all gap-3',
                         isSelected
                           ? 'bg-primary/5 border-primary/40 shadow-xs'
                           : 'bg-card/70 border-border/60 hover:bg-muted/50 hover:border-border'
                       )}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-lg shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectResult(l)}
+                        className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+                      >
+                        <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-lg shrink-0" aria-hidden="true">
                           {l.flag}
                         </div>
                         <div className="min-w-0">
@@ -605,7 +605,7 @@ export const UnifiedSearchModal: React.FC = () => {
                             {l.season} • {l.matchdayLabel}
                           </p>
                         </div>
-                      </div>
+                      </button>
 
                       <div className="flex items-center gap-2 shrink-0">
                         {l.predictionsUrl && (
@@ -616,16 +616,20 @@ export const UnifiedSearchModal: React.FC = () => {
                               closeSearch();
                               navigate(l.predictionsUrl!);
                             }}
-                            className="text-xs text-primary hover:underline font-medium hidden sm:inline-flex items-center gap-1"
+                            className="text-xs text-primary hover:underline font-medium hidden sm:inline-flex items-center gap-1 cursor-pointer"
                           >
-                            Predictions <ExternalLink className="h-3 w-3" />
+                            Forecasts <ExternalLink className="h-3 w-3" aria-hidden="true" />
                           </button>
                         )}
-                        <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                          Standings <ChevronRight className="h-3.5 w-3.5" />
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectResult(l)}
+                          className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center gap-1 cursor-pointer"
+                        >
+                          Standings <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
                       </div>
-                    </div>
+                    </article>
                   );
                 }
 
@@ -633,13 +637,14 @@ export const UnifiedSearchModal: React.FC = () => {
                 if (item.type === 'team') {
                   const t = item as TeamSearchResult;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={t.id}
                       data-index={index}
                       onClick={() => handleSelectResult(t)}
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={cn(
-                        'group flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl border transition-all cursor-pointer gap-2 sm:gap-4',
+                        'w-full text-left group flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl border transition-all cursor-pointer gap-2 sm:gap-4',
                         isSelected
                           ? 'bg-primary/5 border-primary/40 shadow-xs'
                           : 'bg-card/70 border-border/60 hover:bg-muted/50 hover:border-border'
@@ -671,10 +676,10 @@ export const UnifiedSearchModal: React.FC = () => {
                           </div>
                           <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5">
                             <span>
-                              P: <strong className="text-foreground">{t.played}</strong> • W: <strong className="text-emerald-600">{t.won}</strong> • D: {t.drawn} • L: {t.lost}
+                              P: <strong className="text-foreground">{t.played}</strong> • W: <strong className="text-emerald-700 dark:text-emerald-400">{t.won}</strong> • D: {t.drawn} • L: {t.lost}
                             </span>
                             <span>
-                              GD: <strong className={t.gd >= 0 ? 'text-emerald-600' : 'text-red-500'}>{t.gd > 0 ? `+${t.gd}` : t.gd}</strong>
+                              GD: <strong className={t.gd >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}>{t.gd > 0 ? `+${t.gd}` : t.gd}</strong>
                             </span>
                             <span>
                               Pts: <strong className="text-foreground font-bold">{t.points}</strong>
@@ -693,10 +698,10 @@ export const UnifiedSearchModal: React.FC = () => {
                                 className={cn(
                                   'w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center text-white',
                                   char === 'W'
-                                    ? 'bg-emerald-500'
+                                    ? 'bg-emerald-700'
                                     : char === 'L'
-                                    ? 'bg-red-500'
-                                    : 'bg-amber-500'
+                                    ? 'bg-rose-700'
+                                    : 'bg-amber-700'
                                 )}
                               >
                                 {char}
@@ -705,10 +710,10 @@ export const UnifiedSearchModal: React.FC = () => {
                           </div>
                         )}
                         <span className="text-xs text-muted-foreground flex items-center gap-1 font-medium group-hover:text-primary transition-colors">
-                          View Table <ChevronRight className="h-3.5 w-3.5" />
+                          View Table <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>
                       </div>
-                    </div>
+                    </button>
                   );
                 }
 
@@ -716,21 +721,22 @@ export const UnifiedSearchModal: React.FC = () => {
                 if (item.type === 'blog') {
                   const b = item as BlogSearchResult;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={b.id}
                       data-index={index}
                       onClick={() => handleSelectResult(b)}
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={cn(
-                        'group flex items-start justify-between p-3 rounded-xl border transition-all cursor-pointer gap-3',
+                        'w-full text-left group flex items-start justify-between p-3 rounded-xl border transition-all cursor-pointer gap-3',
                         isSelected
                           ? 'bg-primary/5 border-primary/40 shadow-xs'
                           : 'bg-card/70 border-border/60 hover:bg-muted/50 hover:border-border'
                       )}
                     >
                       <div className="flex items-start gap-3 min-w-0">
-                        <div className="mt-0.5 p-2 rounded-lg bg-purple-500/10 text-purple-600 border border-purple-500/20 shrink-0">
-                          <BookOpen className="h-4 w-4" />
+                        <div className="mt-0.5 p-2 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 border border-purple-500/20 shrink-0">
+                          <BookOpen className="h-4 w-4" aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -753,9 +759,9 @@ export const UnifiedSearchModal: React.FC = () => {
                       </div>
 
                       <div className="shrink-0 self-center">
-                        <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                        <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" aria-hidden="true" />
                       </div>
-                    </div>
+                    </button>
                   );
                 }
 

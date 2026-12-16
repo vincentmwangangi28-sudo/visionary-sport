@@ -32,13 +32,13 @@ export const SharePrediction = ({ prediction }: { prediction: Prediction }) => {
   ]);
 
   const deepLinkUrl = buildCanonicalShareUrl('/', { slip: encodedLeg || undefined });
-  const shareText = `⚽ ${prediction.home_team} vs ${prediction.away_team} (${prediction.league})\n👉 AI Pick: ${outcome} @ ${odds.toFixed(2)} (${confidence}% Confidence)\n\n👇 Click to auto-load this pick into your Bet Slip:\n${deepLinkUrl}`;
+  const shareText = `⚽ ${prediction.home_team} vs ${prediction.away_team} (${prediction.league})\n👉 Model Lean: ${outcome} (${confidence}% Statistical Consensus)\n\n👇 Open interactive match analysis:\n${deepLinkUrl}`;
 
   const handleShare = async () => {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${prediction.home_team} vs ${prediction.away_team} Prediction`,
+          title: `${prediction.home_team} vs ${prediction.away_team} Match Analysis`,
           text: shareText,
           url: deepLinkUrl,
         });
@@ -54,7 +54,7 @@ export const SharePrediction = ({ prediction }: { prediction: Prediction }) => {
 
   const fallbackCopy = (text: string) => {
     navigator.clipboard.writeText(text).then(() => {
-      toast.success('Copied match pick & auto-load slip link!');
+      toast.success('Copied match analysis & share link!');
       setShared(true);
       setTimeout(() => setShared(false), 2000);
     });
@@ -62,7 +62,7 @@ export const SharePrediction = ({ prediction }: { prediction: Prediction }) => {
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
   const telegramHref = `https://t.me/share/url?url=${encodeURIComponent(deepLinkUrl)}&text=${encodeURIComponent(
-    `⚽ ${prediction.home_team} vs ${prediction.away_team} — ${outcome} @ ${odds.toFixed(2)} (${confidence}% AI)`
+    `⚽ ${prediction.home_team} vs ${prediction.away_team} — ${outcome} (${confidence}% Statistical Model)`
   )}`;
 
   return (

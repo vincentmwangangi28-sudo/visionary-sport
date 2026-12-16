@@ -86,7 +86,7 @@ export const FALLBACK_NEWS_ARTICLES: SportsArticle[] = [
 class SportsNewsService {
   private inFlightPromise: Promise<SportsArticle[]> | null = null;
   private listeners: Set<(articles: SportsArticle[]) => void> = new Set();
-  private timer: number | null = null;
+  private stopSyncTask: (() => void) | null = null;
   private edgeUnavailableUntil = 0;
 
   /**
@@ -162,11 +162,24 @@ class SportsNewsService {
     return articles;
   }
 
+  public lastSyncState: {
+    cacheState: 'fresh' | 'cached' | 'stale' | 'unavailable';
+    cachedAt: string | null;
+    errorCategory?: string;
+  } = {
+    cacheState: 'cached',
+    cachedAt: null,
+  };
+
   /**
    * Fetch live football news & injury wire from our server-side Brave Search proxy (/api/brave-search)
    */
   public async fetchBraveNews(query?: string, force = false): Promise<SportsArticle[]> {
     if (typeof window === 'undefined' || typeof fetch !== 'function') {
+      return [];
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      this.lastSyncState = { cacheState: 'unavailable', cachedAt: this.getLastSyncTime(), errorCategory: 'offline' };
       return [];
     }
     const q = (
@@ -188,8 +201,31 @@ class SportsNewsService {
         signal: controller.signal,
       });
       clearTimeout(timeout);
-      if (!res.ok) return [];
-      const data = await res.json();
+      const ct = res.headers.get('content-type') || '';
+      const data = ct.includes('application/json') ? await res.json().catch(() => null) : null;
+
+      if (!res.ok) {
+        this.lastSyncState = {
+          cacheState: data?.cacheState || 'unavailable',
+          cachedAt: data?.cachedAt || this.getLastSyncTime(),
+          errorCategory: data?.errorCategory || `http_${res.status}`,
+        };
+        return [];
+      }
+
+      if (data?.cacheState) {
+        this.lastSyncState = {
+          cacheState: data.cacheState,
+          cachedAt: data.cachedAt || new Date().toISOString(),
+          errorCategory: data.errorCategory,
+        };
+      } else {
+        this.lastSyncState = {
+          cacheState: data?.cached ? 'cached' : 'fresh',
+          cachedAt: data?.cachedAt || new Date().toISOString(),
+        };
+      }
+
       const newsList = Array.isArray(data?.newsResults) ? data.newsResults : [];
       const webList = Array.isArray(data?.webResults) ? data.webResults : [];
 
@@ -238,6 +274,11 @@ class SportsNewsService {
       return mapped;
     } catch {
       clearTimeout(timeout);
+      this.lastSyncState = {
+        cacheState: 'unavailable',
+        cachedAt: this.getLastSyncTime(),
+        errorCategory: 'network_error',
+      };
       return [];
     }
   }
@@ -295,6 +336,7 @@ class SportsNewsService {
         if (ageMs >= 0 && ageMs < 15 * 60 * 1000) {
           const cached = this.getCachedArticles();
           if (cached.some((a) => a.source.includes('Brave Wire'))) {
+            this.lastSyncState = { cacheState: 'cached', cachedAt: lastSyncIso };
             return cached;
           }
         }
@@ -343,6 +385,7 @@ class SportsNewsService {
 
           if (res?.success && Array.isArray(res.articles) && res.articles.length > 0) {
             this.saveToCache(res.articles);
+            this.lastSyncState = { cacheState: 'fresh', cachedAt: new Date().toISOString() };
             this.notifyListeners(res.articles);
             return res.articles;
           }
@@ -352,7 +395,15 @@ class SportsNewsService {
       }
 
       // 3. If live network was completely offline, return existing fast cache
-      return this.getCachedArticles();
+      const cached = this.getCachedArticles();
+      if (cached.length > 0) {
+        this.lastSyncState = {
+          cacheState: 'stale',
+          cachedAt: this.getLastSyncTime(),
+          errorCategory: this.lastSyncState.errorCategory,
+        };
+      }
+      return cached;
     })().finally(() => {
       this.inFlightPromise = null;
     });
@@ -361,26 +412,29 @@ class SportsNewsService {
   }
 
   /**
-   * Background automation ticker - periodically downloads and updates news in backend
+   * Background automation ticker - coordinated, pauses when tab is hidden
    */
   public startAutomatedSync(intervalMinutes = 15) {
-    if (this.timer) return;
+    if (this.stopSyncTask) return;
 
-    // Defer initial background revalidation so it never competes with initial page render
-    setTimeout(() => {
-      this.fetchAndCacheNews(false).catch(() => {});
-    }, 35000);
-
-    // Periodic schedule
-    this.timer = window.setInterval(() => {
-      this.fetchAndCacheNews(false).catch(() => {});
-    }, intervalMinutes * 60 * 1000);
+    void import('@/lib/backgroundCoordinator').then(({ backgroundCoordinator }) => {
+      if (this.stopSyncTask) return;
+      this.stopSyncTask = backgroundCoordinator.registerTask({
+        id: 'sports_news_sync',
+        label: 'Football News & Injury Wire',
+        intervalMs: Math.max(15, intervalMinutes) * 60 * 1000,
+        initialDelayMs: 35_000,
+        runWhenHidden: false,
+        resumeOnVisible: true,
+        run: () => this.fetchAndCacheNews(false),
+      });
+    });
   }
 
   public stopAutomatedSync() {
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
+    if (this.stopSyncTask) {
+      this.stopSyncTask();
+      this.stopSyncTask = null;
     }
   }
 

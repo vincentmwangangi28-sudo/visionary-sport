@@ -29,6 +29,9 @@ export interface PrivacyAnalyticsContext {
   category?: string;
 }
 
+const recentTrackedEvents = new Map<string, number>();
+let analyticsCooldownUntil = 0;
+
 /**
  * Records a privacy-conscious aggregate counter on the server with ZERO PII
  * (no user IDs, no emails, no IP addresses, no raw search text).
@@ -38,10 +41,30 @@ export async function trackPrivacyEvent(
   context?: PrivacyAnalyticsContext
 ): Promise<void> {
   if (typeof window === 'undefined' || typeof fetch !== 'function') return;
-  if (typeof navigator !== 'undefined' && navigator.webdriver) return;
+  if (typeof navigator !== 'undefined' && (navigator.webdriver || navigator.onLine === false)) return;
+
+  const now = Date.now();
+  if (now < analyticsCooldownUntil) return;
+
+  const cleanCategory = context?.category
+    ? String(context.category)
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, '')
+        .slice(0, 32)
+    : 'none';
+  const dedupeKey = `${eventType}:${cleanCategory}`;
+  const lastTrackedAt = recentTrackedEvents.get(dedupeKey) ?? 0;
+  if (now - lastTrackedAt < 3000) {
+    return;
+  }
+  recentTrackedEvents.set(dedupeKey, now);
+  if (recentTrackedEvents.size > 64) {
+    const oldest = recentTrackedEvents.keys().next().value;
+    if (oldest) recentTrackedEvents.delete(oldest);
+  }
 
   try {
-    await fetch('/api/analytics/event', {
+    const res = await fetch('/api/analytics/event', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       keepalive: true,
@@ -49,16 +72,16 @@ export async function trackPrivacyEvent(
         eventType,
         context: context?.category
           ? {
-              category: String(context.category)
-                .toLowerCase()
-                .replace(/[^a-z0-9_-]/g, '')
-                .slice(0, 32),
+              category: cleanCategory,
             }
           : undefined,
       }),
     });
+    if (res.status === 429 || res.status >= 500) {
+      analyticsCooldownUntil = Date.now() + 60_000;
+    }
   } catch {
-    // Non-blocking best-effort aggregate counter
+    analyticsCooldownUntil = Date.now() + 60_000;
   }
 }
 

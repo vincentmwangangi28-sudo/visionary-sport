@@ -1,10 +1,25 @@
-import { buildTrustedCorsHeaders } from '../server/automationCors';
-import { verifyCronOrAdminHeaders, buildUnauthorizedResponse } from '../server/cronAuthGuard';
+import { buildTrustedCorsHeaders } from '../server/automationCors.ts';
+import { verifyCronOrAdminHeaders, buildUnauthorizedResponse } from '../server/cronAuthGuard.ts';
 import {
+  checkAnalyticsRateLimit,
   getPrivacyAnalyticsSummary,
   isValidPrivacyEventType,
   recordPrivacyAnalyticsEvent,
-} from '../server/privacyAnalyticsStore';
+} from '../server/privacyAnalyticsStore.ts';
+import { sanitizeHealthErrorMessage } from '../server/systemHealthRegistry.ts';
+
+const MAX_ANALYTICS_BODY_BYTES = 16_384;
+
+function resolveAnonymousCallerKey(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '';
+  const firstIp = forwarded.split(',')[0]?.trim();
+  if (firstIp) {
+    // Non-reversible coarse bucket key
+    return `ip_${firstIp.slice(0, 24)}`;
+  }
+  const ua = request.headers.get('user-agent') || 'ua';
+  return `ua_${ua.slice(0, 24)}`;
+}
 
 export default async function handler(request: Request): Promise<Response> {
   const origin = request.headers.get('origin') || undefined;
@@ -51,33 +66,103 @@ export default async function handler(request: Request): Promise<Response> {
         headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors },
       });
     }
-    let parsed: Record<string, unknown> = {};
+
     try {
-      parsed = (await request.json()) as Record<string, unknown>;
-    } catch {
-      parsed = {};
-    }
-    if (!isValidPrivacyEventType(parsed.eventType)) {
+      const rawBody = await request.text();
+      if (!rawBody || rawBody.trim().length === 0) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Request body must be a valid JSON object.' }),
+          {
+            status: 400,
+            headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors },
+          }
+        );
+      }
+
+      if (rawBody.length > MAX_ANALYTICS_BODY_BYTES) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Analytics payload exceeds size limit.' }),
+          {
+            status: 413,
+            headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors },
+          }
+        );
+      }
+
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(rawBody) as Record<string, unknown>;
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error('JSON body must be an object');
+        }
+      } catch {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Malformed JSON request body.' }),
+          {
+            status: 400,
+            headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors },
+          }
+        );
+      }
+
+      if (!isValidPrivacyEventType(parsed.eventType)) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: 'Invalid or unsupported analytics eventType.',
+          }),
+          {
+            status: 400,
+            headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors },
+          }
+        );
+      }
+
+      const callerKey = resolveAnonymousCallerKey(request);
+      const rateCheck = checkAnalyticsRateLimit(callerKey);
+      if (!rateCheck.allowed) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: 'Analytics rate limit exceeded. Please slow down.',
+          }),
+          {
+            status: 429,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Retry-After': String(rateCheck.retryAfterSec),
+              'Cache-Control': 'no-store',
+              ...cors,
+            },
+          }
+        );
+      }
+
+      const outcome = recordPrivacyAnalyticsEvent(parsed.eventType, parsed.context, callerKey);
+      return new Response(JSON.stringify({ success: true, ...outcome }), {
+        status: 202,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+          ...cors,
+        },
+      });
+    } catch (err) {
       return new Response(
         JSON.stringify({
           success: false,
-          error: 'Invalid or unsupported analytics eventType.',
+          error: sanitizeHealthErrorMessage(err),
         }),
         {
           status: 400,
-          headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors },
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+            ...cors,
+          },
         }
       );
     }
-    const outcome = recordPrivacyAnalyticsEvent(parsed.eventType, parsed.context);
-    return new Response(JSON.stringify({ success: true, ...outcome }), {
-      status: 202,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-        ...cors,
-      },
-    });
   }
 
   return new Response(

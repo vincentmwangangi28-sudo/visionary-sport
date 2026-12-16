@@ -157,7 +157,7 @@ self.addEventListener('install', (event) => {
       .then((cache) =>
         Promise.allSettled(
           PRECACHE_ASSETS.map((url) =>
-            fetch(url, { cache: 'reload' })
+            fetch(url)
               .then((res) => {
                 if (res && res.ok && res.type !== 'opaque') {
                   return cache.put(url, res);
@@ -167,7 +167,6 @@ self.addEventListener('install', (event) => {
           )
         )
       )
-      .then(() => self.skipWaiting())
   );
 });
 
@@ -189,7 +188,6 @@ self.addEventListener('activate', (event) => {
           })
         )
       )
-      .then(() => self.clients.claim())
   );
 });
 
@@ -245,7 +243,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         try {
-          const networkResponse = await fetch(request, { cache: 'no-store' });
+          const networkResponse = await fetch(
+            request,
+            url.pathname === '/live' ? { cache: 'no-store' } : undefined
+          );
           if (networkResponse && networkResponse.ok && url.pathname !== '/live') {
             const clone = networkResponse.clone();
             caches

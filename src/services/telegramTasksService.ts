@@ -53,12 +53,34 @@ export interface LiveScoreAlertPayload {
 
 let telegramApiCooldownUntil = 0;
 
+export interface TelegramRequestOptions {
+  channel?: string;
+  accessToken?: string;
+  dryRun?: boolean;
+  idempotencyKey?: string;
+}
+
+async function resolveOptionalBearerToken(explicitToken?: string): Promise<string | null> {
+  if (explicitToken && explicitToken.trim()) return explicitToken.trim();
+  if (typeof window === 'undefined') return null;
+  try {
+    const { supabase } = await import('@/integrations/supabase/client');
+    const { data } = await supabase.auth.getSession();
+    return data?.session?.access_token || null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Primary dispatcher: calls server-side /api/telegram-broadcast (which uses
  * process.env.TELEGRAM_BOT_TOKEN and process.env.TELEGRAM_CHAT_ID directly)
  * with circuit-breaker protection against offline/network drops.
  */
-async function callTelegramServerApi(payload: Record<string, any>): Promise<any> {
+async function callTelegramServerApi(
+  payload: Record<string, any>,
+  options?: { accessToken?: string }
+): Promise<any> {
   if (
     (typeof navigator !== 'undefined' && navigator.onLine === false) ||
     Date.now() < telegramApiCooldownUntil
@@ -71,47 +93,82 @@ async function callTelegramServerApi(payload: Record<string, any>): Promise<any>
     };
   }
 
-  let networkFailed = false;
+  let controller: AbortController | null = null;
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4500);
+    const token = await resolveOptionalBearerToken(options?.accessToken);
+    if (!token) {
+      return {
+        success: false,
+        configured: false,
+        statusCode: 401,
+        error: 'Admin session required to dispatch Telegram broadcasts.',
+        message: 'Admin authentication required for Telegram dispatch.',
+        chatId: payload?.channel || '@predictproAi',
+      };
+    }
+
+    controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    timeoutId = controller ? setTimeout(() => controller.abort(), 5000) : null;
     const res = await fetch('/api/telegram-broadcast', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify(payload),
-      signal: controller.signal,
+      ...(controller ? { signal: controller.signal } : {}),
     });
-    clearTimeout(timeoutId);
-    if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
-      return await res.json();
-    }
-  } catch {
-    networkFailed = true;
-    telegramApiCooldownUntil = Date.now() + 15 * 60 * 1000;
-  }
 
-  telegramApiCooldownUntil = Date.now() + 15 * 60 * 1000;
-  return {
-    success: true,
-    simulated: true,
-    configured: false,
-    message: networkFailed
-      ? 'Telegram server in standby mode (simulated preview active)'
-      : 'Telegram dispatcher running in preview/simulated mode',
-    chatId: payload?.channel || '@predictproAi',
-  };
+    const isJson = (res.headers.get('content-type') || '').includes('application/json');
+    const body = isJson ? await res.json().catch(() => null) : null;
+
+    if (res.ok && body) {
+      return body;
+    }
+
+    if (res.status >= 500) {
+      telegramApiCooldownUntil = Date.now() + 5 * 60 * 1000;
+    }
+
+    return {
+      success: false,
+      configured: Boolean(body?.configured),
+      statusCode: res.status,
+      error: body?.error || `Telegram server returned HTTP ${res.status}`,
+      message: body?.message || body?.error || `Telegram dispatch failed (HTTP ${res.status})`,
+      chatId: body?.chatId || payload?.channel || '@predictproAi',
+    };
+  } catch (err: any) {
+    telegramApiCooldownUntil = Date.now() + 5 * 60 * 1000;
+    return {
+      success: false,
+      configured: false,
+      statusCode: 503,
+      error: err?.name === 'AbortError' ? 'Telegram API request timed out' : (err?.message || 'Telegram server unreachable'),
+      message: 'Telegram server temporarily unreachable.',
+      chatId: payload?.channel || '@predictproAi',
+    };
+  } finally {
+    if (timeoutId !== null) clearTimeout(timeoutId);
+  }
 }
 
 /**
  * Task 1: Check Telegram Bot and Channel Health
  */
-export async function checkTelegramBotStatus(channel?: string): Promise<TelegramBotStatus> {
+export async function checkTelegramBotStatus(
+  channel?: string,
+  options?: { accessToken?: string }
+): Promise<TelegramBotStatus> {
   try {
-    const res = await callTelegramServerApi({
-      action: 'check_bot',
-      channel,
-    });
-    return res;
+    return await callTelegramServerApi(
+      {
+        action: 'check_bot',
+        channel,
+      },
+      { accessToken: options?.accessToken }
+    );
   } catch (err: any) {
     return {
       success: false,
@@ -127,15 +184,26 @@ export async function checkTelegramBotStatus(channel?: string): Promise<Telegram
  */
 export async function broadcastCustomMessage(
   message: string,
-  options?: { channel?: string; parse_mode?: 'HTML' | 'MarkdownV2' | 'Markdown' }
+  options?: {
+    channel?: string;
+    parse_mode?: 'HTML' | 'MarkdownV2' | 'Markdown';
+    accessToken?: string;
+    dryRun?: boolean;
+    idempotencyKey?: string;
+  }
 ): Promise<TelegramBroadcastResult> {
   try {
-    return await callTelegramServerApi({
-      action: 'broadcast',
-      message,
-      parse_mode: options?.parse_mode || 'HTML',
-      channel: options?.channel,
-    });
+    return await callTelegramServerApi(
+      {
+        action: 'broadcast',
+        message,
+        parse_mode: options?.parse_mode || 'HTML',
+        channel: options?.channel,
+        dryRun: Boolean(options?.dryRun),
+        idempotencyKey: options?.idempotencyKey,
+      },
+      { accessToken: options?.accessToken }
+    );
   } catch (err: any) {
     return {
       success: false,

@@ -17,15 +17,28 @@ export interface LiveOverlayMatchRecord {
 }
 
 let inFlightLivePromise: Promise<LiveOverlayMatchRecord[]> | null = null;
-let lastLiveMatchesCache: { ts: number; data: LiveOverlayMatchRecord[] } | null = null;
+let lastLiveMatchesCache: {
+  ts: number;
+  data: LiveOverlayMatchRecord[];
+  cacheState: 'fresh' | 'cached' | 'stale' | 'unavailable';
+  cachedAt: string | null;
+} | null = null;
+
+export function getLastLiveOverlayMeta() {
+  return {
+    cacheState: lastLiveMatchesCache?.cacheState ?? 'unavailable',
+    cachedAt: lastLiveMatchesCache?.cachedAt ?? null,
+    hasData: (lastLiveMatchesCache?.data.length ?? 0) > 0,
+  };
+}
 
 export async function fetchSharedLiveMatches(): Promise<LiveOverlayMatchRecord[]> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return [];
+    return lastLiveMatchesCache?.data ?? [];
   }
 
   const now = Date.now();
-  if (lastLiveMatchesCache && now - lastLiveMatchesCache.ts < 12_000) {
+  if (lastLiveMatchesCache && now - lastLiveMatchesCache.ts < 25_000) {
     return lastLiveMatchesCache.data;
   }
 
@@ -34,7 +47,13 @@ export async function fetchSharedLiveMatches(): Promise<LiveOverlayMatchRecord[]
   }
 
   inFlightLivePromise = (async () => {
-    let json: { offline?: boolean; matches?: LiveOverlayMatchRecord[] } | null = null;
+    let json: {
+      offline?: boolean;
+      matches?: LiveOverlayMatchRecord[];
+      cacheState?: 'fresh' | 'cached' | 'stale' | 'unavailable';
+      cachedAt?: string | null;
+      stale?: boolean;
+    } | null = null;
     try {
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
@@ -43,27 +62,43 @@ export async function fetchSharedLiveMatches(): Promise<LiveOverlayMatchRecord[]
           headers: { Accept: 'application/json' },
           signal: controller?.signal,
         });
-        if (r.ok && (r.headers.get('content-type') || '').includes('application/json')) {
+        if ((r.headers.get('content-type') || '').includes('application/json')) {
           json = await r.json();
         }
       } finally {
         if (timer) clearTimeout(timer);
       }
     } catch {
-      // Fall back to direct handler on static hosts
-    }
-
-    if (json?.offline || !Array.isArray(json?.matches) || json.matches.length === 0) {
-      const { handleFootballRequest } = await import('@/server/footballHandler');
-      json = (await handleFootballRequest({ type: 'live' })) as {
-        offline?: boolean;
-        matches?: LiveOverlayMatchRecord[];
-      };
+      // Preserves prior cached snapshot when network is unreachable
     }
 
     const result = Array.isArray(json?.matches) ? json.matches : [];
-    lastLiveMatchesCache = { ts: Date.now(), data: result };
-    return result;
+    if (result.length > 0) {
+      lastLiveMatchesCache = {
+        ts: Date.now(),
+        data: result,
+        cacheState: json?.cacheState || (json?.stale ? 'stale' : 'fresh'),
+        cachedAt: json?.cachedAt || new Date().toISOString(),
+      };
+      return result;
+    }
+
+    // Preserve previous known matches cleanly if upstream returned 503/offline during an outage
+    if (lastLiveMatchesCache && lastLiveMatchesCache.data.length > 0 && (json?.cacheState === 'unavailable' || !json)) {
+      lastLiveMatchesCache = {
+        ...lastLiveMatchesCache,
+        cacheState: 'stale',
+      };
+      return lastLiveMatchesCache.data;
+    }
+
+    lastLiveMatchesCache = {
+      ts: Date.now(),
+      data: [],
+      cacheState: json?.cacheState || 'unavailable',
+      cachedAt: json?.cachedAt || null,
+    };
+    return [];
   })();
 
   try {

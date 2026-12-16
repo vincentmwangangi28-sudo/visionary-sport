@@ -67,6 +67,7 @@ const LiveScores            = lazyWithRetry(() => import("./pages/LiveScores"));
 const AdminDashboard        = lazyWithRetry(() => import("./pages/AdminDashboard"));
 const AdminDataControl      = lazyWithRetry(() => import("./pages/AdminDataControl"));
 const AdminAutomation       = lazyWithRetry(() => import("./pages/AdminAutomation"));
+const AdminSystemHealth     = lazyWithRetry(() => import("./pages/AdminSystemHealth"));
 const Statistics            = lazyWithRetry(() => import("./pages/Statistics"));
 const PlayerSearch          = lazyWithRetry(() => import("./pages/PlayerSearch"));
 const PlayerProfilePage     = lazyWithRetry(() => import("./pages/PlayerProfilePage"));
@@ -585,6 +586,7 @@ const App = () => (
                             <Route path="/cookie-policy" element={<Navigate to="/cookies" replace />} />
                             <Route path="/contact"       element={<RouteBoundary component={Contact} />} />
                             <Route path="/contact-us"    element={<Navigate to="/contact" replace />} />
+                            <Route path="/admin/system-health" element={<RouteBoundary component={AdminSystemHealth} isProtected adminOnly />} />
                             <Route path="/admin/automation" element={<RouteBoundary component={AdminAutomation} isProtected adminOnly />} />
                             <Route path="/admin/data-control" element={<RouteBoundary component={AdminDataControl} isProtected adminOnly />} />
                             <Route path="/admin"         element={<RouteBoundary component={AdminDashboard} />} />

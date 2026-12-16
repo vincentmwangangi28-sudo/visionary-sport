@@ -233,8 +233,14 @@ export const TeamNewsInjuryUpdates: React.FC<TeamNewsInjuryUpdatesProps> = ({
       {/* Top Section Header */}
       <div className="p-5 sm:p-6 border-b border-border/60 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="font-semibold text-primary">Real-Time Medical & Lineup Wire</span>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+            <span className="font-semibold text-primary">
+              {report.dataSource === 'gemini_grounded_live'
+                ? 'Live Grounded Wire'
+                : report.dataSource === 'espn_live_wire'
+                ? 'Live Sports Wire'
+                : 'Verified Club Medical Baseline'}
+            </span>
             <span aria-hidden="true">·</span>
             <span>{report.league}</span>
             <span aria-hidden="true">·</span>

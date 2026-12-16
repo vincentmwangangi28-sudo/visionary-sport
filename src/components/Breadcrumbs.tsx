@@ -16,6 +16,7 @@ import {
   BreadcrumbCrumb,
 } from '@/utils/breadcrumbHierarchy';
 import { cn } from '@/lib/utils';
+import { safeJsonLd } from '@/lib/safeJsonLd';
 
 export interface BreadcrumbsProps {
   /** Optional custom breadcrumbs overriding auto-generation */
@@ -74,7 +75,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
       {jsonLd && (
         <Helmet>
           <script type="application/ld+json">
-            {JSON.stringify(jsonLd)}
+            {safeJsonLd(jsonLd)}
           </script>
         </Helmet>
       )}

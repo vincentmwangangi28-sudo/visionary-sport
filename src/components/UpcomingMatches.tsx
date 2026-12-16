@@ -275,6 +275,9 @@ export const UpcomingMatches: React.FC = () => {
             <div className="relative flex-1 sm:max-w-xs">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
+                id="upcoming-matches-search"
+                name="upcoming-matches-search"
+                aria-label="Search upcoming team or league"
                 type="text"
                 placeholder="Search team or league..."
                 value={searchQuery}
@@ -384,11 +387,7 @@ export const UpcomingMatches: React.FC = () => {
                     return (
                 <Card
                   key={m.id}
-                  className="hover:border-primary/50 transition-all duration-200 ease-out hover:scale-[1.015] hover:-translate-y-0.5 animate-card-reveal h-full flex flex-col justify-between group bg-card shadow-xs hover:shadow-md cursor-pointer"
-                  onClick={() => {
-                    hapticService.selection();
-                    setSelectedMatch(m);
-                  }}
+                  className="hover:border-primary/50 transition-all duration-200 ease-out hover:scale-[1.015] hover:-translate-y-0.5 animate-card-reveal h-full flex flex-col justify-between group bg-card shadow-xs hover:shadow-md"
                 >
                   <CardContent className="p-4 flex flex-col justify-between h-full space-y-3">
                     <div>
@@ -418,35 +417,32 @@ export const UpcomingMatches: React.FC = () => {
                             }`}
                             title={formatKickoff(m.match_date)}
                           >
-                            <Clock className="h-3 w-3" />
+                            <Clock className="h-3 w-3" aria-hidden="true" />
                             {relativeKickoff.label}
                           </span>
-                          <div onClick={e => e.stopPropagation()}>
-                            <NotifyMeButton
-                              match={{
-                                id: m.id,
-                                home_team: m.home_team,
-                                away_team: m.away_team,
-                                league: m.league,
-                                match_date: m.match_date,
-                                prediction: outcome,
-                                confidence,
-                                home_odds: m.home_odds,
-                                draw_odds: m.draw_odds,
-                                away_odds: m.away_odds,
-                              }}
-                              variant="icon"
-                            />
-                          </div>
+                          <NotifyMeButton
+                            match={{
+                              id: m.id,
+                              home_team: m.home_team,
+                              away_team: m.away_team,
+                              league: m.league,
+                              match_date: m.match_date,
+                              prediction: outcome,
+                              confidence,
+                              home_odds: m.home_odds,
+                              draw_odds: m.draw_odds,
+                              away_odds: m.away_odds,
+                            }}
+                            variant="icon"
+                          />
                         </div>
                       </div>
 
                       {/* Teams Row */}
                       <Link
                         to={matchUrl}
-                        onClick={e => e.stopPropagation()}
                         className="py-2.5 px-2.5 bg-muted/25 rounded-xl border border-border/40 my-1 block hover:border-primary/40 hover:bg-muted/40 transition-colors"
-                        title={`View ${m.home_team} vs ${m.away_team} AI match prediction`}
+                        title={`View ${m.home_team} vs ${m.away_team} match analysis`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -563,17 +559,24 @@ export const UpcomingMatches: React.FC = () => {
                       )}
 
                       {/* Card Footer: Match Details button */}
-                      <div className="pt-1 flex items-center justify-between text-xs text-muted-foreground">
-                        <span className="text-[11px] font-medium flex items-center gap-1">
-                          <BarChart3 className="h-3 w-3 text-primary" />
-                          H2H & xG Model
-                        </span>
+                      <div className="pt-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            hapticService.selection();
+                            setSelectedMatch(m);
+                          }}
+                          className="min-h-[38px] px-2 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1 hover:bg-muted/60 hover:text-foreground transition-colors"
+                          aria-label={`Quick H2H and xG preview for ${m.home_team} vs ${m.away_team}`}
+                        >
+                          <BarChart3 className="h-3 w-3 text-primary" aria-hidden="true" />
+                          <span>H2H &amp; xG Model</span>
+                        </button>
                         <Link
                           to={matchUrl}
-                          onClick={e => e.stopPropagation()}
                           className="min-h-[38px] px-2 py-1.5 rounded-lg flex items-center gap-1 font-bold text-primary hover:bg-primary/10 hover:underline text-[11px] transition-colors"
-                          title={`View ${m.home_team} vs ${m.away_team} AI match prediction & analytics`}
-                          aria-label={`View ${m.home_team} vs ${m.away_team} AI match prediction & analytics`}
+                          title={`View ${m.home_team} vs ${m.away_team} match analysis`}
+                          aria-label={`View ${m.home_team} vs ${m.away_team} match analysis`}
                         >
                           <span>Analysis &rarr;</span>
                         </Link>
@@ -614,12 +617,12 @@ export const UpcomingMatches: React.FC = () => {
         {/* BOTTOM LINK */}
         {filteredMatches.length > 9 && (
           <div className="mt-6 text-center">
-            <Link to="/screener">
-              <Button variant="outline" className="gap-2 text-xs font-semibold">
+            <Button asChild variant="outline" className="gap-2 text-xs font-semibold">
+              <Link to="/screener">
                 Explore All {filteredMatches.length} Fixtures in Match Screener
-                <ChevronRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </Button>
           </div>
         )}
       </div>

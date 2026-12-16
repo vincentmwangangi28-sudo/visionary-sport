@@ -293,18 +293,6 @@ export const usePredictions = (
             if (timeoutId !== null) clearTimeout(timeoutId);
           }
 
-          const serverFixtures = Array.isArray(json?.fixtures) ? (json.fixtures as Prediction[]) : [];
-          const hasUpcomingFromServer =
-            !json?.offline && serverFixtures.some((item) => item && !isPlayedOrPastMatch(item));
-
-          if (!hasUpcomingFromServer) {
-            const { handleFootballRequest } = await import('@/server/footballHandler');
-            json = await handleFootballRequest({
-              type: 'upcoming',
-              league: league && league !== 'All' ? league : undefined,
-            });
-          }
-
           if (Array.isArray(json?.fixtures) && json.fixtures.length > 0) {
             for (const item of json.fixtures as Prediction[]) {
               pushIfValidUpcoming(item);

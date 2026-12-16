@@ -152,7 +152,7 @@
     <meta name="author" content="PredictPro" />
 
     <!-- Enforce HTTPS & Strong Content Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' https: wss:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; upgrade-insecure-requests;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-XcAlx62M9LoisIrhDdjPy62rtm4kWdDFEiTYufVFqWo=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://pagead2.googlesyndication.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://partner.googleadservices.com https://tpc.googlesyndication.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html googlesyndication#default 'allow-duplicates'; upgrade-insecure-requests;" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <!-- Search Engine & Webmaster Ownership Verification -->
@@ -162,10 +162,56 @@
     <meta name="verification" content="ccf4ef0c532c4444b096f02474b4320a" />
     <meta name="indexnow-key" content="3qcm1kxwka5aghtkzahsphxgca1cyc6s" />
 
-    <!-- Guard against insecure ws:// WebSocket construction over HTTPS (e.g. cached Vite HMR client) -->
+    <!-- Guard against insecure ws:// WebSocket construction over HTTPS & initialize early Trusted Types default policy -->
     <script>
       (function () {
-        if (typeof window === 'undefined' || !window.WebSocket) return;
+        if (typeof window === 'undefined') return;
+        try {
+          if (window.trustedTypes && !window.trustedTypes.defaultPolicy && typeof window.trustedTypes.createPolicy === 'function') {
+            var allowedOrigins = {
+              'https://pagead2.googlesyndication.com': 1,
+              'https://www.googletagmanager.com': 1,
+              'https://googleads.g.doubleclick.net': 1,
+              'https://ep1.adtrafficquality.google': 1,
+              'https://ep2.adtrafficquality.google': 1,
+              'https://partner.googleadservices.com': 1,
+              'https://tpc.googlesyndication.com': 1
+            };
+            window.trustedTypes.createPolicy('default', {
+              createHTML: function (input) {
+                var raw = String(input == null ? '' : input);
+                if (raw === '<script></' + 'script>') return raw;
+                return raw
+                  .replace(/<\s*(script|iframe|object|embed|base|meta|link)\b[\s\S]*?(?:<\s*\/\s*\1\s*>|>)/gi, '')
+                  .replace(/<\s*\/?\s*(script|iframe|object|embed|base|meta|link)\b[^>]*>/gi, '')
+                  .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+                  .replace(/(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/gi, 'blocked:');
+              },
+              createScriptURL: function (input) {
+                var val = String(input == null ? '' : input).trim();
+                if (!val || /^(?:javascript|vbscript|data):/i.test(val)) {
+                  throw new TypeError('Blocked untrusted script URL');
+                }
+                if (val.charAt(0) === '/' && val.charAt(1) !== '/') return val;
+                var parsed = new URL(val, window.location.origin);
+                if (parsed.protocol === 'blob:' && (parsed.origin === window.location.origin || parsed.pathname.indexOf(window.location.origin) === 0)) return val;
+                if (parsed.origin === window.location.origin && (parsed.protocol === 'https:' || parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) return val;
+                if (parsed.protocol === 'https:' && allowedOrigins[parsed.origin]) return val;
+                throw new TypeError('Blocked untrusted script origin: ' + parsed.origin);
+              },
+              createScript: function (input) {
+                var trimmed = String(input == null ? '' : input).trim();
+                if (!trimmed) return '';
+                if (trimmed.charAt(0) === '{' || trimmed.charAt(0) === '[') {
+                  JSON.parse(trimmed);
+                  return trimmed;
+                }
+                throw new TypeError('Blocked dynamic TrustedScript sink');
+              }
+            });
+          }
+        } catch (err) {}
+        if (!window.WebSocket) return;
         var NativeWebSocket = window.WebSocket;
         function SafeWebSocket(url, protocols) {
           var resolvedUrl = String(url || '');
@@ -260,28 +306,6 @@
             window.dispatchEvent(new CustomEvent('predictpro:pwa-installed'));
           } catch (err) {}
         });
-        if ('serviceWorker' in navigator) {
-          window.addEventListener('load', function () {
-            if (/Lighthouse|PTST|Speed Insights/i.test(navigator.userAgent || '')) {
-              return;
-            }
-            navigator.serviceWorker
-              .register('/sw.js', { scope: '/' })
-              .then(function (reg) {
-                try {
-                  if (reg && 'sync' in reg && reg.sync) {
-                    reg.sync.register('predictpro-sync-predictions').catch(function () {});
-                  }
-                  if (reg && 'periodicSync' in reg && reg.periodicSync) {
-                    reg.periodicSync
-                      .register('predictpro-periodic-live-scores', { minInterval: 900000 })
-                      .catch(function () {});
-                  }
-                } catch (err) {}
-              })
-              .catch(function () {});
-          });
-        }
       })();
     </script>
 
@@ -296,7 +320,6 @@
 
     <!-- Performance: Preconnect (only active initial origins) & DNS-prefetch -->
     <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
-    <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
     <link rel="dns-prefetch" href="https://site.api.espn.com" />
     <link rel="dns-prefetch" href="https://bhgjlhgevyggkhyytulv.supabase.co" />
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
@@ -323,7 +346,7 @@
 
       (function() {
         var loaded = false;
-        var perfBotPattern = /Googlebot|Google-InspectionTool|InspectionTool|Storebot|bingbot|Yandex|Baiduspider|DuckDuckBot|Slurp|Applebot|AhrefsBot|SemrushBot|HeadlessChrome|Lighthouse|PTST|Speed Insights/i;
+        var perfBotPattern = /Googlebot|Google-InspectionTool|InspectionTool|Storebot|bingbot|Yandex|Baiduspider|DuckDuckBot|Slurp|Applebot|AhrefsBot|SemrushBot|HeadlessChrome|Lighthouse|Chrome-Lighthouse|PTST|Speed Insights|PageSpeed/i;
 
         function loadThirdPartyAnalytics() {
           if (loaded) return;

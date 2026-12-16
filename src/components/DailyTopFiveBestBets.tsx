@@ -18,7 +18,7 @@ const MatchAnalyticsModal = lazyWithRetry(() =>
 );
 
 export const DailyTopFiveBestBets: React.FC = () => {
-  const { data, isLoading } = usePredictions(1);
+  const { data, isLoading, isError, refetch, isFetching } = usePredictions(1);
   const { formatKickoff } = useUserPreferences();
 
   const [marketScope, setMarketScope] = useState<BestBetMarketScope>('all');
@@ -134,22 +134,49 @@ export const DailyTopFiveBestBets: React.FC = () => {
         ) : topFiveMatches.length === 0 ? (
           <div className="py-8 px-4 text-center space-y-2 rounded-xl border border-border bg-card">
             <p className="text-sm font-semibold text-foreground">
-              No active fixtures meet the {minConfidence}%+ statistical probability threshold.
+              {isError && sourcePool.length === 0
+                ? 'Statistical fixture feed is temporarily unavailable.'
+                : `No active fixtures meet the ${minConfidence}%+ statistical probability threshold.`}
             </p>
             <p className="text-xs text-muted-foreground">
-              Lower the probability threshold or reset filters to inspect upcoming fixtures.
+              {isError && sourcePool.length === 0
+                ? 'Retry the fixture sync or explore league tables and team intelligence.'
+                : 'Lower the probability threshold or reset filters to inspect upcoming fixtures.'}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setMarketScope('all');
-                setMinConfidence(65);
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset Filters</span>
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              {isError && sourcePool.length === 0 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void refetch()}
+                    disabled={isFetching}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground cursor-pointer disabled:opacity-60"
+                  >
+                    <RotateCcw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
+                    <span>Retry Sync</span>
+                  </button>
+                  <Link
+                    to="/standings"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-muted/50 hover:bg-muted text-xs font-semibold text-foreground"
+                  >
+                    <span>League Tables</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMarketScope('all');
+                    setMinConfidence(65);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Reset Filters</span>
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <div className="rounded-xl border border-border bg-card divide-y divide-border overflow-hidden shadow-2xs">
