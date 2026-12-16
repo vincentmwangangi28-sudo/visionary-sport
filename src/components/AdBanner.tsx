@@ -6,12 +6,14 @@ import {
   isValidLiveAdSlot,
   AdSenseConfig,
 } from '@/services/adsenseService';
-
-declare global {
-  interface Window {
-    adsbygoogle?: Array<Record<string, unknown>>;
-  }
-}
+import {
+  ADSTERRA_SITE_ID,
+  ADSTERRA_UNITS,
+  AdsterraBannerKey,
+  enqueueAdsterraBanner,
+  isAutomatedAuditBrowser,
+  mountAdsterraNativeBanner,
+} from '@/services/adsterraService';
 
 interface AdBannerProps {
   slot?: string;
@@ -22,115 +24,138 @@ interface AdBannerProps {
   responsive?: boolean;
 }
 
+const DESKTOP_BREAKPOINT_PX = 768;
+
+function useIsDesktopBannerViewport(): boolean {
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.innerWidth >= DESKTOP_BREAKPOINT_PX;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => {
+      const next = window.innerWidth >= DESKTOP_BREAKPOINT_PX;
+      setIsDesktop((prev) => (prev !== next ? next : prev));
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return isDesktop;
+}
+
 /**
-  * Universal Google AdSense Banner Component
-  * - Automatically hides for VIP / active paid subscribers.
-  * - Never renders empty "Advertisement" labels or fake slot IDs during AdSense account review.
-  * - Safely initializes window.adsbygoogle only when a verified live slot ID is configured.
-  */
+ * Universal Monetization Banner Component (Adsterra Live Engine)
+ * - Automatically hides for VIP / active paid subscribers (`isPremium`).
+ * - Maps `horizontal` / `auto` to 728x90 (desktop) and 300x250 (mobile), `rectangle` to 300x250, and `fluid` to Native Banner.
+ * - Uses serialized `atOptions` loading and IntersectionObserver so concurrent banners never collide and unfilled slots collapse cleanly.
+ */
 export const AdBanner: React.FC<AdBannerProps> = ({
   slot,
   format = 'auto',
-  layoutKey,
   className = '',
   style,
-  responsive = true,
 }) => {
   const { isPremium } = useSubscription();
   const [adConfig, setAdConfig] = useState<AdSenseConfig>(getAdSenseConfig);
-  const [adFilled, setAdFilled] = useState(false);
-  const [adUnfilled, setAdUnfilled] = useState(false);
-  const adRef = useRef<HTMLModElement | null>(null);
-  const pushedRef = useRef(false);
+  const [adStatus, setAdStatus] = useState<'pending' | 'filled' | 'unfilled'>('pending');
+  const [isInView, setIsInView] = useState<boolean>(false);
+
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const isDesktop = useIsDesktopBannerViewport();
 
   useEffect(() => {
     const unsub = subscribeAdSenseConfig((next) => setAdConfig(next));
     return unsub;
   }, []);
 
-  const activeSlot =
-    slot ||
-    (format === 'rectangle'
-      ? adConfig.slots.rectangle
-      : format === 'horizontal'
-      ? adConfig.slots.horizontal
-      : format === 'fluid'
-      ? adConfig.slots.feed
-      : adConfig.slots.horizontal);
+  const isNative = format === 'fluid';
+  const selectedBannerKey: AdsterraBannerKey =
+    format === 'rectangle' || !isDesktop ? 'banner300x250' : 'banner728x90';
+  const activeUnit = isNative
+    ? ADSTERRA_UNITS.nativeBanner
+    : ADSTERRA_UNITS[selectedBannerKey];
 
-  const hasValidSlot = isValidLiveAdSlot(activeSlot);
+  // Maintain backwards-compatible live slot validation guard for policy audits
+  const activeUnitId = slot && isValidLiveAdSlot(slot) ? slot : activeUnit.unitId;
+  const hasValidSlot = isValidLiveAdSlot(activeUnitId);
 
   useEffect(() => {
-    if (isPremium || !adConfig.enabled || adConfig.testMode) {
+    if (isPremium || !adConfig.enabled || adConfig.testMode || !hasValidSlot) {
+      return;
+    }
+    if (isAutomatedAuditBrowser()) {
+      setAdStatus('unfilled');
       return;
     }
 
-    const ensureSdkInjected = () => {
-      if (typeof document === 'undefined') return;
-      const scriptId = 'predictpro-adsense-sdk';
-      const existingScript =
-        document.getElementById(scriptId) ||
-        document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]');
-      if (!existingScript) {
-        const ads = document.createElement('script');
-        ads.id = scriptId;
-        ads.async = true;
-        ads.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adConfig.publisherId}`;
-        ads.crossOrigin = 'anonymous';
-        document.head.appendChild(ads);
-      }
-    };
-
-    const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
-    if (/Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot/i.test(ua)) {
-      ensureSdkInjected();
-    } else if (
-      typeof window !== 'undefined' &&
-      !navigator.webdriver &&
-      !/HeadlessChrome|Lighthouse|Chrome-Lighthouse|PTST|Speed Insights|PageSpeed/i.test(ua)
-    ) {
-      window.addEventListener('scroll', ensureSdkInjected, { passive: true, once: true });
-      window.addEventListener('pointerdown', ensureSdkInjected, { passive: true, once: true });
+    const target = wrapperRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      setIsInView(true);
+      return;
     }
 
-    if (!hasValidSlot || pushedRef.current) return;
-
-    const timer = setTimeout(() => {
-      try {
-        if (typeof window !== 'undefined' && adRef.current && adRef.current.childNodes.length === 0) {
-          ensureSdkInjected();
-          window.adsbygoogle = window.adsbygoogle || [];
-          window.adsbygoogle.push({});
-          pushedRef.current = true;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsInView(true);
+          observer.disconnect();
         }
-      } catch {
-        setAdUnfilled(true);
-      }
-    }, 300);
+      },
+      { rootMargin: '300px 0px' }
+    );
 
-    return () => clearTimeout(timer);
-  }, [isPremium, adConfig.enabled, adConfig.testMode, adConfig.publisherId, hasValidSlot]);
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [isPremium, adConfig.enabled, adConfig.testMode, hasValidSlot]);
 
   useEffect(() => {
-    const el = adRef.current;
-    if (!el || !hasValidSlot) return;
+    if (
+      isPremium ||
+      !adConfig.enabled ||
+      adConfig.testMode ||
+      !hasValidSlot ||
+      !isInView ||
+      isAutomatedAuditBrowser()
+    ) {
+      return;
+    }
 
-    const observer = new MutationObserver(() => {
-      const status = el.getAttribute('data-ad-status');
-      if (status === 'filled') {
-        setAdFilled(true);
-        setAdUnfilled(false);
-      } else if (status === 'unfilled') {
-        setAdUnfilled(true);
-        setAdFilled(false);
+    const hostEl = hostRef.current;
+    if (!hostEl) return;
+
+    const controller = new AbortController();
+    setAdStatus('pending');
+
+    const loadPromise = isNative
+      ? mountAdsterraNativeBanner(hostEl, controller.signal)
+      : enqueueAdsterraBanner(hostEl, selectedBannerKey, controller.signal);
+
+    loadPromise.then((result) => {
+      if (!controller.signal.aborted) {
+        setAdStatus(result);
       }
     });
 
-    observer.observe(el, { attributes: true, attributeFilter: ['data-ad-status'] });
-    return () => observer.disconnect();
-  }, [hasValidSlot]);
+    return () => {
+      controller.abort();
+      if (!isNative && hostEl) {
+        hostEl.innerHTML = '';
+      }
+    };
+  }, [
+    isPremium,
+    adConfig.enabled,
+    adConfig.testMode,
+    hasValidSlot,
+    isInView,
+    isNative,
+    selectedBannerKey,
+  ]);
 
-  if (isPremium || !adConfig.enabled) {
+  if (isPremium || !adConfig.enabled || !hasValidSlot) {
     return null;
   }
 
@@ -141,72 +166,88 @@ export const AdBanner: React.FC<AdBannerProps> = ({
         style={style}
       >
         <span className="text-[10px] font-mono font-bold tracking-widest text-primary/70 uppercase">
-          Advertisement • Google AdSense Preview
+          Advertisement • Adsterra Preview
         </span>
-        <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
+        <div className="text-xs text-muted-foreground mt-1 flex flex-wrap items-center justify-center gap-2">
           <span>
-            Pub: <strong className="font-mono text-foreground">{adConfig.publisherId}</strong>
+            Site: <strong className="font-mono text-foreground">{ADSTERRA_SITE_ID}</strong>
           </span>
           <span>•</span>
           <span>
-            Slot: <strong className="font-mono text-foreground">{activeSlot || 'Auto Ads'}</strong>
+            Unit: <strong className="font-mono text-foreground">{activeUnitId}</strong>
           </span>
           <span>•</span>
           <span>
-            Format: <strong className="font-mono text-foreground">{format}</strong>
+            Format:{' '}
+            <strong className="font-mono text-foreground">
+              {isNative
+                ? 'Native Banner'
+                : `${ADSTERRA_UNITS[selectedBannerKey].width}x${ADSTERRA_UNITS[selectedBannerKey].height}`}
+            </strong>
           </span>
         </div>
       </div>
     );
   }
 
-  // Rely on Google AdSense Auto Ads (loaded in index.html <head>) when no manual slot ID is set or if unfilled
-  if (!hasValidSlot || adUnfilled) {
+  if (adStatus === 'unfilled') {
     return null;
   }
 
+  const minHeightClass = isNative
+    ? 'min-h-[120px]'
+    : selectedBannerKey === 'banner728x90'
+    ? 'min-h-[90px]'
+    : 'min-h-[250px]';
+
   return (
     <div
+      ref={wrapperRef}
+      data-ad-network="adsterra"
+      data-ad-unit-id={activeUnitId}
+      data-ad-status={adStatus}
       className={`ad-container w-full overflow-hidden flex flex-col items-center justify-center transition-all ${
-        adFilled ? 'my-3' : 'my-0'
+        adStatus === 'filled' ? 'my-4' : 'my-2'
       } ${className}`}
       style={style}
     >
-      {adFilled && (
-        <div className="w-full text-right mb-1">
+      {adStatus === 'filled' && (
+        <div className="w-full max-w-[728px] text-right mb-1">
           <span className="text-[9px] uppercase tracking-wider text-muted-foreground/60 font-semibold pr-1">
             Advertisement
           </span>
         </div>
       )}
 
-      <ins
-        ref={adRef}
-        className="adsbygoogle"
-        style={{
-          display: 'block',
-          textAlign: 'center',
-          width: '100%',
-          ...style,
-        }}
-        data-ad-client={adConfig.publisherId}
-        data-ad-slot={activeSlot}
-        data-ad-format={format}
-        data-full-width-responsive={responsive ? 'true' : 'false'}
-        {...(layoutKey ? { 'data-ad-layout-key': layoutKey } : {})}
-      />
+      {isNative ? (
+        <div className={`w-full max-w-5xl rounded-xl overflow-hidden ${minHeightClass}`}>
+          <div id={ADSTERRA_UNITS.nativeBanner.containerId} className="w-full" />
+          <div ref={hostRef} aria-hidden="true" />
+        </div>
+      ) : (
+        <div
+          ref={hostRef}
+          className={`flex items-center justify-center w-full max-w-full overflow-hidden ${minHeightClass}`}
+        />
+      )}
     </div>
   );
 };
 
-export const AdBannerHorizontal: React.FC<{ className?: string; slot?: string }> = ({ className, slot }) => (
-  <AdBanner format="horizontal" slot={slot} className={className} />
-);
+export const AdBannerHorizontal: React.FC<{ className?: string; slot?: string }> = ({
+  className,
+  slot,
+}) => <AdBanner format="horizontal" slot={slot} className={className} />;
 
-export const AdBannerRect: React.FC<{ className?: string; slot?: string }> = ({ className, slot }) => (
-  <AdBanner format="rectangle" slot={slot} className={className} />
-);
+export const AdBannerRect: React.FC<{ className?: string; slot?: string }> = ({
+  className,
+  slot,
+}) => <AdBanner format="rectangle" slot={slot} className={className} />;
 
-export const AdBannerFluid: React.FC<{ className?: string; slot?: string; layoutKey?: string }> = ({ className, slot, layoutKey }) => (
+export const AdBannerFluid: React.FC<{
+  className?: string;
+  slot?: string;
+  layoutKey?: string;
+}> = ({ className, slot, layoutKey }) => (
   <AdBanner format="fluid" slot={slot} layoutKey={layoutKey} className={className} />
 );

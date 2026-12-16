@@ -1,5 +1,5 @@
 {
-  "auditedAt": "2026-12-16T13:10:04.307Z",
+  "auditedAt": "2026-12-16T14:46:35.114Z",
   "publisherId": "ca-pub-1375386376692976",
   "domain": "https://www.predictpro.guru",
   "overallStatus": "COMPLIANT",
@@ -9,14 +9,14 @@
   "editorialWordCount": 725,
   "mainLinkCount": 38,
   "prohibitedContentScan": {
-    "filesScanned": 640,
+    "filesScanned": 641,
     "patternsChecked": 12,
     "violationsFound": 0
   },
   "adPlacementScan": {
     "uiFilesScanned": 525,
-    "routesWithAds": 7,
-    "totalAdUnits": 7,
+    "routesWithAds": 10,
+    "totalAdUnits": 11,
     "maxAdsPerPageAllowed": 3,
     "adsInsideModalsCount": 0,
     "deceptiveLabelCount": 0,
@@ -37,6 +37,16 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/Index.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/LiveScores.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/MatchPrediction.tsx",
         "adCount": 1,
         "maxAllowed": 3
@@ -48,6 +58,11 @@
       },
       {
         "file": "src/pages/News.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/Standings.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -93,7 +108,7 @@
       "title": "Prohibited Content & Unreliable Claims Codebase Scanner",
       "category": "Prohibited Content",
       "status": "PASS",
-      "detail": "Scanned 640 codebase files & templates across 12 prohibited content patterns: 0 violations found."
+      "detail": "Scanned 641 codebase files & templates across 12 prohibited content patterns: 0 violations found."
     },
     {
       "id": "editorial-depth-and-link-density",
@@ -114,7 +129,7 @@
       "title": "Non-Compliant Ad Placements, Density & Overlay Audit",
       "category": "Ad Placement Policies",
       "status": "PASS",
-      "detail": "Audited 525 component/page files (7 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
+      "detail": "Audited 525 component/page files (10 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
     },
     {
       "id": "excessive-popups-and-interstitials",

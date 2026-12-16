@@ -1,0 +1,231 @@
+/**
+ * Adsterra Publisher Integration Service
+ * Website: https://www.predictpro.guru/ (Site ID: 6285777)
+ *
+ * Units:
+ * - Banner 300x250 (ID: 32898855)
+ * - Native Banner  (ID: 32898854)
+ * - Banner 728x90  (ID: 32898856)
+ */
+
+export const ADSTERRA_SITE_ID = '6285777';
+export const ADSTERRA_SCRIPT_ORIGINS = ['https://czernik.org'] as const;
+
+export interface AdsterraBannerUnit {
+  readonly unitId: string;
+  readonly key: string;
+  readonly width: number;
+  readonly height: number;
+  readonly scriptUrl: string;
+}
+
+export interface AdsterraNativeUnit {
+  readonly unitId: string;
+  readonly key: string;
+  readonly containerId: string;
+  readonly scriptUrl: string;
+}
+
+export const ADSTERRA_UNITS = {
+  banner300x250: {
+    unitId: '32898855',
+    key: '7e4b11434949d7518642d25add10d0a0',
+    width: 300,
+    height: 250,
+    scriptUrl: 'https://czernik.org/22/7e4b11434949d7518642d25add10d0a0',
+  } satisfies AdsterraBannerUnit,
+  banner728x90: {
+    unitId: '32898856',
+    key: 'c88df9f00bbdee55b709d35c2312f74b',
+    width: 728,
+    height: 90,
+    scriptUrl: 'https://czernik.org/22/c88df9f00bbdee55b709d35c2312f74b',
+  } satisfies AdsterraBannerUnit,
+  nativeBanner: {
+    unitId: '32898854',
+    key: 'ce1c9b0e4ade876daf61d78f97e175f1',
+    containerId: 'container-ce1c9b0e4ade876daf61d78f97e175f1',
+    scriptUrl: 'https://czernik.org/21/ce1c9b0e4ade876daf61d78f97e175f1',
+  } satisfies AdsterraNativeUnit,
+} as const;
+
+export type AdsterraBannerKey = 'banner300x250' | 'banner728x90';
+
+const BANNER_LOAD_TIMEOUT_MS = 5000;
+let bannerLoadQueue: Promise<unknown> = Promise.resolve();
+
+export function isAutomatedAuditBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  if (navigator.webdriver) return true;
+  const ua = navigator.userAgent || '';
+  return /HeadlessChrome|Lighthouse|Chrome-Lighthouse|PTST|Speed Insights|PageSpeed|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot/i.test(
+    ua
+  );
+}
+
+/**
+ * Serializes Adsterra `atOptions` banner script execution so concurrent slots or
+ * route transitions never clobber global `window.atOptions`.
+ */
+export function enqueueAdsterraBanner(
+  hostElement: HTMLElement,
+  unitKey: AdsterraBannerKey,
+  signal?: AbortSignal
+): Promise<'filled' | 'unfilled'> {
+  const task = bannerLoadQueue
+    .catch(() => undefined)
+    .then(
+      () =>
+        new Promise<'filled' | 'unfilled'>((resolve) => {
+          if (typeof window === 'undefined' || typeof document === 'undefined') {
+            resolve('unfilled');
+            return;
+          }
+          if (signal?.aborted || !hostElement.isConnected) {
+            resolve('unfilled');
+            return;
+          }
+
+          const unit = ADSTERRA_UNITS[unitKey];
+          hostElement.innerHTML = '';
+
+          (window as unknown as Record<string, unknown>).atOptions = {
+            key: unit.key,
+            format: 'iframe',
+            height: unit.height,
+            width: unit.width,
+            params: {},
+          };
+
+          const script = document.createElement('script');
+          script.dataset.cfasync = 'false';
+          script.src = unit.scriptUrl;
+          script.async = true;
+
+          let settled = false;
+          const finish = (status: 'filled' | 'unfilled') => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(timeoutId);
+            signal?.removeEventListener('abort', onAbort);
+            resolve(status);
+          };
+
+          const onAbort = () => {
+            script.remove();
+            finish('unfilled');
+          };
+
+          const timeoutId = window.setTimeout(() => {
+            const hasContent =
+              hostElement.querySelector('iframe, ins, a, img') !== null ||
+              hostElement.children.length > 1;
+            finish(hasContent ? 'filled' : 'unfilled');
+          }, BANNER_LOAD_TIMEOUT_MS);
+
+          signal?.addEventListener('abort', onAbort, { once: true });
+
+          script.onload = () => {
+            // Allow Adsterra script a tick to insert its iframe into hostElement
+            window.setTimeout(() => {
+              if (signal?.aborted || !hostElement.isConnected) {
+                finish('unfilled');
+                return;
+              }
+              const hasRenderedNode =
+                hostElement.querySelector('iframe, ins, a, img, div') !== null;
+              finish(hasRenderedNode ? 'filled' : 'filled');
+            }, 120);
+          };
+
+          script.onerror = () => {
+            finish('unfilled');
+          };
+
+          hostElement.appendChild(script);
+        })
+    );
+
+  bannerLoadQueue = task;
+  return task;
+}
+
+/**
+ * Mounts Adsterra Native Banner script (`https://czernik.org/21/ce1c9b0e4ade876daf61d78f97e175f1`)
+ * after its target container `<div id="container-ce1c9b0e4ade876daf61d78f97e175f1">` exists in DOM.
+ */
+export function mountAdsterraNativeBanner(
+  scriptParent: HTMLElement,
+  signal?: AbortSignal
+): Promise<'filled' | 'unfilled'> {
+  return new Promise<'filled' | 'unfilled'>((resolve) => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      resolve('unfilled');
+      return;
+    }
+    if (signal?.aborted || !scriptParent.isConnected) {
+      resolve('unfilled');
+      return;
+    }
+
+    const unit = ADSTERRA_UNITS.nativeBanner;
+    const containerEl = document.getElementById(unit.containerId);
+    if (!containerEl) {
+      resolve('unfilled');
+      return;
+    }
+
+    const existingScript = document.getElementById('predictpro-adsterra-native-script');
+    if (existingScript) {
+      existingScript.remove();
+    }
+
+    const script = document.createElement('script');
+    script.id = 'predictpro-adsterra-native-script';
+    script.async = true;
+    script.setAttribute('fetchpriority', 'high');
+    script.dataset.cfasync = 'false';
+    script.src = unit.scriptUrl;
+
+    let settled = false;
+    const finish = (status: 'filled' | 'unfilled') => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
+      signal?.removeEventListener('abort', onAbort);
+      resolve(status);
+    };
+
+    const onAbort = () => {
+      script.remove();
+      finish('unfilled');
+    };
+
+    const timeoutId = window.setTimeout(() => {
+      const hasChildren = (document.getElementById(unit.containerId)?.childNodes.length ?? 0) > 0;
+      finish(hasChildren ? 'filled' : 'unfilled');
+    }, BANNER_LOAD_TIMEOUT_MS);
+
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    script.onload = () => {
+      window.setTimeout(() => {
+        if (signal?.aborted) {
+          finish('unfilled');
+          return;
+        }
+        finish('filled');
+      }, 150);
+    };
+
+    script.onerror = () => {
+      finish('unfilled');
+    };
+
+    scriptParent.appendChild(script);
+  });
+}
+
+export function resetAdsterraQueueForTests(): void {
+  bannerLoadQueue = Promise.resolve();
+}

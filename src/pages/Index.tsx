@@ -6,6 +6,7 @@ import { HomeViewTabs, HomeViewMode } from '@/components/HomeViewTabs';
 import { PredictionsDashboard } from '@/components/PredictionsDashboard';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SEO } from '@/components/SEO';
+import { AdBannerFluid, AdBannerHorizontal } from '@/components/AdBanner';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 
 const Footer = lazyWithRetry(() =>
@@ -223,6 +224,9 @@ const Index = () => {
             <ErrorBoundary compact>
               <PredictionsDashboard />
             </ErrorBoundary>
+            <ErrorBoundary compact>
+              <AdBannerHorizontal className="mt-6" />
+            </ErrorBoundary>
           </section>
         )}
 
@@ -282,6 +286,13 @@ const Index = () => {
             </Suspense>
           </DeferredSection>
         </ErrorBoundary>
+
+        {/* Native Editorial Recommendation Unit */}
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 my-4">
+          <ErrorBoundary compact>
+            <AdBannerFluid />
+          </ErrorBoundary>
+        </div>
 
         {/* Contained FAQ Section */}
         <div className="container mx-auto max-w-7xl px-4 sm:px-6">

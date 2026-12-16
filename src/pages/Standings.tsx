@@ -32,6 +32,7 @@ import { TeamFormTrendsChart } from '@/components/TeamFormTrendsChart';
 import { LeagueTableStats, AdvancedSortField } from '@/components/LeagueTableStats';
 import { TeamLogo } from '@/components/TeamLogo';
 import { CompetitionLogo } from '@/components/CompetitionLogo';
+import { AdBannerHorizontal } from '@/components/AdBanner';
 import { toast } from 'sonner';
 
 const FormBit = ({ r }: { r: string }) => (
@@ -887,6 +888,7 @@ export default function Standings() {
             )}
           </CardContent>
         </Card>
+        <AdBannerHorizontal className="mt-6" />
       </main>
       <Footer />
     </div>
