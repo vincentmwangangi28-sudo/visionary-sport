@@ -63,11 +63,7 @@ export function AdminAutoSettlerTab() {
           data = await res.json();
         }
       } catch {
-        // Fallback below
-      }
-      if (!data || data.offline || (!Array.isArray(data.results) && !Array.isArray(data.matches)) || ((data.results?.length || 0) === 0 && (data.matches?.length || 0) === 0)) {
-        const { handleFootballRequest } = await import('@/server/footballHandler');
-        data = await handleFootballRequest({ type: 'results' });
+        // Handled cleanly via empty state / toast
       }
       const finished = Array.isArray(data?.results) ? data.results : Array.isArray(data?.matches) ? data.matches : [];
       const mapped: PendingMatch[] = finished.slice(0, 12).map((m: any, idx: number) => ({

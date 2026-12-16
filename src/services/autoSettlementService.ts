@@ -106,12 +106,7 @@ export async function fetchOfficialFinishedResults(force = false): Promise<Offic
         json = await res.json();
       }
     } catch {
-      // Static host — invoke handleFootballRequest directly below
-    }
-
-    if (!json) {
-      const { handleFootballRequest } = await import('@/server/footballHandler');
-      json = await handleFootballRequest({ type: 'results' });
+      // Network error handled by returning cached data below
     }
 
     if (Array.isArray(json?.results) && json.results.length > 0) {
@@ -237,16 +232,7 @@ export async function fetchDeepMatchSummary(
         json = await res.json();
       }
     } catch {
-      // Static host — invoke handleFootballRequest directly below
-    }
-
-    if (!json) {
-      const { handleFootballRequest } = await import('@/server/footballHandler');
-      json = await handleFootballRequest({
-        type: 'summary',
-        eventId: cleanKey,
-        league,
-      });
+      // Network error handled by returning null below
     }
 
     if (json?.success && json.summary) {

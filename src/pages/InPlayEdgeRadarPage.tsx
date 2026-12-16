@@ -166,11 +166,7 @@ export const InPlayEdgeRadarPage: React.FC = () => {
           data = await res.json();
         }
       } catch {
-        // Fallback below
-      }
-      if (!data || data.offline || !Array.isArray(data.matches) || data.matches.length === 0) {
-        const { handleFootballRequest } = await import('@/server/footballHandler');
-        data = await handleFootballRequest({ type: 'live' });
+        // Handled by fallback models below
       }
       const liveMatches = Array.isArray(data?.matches) ? data.matches : [];
       if (liveMatches.length > 0) {
