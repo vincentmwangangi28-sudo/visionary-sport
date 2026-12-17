@@ -16,6 +16,7 @@ const ALLOWED_SCRIPT_ORIGINS = new Set<string>([
   "https://tpc.googlesyndication.com",
   "https://czernik.org",
   "https://quge5.com",
+  "https://nap5k.com",
   "https://5gvci.com",
   "https://3nbf4.com",
 ]);
@@ -59,6 +60,7 @@ export function isAllowedScriptUrl(rawUrl: string, currentOrigin?: string): bool
       (ALLOWED_SCRIPT_ORIGINS.has(parsed.origin) ||
         parsed.hostname.endsWith(".czernik.org") ||
         parsed.hostname.endsWith(".quge5.com") ||
+        parsed.hostname.endsWith(".nap5k.com") ||
         parsed.hostname.endsWith(".5gvci.com") ||
         parsed.hostname.endsWith(".3nbf4.com") ||
         parsed.hostname.endsWith(".monetag.com"))

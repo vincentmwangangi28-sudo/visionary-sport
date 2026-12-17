@@ -74,6 +74,8 @@ function isAdNetworkRequest(url) {
     host.endsWith('.5gvci.com') ||
     host === 'quge5.com' ||
     host.endsWith('.quge5.com') ||
+    host === 'nap5k.com' ||
+    host.endsWith('.nap5k.com') ||
     host === '3nbf4.com' ||
     host.endsWith('.3nbf4.com') ||
     host === 'czernik.org' ||
