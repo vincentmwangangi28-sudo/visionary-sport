@@ -51,6 +51,8 @@ export const useSubscription = () => {
 
   // Entire platform is 100% free — all users have full unrestricted access
   const isPremium = () => true;
+  // Ads stay enabled on free open-access plans (price_kes === 0) unless a paid ad-free plan is active
+  const isAdFree = Boolean(subscription && subscription.status === 'active' && subscription.price_kes > 0);
 
   const activateSubscription = async (planOrId: string | { id: string }) => {
     const planId = typeof planOrId === 'string' ? planOrId : planOrId.id;
@@ -71,6 +73,7 @@ export const useSubscription = () => {
     subscription,
     plan: 'vip' as const,
     isPremium,
+    isAdFree,
     loading,
     activateSubscription,
     subscribe: activateSubscription,

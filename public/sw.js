@@ -76,10 +76,14 @@ function isAdNetworkRequest(url) {
     host.endsWith('.quge5.com') ||
     host === 'nap5k.com' ||
     host.endsWith('.nap5k.com') ||
+    host === 'e2ertt.com' ||
+    host.endsWith('.e2ertt.com') ||
     host === '3nbf4.com' ||
     host.endsWith('.3nbf4.com') ||
     host === 'czernik.org' ||
-    host.endsWith('.czernik.org')
+    host.endsWith('.czernik.org') ||
+    host.endsWith('.googlesyndication.com') ||
+    host.endsWith('.doubleclick.net')
   );
 }
 

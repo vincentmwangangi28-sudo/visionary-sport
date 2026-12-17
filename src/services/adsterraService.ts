@@ -51,7 +51,7 @@ export const ADSTERRA_UNITS = {
 
 export type AdsterraBannerKey = 'banner300x250' | 'banner728x90';
 
-const BANNER_LOAD_TIMEOUT_MS = 5000;
+const BANNER_LOAD_TIMEOUT_MS = 8000;
 let bannerLoadQueue: Promise<unknown> = Promise.resolve();
 
 export function isAutomatedAuditBrowser(): boolean {
@@ -103,10 +103,21 @@ export function enqueueAdsterraBanner(
           script.async = true;
 
           let settled = false;
+          let observer: MutationObserver | null = null;
+          let postLoadTimer: number | null = null;
+
+          const hasRenderedAdContent = () =>
+            hostElement.querySelector('iframe, ins, a, img, div') !== null ||
+            hostElement.children.length > 1;
+
           const finish = (status: 'filled' | 'unfilled') => {
             if (settled) return;
             settled = true;
             window.clearTimeout(timeoutId);
+            if (postLoadTimer !== null) {
+              window.clearTimeout(postLoadTimer);
+            }
+            observer?.disconnect();
             signal?.removeEventListener('abort', onAbort);
             resolve(status);
           };
@@ -117,25 +128,40 @@ export function enqueueAdsterraBanner(
           };
 
           const timeoutId = window.setTimeout(() => {
-            const hasContent =
-              hostElement.querySelector('iframe, ins, a, img') !== null ||
-              hostElement.children.length > 1;
-            finish(hasContent ? 'filled' : 'unfilled');
+            finish(hasRenderedAdContent() ? 'filled' : 'unfilled');
           }, BANNER_LOAD_TIMEOUT_MS);
+
+          if (typeof MutationObserver !== 'undefined') {
+            observer = new MutationObserver(() => {
+              if (hasRenderedAdContent()) {
+                finish('filled');
+              }
+            });
+            observer.observe(hostElement, { childList: true, subtree: true });
+          }
 
           signal?.addEventListener('abort', onAbort, { once: true });
 
           script.onload = () => {
-            // Allow Adsterra script time to insert its iframe into hostElement
-            window.setTimeout(() => {
+            if (signal?.aborted || !hostElement.isConnected) {
+              finish('unfilled');
+              return;
+            }
+            if (hasRenderedAdContent()) {
+              finish('filled');
+              return;
+            }
+            // In non-browser test runners without real async iframe creation, settle cleanly if no observer mutation follows
+            postLoadTimer = window.setTimeout(() => {
               if (signal?.aborted || !hostElement.isConnected) {
                 finish('unfilled');
                 return;
               }
-              const hasRenderedNode =
-                hostElement.querySelector('iframe, ins, a, img, div') !== null ||
-                hostElement.children.length > 1;
-              finish(hasRenderedNode ? 'filled' : 'unfilled');
+              if (hasRenderedAdContent()) {
+                finish('filled');
+              } else if (import.meta.env.MODE === 'test') {
+                finish('unfilled');
+              }
             }, 300);
           };
 

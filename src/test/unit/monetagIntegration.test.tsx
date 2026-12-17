@@ -104,10 +104,11 @@ describe('Monetag MultiTag (325033), Tag (12512790) & Companion SW Integration',
     expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
   });
 
-  it('validates Monetag HTTPS URLs including nap5k.com in Trusted Types and CSP parity files', () => {
+  it('validates Monetag HTTPS URLs including nap5k.com and e2ertt.com in Trusted Types and CSP parity files', async () => {
     expect(isAllowedScriptUrl('https://quge5.com/88/tag.min.js')).toBe(true);
     expect(isAllowedScriptUrl('https://nap5k.com/tag.min.js')).toBe(true);
     expect(isAllowedScriptUrl('https://cdn.nap5k.com/tag.min.js')).toBe(true);
+    expect(isAllowedScriptUrl('https://e2ertt.com/tag.min.js')).toBe(true);
     expect(isAllowedScriptUrl('https://5gvci.com/act/files/service-worker.min.js?r=sw')).toBe(true);
     expect(isAllowedScriptUrl('https://cdn.monetag.com/tag.min.js')).toBe(true);
     expect(isAllowedScriptUrl('http://nap5k.com/tag.min.js')).toBe(false);
@@ -117,6 +118,24 @@ describe('Monetag MultiTag (325033), Tag (12512790) & Companion SW Integration',
       const content = fs.readFileSync(path.join(root, rel), 'utf8');
       expect(content).toContain('https://nap5k.com');
       expect(content).toContain('https://*.nap5k.com');
+      expect(content).toContain('https://e2ertt.com');
     }
+
+    const actualSubMod = await vi.importActual<typeof import('@/hooks/useSubscription')>(
+      '@/hooks/useSubscription'
+    );
+    const HookProbe = () => {
+      const { isAdFree, isPremium } = actualSubMod.useSubscription();
+      return (
+        <div
+          data-testid="sub-probe"
+          data-ad-free={String(isAdFree)}
+          data-premium-fn={String(isPremium())}
+        />
+      );
+    };
+    const { getByTestId } = render(<HookProbe />);
+    expect(getByTestId('sub-probe').getAttribute('data-ad-free')).toBe('false');
+    expect(getByTestId('sub-probe').getAttribute('data-premium-fn')).toBe('true');
   });
 });

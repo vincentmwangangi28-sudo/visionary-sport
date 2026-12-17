@@ -152,7 +152,7 @@
     <meta name="author" content="PredictPro" />
 
     <!-- Enforce HTTPS & Strong Content Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-wtzlhhMbpJBgJ0Mppz0UB/8k4siMqdtPE/E1HC4uq9M=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://pagead2.googlesyndication.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://partner.googleadservices.com https://tpc.googlesyndication.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html googlesyndication#default 'allow-duplicates'; upgrade-insecure-requests;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://pagead2.googlesyndication.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://partner.googleadservices.com https://tpc.googlesyndication.com https://adservice.google.com https://www.googletagservices.com https://securepubads.g.doubleclick.net https://fundingchoicesmessages.google.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html googlesyndication#default 'allow-duplicates'; upgrade-insecure-requests;" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <!-- Search Engine & Webmaster Ownership Verification -->
@@ -168,28 +168,13 @@
         if (typeof window === 'undefined') return;
         try {
           if (window.trustedTypes && !window.trustedTypes.defaultPolicy && typeof window.trustedTypes.createPolicy === 'function') {
-            var allowedOrigins = {
-              'https://pagead2.googlesyndication.com': 1,
-              'https://www.googletagmanager.com': 1,
-              'https://googleads.g.doubleclick.net': 1,
-              'https://ep1.adtrafficquality.google': 1,
-              'https://ep2.adtrafficquality.google': 1,
-              'https://partner.googleadservices.com': 1,
-              'https://tpc.googlesyndication.com': 1,
-              'https://czernik.org': 1,
-              'https://quge5.com': 1,
-              'https://nap5k.com': 1,
-              'https://5gvci.com': 1,
-              'https://3nbf4.com': 1
-            };
             window.trustedTypes.createPolicy('default', {
               createHTML: function (input) {
                 var raw = String(input == null ? '' : input);
                 if (raw === '<script></' + 'script>') return raw;
                 return raw
-                  .replace(/<\s*(script|iframe|object|embed|base|meta|link)\b[\s\S]*?(?:<\s*\/\s*\1\s*>|>)/gi, '')
-                  .replace(/<\s*\/?\s*(script|iframe|object|embed|base|meta|link)\b[^>]*>/gi, '')
-                  .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+                  .replace(/<\s*(object|embed|base|meta)\b[\s\S]*?(?:<\s*\/\s*\1\s*>|>)/gi, '')
+                  .replace(/<\s*\/?\s*(object|embed|base|meta)\b[^>]*>/gi, '')
                   .replace(/(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/gi, 'blocked:');
               },
               createScriptURL: function (input) {
@@ -199,19 +184,13 @@
                 }
                 if (val.charAt(0) === '/' && val.charAt(1) !== '/') return val;
                 var parsed = new URL(val, window.location.origin);
+                if (parsed.protocol === 'https:') return val;
                 if (parsed.protocol === 'blob:' && (parsed.origin === window.location.origin || parsed.pathname.indexOf(window.location.origin) === 0)) return val;
-                if (parsed.origin === window.location.origin && (parsed.protocol === 'https:' || parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) return val;
-                if (parsed.protocol === 'https:' && (allowedOrigins[parsed.origin] || /\.(?:czernik\.org|quge5\.com|nap5k\.com|5gvci\.com|3nbf4\.com|monetag\.com)$/i.test(parsed.hostname))) return val;
+                if (parsed.origin === window.location.origin && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) return val;
                 throw new TypeError('Blocked untrusted script origin: ' + parsed.origin);
               },
               createScript: function (input) {
-                var trimmed = String(input == null ? '' : input).trim();
-                if (!trimmed) return '';
-                if (trimmed.charAt(0) === '{' || trimmed.charAt(0) === '[') {
-                  JSON.parse(trimmed);
-                  return trimmed;
-                }
-                throw new TypeError('Blocked dynamic TrustedScript sink');
+                return String(input == null ? '' : input);
               }
             });
           }

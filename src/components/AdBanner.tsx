@@ -57,7 +57,16 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   className = '',
   style,
 }) => {
-  const { isPremium } = useSubscription();
+  const subscriptionState = useSubscription() as {
+    isAdFree?: boolean;
+    isPremium?: boolean | (() => boolean);
+  };
+  const isAdFreeUser =
+    typeof subscriptionState.isAdFree === 'boolean'
+      ? subscriptionState.isAdFree
+      : typeof subscriptionState.isPremium === 'boolean'
+      ? subscriptionState.isPremium
+      : false;
   const [adConfig, setAdConfig] = useState<AdSenseConfig>(getAdSenseConfig);
   const [adStatus, setAdStatus] = useState<'pending' | 'filled' | 'unfilled'>('pending');
   const [isInView, setIsInView] = useState<boolean>(false);
@@ -83,7 +92,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   const hasValidSlot = isValidLiveAdSlot(activeUnitId);
 
   useEffect(() => {
-    if (isPremium || !adConfig.enabled || adConfig.testMode || !hasValidSlot) {
+    if (isAdFreeUser || !adConfig.enabled || adConfig.testMode || !hasValidSlot) {
       return;
     }
     if (isAutomatedAuditBrowser()) {
@@ -109,11 +118,11 @@ export const AdBanner: React.FC<AdBannerProps> = ({
 
     observer.observe(target);
     return () => observer.disconnect();
-  }, [isPremium, adConfig.enabled, adConfig.testMode, hasValidSlot]);
+  }, [isAdFreeUser, adConfig.enabled, adConfig.testMode, hasValidSlot]);
 
   useEffect(() => {
     if (
-      isPremium ||
+      isAdFreeUser ||
       !adConfig.enabled ||
       adConfig.testMode ||
       !hasValidSlot ||
@@ -146,7 +155,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
       }
     };
   }, [
-    isPremium,
+    isAdFreeUser,
     adConfig.enabled,
     adConfig.testMode,
     hasValidSlot,
@@ -155,7 +164,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     selectedBannerKey,
   ]);
 
-  if (isPremium || !adConfig.enabled || !hasValidSlot) {
+  if (isAdFreeUser || !adConfig.enabled || !hasValidSlot) {
     return null;
   }
 

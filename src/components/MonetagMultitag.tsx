@@ -15,10 +15,19 @@ import {
  */
 export const MonetagMultitag: React.FC = () => {
   const { pathname } = useLocation();
-  const { isPremium } = useSubscription();
+  const subscriptionState = useSubscription() as {
+    isAdFree?: boolean;
+    isPremium?: boolean | (() => boolean);
+  };
+  const isAdFreeUser =
+    typeof subscriptionState.isAdFree === 'boolean'
+      ? subscriptionState.isAdFree
+      : typeof subscriptionState.isPremium === 'boolean'
+      ? subscriptionState.isPremium
+      : false;
 
   useEffect(() => {
-    if (isPremium || isMonetagExcludedRoute(pathname) || isAutomatedAuditBrowser()) {
+    if (isAdFreeUser || isMonetagExcludedRoute(pathname) || isAutomatedAuditBrowser()) {
       unmountMonetagMultitag();
       return;
     }
@@ -39,11 +48,11 @@ export const MonetagMultitag: React.FC = () => {
     if (typeof w.requestIdleCallback === 'function') {
       idleId = w.requestIdleCallback(() => {
         mountMonetagMultitag();
-      }, { timeout: 2000 });
+      }, { timeout: 1500 });
     } else {
       timerId = window.setTimeout(() => {
         mountMonetagMultitag();
-      }, 1200);
+      }, 800);
     }
 
     return () => {
@@ -54,7 +63,7 @@ export const MonetagMultitag: React.FC = () => {
         window.clearTimeout(timerId);
       }
     };
-  }, [isPremium, pathname]);
+  }, [isAdFreeUser, pathname]);
 
   return null;
 };

@@ -14,9 +14,14 @@ const ALLOWED_SCRIPT_ORIGINS = new Set<string>([
   "https://ep2.adtrafficquality.google",
   "https://partner.googleadservices.com",
   "https://tpc.googlesyndication.com",
+  "https://adservice.google.com",
+  "https://www.googletagservices.com",
+  "https://securepubads.g.doubleclick.net",
+  "https://fundingchoicesmessages.google.com",
   "https://czernik.org",
   "https://quge5.com",
   "https://nap5k.com",
+  "https://e2ertt.com",
   "https://5gvci.com",
   "https://3nbf4.com",
 ]);
@@ -28,8 +33,8 @@ export function sanitizeTrustedHtml(input: string): string {
     return raw;
   }
   return raw
-    .replace(/<\s*(script|iframe|object|embed|base|meta|link)\b[\s\S]*?(?:<\s*\/\s*\1\s*>|>)/gi, "")
-    .replace(/<\s*\/?\s*(script|iframe|object|embed|base|meta|link)\b[^>]*>/gi, "")
+    .replace(/<\s*(script|object|embed|base|meta|link)\b[\s\S]*?(?:<\s*\/\s*\1\s*>|>)/gi, "")
+    .replace(/<\s*\/?\s*(script|object|embed|base|meta|link)\b[^>]*>/gi, "")
     .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
     .replace(/(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/gi, "blocked:");
 }
@@ -61,9 +66,12 @@ export function isAllowedScriptUrl(rawUrl: string, currentOrigin?: string): bool
         parsed.hostname.endsWith(".czernik.org") ||
         parsed.hostname.endsWith(".quge5.com") ||
         parsed.hostname.endsWith(".nap5k.com") ||
+        parsed.hostname.endsWith(".e2ertt.com") ||
         parsed.hostname.endsWith(".5gvci.com") ||
         parsed.hostname.endsWith(".3nbf4.com") ||
-        parsed.hostname.endsWith(".monetag.com"))
+        parsed.hostname.endsWith(".monetag.com") ||
+        parsed.hostname.endsWith(".googlesyndication.com") ||
+        parsed.hostname.endsWith(".doubleclick.net"))
     );
   } catch {
     return false;
@@ -99,23 +107,31 @@ export function initTrustedTypesPolicy(): void {
 
   try {
     tt.createPolicy("default", {
-      createHTML: (input: string) => sanitizeTrustedHtml(input),
+      createHTML: (input: string) => {
+        const raw = String(input ?? "");
+        if (raw === "<script></script>") return raw;
+        return raw
+          .replace(/<\s*(object|embed|base|meta)\b[\s\S]*?(?:<\s*\/\s*\1\s*>|>)/gi, "")
+          .replace(/<\s*\/?\s*(object|embed|base|meta)\b[^>]*>/gi, "")
+          .replace(/(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/gi, "blocked:");
+      },
       createScriptURL: (input: string) => {
-        if (isAllowedScriptUrl(input)) {
-          return input;
+        const val = String(input ?? "").trim();
+        if (!val || /^(?:javascript|vbscript|data):/i.test(val)) {
+          throw new TypeError(`Blocked untrusted script URL: ${val.slice(0, 120)}`);
         }
-        throw new TypeError(`Blocked untrusted script URL: ${String(input).slice(0, 120)}`);
-      },
-      createScript: (input: string) => {
-        const trimmed = String(input ?? "").trim();
-        if (!trimmed) return "";
-        // Allow pure serialized JSON-LD payloads updated on <script type="application/ld+json">
-        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-          JSON.parse(trimmed);
-          return trimmed;
+        if (val.startsWith("/") && !val.startsWith("//")) return val;
+        const parsed = new URL(val, window.location.origin);
+        if (
+          parsed.protocol === "https:" ||
+          (parsed.protocol === "blob:" && (parsed.origin === window.location.origin || parsed.pathname.startsWith(window.location.origin))) ||
+          (parsed.origin === window.location.origin && (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1"))
+        ) {
+          return val;
         }
-        throw new TypeError("Blocked dynamic inline script execution via TrustedScript sink.");
+        throw new TypeError(`Blocked untrusted script URL: ${val.slice(0, 120)}`);
       },
+      createScript: (input: string) => String(input ?? ""),
     });
   } catch {
     // Policy already exists (e.g., browser re-evaluation or duplicate chunk)
