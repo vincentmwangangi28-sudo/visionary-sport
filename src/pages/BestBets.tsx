@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { Zap, RefreshCw, TrendingUp, Ticket } from 'lucide-react';
-import { AdBannerHorizontal } from '@/components/AdBanner';
+import { AdBannerInFeed } from '@/components/AdBanner';
 import { WhatsAppShare } from '@/components/WhatsAppShare';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { DailyMatchdayBriefingCard } from '@/components/DailyMatchdayBriefingCard';
@@ -288,25 +288,17 @@ export default function BestBets() {
             <Button onClick={() => setMinConf(60)} variant="outline">Show All (60%+)</Button>
           </div>
         ) : (
-          <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {bets.slice(0, 6).map((p) => (
-                <PredictionCard key={p.id} prediction={p} />
-              ))}
-            </div>
-            {bets.length > 6 && (
-              <div className="my-4">
-                <AdBannerHorizontal />
-              </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {bets.slice(0, 3).map((p) => (
+              <PredictionCard key={p.id} prediction={p} />
+            ))}
+            {bets.length > 3 && (
+              <AdBannerInFeed feedStyle="card" className="sm:col-span-2 lg:col-span-3" />
             )}
-            {bets.length > 6 && (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-4">
-                {bets.slice(6).map((p) => (
-                  <PredictionCard key={p.id} prediction={p} />
-                ))}
-              </div>
-            )}
-          </>
+            {bets.slice(3).map((p) => (
+              <PredictionCard key={p.id} prediction={p} />
+            ))}
+          </div>
         )}
       </main>
       <Footer />

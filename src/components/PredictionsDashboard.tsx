@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, startTransition, Suspense } from 'react';
+import { Fragment, useState, useEffect, useMemo, useRef, startTransition, Suspense } from 'react';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useLiveFixturesOverlay } from '@/hooks/useLiveFixturesOverlay';
 import { useUserPreferences, RiskProfile } from '@/hooks/useUserPreferences';
@@ -9,6 +9,7 @@ import { PredictionCard } from '@/components/PredictionCard';
 import { PredictionListSkeleton } from '@/components/PredictionCardSkeleton';
 import { DateFilterType } from '@/components/LeagueDateFilterBar';
 import { TeamLogo } from '@/components/TeamLogo';
+import { AdBannerInFeed, AdBannerSidebar } from '@/components/AdBanner';
 import { hapticService } from '@/services/hapticService';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -476,7 +477,7 @@ export const PredictionsDashboard = ({
   if (isLoading) {
     return (
       <div className="flex flex-col lg:flex-row items-start gap-6 min-h-[420px] animate-fade-in" role="status" aria-live="polite">
-        <aside className="w-full lg:w-[260px] shrink-0 space-y-5 hidden lg:block" aria-hidden="true">
+        <aside className="w-full lg:w-[316px] shrink-0 space-y-5 hidden lg:block" aria-hidden="true">
           <Skeleton className="h-[340px] w-full rounded-xl" />
           <Skeleton className="h-[260px] w-full rounded-xl" />
         </aside>
@@ -507,9 +508,9 @@ export const PredictionsDashboard = ({
   return (
     <div id="predictions-feed-root" className="flex flex-col lg:flex-row items-start gap-6">
       {/* =====================================================================
-          LEFT SIDEBAR (260px): Competitions, Standings & Statistical Hubs
+          LEFT SIDEBAR (316px): Competitions, Standings, Hubs & Sticky Partner
       ===================================================================== */}
-      <aside className="w-full lg:w-[260px] shrink-0 space-y-5 hidden lg:block">
+      <aside className="w-full lg:w-[316px] shrink-0 space-y-5 hidden lg:block">
         {/* 1. Competitions Filter */}
         <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
           <div className="px-4 py-3 border-b border-border bg-muted/30 flex items-center justify-between">
@@ -669,6 +670,11 @@ export const PredictionsDashboard = ({
               </Link>
             ))}
           </div>
+        </div>
+
+        {/* 4. Designated Sticky Sidebar Widget */}
+        <div className="sticky top-20">
+          <AdBannerSidebar />
         </div>
       </aside>
 
@@ -1031,9 +1037,16 @@ export const PredictionsDashboard = ({
           </div>
         ) : (
           <div className="space-y-4">
-            {competitionGroups.map((group) => {
-              const isCollapsed = Boolean(collapsedLeagues[group.leagueName]);
-              return (
+            {(() => {
+              const firstExpandedGroupName = competitionGroups.find(
+                (g) => !collapsedLeagues[g.leagueName] && g.matches.length > 0
+              )?.leagueName;
+
+              return competitionGroups.map((group) => {
+                const isCollapsed = Boolean(collapsedLeagues[group.leagueName]);
+                const shouldRenderInFeedAd = group.leagueName === firstExpandedGroupName;
+                const inFeedInsertIdx = Math.min(2, group.matches.length - 1);
+                return (
               <div
                 key={group.leagueName}
                 className="rounded-xl border border-border bg-card overflow-hidden shadow-2xs"
@@ -1100,24 +1113,36 @@ export const PredictionsDashboard = ({
                 {/* Match Rows */}
                 {!isCollapsed && (viewMode === 'card' ? (
                   <div className="p-4 grid gap-4 sm:grid-cols-2">
-                    {group.matches.map((p) => (
-                      <PredictionCard key={p.id} prediction={p} viewMode="card" />
+                    {group.matches.map((p, idx) => (
+                      <Fragment key={p.id}>
+                        <PredictionCard prediction={p} viewMode="card" />
+                        {shouldRenderInFeedAd && idx === inFeedInsertIdx && (
+                          <AdBannerInFeed feedStyle="card" className="sm:col-span-2" />
+                        )}
+                      </Fragment>
                     ))}
                   </div>
                 ) : (
                   <div className="divide-y divide-border/60">
-                    {group.matches.map((p) => (
-                      <PredictionCard
-                        key={p.id}
-                        prediction={p}
-                        viewMode={viewMode === 'condensed' ? 'condensed' : 'compact'}
-                      />
+                    {group.matches.map((p, idx) => (
+                      <Fragment key={p.id}>
+                        <PredictionCard
+                          prediction={p}
+                          viewMode={viewMode === 'condensed' ? 'condensed' : 'compact'}
+                        />
+                        {shouldRenderInFeedAd && idx === inFeedInsertIdx && (
+                          <AdBannerInFeed
+                            feedStyle={viewMode === 'condensed' ? 'condensed' : 'compact'}
+                          />
+                        )}
+                      </Fragment>
                     ))}
                   </div>
                 ))}
               </div>
               );
-            })}
+            });
+            })()}
 
             {/* Pagination */}
             {totalPages > 1 && (

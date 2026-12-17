@@ -11,7 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { PredictionDetailModal } from '@/components/PredictionDetailModal';
-import { AdBannerHorizontal } from '@/components/AdBanner';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { 
   getSavedPrediction, 
@@ -1096,26 +1096,27 @@ export default function MatchPrediction() {
                 </div>
               )}
 
-              {/* Footer Navigation */}
-              <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                <Link to="/teams" className="flex-1">
-                  <Button variant="default" className="w-full gap-2 text-xs font-bold">
-                    <BarChart3 className="h-3.5 w-3.5" />
-                    Club xG &amp; Team Analytics
-                  </Button>
-                </Link>
-                <Link to="/standings" className="flex-1">
-                  <Button variant="outline" className="w-full gap-2 text-xs font-bold">
-                    <Trophy className="h-3.5 w-3.5 text-primary" />
-                    League Standings &amp; xPTS
-                  </Button>
-                </Link>
+              {/* Card Footer Navigation & Sponsored Footer */}
+              <div className="rounded-xl border border-border bg-card overflow-hidden">
+                <div className="p-4 flex flex-col sm:flex-row gap-3">
+                  <Link to="/teams" className="flex-1">
+                    <Button variant="default" className="w-full gap-2 text-xs font-bold">
+                      <BarChart3 className="h-3.5 w-3.5" />
+                      Club xG &amp; Team Analytics
+                    </Button>
+                  </Link>
+                  <Link to="/standings" className="flex-1">
+                    <Button variant="outline" className="w-full gap-2 text-xs font-bold">
+                      <Trophy className="h-3.5 w-3.5 text-primary" />
+                      League Standings &amp; xPTS
+                    </Button>
+                  </Link>
+                </div>
+                <AdBannerCardFooter />
               </div>
             </section>
           );
         })()}
-
-        <AdBannerHorizontal className="mt-8" />
       </main>
       <Footer />
       {showModal && <PredictionDetailModal prediction={prediction} open={showModal} onClose={() => setShowModal(false)} />}

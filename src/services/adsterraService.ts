@@ -64,6 +64,39 @@ export function isAutomatedAuditBrowser(): boolean {
 }
 
 /**
+ * Prevents injected third-party ad links or frames from redirecting the top-level window
+ * or interrupting active SPA navigation.
+ */
+export function hardenAdContainerElement(root: HTMLElement | null): void {
+  if (!root) return;
+
+  root.querySelectorAll('a').forEach((anchor) => {
+    const target = anchor.getAttribute('target');
+    if (!target || target === '_self' || target === '_top' || target === '_parent') {
+      anchor.setAttribute('target', '_blank');
+    }
+    anchor.setAttribute('rel', 'noopener noreferrer sponsored');
+  });
+
+  root.querySelectorAll('iframe').forEach((frame) => {
+    if (!frame.getAttribute('referrerpolicy')) {
+      frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+    }
+    // Keep cross-origin frame functional without top-navigation escape capability if sandboxed
+    const sandboxVal = frame.getAttribute('sandbox');
+    if (sandboxVal && sandboxVal.includes('allow-top-navigation')) {
+      frame.setAttribute(
+        'sandbox',
+        sandboxVal
+          .split(/\s+/)
+          .filter((token) => token !== 'allow-top-navigation' && token !== 'allow-top-navigation-by-user-activation')
+          .join(' ')
+      );
+    }
+  });
+}
+
+/**
  * Serializes Adsterra `atOptions` banner script execution so concurrent slots or
  * route transitions never clobber global `window.atOptions`.
  */
@@ -133,6 +166,7 @@ export function enqueueAdsterraBanner(
 
           if (typeof MutationObserver !== 'undefined') {
             observer = new MutationObserver(() => {
+              hardenAdContainerElement(hostElement);
               if (hasRenderedAdContent()) {
                 finish('filled');
               }
@@ -147,6 +181,7 @@ export function enqueueAdsterraBanner(
               finish('unfilled');
               return;
             }
+            hardenAdContainerElement(hostElement);
             if (hasRenderedAdContent()) {
               finish('filled');
               return;
@@ -157,6 +192,7 @@ export function enqueueAdsterraBanner(
                 finish('unfilled');
                 return;
               }
+              hardenAdContainerElement(hostElement);
               if (hasRenderedAdContent()) {
                 finish('filled');
               } else if (import.meta.env.MODE === 'test') {
@@ -214,12 +250,22 @@ export function mountAdsterraNativeBanner(
     script.dataset.cfasync = 'false';
     script.src = unit.scriptUrl;
 
+    let nativeObserver: MutationObserver | null = null;
+    if (typeof MutationObserver !== 'undefined') {
+      nativeObserver = new MutationObserver(() => {
+        hardenAdContainerElement(containerEl);
+      });
+      nativeObserver.observe(containerEl, { childList: true, subtree: true });
+    }
+
     let settled = false;
     const finish = (status: 'filled' | 'unfilled') => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timeoutId);
+      nativeObserver?.disconnect();
       signal?.removeEventListener('abort', onAbort);
+      hardenAdContainerElement(containerEl);
       resolve(status);
     };
 
@@ -241,6 +287,7 @@ export function mountAdsterraNativeBanner(
           finish('unfilled');
           return;
         }
+        hardenAdContainerElement(containerEl);
         finish('filled');
       }, 150);
     };

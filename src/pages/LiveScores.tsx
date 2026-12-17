@@ -43,7 +43,7 @@ import { CompetitionLogo } from '@/components/CompetitionLogo';
 import { LiveStreamHubModal, WatchableMatchInput } from '@/components/LiveStreamHubModal';
 import { LiveMomentumRadar } from '@/components/LiveMomentumRadar';
 import { InPlayXgMomentumEngine } from '@/components/InPlayXgMomentumEngine';
-import { AdBannerHorizontal } from '@/components/AdBanner';
+import { AdBannerSidebar } from '@/components/AdBanner';
 import { LiveMatchCenterInspector, ComputedLiveStats } from '@/components/LiveMatchCenterInspector';
 import { playLiveEventChime } from '@/services/autoSettlementService';
 import { getMatchBroadcastInfo } from '@/services/liveBroadcastService';
@@ -1718,11 +1718,11 @@ export default function LiveScores() {
                   Select any match on the scoreboard to inspect official lineups, verified boxscore telemetry, and probability splits.
                 </div>
               )}
+
+              <AdBannerSidebar className="hidden lg:block" />
             </div>
           </div>
         )}
-
-        <AdBannerHorizontal className="my-6" />
 
         <LiveStreamHubModal
           match={watchModalMatch}

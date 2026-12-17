@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Clock, ChevronLeft, Zap, ArrowRight, BookOpen, Share2, Bookmark, User } from "lucide-react";
-import { AdBannerHorizontal } from '@/components/AdBanner';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { WhatsAppShare } from "@/components/WhatsAppShare";
 import { supabase } from "@/integrations/supabase/client";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -1583,10 +1583,8 @@ export default function BlogPost() {
           </div>
         )}
 
-        <AdBannerHorizontal className="my-6" />
-
         {/* Educational Practice CTA */}
-        <Card className="border-primary/20 bg-primary/5">
+        <Card className="border-primary/20 bg-primary/5 overflow-hidden">
           <CardContent className="p-6 text-center space-y-3">
             <Zap className="h-7 w-7 text-primary mx-auto" aria-hidden="true" />
             <h2 className="font-bold text-lg">Explore Live Football Telemetry</h2>
@@ -1604,6 +1602,7 @@ export default function BlogPost() {
               </Link>
             </div>
           </CardContent>
+          <AdBannerCardFooter />
         </Card>
 
         <EducationalShareTemplatesPanel />

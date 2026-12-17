@@ -15,9 +15,14 @@ import {
   mountAdsterraNativeBanner,
 } from '@/services/adsterraService';
 
+export type AdBannerPlacement = 'sidebar' | 'card-footer' | 'in-feed';
+export type AdBannerFeedStyle = 'compact' | 'condensed' | 'card';
+
 interface AdBannerProps {
   slot?: string;
   format?: 'auto' | 'fluid' | 'rectangle' | 'horizontal';
+  placement?: AdBannerPlacement;
+  feedStyle?: AdBannerFeedStyle;
   layoutKey?: string;
   className?: string;
   style?: React.CSSProperties;
@@ -45,18 +50,29 @@ function useIsDesktopBannerViewport(): boolean {
   return isDesktop;
 }
 
+function resolveDefaultPlacement(format: AdBannerProps['format']): AdBannerPlacement {
+  if (format === 'fluid') return 'in-feed';
+  if (format === 'rectangle') return 'sidebar';
+  return 'card-footer';
+}
+
 /**
- * Universal Monetization Banner Component (Adsterra Live Engine)
- * - Automatically hides for VIP / active paid subscribers (`isPremium`).
- * - Maps `horizontal` / `auto` to 728x90 (desktop) and 300x250 (mobile), `rectangle` to 300x250, and `fluid` to Native Banner.
- * - Uses serialized `atOptions` loading and IntersectionObserver so concurrent banners never collide and unfilled slots collapse cleanly.
+ * Structured Monetization Component (Adsterra Live Engine)
+ * - Renders ONLY inside designated placements:
+ *   1. `sidebar`: Sticky sidebar widget (`300x250`)
+ *   2. `card-footer`: Card content footer (`728x90` desktop / `300x250` mobile)
+ *   3. `in-feed`: Sleek in-feed native card blending seamlessly between prediction rows
+ * - Hides automatically for active ad-free subscribers (`isAdFree`) and collapses unfilled slots.
  */
 export const AdBanner: React.FC<AdBannerProps> = ({
   slot,
   format = 'auto',
+  placement,
+  feedStyle = 'compact',
   className = '',
   style,
 }) => {
+  const resolvedPlacement = placement ?? resolveDefaultPlacement(format);
   const subscriptionState = useSubscription() as {
     isAdFree?: boolean;
     isPremium?: boolean | (() => boolean);
@@ -80,9 +96,11 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     return unsub;
   }, []);
 
-  const isNative = format === 'fluid';
+  const isNative = format === 'fluid' || resolvedPlacement === 'in-feed';
   const selectedBannerKey: AdsterraBannerKey =
-    format === 'rectangle' || !isDesktop ? 'banner300x250' : 'banner728x90';
+    resolvedPlacement === 'sidebar' || format === 'rectangle' || !isDesktop
+      ? 'banner300x250'
+      : 'banner728x90';
   const activeUnit = isNative
     ? ADSTERRA_UNITS.nativeBanner
     : ADSTERRA_UNITS[selectedBannerKey];
@@ -171,28 +189,26 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   if (adConfig.testMode) {
     return (
       <div
-        className={`w-full border border-dashed border-primary/40 bg-muted/20 rounded-xl p-3 my-4 flex flex-col items-center justify-center text-center select-none ${className}`}
+        data-ad-placement={resolvedPlacement}
+        className={`w-full border border-dashed border-primary/40 bg-muted/20 rounded-xl p-3 flex flex-col items-center justify-center text-center select-none ${className}`}
         style={style}
       >
         <span className="text-[10px] font-mono font-bold tracking-widest text-primary/70 uppercase">
-          Advertisement • Adsterra Preview
+          Partner Preview · {resolvedPlacement}
         </span>
         <div className="text-xs text-muted-foreground mt-1 flex flex-wrap items-center justify-center gap-2">
           <span>
-            Site: <strong className="font-mono text-foreground">{ADSTERRA_SITE_ID}</strong>
+            Site <strong className="font-mono text-foreground">{ADSTERRA_SITE_ID}</strong>
           </span>
-          <span>•</span>
+          <span aria-hidden="true">·</span>
           <span>
-            Unit: <strong className="font-mono text-foreground">{activeUnitId}</strong>
+            Unit <strong className="font-mono text-foreground">{activeUnitId}</strong>
           </span>
-          <span>•</span>
+          <span aria-hidden="true">·</span>
           <span>
-            Format:{' '}
-            <strong className="font-mono text-foreground">
-              {isNative
-                ? 'Native Banner'
-                : `${ADSTERRA_UNITS[selectedBannerKey].width}x${ADSTERRA_UNITS[selectedBannerKey].height}`}
-            </strong>
+            {isNative
+              ? 'In-Feed Native'
+              : `${ADSTERRA_UNITS[selectedBannerKey].width}x${ADSTERRA_UNITS[selectedBannerKey].height}`}
           </span>
         </div>
       </div>
@@ -203,60 +219,139 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     return null;
   }
 
-  const minHeightClass = isNative
-    ? 'min-h-[120px]'
-    : selectedBannerKey === 'banner728x90'
-    ? 'min-h-[90px]'
-    : 'min-h-[250px]';
+  if (resolvedPlacement === 'in-feed') {
+    const isCardFeed = feedStyle === 'card';
+    return (
+      <aside
+        ref={wrapperRef}
+        aria-label="Sponsored matchday partner"
+        data-ad-network="adsterra"
+        data-ad-unit-id={activeUnitId}
+        data-ad-placement="in-feed"
+        data-ad-feed-style={feedStyle}
+        data-ad-status={adStatus}
+        className={
+          isCardFeed
+            ? `ad-container w-full rounded-xl border border-border/70 bg-card px-4 py-3 shadow-2xs transition-colors hover:border-border overflow-hidden ${className}`
+            : `ad-container w-full bg-card px-4 py-3 hover:bg-muted/20 transition-colors overflow-hidden ${className}`
+        }
+        style={style}
+      >
+        <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-border/50 text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-1.5 min-w-0 truncate">
+            <span className="font-semibold text-foreground/85 truncate">Matchday Partner</span>
+            <span aria-hidden="true">·</span>
+            <span>Sponsored</span>
+          </div>
+          <span className="font-mono tabular-nums text-[10px] shrink-0 text-muted-foreground/80">
+            Featured
+          </span>
+        </div>
+
+        <div className="w-full overflow-hidden rounded-lg min-h-[88px]">
+          <div id={ADSTERRA_UNITS.nativeBanner.containerId} className="w-full" />
+          <div ref={hostRef} aria-hidden="true" />
+        </div>
+      </aside>
+    );
+  }
+
+  if (resolvedPlacement === 'sidebar') {
+    return (
+      <aside
+        ref={wrapperRef}
+        aria-label="Sponsored sidebar partner"
+        data-ad-network="adsterra"
+        data-ad-unit-id={activeUnitId}
+        data-ad-placement="sidebar"
+        data-ad-status={adStatus}
+        className={`ad-container rounded-xl border border-border bg-card overflow-hidden shadow-sm ${className}`}
+        style={style}
+      >
+        <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+            Partner Spotlight
+          </span>
+          <span className="text-[11px] text-muted-foreground">Sponsored</span>
+        </div>
+        <div className="p-2 flex items-center justify-center">
+          <div
+            ref={hostRef}
+            className="flex items-center justify-center w-full max-w-[300px] min-h-[250px] overflow-hidden rounded-lg"
+          />
+        </div>
+      </aside>
+    );
+  }
+
+  // Default: designated card content footer (`card-footer`)
+  const minHeightClass = selectedBannerKey === 'banner728x90' ? 'min-h-[90px]' : 'min-h-[250px]';
 
   return (
     <div
       ref={wrapperRef}
       data-ad-network="adsterra"
       data-ad-unit-id={activeUnitId}
+      data-ad-placement="card-footer"
       data-ad-status={adStatus}
-      className={`ad-container w-full overflow-hidden flex flex-col items-center justify-center transition-all ${
-        adStatus === 'filled' ? 'my-4' : 'my-2'
-      } ${className}`}
+      className={`ad-container w-full border-t border-border/60 bg-muted/15 px-4 py-3 overflow-hidden flex flex-col items-center justify-center ${className}`}
       style={style}
     >
       {adStatus === 'filled' && (
-        <div className="w-full max-w-[728px] text-right mb-1">
-          <span className="text-[9px] uppercase tracking-wider text-muted-foreground/60 font-semibold pr-1">
-            Advertisement
-          </span>
+        <div className="w-full max-w-[728px] flex items-center justify-between gap-2 text-[10px] text-muted-foreground mb-2">
+          <span>Sponsored · PredictPro Partner</span>
+          <span className="font-mono">Ad</span>
         </div>
       )}
 
-      {isNative ? (
-        <div className={`w-full max-w-5xl rounded-xl overflow-hidden ${minHeightClass}`}>
-          <div id={ADSTERRA_UNITS.nativeBanner.containerId} className="w-full" />
-          <div ref={hostRef} aria-hidden="true" />
-        </div>
-      ) : (
-        <div
-          ref={hostRef}
-          className={`flex items-center justify-center w-full max-w-full overflow-hidden ${minHeightClass}`}
-        />
-      )}
+      <div
+        ref={hostRef}
+        className={`flex items-center justify-center w-full max-w-full overflow-hidden ${minHeightClass}`}
+      />
     </div>
   );
 };
 
+export const AdBannerSidebar: React.FC<{ className?: string; slot?: string }> = ({
+  className,
+  slot,
+}) => <AdBanner format="rectangle" placement="sidebar" slot={slot} className={className} />;
+
+export const AdBannerCardFooter: React.FC<{ className?: string; slot?: string }> = ({
+  className,
+  slot,
+}) => <AdBanner format="horizontal" placement="card-footer" slot={slot} className={className} />;
+
+export const AdBannerInFeed: React.FC<{
+  className?: string;
+  slot?: string;
+  feedStyle?: AdBannerFeedStyle;
+}> = ({ className, slot, feedStyle = 'compact' }) => (
+  <AdBanner format="fluid" placement="in-feed" feedStyle={feedStyle} slot={slot} className={className} />
+);
+
 export const AdBannerHorizontal: React.FC<{ className?: string; slot?: string }> = ({
   className,
   slot,
-}) => <AdBanner format="horizontal" slot={slot} className={className} />;
+}) => <AdBanner format="horizontal" placement="card-footer" slot={slot} className={className} />;
 
 export const AdBannerRect: React.FC<{ className?: string; slot?: string }> = ({
   className,
   slot,
-}) => <AdBanner format="rectangle" slot={slot} className={className} />;
+}) => <AdBanner format="rectangle" placement="sidebar" slot={slot} className={className} />;
 
 export const AdBannerFluid: React.FC<{
   className?: string;
   slot?: string;
   layoutKey?: string;
-}> = ({ className, slot, layoutKey }) => (
-  <AdBanner format="fluid" slot={slot} layoutKey={layoutKey} className={className} />
+  feedStyle?: AdBannerFeedStyle;
+}> = ({ className, slot, layoutKey, feedStyle = 'card' }) => (
+  <AdBanner
+    format="fluid"
+    placement="in-feed"
+    feedStyle={feedStyle}
+    slot={slot}
+    layoutKey={layoutKey}
+    className={className}
+  />
 );

@@ -6,7 +6,7 @@ import { SEO } from '@/components/SEO';
 import { AuditedTrackRecord } from '@/components/AuditedTrackRecord';
 import { ForecastCalibrationPortfolio } from '@/components/ForecastCalibrationPortfolio';
 import { ShieldCheck } from 'lucide-react';
-import { AdBannerHorizontal } from '@/components/AdBanner';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 
 export default function TrackRecordPage() {
   return (
@@ -46,11 +46,7 @@ export default function TrackRecordPage() {
 
         <AuditedTrackRecord />
 
-        <ForecastCalibrationPortfolio />
-
-        <div className="my-8">
-          <AdBannerHorizontal />
-        </div>
+        <ForecastCalibrationPortfolio footerSlot={<AdBannerCardFooter />} />
       </main>
 
       <Footer />

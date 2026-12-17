@@ -15,7 +15,7 @@ import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { getConfidence, getPrediction } from '@/types/prediction';
 import { Zap, Loader2, TrendingUp, Target, AlertCircle, Sparkles, Plus, CheckCheck, ShieldCheck, Flame } from 'lucide-react';
 import { toast } from 'sonner';
-import { AdBannerHorizontal } from '@/components/AdBanner';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { analyzeMatchWithGemini, GeminiMatchAnalysis } from '@/services/geminiTasksService';
 import { ConfidenceMeter } from '@/components/ConfidenceMeter';
@@ -578,9 +578,12 @@ export default function MatchPredictor() {
         {/* 5-Game High-Chance Packs & Top Weekly Long Bet */}
         <FiveGamePacksAndWeeklyLongBet />
 
-        <LeagueNavigationStrip className="mt-8" />
-
-        <AdBannerHorizontal className="mt-6" />
+        <div className="mt-8 rounded-xl border border-border bg-card overflow-hidden">
+          <div className="p-4 sm:p-5">
+            <LeagueNavigationStrip />
+          </div>
+          <AdBannerCardFooter />
+        </div>
       </main>
       <Footer />
     </div>

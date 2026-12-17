@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -14,7 +14,7 @@ import { BarChart2, RefreshCw, TrendingUp, Plus, Check, Info, ShieldCheck, Spark
 import { Link } from 'react-router-dom';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
 import { TeamLogo } from '@/components/TeamLogo';
-import { AdBannerHorizontal } from '@/components/AdBanner';
+import { AdBannerInFeed } from '@/components/AdBanner';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { toast } from 'sonner';
@@ -219,8 +219,6 @@ export default function BTTS() {
           />
         )}
 
-        <AdBannerHorizontal className="mb-6" />
-
         {loading ? (
           <BTTSListSkeleton count={6} />
         ) : sorted.length === 0 ? (
@@ -230,7 +228,7 @@ export default function BTTS() {
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {sorted.map(p => {
+            {sorted.map((p, idx) => {
               const probs = getProbabilities(p);
               const val = tab === 'btts' ? probs.btts : probs.over25;
               const label = tab === 'btts' ? (val >= 50 ? 'Yes' : 'No') : (val >= 50 ? 'Over 2.5' : 'Under 2.5');
@@ -238,7 +236,8 @@ export default function BTTS() {
               const isAdded = selections.some(s => s.match === matchKey);
 
               return (
-                <Card key={p.id} className="hover:border-primary/40 transition-all duration-200 ease-out hover:scale-[1.015] hover:-translate-y-0.5 hover:shadow-md animate-card-reveal shadow-sm">
+                <Fragment key={p.id}>
+                <Card className="hover:border-primary/40 transition-all duration-200 ease-out hover:scale-[1.015] hover:-translate-y-0.5 hover:shadow-md animate-card-reveal shadow-sm">
                   <CardContent className="p-4 flex flex-col justify-between h-full">
                     <div>
                       <div className="flex items-center justify-between mb-2">
@@ -303,6 +302,10 @@ export default function BTTS() {
                     </div>
                   </CardContent>
                 </Card>
+                {idx === Math.min(2, sorted.length - 1) && sorted.length > 3 && (
+                  <AdBannerInFeed feedStyle="card" className="sm:col-span-2 lg:col-span-3" />
+                )}
+                </Fragment>
               );
             })}
           </div>

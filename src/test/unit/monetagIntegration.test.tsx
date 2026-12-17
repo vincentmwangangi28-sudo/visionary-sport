@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup, waitFor } from '@testing-library/react';
+import { render, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,12 +8,15 @@ import {
   MONETAG_MULTITAG_SCRIPT_ID,
   MONETAG_MULTITAG_SCRIPT_URL,
   MONETAG_MULTITAG_ZONE_ID,
+  MONETAG_POPUNDER_DISABLED,
+  MONETAG_POPUPS_AND_REDIRECTS_DISABLED,
   MONETAG_SW_DOMAIN,
   MONETAG_SW_ZONE_ID,
   MONETAG_TAG_12512790_SCRIPT_ID,
   MONETAG_TAG_12512790_SCRIPT_URL,
   MONETAG_TAG_12512790_ZONE_ID,
   isMonetagExcludedRoute,
+  mountMonetagMultitag,
   unmountMonetagMultitag,
 } from '@/services/monetagService';
 import { MonetagMultitag } from '@/components/MonetagMultitag';
@@ -27,7 +30,7 @@ vi.mock('@/hooks/useSubscription', () => ({
   }),
 }));
 
-describe('Monetag MultiTag (325033), Tag (12512790) & Companion SW Integration', () => {
+describe('Zero Pop-Up & Zero Redirect Enforcement (Monetag Guardrail)', () => {
   beforeEach(() => {
     mockIsPremium = false;
     unmountMonetagMultitag();
@@ -39,13 +42,15 @@ describe('Monetag MultiTag (325033), Tag (12512790) & Companion SW Integration',
     vi.restoreAllMocks();
   });
 
-  it('registers exact Monetag MultiTag, Zone 12512790, and SW identifiers', () => {
+  it('registers exact Monetag identifiers and marks pop-up/redirect tags disabled', () => {
     expect(MONETAG_MULTITAG_ZONE_ID).toBe('325033');
     expect(MONETAG_MULTITAG_SCRIPT_URL).toBe('https://quge5.com/88/tag.min.js');
     expect(MONETAG_TAG_12512790_ZONE_ID).toBe('12512790');
     expect(MONETAG_TAG_12512790_SCRIPT_URL).toBe('https://nap5k.com/tag.min.js');
     expect(MONETAG_SW_DOMAIN).toBe('5gvci.com');
     expect(MONETAG_SW_ZONE_ID).toBe(12512698);
+    expect(MONETAG_POPUNDER_DISABLED).toBe(true);
+    expect(MONETAG_POPUPS_AND_REDIRECTS_DISABLED).toBe(true);
   });
 
   it('excludes admin, auth, dashboard, preferences, and audit routes cleanly', () => {
@@ -59,49 +64,30 @@ describe('Monetag MultiTag (325033), Tag (12512790) & Companion SW Integration',
     expect(isMonetagExcludedRoute('/standings')).toBe(false);
   });
 
-  it('injects non-redirecting Zone 12512790 overlay script without mounting popunder MultiTag 325033, and unmounts for VIP or excluded routes', async () => {
-    const { rerender } = render(
-      <MemoryRouter initialEntries={['/']}>
-        <MonetagMultitag />
-      </MemoryRouter>
-    );
+  it('never injects pop-up or redirecting Monetag scripts and removes any residual script elements', () => {
+    const rogueA = document.createElement('script');
+    rogueA.id = MONETAG_MULTITAG_SCRIPT_ID;
+    const rogueB = document.createElement('script');
+    rogueB.id = MONETAG_TAG_12512790_SCRIPT_ID;
+    document.head.append(rogueA, rogueB);
 
-    await waitFor(() => {
-      expect(document.getElementById(MONETAG_MULTITAG_SCRIPT_ID)).toBeNull();
+    expect(mountMonetagMultitag()).toBe(false);
+    expect(document.getElementById(MONETAG_MULTITAG_SCRIPT_ID)).toBeNull();
+    expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
 
-      const zoneTag = document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID) as HTMLScriptElement | null;
-      expect(zoneTag).not.toBeNull();
-      expect(zoneTag?.src).toBe('https://nap5k.com/tag.min.js');
-      expect(zoneTag?.dataset.zone).toBe('12512790');
-      expect(zoneTag?.dataset.cfasync).toBe('false');
-      expect(zoneTag?.async).toBe(true);
-    });
-
-    // VIP user -> must unmount overlay script
-    mockIsPremium = true;
-    rerender(
-      <MemoryRouter initialEntries={['/']}>
-        <MonetagMultitag />
-      </MemoryRouter>
-    );
-    await waitFor(() => {
-      expect(document.getElementById(MONETAG_MULTITAG_SCRIPT_ID)).toBeNull();
-      expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
-    });
-
-    // Excluded route -> remains unmounted even for free user
-    mockIsPremium = false;
-    cleanup();
     render(
-      <MemoryRouter initialEntries={['/admin/automation']}>
+      <MemoryRouter initialEntries={['/']}>
         <MonetagMultitag />
       </MemoryRouter>
     );
     expect(document.getElementById(MONETAG_MULTITAG_SCRIPT_ID)).toBeNull();
     expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
+
+    const appSource = fs.readFileSync(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
+    expect(appSource).not.toContain('<MonetagMultitag');
   });
 
-  it('validates Monetag HTTPS URLs including nap5k.com and e2ertt.com in Trusted Types and CSP parity files', async () => {
+  it('validates HTTPS URLs in Trusted Types/CSP parity files and keeps useSubscription ad-free semantics accurate', async () => {
     expect(isAllowedScriptUrl('https://quge5.com/88/tag.min.js')).toBe(true);
     expect(isAllowedScriptUrl('https://nap5k.com/tag.min.js')).toBe(true);
     expect(isAllowedScriptUrl('https://cdn.nap5k.com/tag.min.js')).toBe(true);

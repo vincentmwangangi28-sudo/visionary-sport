@@ -16,7 +16,13 @@ export interface CalibrationRecord {
   outcomeCorrect: boolean;
 }
 
-export const ForecastCalibrationPortfolio: React.FC = () => {
+export interface ForecastCalibrationPortfolioProps {
+  footerSlot?: React.ReactNode;
+}
+
+export const ForecastCalibrationPortfolio: React.FC<ForecastCalibrationPortfolioProps> = ({
+  footerSlot,
+}) => {
   const [records, setRecords] = useState<CalibrationRecord[]>([]);
   const [syncing, setSyncing] = useState(false);
 
@@ -237,6 +243,7 @@ export const ForecastCalibrationPortfolio: React.FC = () => {
           </table>
         </div>
       </CardContent>
+      {footerSlot}
     </Card>
   );
 };

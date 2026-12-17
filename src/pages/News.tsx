@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { Fragment, useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -6,7 +6,7 @@ import { SEO } from '@/components/SEO';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { AdBannerHorizontal } from '@/components/AdBanner';
+import { AdBannerInFeed } from '@/components/AdBanner';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { TeamNewsInjuryUpdates } from '@/components/TeamNewsInjuryUpdates';
 import { DailyMatchdayBriefingCard } from '@/components/DailyMatchdayBriefingCard';
@@ -492,8 +492,6 @@ export default function News() {
           </div>
         </div>
 
-        <AdBannerHorizontal />
-
         {/* Article Grid */}
         {filteredArticles.length === 0 ? (
           <div className="text-center py-16 bg-card border rounded-xl p-6">
@@ -518,8 +516,8 @@ export default function News() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredArticles.map((a, i) => (
+              <Fragment key={i}>
               <a
-                key={i}
                 href={a.link}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -579,6 +577,10 @@ export default function News() {
                   </CardContent>
                 </Card>
               </a>
+              {i === Math.min(2, filteredArticles.length - 1) && filteredArticles.length > 3 && (
+                <AdBannerInFeed feedStyle="card" className="sm:col-span-2 lg:col-span-3" />
+              )}
+              </Fragment>
             ))}
           </div>
         )}

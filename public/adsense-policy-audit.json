@@ -1,5 +1,5 @@
 {
-  "auditedAt": "2026-12-17T14:52:52.764Z",
+  "auditedAt": "2026-12-17T15:22:58.109Z",
   "publisherId": "ca-pub-1375386376692976",
   "domain": "https://www.predictpro.guru",
   "overallStatus": "COMPLIANT",
@@ -16,7 +16,7 @@
   "adPlacementScan": {
     "uiFilesScanned": 526,
     "routesWithAds": 10,
-    "totalAdUnits": 11,
+    "totalAdUnits": 12,
     "maxAdsPerPageAllowed": 3,
     "adsInsideModalsCount": 0,
     "deceptiveLabelCount": 0,
@@ -34,11 +34,6 @@
       {
         "file": "src/pages/BlogPost.tsx",
         "adCount": 1,
-        "maxAllowed": 3
-      },
-      {
-        "file": "src/pages/Index.tsx",
-        "adCount": 2,
         "maxAllowed": 3
       },
       {
@@ -69,6 +64,11 @@
       {
         "file": "src/pages/TrackRecordPage.tsx",
         "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/components/PredictionsDashboard.tsx",
+        "adCount": 3,
         "maxAllowed": 3
       }
     ]

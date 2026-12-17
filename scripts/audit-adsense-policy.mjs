@@ -279,7 +279,8 @@ function runAudit() {
   for (const relFile of pageAndComponentFiles) {
     if (relFile === 'src/components/AdBanner.tsx') continue;
     const content = readFileSafe(relFile) || '';
-    const adMatches = content.match(/<AdBanner(?:Horizontal|Rect|Fluid)?\b/g) || [];
+    const adMatches =
+      content.match(/<AdBanner(?:Horizontal|Rect|Fluid|Sidebar|CardFooter|InFeed)?\b/g) || [];
     if (adMatches.length > 0) {
       totalAdUnitsAcrossPages += adMatches.length;
       auditedAdRoutes.push({ file: relFile, adCount: adMatches.length, maxAllowed: MAX_ADS_PER_PAGE });
@@ -292,7 +293,7 @@ function runAudit() {
       }
 
       // Rule B2: Never render <AdBanner> inside Dialog, AlertDialog, Drawer, Sheet, Popover, or Tooltip
-      const modalAdPattern = /<(?:DialogContent|AlertDialogContent|DrawerContent|SheetContent|PopoverContent|TooltipContent)[\s\S]*?<AdBanner(?:Horizontal|Rect|Fluid)?\b/i;
+      const modalAdPattern = /<(?:DialogContent|AlertDialogContent|DrawerContent|SheetContent|PopoverContent|TooltipContent)[\s\S]*?<AdBanner(?:Horizontal|Rect|Fluid|Sidebar|CardFooter|InFeed)?\b/i;
       if (modalAdPattern.test(content)) {
         adPlacementIssues.push(`${relFile}: places <AdBanner> inside a modal/dialog/drawer overlay (prohibited by AdSense).`);
       }

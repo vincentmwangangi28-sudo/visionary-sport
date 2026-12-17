@@ -7,10 +7,18 @@ import {
   ADSTERRA_SITE_ID,
   ADSTERRA_UNITS,
   enqueueAdsterraBanner,
+  hardenAdContainerElement,
   resetAdsterraQueueForTests,
 } from '@/services/adsterraService';
 import { isAllowedScriptUrl } from '@/lib/trustedTypes';
-import { AdBannerFluid, AdBannerHorizontal, AdBannerRect } from '@/components/AdBanner';
+import {
+  AdBannerCardFooter,
+  AdBannerFluid,
+  AdBannerHorizontal,
+  AdBannerInFeed,
+  AdBannerRect,
+  AdBannerSidebar,
+} from '@/components/AdBanner';
 
 let mockIsPremium = false;
 
@@ -122,14 +130,26 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
       expect(el?.getAttribute('data-ad-unit-id')).toBe('32898855');
     });
 
-    rerender(<AdBannerRect />);
+    rerender(<AdBannerSidebar />);
     await waitFor(() => {
       const el = container.querySelector('[data-ad-network="adsterra"]');
+      expect(el?.getAttribute('data-ad-placement')).toBe('sidebar');
       expect(el?.getAttribute('data-ad-unit-id')).toBe('32898855');
+      expect(container.textContent).toContain('Partner Spotlight');
     });
 
-    rerender(<AdBannerFluid />);
+    rerender(<AdBannerCardFooter />);
     await waitFor(() => {
+      const el = container.querySelector('[data-ad-network="adsterra"]');
+      expect(el?.getAttribute('data-ad-placement')).toBe('card-footer');
+    });
+
+    rerender(<AdBannerInFeed feedStyle="compact" />);
+    await waitFor(() => {
+      const el = container.querySelector('[data-ad-network="adsterra"]');
+      expect(el?.getAttribute('data-ad-placement')).toBe('in-feed');
+      expect(el?.getAttribute('data-ad-feed-style')).toBe('compact');
+      expect(container.textContent).toContain('Matchday Partner');
       expect(
         document.getElementById('container-ce1c9b0e4ade876daf61d78f97e175f1')
       ).not.toBeNull();
@@ -138,6 +158,22 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
     mockIsPremium = true;
     rerender(<AdBannerHorizontal />);
     expect(container.querySelector('[data-ad-network="adsterra"]')).toBeNull();
+  });
+
+  it('hardens injected ad links and iframes against top-window redirects', () => {
+    const host = document.createElement('div');
+    const link = document.createElement('a');
+    link.href = 'https://example.com/offer';
+    link.setAttribute('target', '_top');
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('sandbox', 'allow-scripts allow-top-navigation allow-top-navigation-by-user-activation');
+    host.append(link, iframe);
+
+    hardenAdContainerElement(host);
+
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer sponsored');
+    expect(iframe.getAttribute('sandbox')).toBe('allow-scripts');
   });
 
   it('allowlists https://czernik.org in CSP across index.html, public/_headers, vercel.json, and apiRouter.ts', () => {
