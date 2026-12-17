@@ -129,7 +129,11 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname.startsWith('/assets/')) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-      } else if (ext === '.html' || pathname === '/sw.js' || pathname === '/ads.txt') {
+      } else if (pathname === '/sw.js' || pathname === '/monetag-sw.js') {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+        res.setHeader('Service-Worker-Allowed', '/');
+        res.setHeader('Access-Control-Allow-Origin', '*');
+      } else if (ext === '.html' || pathname === '/ads.txt') {
         res.setHeader('Cache-Control', 'no-cache, must-revalidate');
       } else if (LONG_LIVED_MEDIA_EXTS.has(ext)) {
         res.setHeader('Cache-Control', 'public, max-age=2592000');

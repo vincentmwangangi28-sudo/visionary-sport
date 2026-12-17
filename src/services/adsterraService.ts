@@ -87,7 +87,7 @@ export function enqueueAdsterraBanner(
           }
 
           const unit = ADSTERRA_UNITS[unitKey];
-          hostElement.innerHTML = '';
+          hostElement.replaceChildren();
 
           (window as unknown as Record<string, unknown>).atOptions = {
             key: unit.key,
@@ -126,16 +126,17 @@ export function enqueueAdsterraBanner(
           signal?.addEventListener('abort', onAbort, { once: true });
 
           script.onload = () => {
-            // Allow Adsterra script a tick to insert its iframe into hostElement
+            // Allow Adsterra script time to insert its iframe into hostElement
             window.setTimeout(() => {
               if (signal?.aborted || !hostElement.isConnected) {
                 finish('unfilled');
                 return;
               }
               const hasRenderedNode =
-                hostElement.querySelector('iframe, ins, a, img, div') !== null;
-              finish(hasRenderedNode ? 'filled' : 'filled');
-            }, 120);
+                hostElement.querySelector('iframe, ins, a, img, div') !== null ||
+                hostElement.children.length > 1;
+              finish(hasRenderedNode ? 'filled' : 'unfilled');
+            }, 300);
           };
 
           script.onerror = () => {

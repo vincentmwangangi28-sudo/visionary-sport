@@ -85,11 +85,46 @@ describe('Offline cache helpers and PWABuilder Report Card compliance', () => {
     expect(swSource).toContain('function staleWhileRevalidateStaticAsset');
     expect(swSource).toContain('function isStaticAssetRequest');
     expect(swSource).toContain('function isNetworkOnlyApiOrLiveRequest');
+    expect(swSource).toContain('function isAdNetworkRequest');
     expect(swSource).not.toContain('function staleWhileRevalidateMatchData');
     expect(swSource).toContain('STATIC_CACHE');
     expect(swSource).toContain('IMAGES_CACHE');
     expect(swSource).toContain('matchDataCount: 0');
     expect(swSource).toContain('dynamicCount: 0');
+
+    // Monetag verification & Multitag service worker payload preserved in root /sw.js and backup /monetag-sw.js
+    expect(swSource).toContain('"domain": "3nbf4.com"');
+    expect(swSource).toContain('"zoneId": 12512595');
+    expect(swSource).toContain('self.lary = ""');
+    expect(swSource).toContain("importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')");
+
+    const monetagBackupPath = path.resolve(process.cwd(), 'public/monetag-sw.js');
+    const monetagBackup = fs.readFileSync(monetagBackupPath, 'utf-8');
+    expect(monetagBackup).toContain('"domain": "3nbf4.com"');
+    expect(monetagBackup).toContain('"zoneId": 12512595');
+    expect(monetagBackup).toContain("importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')");
+  });
+
+  it('allows Monetag 3nbf4.com in Trusted Types, CSP parity files, and configures /sw.js headers', async () => {
+    const { isAllowedScriptUrl } = await import('@/lib/trustedTypes');
+    expect(isAllowedScriptUrl('https://3nbf4.com/act/files/service-worker.min.js?r=sw')).toBe(true);
+    expect(isAllowedScriptUrl('https://cdn.3nbf4.com/tag.min.js')).toBe(true);
+    expect(isAllowedScriptUrl('http://3nbf4.com/act/files/service-worker.min.js?r=sw')).toBe(false);
+
+    const root = process.cwd();
+    for (const rel of ['index.html', 'public/_headers', 'vercel.json', 'src/server/apiRouter.ts']) {
+      const content = fs.readFileSync(path.join(root, rel), 'utf8');
+      expect(content).toContain('https://3nbf4.com');
+      expect(content).toContain('https://*.3nbf4.com');
+    }
+
+    const vercelConfig = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')) as {
+      headers?: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    };
+    const swRule = vercelConfig.headers?.find((h) => h.source.includes('sw\\.js'));
+    expect(swRule).toBeTruthy();
+    expect(swRule?.headers.find((h) => h.key === 'Service-Worker-Allowed')?.value).toBe('/');
+    expect(swRule?.headers.find((h) => h.key === 'Content-Type')?.value).toContain('application/javascript');
   });
 });
 

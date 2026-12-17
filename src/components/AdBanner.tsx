@@ -142,7 +142,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     return () => {
       controller.abort();
       if (!isNative && hostEl) {
-        hostEl.innerHTML = '';
+        hostEl.replaceChildren();
       }
     };
   }, [

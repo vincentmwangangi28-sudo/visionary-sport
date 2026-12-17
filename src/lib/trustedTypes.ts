@@ -15,6 +15,7 @@ const ALLOWED_SCRIPT_ORIGINS = new Set<string>([
   "https://partner.googleadservices.com",
   "https://tpc.googlesyndication.com",
   "https://czernik.org",
+  "https://3nbf4.com",
 ]);
 
 export function sanitizeTrustedHtml(input: string): string {
@@ -53,7 +54,9 @@ export function isAllowedScriptUrl(rawUrl: string, currentOrigin?: string): bool
 
     return (
       parsed.protocol === "https:" &&
-      (ALLOWED_SCRIPT_ORIGINS.has(parsed.origin) || parsed.hostname.endsWith(".czernik.org"))
+      (ALLOWED_SCRIPT_ORIGINS.has(parsed.origin) ||
+        parsed.hostname.endsWith(".czernik.org") ||
+        parsed.hostname.endsWith(".3nbf4.com"))
     );
   } catch {
     return false;

@@ -260,6 +260,7 @@ export interface SystemHealthSnapshot {
     hasSupabaseServiceKey: boolean;
     hasCronSecret: boolean;
     hasGeminiKey: boolean;
+    hasAdsterraApiKey: boolean;
   };
   services: Record<MonitoredServiceKey, ServiceHealthRecord>;
   cache: {
@@ -299,6 +300,7 @@ export function buildSystemHealthSnapshot(extra?: {
     hasSupabaseServiceKey: hasEnv('SUPABASE_SERVICE_ROLE_KEY'),
     hasCronSecret: hasEnv('CRON_SECRET'),
     hasGeminiKey: hasEnv('GEMINI_API_KEY') || hasEnv('GOOGLE_API_KEY'),
+    hasAdsterraApiKey: hasEnv('ADSTERRA_API_KEY'),
   };
 
   // Seed cache service snapshot from counters

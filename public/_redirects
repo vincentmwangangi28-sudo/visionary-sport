@@ -303,6 +303,8 @@
 /rss.xml                    /rss.xml                      200
 /feed.xml                   /feed.xml                     200
 /feed-predictions.xml       /feed-predictions.xml         200
+/sw.js                      /sw.js                        200
+/monetag-sw.js              /monetag-sw.js                200
 
 # SPA Fallback
 /*                          /index.html                   200

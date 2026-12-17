@@ -8,6 +8,7 @@ type WebHandler = (request: Request) => Promise<Response> | Response;
 type HandlerModule = { default: WebHandler };
 
 const ROUTE_LOADERS: Record<string, () => Promise<HandlerModule>> = {
+  'adsterra-stats': () => import('../src/api/adsterra-stats'),
   'ahrefs-analytics': () => import('../src/api/ahrefs-analytics'),
   'analytics': () => import('../src/api/analytics'),
   'audit-bet-slip': () => import('../src/api/audit-bet-slip'),

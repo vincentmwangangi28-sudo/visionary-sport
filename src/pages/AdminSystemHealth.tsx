@@ -81,6 +81,7 @@ const ENV_LABELS: Array<{ key: keyof SystemHealthSnapshot['environment']; label:
   { key: 'hasSupabaseServiceKey', label: 'Supabase Service Role Key' },
   { key: 'hasCronSecret', label: 'Server Cron Secret' },
   { key: 'hasGeminiKey', label: 'Gemini API Key' },
+  { key: 'hasAdsterraApiKey', label: 'Adsterra Publisher API Key' },
 ];
 
 export default function AdminSystemHealth() {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,19 +23,61 @@ import {
   AdSenseConfig 
 } from '@/services/adsenseService';
 import { logAdminAction } from '@/services/adminAuditService';
+import { useAuth } from '@/hooks/useAuth';
+import type { AdsterraApiResult } from '@/server/adsterraApiHandler';
 
 export const AdminSystemConfigTab: React.FC = () => {
+  const { session } = useAuth();
+  const accessToken = session?.access_token ?? null;
   const [config, setConfig] = useState<SystemConfig>(getSystemConfig());
   const [adConfig, setAdConfig] = useState<AdSenseConfig>(getAdSenseConfig());
   const [adsTxtChecking, setAdsTxtChecking] = useState(false);
   const [adsTxtResult, setAdsTxtResult] = useState<{ valid: boolean; status: number; message: string } | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [adsterraLoading, setAdsterraLoading] = useState(false);
+  const [adsterraStats, setAdsterraStats] = useState<AdsterraApiResult['payload'] | null>(null);
+
+  const loadAdsterraOverview = useCallback(async (forceRefresh = false) => {
+    if (!accessToken) return;
+    setAdsterraLoading(true);
+    try {
+      const qs = new URLSearchParams({ action: 'overview', group_by: 'placement' });
+      if (forceRefresh) qs.set('refresh', 'true');
+      const res = await fetch(`/api/adsterra-stats?${qs.toString()}`, {
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+      const json = (await res.json()) as AdsterraApiResult['payload'];
+      setAdsterraStats(json);
+      if (forceRefresh) {
+        if (json.success) {
+          toast.success('Synced live Adsterra stats');
+        } else {
+          toast.info(json.message || 'Adsterra API key not configured on server yet');
+        }
+      }
+    } catch {
+      if (forceRefresh) {
+        toast.error('Failed to reach /api/adsterra-stats');
+      }
+    } finally {
+      setAdsterraLoading(false);
+    }
+  }, [accessToken]);
 
   useEffect(() => {
     setConfig(getSystemConfig());
     setAdConfig(getAdSenseConfig());
   }, []);
+
+  useEffect(() => {
+    if (accessToken) {
+      loadAdsterraOverview(false);
+    }
+  }, [accessToken, loadAdsterraOverview]);
 
   const handleChange = <K extends keyof SystemConfig>(key: K, value: SystemConfig[K]) => {
     setConfig(prev => ({ ...prev, [key]: value }));
@@ -500,29 +542,29 @@ export const AdminSystemConfigTab: React.FC = () => {
             </div>
           </CardContent>
         </Card>
-        {/* Section 5: Google AdSense & Monetization Architecture */}
+        {/* Section 5: Display & Native Ad Monetization Architecture */}
         <Card className="border-border/80 lg:col-span-2">
           <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-amber-500" />
-                <CardTitle className="text-sm font-semibold">Google AdSense &amp; Ads.txt Monetization Architecture</CardTitle>
+                <CardTitle className="text-sm font-semibold">Adsterra Live Monetization &amp; Ad Configuration</CardTitle>
               </div>
               <Badge variant={adConfig.enabled ? 'default' : 'secondary'} className="text-[10px]">
-                {adConfig.enabled ? 'AdSense Active' : 'AdSense Disabled'}
+                {adConfig.enabled ? 'Adsterra Active (Site 6285777)' : 'Ads Disabled'}
               </Badge>
             </div>
             <CardDescription className="text-xs">
-              Manage live Google publisher client IDs, responsive ad slot identifiers, test simulation mode, and ads.txt crawler compliance.
+              Active Adsterra units on predictpro.guru: Banner 728x90 (32898856), Banner 300x250 (32898855), and Native Banner (32898854).
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pt-1">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/30">
                 <div className="space-y-0.5 pr-2">
-                  <Label className="text-xs font-medium cursor-pointer">Enable AdSense Globally</Label>
+                  <Label className="text-xs font-medium cursor-pointer">Enable Display &amp; Native Ads Globally</Label>
                   <p className="text-[11px] text-muted-foreground">
-                    Renders Google ad slots for non-VIP guest visitors. VIP users are automatically ad-free.
+                    Renders live Adsterra banners for non-VIP guest visitors. VIP users are automatically ad-free.
                   </p>
                 </div>
                 <Switch
@@ -597,6 +639,99 @@ export const AdminSystemConfigTab: React.FC = () => {
                   Integrated between list items and prediction cards.
                 </p>
               </div>
+            </div>
+
+            {/* Live Adsterra Publisher API v3 Stats */}
+            <div className="rounded-xl border border-border/80 bg-card p-3.5 space-y-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold">Adsterra Publisher API Telemetry (Last 7 Days)</span>
+                  {adsterraStats?.success ? (
+                    <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px]">
+                      Connected • Site {adsterraStats.domainId}
+                    </Badge>
+                  ) : adsterraStats?.status === 'missing_credentials' ? (
+                    <Badge variant="outline" className="text-[10px] text-amber-600 dark:text-amber-400 border-amber-500/40">
+                      Server Key Required
+                    </Badge>
+                  ) : adsterraStats ? (
+                    <Badge variant="destructive" className="text-[10px]">
+                      {adsterraStats.status.replace(/_/g, ' ')}
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                      Standby
+                    </Badge>
+                  )}
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => loadAdsterraOverview(true)}
+                  disabled={adsterraLoading || !accessToken}
+                  className="h-8 text-xs gap-1.5"
+                >
+                  <RefreshCw className={`h-3 w-3 ${adsterraLoading ? 'animate-spin' : ''}`} />
+                  {adsterraLoading ? 'Syncing...' : 'Sync Adsterra Stats'}
+                </Button>
+              </div>
+
+              {adsterraStats?.success && adsterraStats.totals ? (
+                <div className="space-y-2.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <div className="rounded-lg border border-border/60 bg-muted/20 p-2.5">
+                      <p className="text-[10px] text-muted-foreground uppercase">Impressions</p>
+                      <p className="text-sm font-bold font-mono">{adsterraStats.totals.impressions.toLocaleString()}</p>
+                    </div>
+                    <div className="rounded-lg border border-border/60 bg-muted/20 p-2.5">
+                      <p className="text-[10px] text-muted-foreground uppercase">Clicks</p>
+                      <p className="text-sm font-bold font-mono">{adsterraStats.totals.clicks.toLocaleString()}</p>
+                    </div>
+                    <div className="rounded-lg border border-border/60 bg-muted/20 p-2.5">
+                      <p className="text-[10px] text-muted-foreground uppercase">CTR</p>
+                      <p className="text-sm font-bold font-mono">{adsterraStats.totals.ctr.toFixed(2)}%</p>
+                    </div>
+                    <div className="rounded-lg border border-border/60 bg-muted/20 p-2.5">
+                      <p className="text-[10px] text-muted-foreground uppercase">CPM</p>
+                      <p className="text-sm font-bold font-mono">${adsterraStats.totals.cpm.toFixed(3)}</p>
+                    </div>
+                    <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-2.5">
+                      <p className="text-[10px] text-emerald-700 dark:text-emerald-400 uppercase font-semibold">Revenue</p>
+                      <p className="text-sm font-bold font-mono text-emerald-700 dark:text-emerald-300">
+                        ${adsterraStats.totals.revenue.toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+
+                  {Array.isArray(adsterraStats.rows) && adsterraStats.rows.length > 0 && (
+                    <div className="rounded-lg border border-border/60 divide-y divide-border/50 text-xs">
+                      {adsterraStats.rows.map((row, idx) => {
+                        const placementName =
+                          adsterraStats.placements?.find((p) => p.id === row.placementId)?.title ||
+                          `Placement ${row.placementId || idx + 1}`;
+                        return (
+                          <div
+                            key={`${row.placementId || idx}`}
+                            className="flex items-center justify-between px-3 py-2 gap-2"
+                          >
+                            <span className="font-medium truncate">{placementName}</span>
+                            <span className="font-mono text-[11px] text-muted-foreground shrink-0">
+                              {row.impressions.toLocaleString()} impr · {row.clicks} clicks · ${row.revenue.toFixed(2)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p className="text-[11px] text-muted-foreground">
+                  {adsterraStats?.message ||
+                    'Set ADSTERRA_API_KEY in your server environment variables (e.g. Vercel Project Settings -> Environment Variables) to stream live impressions, CPM, and revenue via /api/adsterra-stats.'}
+                </p>
+              )}
             </div>
 
             {/* Ads.txt Live Health Check */}

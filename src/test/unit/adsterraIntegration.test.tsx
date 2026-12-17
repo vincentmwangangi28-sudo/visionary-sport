@@ -84,6 +84,7 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
     expect((window as unknown as { atOptions: { key: string } }).atOptions.key).toBe(
       'c88df9f00bbdee55b709d35c2312f74b'
     );
+    hostA.appendChild(document.createElement('iframe'));
     scriptA.dispatchEvent(new Event('load'));
 
     await waitFor(() => {
@@ -97,7 +98,7 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
     scriptB.dispatchEvent(new Event('load'));
 
     await expect(p1).resolves.toBe('filled');
-    await expect(p2).resolves.toBe('filled');
+    await expect(p2).resolves.toBe('unfilled');
 
     hostA.remove();
     hostB.remove();
@@ -150,6 +151,94 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
     for (const rel of files) {
       const content = fs.readFileSync(path.join(root, rel), 'utf8');
       expect(content).toContain('https://czernik.org');
+    }
+  });
+
+  it('rejects unauthenticated requests to /api/adsterra-stats and validates query params and upstream Adsterra v3 calls', async () => {
+    const prevCron = process.env.CRON_SECRET;
+    const prevAdsterraKey = process.env.ADSTERRA_API_KEY;
+    process.env.CRON_SECRET = 'test-cron-secret-xyz';
+
+    try {
+      const { default: adsterraStatsHandler } = await import('@/api/adsterra-stats');
+      const { resetAdsterraApiCacheForTests } = await import('@/server/adsterraApiHandler');
+      resetAdsterraApiCacheForTests();
+
+      // 1. Unauthenticated request -> 401
+      const unauthRes = await adsterraStatsHandler(
+        new Request('https://www.predictpro.guru/api/adsterra-stats?action=overview')
+      );
+      expect(unauthRes.status).toBe(401);
+      expect(unauthRes.headers.get('Access-Control-Allow-Origin')).not.toBe('*');
+
+      // 2. Missing server ADSTERRA_API_KEY -> graceful 200 missing_credentials
+      delete process.env.ADSTERRA_API_KEY;
+      const missingRes = await adsterraStatsHandler(
+        new Request('https://www.predictpro.guru/api/adsterra-stats?action=overview', {
+          headers: { Authorization: 'Bearer test-cron-secret-xyz' },
+        })
+      );
+      expect(missingRes.status).toBe(200);
+      const missingJson = await missingRes.json();
+      expect(missingJson.configured).toBe(false);
+      expect(missingJson.status).toBe('missing_credentials');
+
+      // 3. Invalid date range -> 400 validation_error
+      process.env.ADSTERRA_API_KEY = 'secret-adsterra-token-123';
+      const badDateRes = await adsterraStatsHandler(
+        new Request('https://www.predictpro.guru/api/adsterra-stats?start_date=bad-date', {
+          headers: { Authorization: 'Bearer test-cron-secret-xyz' },
+        })
+      );
+      expect(badDateRes.status).toBe(400);
+
+      // 4. Valid authenticated overview -> passes X-API-Key to api3.adsterratools.com and aggregates totals
+      const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        const headers = new Headers(init?.headers);
+        expect(headers.get('X-API-Key')).toBe('secret-adsterra-token-123');
+        if (url.includes('/placements.json')) {
+          return new Response(
+            JSON.stringify({
+              items: [
+                { id: 32898856, domain_id: 6285777, title: '728x90_1' },
+                { id: 32898854, domain_id: 6285777, title: 'NativeBanner_1' },
+              ],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            items: [
+              { placement: 32898856, impression: 1200, clicks: 18, revenue: 1.44 },
+              { placement: 32898854, impression: 800, clicks: 22, revenue: 0.96 },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      });
+      vi.stubGlobal('fetch', fetchMock);
+
+      const okRes = await adsterraStatsHandler(
+        new Request('https://www.predictpro.guru/api/adsterra-stats?action=overview&start_date=2026-12-10&finish_date=2026-12-17', {
+          headers: { Authorization: 'Bearer test-cron-secret-xyz' },
+        })
+      );
+      expect(okRes.status).toBe(200);
+      const okJson = await okRes.json();
+      expect(okJson.success).toBe(true);
+      expect(okJson.configured).toBe(true);
+      expect(okJson.totals.impressions).toBe(2000);
+      expect(okJson.totals.clicks).toBe(40);
+      expect(okJson.totals.revenue).toBe(2.4);
+      expect(okJson.placements).toHaveLength(2);
+    } finally {
+      vi.unstubAllGlobals();
+      if (prevCron === undefined) delete process.env.CRON_SECRET;
+      else process.env.CRON_SECRET = prevCron;
+      if (prevAdsterraKey === undefined) delete process.env.ADSTERRA_API_KEY;
+      else process.env.ADSTERRA_API_KEY = prevAdsterraKey;
     }
   });
 });
