@@ -9,9 +9,9 @@ import {
 } from '@/services/monetagService';
 
 /**
- * Loads Monetag MultiTag (`https://quge5.com/88/tag.min.js`, data-zone="325033")
- * safely after initial paint for non-VIP public sessions while excluding
- * automated Lighthouse/crawler browsers and admin/auth routes.
+ * Loads Monetag In-Page Push / Vignette overlay banner (`https://nap5k.com/tag.min.js`, data-zone="12512790")
+ * safely after initial paint for non-ad-free public sessions while excluding
+ * click-redirecting popunders, automated Lighthouse/crawler browsers, and admin/auth routes.
  */
 export const MonetagMultitag: React.FC = () => {
   const { pathname } = useLocation();

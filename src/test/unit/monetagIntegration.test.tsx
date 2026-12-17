@@ -59,7 +59,7 @@ describe('Monetag MultiTag (325033), Tag (12512790) & Companion SW Integration',
     expect(isMonetagExcludedRoute('/standings')).toBe(false);
   });
 
-  it('injects MultiTag and Zone 12512790 scripts once on public routes and unmounts for VIP or excluded routes', async () => {
+  it('injects non-redirecting Zone 12512790 overlay script without mounting popunder MultiTag 325033, and unmounts for VIP or excluded routes', async () => {
     const { rerender } = render(
       <MemoryRouter initialEntries={['/']}>
         <MonetagMultitag />
@@ -67,20 +67,17 @@ describe('Monetag MultiTag (325033), Tag (12512790) & Companion SW Integration',
     );
 
     await waitFor(() => {
-      const multitag = document.getElementById(MONETAG_MULTITAG_SCRIPT_ID) as HTMLScriptElement | null;
-      expect(multitag).not.toBeNull();
-      expect(multitag?.src).toBe('https://quge5.com/88/tag.min.js');
-      expect(multitag?.dataset.zone).toBe('325033');
-      expect(multitag?.dataset.cfasync).toBe('false');
-      expect(multitag?.async).toBe(true);
+      expect(document.getElementById(MONETAG_MULTITAG_SCRIPT_ID)).toBeNull();
 
       const zoneTag = document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID) as HTMLScriptElement | null;
       expect(zoneTag).not.toBeNull();
       expect(zoneTag?.src).toBe('https://nap5k.com/tag.min.js');
       expect(zoneTag?.dataset.zone).toBe('12512790');
+      expect(zoneTag?.dataset.cfasync).toBe('false');
+      expect(zoneTag?.async).toBe(true);
     });
 
-    // VIP user -> must unmount both scripts
+    // VIP user -> must unmount overlay script
     mockIsPremium = true;
     rerender(
       <MemoryRouter initialEntries={['/']}>
