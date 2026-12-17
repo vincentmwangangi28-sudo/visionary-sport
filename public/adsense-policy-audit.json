@@ -1,5 +1,5 @@
 {
-  "auditedAt": "2026-12-17T12:33:51.513Z",
+  "auditedAt": "2026-12-17T12:47:14.732Z",
   "publisherId": "ca-pub-1375386376692976",
   "domain": "https://www.predictpro.guru",
   "overallStatus": "COMPLIANT",
@@ -9,12 +9,12 @@
   "editorialWordCount": 725,
   "mainLinkCount": 38,
   "prohibitedContentScan": {
-    "filesScanned": 641,
+    "filesScanned": 643,
     "patternsChecked": 12,
     "violationsFound": 0
   },
   "adPlacementScan": {
-    "uiFilesScanned": 525,
+    "uiFilesScanned": 526,
     "routesWithAds": 10,
     "totalAdUnits": 11,
     "maxAdsPerPageAllowed": 3,
@@ -74,7 +74,7 @@
     ]
   },
   "popupAndInterstitialScan": {
-    "uiFilesScanned": 525,
+    "uiFilesScanned": 526,
     "windowOpenOrAlertCount": 0,
     "singleOverlayMutexActive": true,
     "mediapartnersExempted": true,
@@ -108,7 +108,7 @@
       "title": "Prohibited Content & Unreliable Claims Codebase Scanner",
       "category": "Prohibited Content",
       "status": "PASS",
-      "detail": "Scanned 641 codebase files & templates across 12 prohibited content patterns: 0 violations found."
+      "detail": "Scanned 643 codebase files & templates across 12 prohibited content patterns: 0 violations found."
     },
     {
       "id": "editorial-depth-and-link-density",
@@ -129,14 +129,14 @@
       "title": "Non-Compliant Ad Placements, Density & Overlay Audit",
       "category": "Ad Placement Policies",
       "status": "PASS",
-      "detail": "Audited 525 component/page files (10 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
+      "detail": "Audited 526 component/page files (10 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
     },
     {
       "id": "excessive-popups-and-interstitials",
       "title": "Excessive Pop-Ups, window.open & Intrusive Interstitial Scanner",
       "category": "Pop-Up & Interstitial Policy",
       "status": "PASS",
-      "detail": "Scanned 525 UI files: 0 window.open/alert pop-ups, single-overlay mutex enforced, Mediapartners-Google exempted, all modals dismissible."
+      "detail": "Scanned 526 UI files: 0 window.open/alert pop-ups, single-overlay mutex enforced, Mediapartners-Google exempted, all modals dismissible."
     }
   ],
   "violations": []

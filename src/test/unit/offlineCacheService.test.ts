@@ -92,30 +92,34 @@ describe('Offline cache helpers and PWABuilder Report Card compliance', () => {
     expect(swSource).toContain('matchDataCount: 0');
     expect(swSource).toContain('dynamicCount: 0');
 
-    // Monetag verification & Multitag service worker payload preserved in root /sw.js and backup /monetag-sw.js
-    expect(swSource).toContain('"domain": "3nbf4.com"');
-    expect(swSource).toContain('"zoneId": 12512595');
+    // Monetag MultiTag companion service worker payload preserved in root /sw.js and backup /monetag-sw.js
+    expect(swSource).toContain('"domain": "5gvci.com"');
+    expect(swSource).toContain('"zoneId": 12512698');
     expect(swSource).toContain('self.lary = ""');
-    expect(swSource).toContain("importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')");
+    expect(swSource).toContain("importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')");
 
     const monetagBackupPath = path.resolve(process.cwd(), 'public/monetag-sw.js');
     const monetagBackup = fs.readFileSync(monetagBackupPath, 'utf-8');
-    expect(monetagBackup).toContain('"domain": "3nbf4.com"');
-    expect(monetagBackup).toContain('"zoneId": 12512595');
-    expect(monetagBackup).toContain("importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')");
+    expect(monetagBackup).toContain('"domain": "5gvci.com"');
+    expect(monetagBackup).toContain('"zoneId": 12512698');
+    expect(monetagBackup).toContain("importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')");
   });
 
-  it('allows Monetag 3nbf4.com in Trusted Types, CSP parity files, and configures /sw.js headers', async () => {
+  it('allows Monetag 5gvci.com, quge5.com, and 3nbf4.com in Trusted Types, CSP parity files, and configures /sw.js headers', async () => {
     const { isAllowedScriptUrl } = await import('@/lib/trustedTypes');
+    expect(isAllowedScriptUrl('https://5gvci.com/act/files/service-worker.min.js?r=sw')).toBe(true);
+    expect(isAllowedScriptUrl('https://quge5.com/88/tag.min.js')).toBe(true);
     expect(isAllowedScriptUrl('https://3nbf4.com/act/files/service-worker.min.js?r=sw')).toBe(true);
-    expect(isAllowedScriptUrl('https://cdn.3nbf4.com/tag.min.js')).toBe(true);
-    expect(isAllowedScriptUrl('http://3nbf4.com/act/files/service-worker.min.js?r=sw')).toBe(false);
+    expect(isAllowedScriptUrl('https://cdn.5gvci.com/tag.min.js')).toBe(true);
+    expect(isAllowedScriptUrl('http://5gvci.com/act/files/service-worker.min.js?r=sw')).toBe(false);
 
     const root = process.cwd();
     for (const rel of ['index.html', 'public/_headers', 'vercel.json', 'src/server/apiRouter.ts']) {
       const content = fs.readFileSync(path.join(root, rel), 'utf8');
+      expect(content).toContain('https://quge5.com');
+      expect(content).toContain('https://5gvci.com');
       expect(content).toContain('https://3nbf4.com');
-      expect(content).toContain('https://*.3nbf4.com');
+      expect(content).toContain('https://*.monetag.com');
     }
 
     const vercelConfig = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')) as {

@@ -1,28 +1,28 @@
 self.options = {
-    "domain": "3nbf4.com",
-    "zoneId": 12512595
+    "domain": "5gvci.com",
+    "zoneId": 12512698
 }
 self.lary = ""
 try {
-  importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
+  importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')
 } catch (_monetagSwError) {
   // Non-blocking fallback so content blockers or offline boots never disrupt PredictPro PWA caching
 }
 
 /**
- * PredictPro Intelligence — Production Service Worker (v12)
+ * PredictPro Intelligence — Production Service Worker (v13)
  *
  * Strict Educational & Data Integrity Caching Policy:
  * 1. Precache core app shell, icons, manifest, and /offline.html
  * 2. Static Assets (versioned JS/CSS, fonts, icons, team crests) -> Stale-While-Revalidate
  * 3. Live Scores, Match Feeds & Dynamic APIs (/api/football*, /api/engine*, /api/automation*,
  *    /api/gemini*, /api/analytics*, Supabase REST/Auth) -> NETWORK-ONLY (NEVER served from stale offline cache)
- * 4. Ad networks (Monetag 3nbf4.com, Adsterra czernik.org) -> never intercepted/cached by PWA static cache
+ * 4. Ad networks (Monetag 5gvci.com / quge5.com / 3nbf4.com, Adsterra czernik.org) -> never intercepted/cached by PWA static cache
  * 5. Navigation requests -> Network-First; serves /offline.html when network is unreachable
  *    and never impersonates offline cached pages as live match updates.
  */
 
-const CACHE_VERSION = 'predictpro-v12';
+const CACHE_VERSION = 'predictpro-v13';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const IMAGES_CACHE = `${CACHE_VERSION}-images`;
 const ACTIVE_CACHES = [STATIC_CACHE, IMAGES_CACHE];
@@ -70,6 +70,10 @@ function isViteDevModuleRequest(url) {
 function isAdNetworkRequest(url) {
   const host = url.hostname.toLowerCase();
   return (
+    host === '5gvci.com' ||
+    host.endsWith('.5gvci.com') ||
+    host === 'quge5.com' ||
+    host.endsWith('.quge5.com') ||
     host === '3nbf4.com' ||
     host.endsWith('.3nbf4.com') ||
     host === 'czernik.org' ||
