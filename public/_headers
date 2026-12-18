@@ -205,6 +205,18 @@
   Access-Control-Allow-Origin: *
   Content-Type: text/html; charset=UTF-8
 
+/7558f47d8200767363d4bbb32b560274.html
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
+  Content-Type: text/html; charset=UTF-8
+  X-Robots-Tag: all
+
+/ba1feaea770b61b9f281.txt
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
+  Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: all
+
 /llms.txt
   Cache-Control: public, max-age=3600
   Access-Control-Allow-Origin: *

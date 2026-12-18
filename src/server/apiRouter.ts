@@ -927,6 +927,24 @@ export async function handleNodeApiAndAgentRequest(
     res.end('f7qprb5m24wrvjdmkspy56hhvjmhkcn5');
     return true;
   }
+  if (pathname === '/7558f47d8200767363d4bbb32b560274.html') {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('X-Robots-Tag', 'all');
+    res.statusCode = 200;
+    res.end('7558f47d8200767363d4bbb32b560274');
+    return true;
+  }
+  if (pathname === '/ba1feaea770b61b9f281.txt') {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('X-Robots-Tag', 'all');
+    res.statusCode = 200;
+    res.end('fb7ff5743c0936ce0c8e');
+    return true;
+  }
 
   if (pathname === '/api/seo-prerender') {
     try {

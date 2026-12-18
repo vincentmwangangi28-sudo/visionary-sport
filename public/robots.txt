@@ -34,6 +34,8 @@ Allow: /app-ads.txt
 Allow: /3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt
 Allow: /h2u74xmxq17qqj7na6p7g5w29zwrhhq7.txt
 Allow: /f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt
+Allow: /7558f47d8200767363d4bbb32b560274.html
+Allow: /ba1feaea770b61b9f281.txt
 Disallow: /admin
 Disallow: /admin-dashboard
 Disallow: /admin-panel
