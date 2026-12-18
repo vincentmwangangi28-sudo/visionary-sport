@@ -222,6 +222,8 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
       fs.readFileSync(path.join(root, 'public/ba1feaea770b61b9f281.txt'), 'utf8').trim()
     ).toBe('fb7ff5743c0936ce0c8e');
     expect(html).toContain('<meta name="monetag" content="7558f47d8200767363d4bbb32b560274" />');
-    expect(html).toContain('<meta name="ba1feaea770b61b9f281" content="fb7ff5743c0936ce0c8e" />');
+    expect(html).toContain(
+      '<meta name="ba1feaea770b61b9f281fb7ff5743c0936ce0c8e" content="ba1feaea770b61b9f281fb7ff5743c0936ce0c8e" />'
+    );
   });
 });
