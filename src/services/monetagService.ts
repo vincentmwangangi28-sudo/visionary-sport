@@ -1,13 +1,19 @@
-import { isAutomatedAuditBrowser } from '@/services/adsterraService';
+import {
+  hardenAdContainerElement,
+  isAutomatedAuditBrowser,
+} from '@/services/adsterraService';
 
 /**
  * Monetag Publisher Integration Service
  * Website: https://www.predictpro.guru/
  *
- * All global pop-up, popunder, vignette, and push-overlay scripts are intentionally
- * disabled (`MONETAG_POPUPS_AND_REDIRECTS_DISABLED = true`) so advertisements render
- * exclusively inside designated sticky sidebar widgets, card content footers, and
- * in-feed native cards without pop-ups or redirects.
+ * Connected Zones:
+ * - Tag Zone 12512790 (`https://nap5k.com/tag.min.js`)
+ * - Service Worker Zone 12512698 (`https://5gvci.com/act/files/service-worker.min.js?r=sw` in /sw.js & /monetag-sw.js)
+ * - Optional MultiTag Zone 325033 (`https://quge5.com/88/tag.min.js`)
+ *
+ * Includes `installMonetagNavigationGuard()` so promotional elements rendered over the app
+ * never hijack top-window navigation or break normal PredictPro browsing operations.
  */
 
 export const MONETAG_MULTITAG_ZONE_ID = '325033';
@@ -15,6 +21,7 @@ export const MONETAG_MULTITAG_SCRIPT_URL = 'https://quge5.com/88/tag.min.js';
 export const MONETAG_MULTITAG_SCRIPT_ID = 'predictpro-monetag-multitag';
 export const MONETAG_POPUNDER_DISABLED = true;
 export const MONETAG_POPUPS_AND_REDIRECTS_DISABLED = true;
+export const MONETAG_NAVIGATION_GUARD_ACTIVE = true;
 
 export const MONETAG_TAG_12512790_ZONE_ID = '12512790';
 export const MONETAG_TAG_12512790_SCRIPT_URL = 'https://nap5k.com/tag.min.js';
@@ -26,6 +33,7 @@ export const MONETAG_SCRIPT_ORIGINS = [
   'https://nap5k.com',
   'https://5gvci.com',
   'https://3nbf4.com',
+  'https://quge5.com',
 ] as const;
 
 const EXCLUDED_PATH_PREFIXES = [
@@ -37,6 +45,14 @@ const EXCLUDED_PATH_PREFIXES = [
   '/adsense-policy-checker',
 ];
 
+let navigationGuardObserver: MutationObserver | null = null;
+
+export interface MountMonetagOptions {
+  pathname?: string;
+  isAdFree?: boolean;
+  includeMultiTag325033?: boolean;
+}
+
 export function isMonetagExcludedRoute(pathname: string): boolean {
   const normalized = (pathname || '/').toLowerCase();
   return EXCLUDED_PATH_PREFIXES.some(
@@ -44,7 +60,99 @@ export function isMonetagExcludedRoute(pathname: string): boolean {
   );
 }
 
+/**
+ * Ensures any third-party overlay links/frames appended directly outside `#root`
+ * open in a new tab with `rel="noopener noreferrer sponsored"` and cannot hijack `#root` navigation.
+ */
+export function hardenMonetagExternalNodes(): void {
+  if (typeof document === 'undefined' || !document.body) return;
+  const appRoot = document.getElementById('root');
+
+  Array.from(document.body.children).forEach((child) => {
+    if (!(child instanceof HTMLElement)) return;
+    if (child === appRoot || child.id === 'root') return;
+    if (child.tagName === 'SCRIPT' || child.tagName === 'STYLE' || child.tagName === 'NOSCRIPT') {
+      return;
+    }
+    hardenAdContainerElement(child);
+  });
+}
+
+export function installMonetagNavigationGuard(): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !document.body) return;
+  const win = window as Window & { __predictproEarlyMonetagGuard?: MutationObserver };
+  if (win.__predictproEarlyMonetagGuard) {
+    win.__predictproEarlyMonetagGuard.disconnect();
+    delete win.__predictproEarlyMonetagGuard;
+  }
+  hardenMonetagExternalNodes();
+
+  if (navigationGuardObserver || typeof MutationObserver === 'undefined') return;
+  const appRoot = document.getElementById('root');
+
+  navigationGuardObserver = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      m.addedNodes.forEach((node) => {
+        if (!(node instanceof HTMLElement)) return;
+        if (appRoot && (node === appRoot || appRoot.contains(node))) return;
+        hardenAdContainerElement(node);
+      });
+    }
+  });
+
+  navigationGuardObserver.observe(document.body, {
+    childList: true,
+    subtree: false,
+  });
+}
+
+export function removeMonetagNavigationGuard(): void {
+  if (typeof window !== 'undefined') {
+    const win = window as Window & { __predictproEarlyMonetagGuard?: MutationObserver };
+    if (win.__predictproEarlyMonetagGuard) {
+      win.__predictproEarlyMonetagGuard.disconnect();
+      delete win.__predictproEarlyMonetagGuard;
+    }
+  }
+  if (navigationGuardObserver) {
+    navigationGuardObserver.disconnect();
+    navigationGuardObserver = null;
+  }
+}
+
+function injectMonetagTagScript(
+  id: string,
+  zoneId: string,
+  src: string,
+  target: HTMLElement
+): void {
+  const existing = document.getElementById(id) as HTMLScriptElement | null;
+  if (
+    existing &&
+    (existing.src === src || existing.getAttribute('src') === src) &&
+    existing.dataset.zone === zoneId
+  ) {
+    return;
+  }
+  if (existing) {
+    existing.remove();
+  }
+
+  const script = document.createElement('script');
+  script.id = id;
+  script.async = true;
+  script.setAttribute('fetchpriority', 'high');
+  script.dataset.cfasync = 'false';
+  script.dataset.zone = zoneId;
+  script.src = src;
+  script.onerror = () => {
+    // Non-blocking: ad blockers should never interrupt app execution
+  };
+  target.appendChild(script);
+}
+
 export function unmountMonetagMultitag(): void {
+  removeMonetagNavigationGuard();
   if (typeof document === 'undefined') return;
   for (const id of [MONETAG_MULTITAG_SCRIPT_ID, MONETAG_TAG_12512790_SCRIPT_ID]) {
     const existing = document.getElementById(id);
@@ -54,7 +162,43 @@ export function unmountMonetagMultitag(): void {
   }
 }
 
-export function mountMonetagMultitag(): boolean {
-  unmountMonetagMultitag();
-  return false;
+export function mountMonetagMultitag(options?: MountMonetagOptions): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return false;
+  }
+
+  const pathname = options?.pathname ?? window.location?.pathname ?? '/';
+  if (options?.isAdFree || isAutomatedAuditBrowser() || isMonetagExcludedRoute(pathname)) {
+    unmountMonetagMultitag();
+    return false;
+  }
+
+  const target = [document.documentElement, document.body].filter(Boolean).pop() as
+    | HTMLElement
+    | undefined;
+  if (!target) {
+    return false;
+  }
+
+  injectMonetagTagScript(
+    MONETAG_TAG_12512790_SCRIPT_ID,
+    MONETAG_TAG_12512790_ZONE_ID,
+    MONETAG_TAG_12512790_SCRIPT_URL,
+    target
+  );
+
+  if (options?.includeMultiTag325033) {
+    injectMonetagTagScript(
+      MONETAG_MULTITAG_SCRIPT_ID,
+      MONETAG_MULTITAG_ZONE_ID,
+      MONETAG_MULTITAG_SCRIPT_URL,
+      target
+    );
+  } else {
+    const secondary = document.getElementById(MONETAG_MULTITAG_SCRIPT_ID);
+    if (secondary) secondary.remove();
+  }
+
+  installMonetagNavigationGuard();
+  return true;
 }

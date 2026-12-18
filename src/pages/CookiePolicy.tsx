@@ -13,7 +13,7 @@ export default function CookiePolicy() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <SEO
         title="Cookie Policy | PredictPro Intelligence"
-        description="Overview of essential authentication cookies, UI preference storage, cookieless analytics, and Google AdSense cookie choices on PredictPro Intelligence."
+        description="Overview of essential authentication cookies, UI preference storage, cookieless analytics, and Adsterra/Monetag advertising cookie choices on PredictPro Intelligence."
         canonical="/cookies"
       />
       <Navbar />
@@ -94,17 +94,17 @@ export default function CookiePolicy() {
                 <CardTitle className="text-base font-semibold flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-foreground">
                     <Cookie className="h-4 w-4 text-amber-500" aria-hidden="true" />
-                    4. Google AdSense Advertising Cookies
+                    4. Adsterra &amp; Monetag Advertising Cookies
                   </span>
                   <span className="text-xs font-mono text-primary font-semibold">Advertising</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 pt-1 text-xs text-muted-foreground leading-relaxed space-y-2">
                 <p>
-                  PredictPro partners with Google AdSense (Publisher ID <code className="bg-muted px-1 rounded font-mono">pub-1375386376692976</code>) to sustain free open-access football research.
+                  PredictPro partners with Adsterra and Monetag to sustain free open-access football research (Google AdSense is disconnected).
                 </p>
                 <p>
-                  Google may use advertising cookies to deliver relevant ads based on visits to this and other websites unless you opt out below.
+                  These partners may use standard browser signals or frequency-capping cookies to deliver relevant display, native, and notification ads unless you opt out below.
                 </p>
               </CardContent>
             </Card>
@@ -115,17 +115,6 @@ export default function CookiePolicy() {
           <h2 className="text-xl font-bold text-foreground">3. Controlling &amp; Opting Out of Cookies</h2>
           <div className="text-sm text-muted-foreground leading-relaxed space-y-3">
             <ul className="list-disc pl-5 space-y-2">
-              <li>
-                <strong className="text-foreground">Google Ads Settings:</strong>{' '}
-                <a
-                  href="https://www.google.com/settings/ads"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary hover:underline font-semibold inline-flex items-center gap-1"
-                >
-                  Manage Google Ads Personalization <ExternalLink className="h-3 w-3 inline" aria-hidden="true" />
-                </a>
-              </li>
               <li>
                 <strong className="text-foreground">Industry Opt-Out Portals:</strong>{' '}
                 <a

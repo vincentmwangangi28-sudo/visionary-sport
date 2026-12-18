@@ -1,6 +1,6 @@
 {
-  "auditedAt": "2026-12-17T15:22:58.109Z",
-  "publisherId": "ca-pub-1375386376692976",
+  "auditedAt": "2026-12-18T13:49:00.006Z",
+  "publisherId": "adsterra-6285777-monetag-12512790",
   "domain": "https://www.predictpro.guru",
   "overallStatus": "COMPLIANT",
   "scorePercent": 100,
@@ -15,12 +15,17 @@
   },
   "adPlacementScan": {
     "uiFilesScanned": 526,
-    "routesWithAds": 10,
-    "totalAdUnits": 12,
+    "routesWithAds": 27,
+    "totalAdUnits": 40,
     "maxAdsPerPageAllowed": 3,
     "adsInsideModalsCount": 0,
     "deceptiveLabelCount": 0,
     "auditedRoutes": [
+      {
+        "file": "src/pages/Archive.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
       {
         "file": "src/pages/BTTS.tsx",
         "adCount": 1,
@@ -32,13 +37,43 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/Blog.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/BlogPost.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/CorrectScore.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/FootballExplorer.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/H2HComparisonPage.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/Highlights.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/LiveScores.tsx",
         "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/MatchCentre.tsx",
+        "adCount": 2,
         "maxAllowed": 3
       },
       {
@@ -57,13 +92,63 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/Over15GoalsPredictions.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/OverUnderPredictions.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/PlayerProfilePage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/PlayerSearch.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/PoissonCalculatorPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/Standings.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/Statistics.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/TeamAnalyticsHub.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
       {
         "file": "src/pages/TrackRecordPage.tsx",
         "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/components/HomeProToolsGrid.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/components/LeaguePredictionsHub.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/components/MarketPredictionsHub.tsx",
+        "adCount": 2,
         "maxAllowed": 3
       },
       {
@@ -84,24 +169,24 @@
   "checks": [
     {
       "id": "ads-txt-authorization",
-      "title": "IAB ads.txt & app-ads.txt Publisher Authorization",
+      "title": "Dual-Network ads.txt & app-ads.txt Authorization (Adsterra + Monetag)",
       "category": "Technical Verification",
       "status": "PASS",
-      "detail": "Verified 'google.com, pub-1375386376692976, DIRECT, f08c47fec0942fa0' in both /ads.txt and /app-ads.txt."
+      "detail": "Verified Google AdSense disconnected and Adsterra (6285777) + Monetag (12512790, 12512698) declared in /ads.txt & /app-ads.txt."
     },
     {
       "id": "adsense-sdk-and-crawler-access",
-      "title": "AdSense <head> Auto Ads Script Tag & Verification Meta Tag",
+      "title": "Dual-Network SDK Setup (AdSense Disconnected · Adsterra + Monetag Ready)",
       "category": "Technical Verification",
       "status": "PASS",
-      "detail": "Verified literal <script async src=\"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1375386376692976\" crossorigin=\"anonymous\"></script> and <meta name=\"google-adsense-account\"> inside <head></head> across all pages."
+      "detail": "Verified Google AdSense disconnected from <head> and preconnect hints active for Adsterra (czernik.org) and Monetag (nap5k.com)."
     },
     {
       "id": "robots-txt-mediapartners",
-      "title": "robots.txt Mediapartners-Google & AdsBot-Google Permissions",
+      "title": "robots.txt Search & Ad Partner Permissions",
       "category": "Crawler Access",
       "status": "PASS",
-      "detail": "Mediapartners-Google and AdsBot-Google have explicit Allow: / and Allow: /ads.txt directives."
+      "detail": "Search crawlers and ad partner verification directives are properly configured in public/robots.txt."
     },
     {
       "id": "prohibited-gambling-misrepresentation-phrases",
@@ -129,7 +214,7 @@
       "title": "Non-Compliant Ad Placements, Density & Overlay Audit",
       "category": "Ad Placement Policies",
       "status": "PASS",
-      "detail": "Audited 526 component/page files (10 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
+      "detail": "Audited 526 component/page files (27 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
     },
     {
       "id": "excessive-popups-and-interstitials",

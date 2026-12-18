@@ -24,6 +24,7 @@ interface AdBannerProps {
   placement?: AdBannerPlacement;
   feedStyle?: AdBannerFeedStyle;
   layoutKey?: string;
+  eager?: boolean;
   className?: string;
   style?: React.CSSProperties;
   responsive?: boolean;
@@ -57,9 +58,10 @@ function resolveDefaultPlacement(format: AdBannerProps['format']): AdBannerPlace
 }
 
 /**
- * Structured Monetization Component (Adsterra Live Engine)
+ * Adsterra Live Display & Native Banner Component (Google AdSense Disconnected)
+ * Paired with Monetag (`MonetagMultitag` + `/sw.js`) for dual-network monetization:
  * - Renders ONLY inside designated placements:
- *   1. `sidebar`: Sticky sidebar widget (`300x250`)
+ *   1. `sidebar`: Sticky sidebar widget (`300x250`, eager-loaded above the fold)
  *   2. `card-footer`: Card content footer (`728x90` desktop / `300x250` mobile)
  *   3. `in-feed`: Sleek in-feed native card blending seamlessly between prediction rows
  * - Hides automatically for active ad-free subscribers (`isAdFree`) and collapses unfilled slots.
@@ -69,10 +71,13 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   format = 'auto',
   placement,
   feedStyle = 'compact',
+  eager,
   className = '',
   style,
 }) => {
   const resolvedPlacement = placement ?? resolveDefaultPlacement(format);
+  const shouldLoadEagerly = eager ?? resolvedPlacement === 'sidebar';
+
   const subscriptionState = useSubscription() as {
     isAdFree?: boolean;
     isPremium?: boolean | (() => boolean);
@@ -85,14 +90,16 @@ export const AdBanner: React.FC<AdBannerProps> = ({
       : false;
   const [adConfig, setAdConfig] = useState<AdSenseConfig>(getAdSenseConfig);
   const [adStatus, setAdStatus] = useState<'pending' | 'filled' | 'unfilled'>('pending');
-  const [isInView, setIsInView] = useState<boolean>(false);
+  const [isInView, setIsInView] = useState<boolean>(() => shouldLoadEagerly);
 
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const isDesktop = useIsDesktopBannerViewport();
 
   useEffect(() => {
-    const unsub = subscribeAdSenseConfig((next) => setAdConfig(next));
+    const unsub = subscribeAdSenseConfig((next) => {
+      setAdConfig(next);
+    });
     return unsub;
   }, []);
 
@@ -105,16 +112,26 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     ? ADSTERRA_UNITS.nativeBanner
     : ADSTERRA_UNITS[selectedBannerKey];
 
-  // Maintain backwards-compatible live slot validation guard for policy audits
   const activeUnitId = slot && isValidLiveAdSlot(slot) ? slot : activeUnit.unitId;
   const hasValidSlot = isValidLiveAdSlot(activeUnitId);
+  const isAdsterraActive = adConfig.enabled && adConfig.adsterraEnabled;
 
   useEffect(() => {
-    if (isAdFreeUser || !adConfig.enabled || adConfig.testMode || !hasValidSlot) {
+    if (shouldLoadEagerly) {
+      setIsInView(true);
+    }
+  }, [shouldLoadEagerly]);
+
+  useEffect(() => {
+    if (isAdFreeUser || !isAdsterraActive || adConfig.testMode || !hasValidSlot) {
       return;
     }
     if (isAutomatedAuditBrowser()) {
       setAdStatus('unfilled');
+      return;
+    }
+    if (shouldLoadEagerly) {
+      setIsInView(true);
       return;
     }
 
@@ -131,17 +148,17 @@ export const AdBanner: React.FC<AdBannerProps> = ({
           observer.disconnect();
         }
       },
-      { rootMargin: '300px 0px' }
+      { rootMargin: '1000px 0px' }
     );
 
     observer.observe(target);
     return () => observer.disconnect();
-  }, [isAdFreeUser, adConfig.enabled, adConfig.testMode, hasValidSlot]);
+  }, [isAdFreeUser, isAdsterraActive, adConfig.testMode, hasValidSlot, shouldLoadEagerly]);
 
   useEffect(() => {
     if (
       isAdFreeUser ||
-      !adConfig.enabled ||
+      !isAdsterraActive ||
       adConfig.testMode ||
       !hasValidSlot ||
       !isInView ||
@@ -174,7 +191,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     };
   }, [
     isAdFreeUser,
-    adConfig.enabled,
+    isAdsterraActive,
     adConfig.testMode,
     hasValidSlot,
     isInView,
@@ -182,7 +199,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     selectedBannerKey,
   ]);
 
-  if (isAdFreeUser || !adConfig.enabled || !hasValidSlot) {
+  if (isAdFreeUser || !isAdsterraActive || !hasValidSlot) {
     return null;
   }
 
@@ -197,9 +214,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
           Partner Preview · {resolvedPlacement}
         </span>
         <div className="text-xs text-muted-foreground mt-1 flex flex-wrap items-center justify-center gap-2">
-          <span>
-            Site <strong className="font-mono text-foreground">{ADSTERRA_SITE_ID}</strong>
-          </span>
+          <span>Adsterra Site {ADSTERRA_SITE_ID}</span>
           <span aria-hidden="true">·</span>
           <span>
             Unit <strong className="font-mono text-foreground">{activeUnitId}</strong>
@@ -250,7 +265,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
 
         <div className="w-full overflow-hidden rounded-lg min-h-[88px]">
           <div id={ADSTERRA_UNITS.nativeBanner.containerId} className="w-full" />
-          <div ref={hostRef} aria-hidden="true" />
+          <div ref={hostRef} aria-hidden="true" className="hidden" />
         </div>
       </aside>
     );
@@ -284,7 +299,6 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     );
   }
 
-  // Default: designated card content footer (`card-footer`)
   const minHeightClass = selectedBannerKey === 'banner728x90' ? 'min-h-[90px]' : 'min-h-[250px]';
 
   return (
@@ -312,22 +326,36 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   );
 };
 
-export const AdBannerSidebar: React.FC<{ className?: string; slot?: string }> = ({
-  className,
-  slot,
-}) => <AdBanner format="rectangle" placement="sidebar" slot={slot} className={className} />;
+export const AdBannerSidebar: React.FC<{
+  className?: string;
+  slot?: string;
+  eager?: boolean;
+}> = ({ className, slot, eager = true }) => (
+  <AdBanner format="rectangle" placement="sidebar" slot={slot} eager={eager} className={className} />
+);
 
-export const AdBannerCardFooter: React.FC<{ className?: string; slot?: string }> = ({
-  className,
-  slot,
-}) => <AdBanner format="horizontal" placement="card-footer" slot={slot} className={className} />;
+export const AdBannerCardFooter: React.FC<{
+  className?: string;
+  slot?: string;
+  eager?: boolean;
+}> = ({ className, slot, eager }) => (
+  <AdBanner format="horizontal" placement="card-footer" slot={slot} eager={eager} className={className} />
+);
 
 export const AdBannerInFeed: React.FC<{
   className?: string;
   slot?: string;
   feedStyle?: AdBannerFeedStyle;
-}> = ({ className, slot, feedStyle = 'compact' }) => (
-  <AdBanner format="fluid" placement="in-feed" feedStyle={feedStyle} slot={slot} className={className} />
+  eager?: boolean;
+}> = ({ className, slot, feedStyle = 'compact', eager }) => (
+  <AdBanner
+    format="fluid"
+    placement="in-feed"
+    feedStyle={feedStyle}
+    slot={slot}
+    eager={eager}
+    className={className}
+  />
 );
 
 export const AdBannerHorizontal: React.FC<{ className?: string; slot?: string }> = ({
@@ -338,7 +366,7 @@ export const AdBannerHorizontal: React.FC<{ className?: string; slot?: string }>
 export const AdBannerRect: React.FC<{ className?: string; slot?: string }> = ({
   className,
   slot,
-}) => <AdBanner format="rectangle" placement="sidebar" slot={slot} className={className} />;
+}) => <AdBanner format="rectangle" placement="sidebar" slot={slot} eager className={className} />;
 
 export const AdBannerFluid: React.FC<{
   className?: string;

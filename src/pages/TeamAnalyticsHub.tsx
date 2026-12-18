@@ -24,9 +24,13 @@ import {
   ChevronRight,
   MapPin,
   Search,
+  Share2,
   Shield,
   TrendingUp,
 } from 'lucide-react';
+import { AdBannerCardFooter } from '@/components/AdBanner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
+import { toast } from 'sonner';
 import { ELITE_PLAYER_DATABASE } from '@/pages/PlayerSearch';
 import { formatPlayerSlug } from '@/pages/PlayerProfilePage';
 import {
@@ -2582,6 +2586,28 @@ export default function TeamAnalyticsHub() {
   const notFoundCompletely =
     Boolean(teamSlug) && !isTeamLoading && !baseCatalogClub && !engineProfile;
 
+  const handleShareClub = async () => {
+    const shareUrl = buildCanonicalShareUrl(canonicalPath);
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: pageTitle,
+          text: `Explore ${resolvedTeamName} (${resolvedLeague}) standings, splits, and scoring telemetry on PredictPro.`,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to clipboard copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success(`${resolvedTeamName} analytics link copied!`);
+    } catch {
+      toast.info(shareUrl);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#080D12] text-white flex flex-col justify-between">
       <SEO
@@ -2589,6 +2615,17 @@ export default function TeamAnalyticsHub() {
         description={pageDesc.slice(0, 155)}
         canonical={canonicalPath}
         keywords={`${resolvedTeamName} football stats, ${resolvedTeamName} standings, ${resolvedLeague} team analytics`}
+        breadcrumbs={[
+          { name: 'Home', item: '/' },
+          { name: 'Team Analytics', item: '/teams' },
+          ...(teamSlug ? [{ name: resolvedTeamName, item: canonicalPath }] : []),
+        ]}
+        structuredData={{
+          '@type': 'SportsTeam',
+          name: resolvedTeamName,
+          sport: 'Soccer',
+          url: `https://www.predictpro.guru${canonicalPath}`,
+        }}
       />
       <Navbar />
 
@@ -2672,6 +2709,17 @@ export default function TeamAnalyticsHub() {
                       />
                     </div>
                   </div>
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={handleShareClub}
+                    className="min-h-[44px] sm:h-9 bg-[#141E27] border-white/15 text-white hover:border-[#16C784] text-xs gap-1.5"
+                  >
+                    <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Share</span>
+                  </Button>
                 </div>
               }
             />
@@ -3291,7 +3339,16 @@ export default function TeamAnalyticsHub() {
                       </div>
                     </>
                   )}
+                  <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <Link to={`/h2h?team1=${encodeURIComponent(resolvedTeamName)}`} className="font-semibold text-[#16C784] hover:underline">
+                      Simulate {resolvedTeamName} in H2H Matrix →
+                    </Link>
+                    <Link to="/match-centre" className="font-semibold text-[#A7B2BE] hover:text-white">
+                      Open Match Centre →
+                    </Link>
+                  </div>
                 </CardContent>
+                <AdBannerCardFooter className="bg-[#101820] border-white/10 text-white" />
               </Card>
             </div>
           </>

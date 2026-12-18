@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import {
   Flame,
   Zap,
@@ -174,12 +175,12 @@ export default function Over15GoalsPredictions() {
 
         {/* Matches Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredMatches.map((match) => {
+          {filteredMatches.map((match, idx) => {
             const added = isSelected(match.id, 'Over 1.5 Goals');
 
             return (
+              <React.Fragment key={match.id}>
               <Card
-                key={match.id}
                 className="border hover:border-orange-500/50 transition-all shadow-sm bg-card/60 backdrop-blur"
               >
                 <CardHeader className="p-4 pb-2 space-y-1">
@@ -261,12 +262,17 @@ export default function Over15GoalsPredictions() {
                   </div>
                 </CardContent>
               </Card>
+              {idx === 3 && filteredMatches.length > 4 && (
+                <AdBannerInFeed feedStyle="card" className="md:col-span-2" />
+              )}
+              </React.Fragment>
             );
           })}
         </div>
 
         {/* Strategy Section */}
-        <section className="bg-card border rounded-2xl p-6 md:p-8 space-y-4">
+        <section className="bg-card border rounded-2xl overflow-hidden">
+          <div className="p-6 md:p-8 space-y-4">
           <h2 className="text-xl md:text-2xl font-black">
             Why Over 1.5 Goals Is the World&apos;s Favorite Low-Risk Market
           </h2>
@@ -280,6 +286,8 @@ export default function Over15GoalsPredictions() {
               By staking at average odds of 1.25 to 1.35 with an 88% strike rate, compound staking allows disciplined bettors to double starting capital every 3 to 4 sequential wins.
             </div>
           </div>
+          </div>
+          <AdBannerCardFooter />
         </section>
       </main>
       <Footer />

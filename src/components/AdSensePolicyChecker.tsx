@@ -253,13 +253,13 @@ export const AdSensePolicyChecker: React.FC = () => {
 
         const updatedChecks = baseReport.checks.map((chk) => {
           if (chk.id === 'adsense-sdk-and-crawler-access') {
-            const headVerified = hasAdSenseMetaTag && hasAdSenseHeadScript;
+            const adsenseDisconnected = !hasAdSenseMetaTag && !hasAdSenseHeadScript;
             return {
               ...chk,
-              status: headVerified ? ('PASS' as const) : ('FAIL' as const),
-              detail: headVerified
-                ? `${chk.detail} Live DOM <head> script (adsbygoogle.js?client=ca-pub-1375386376692976) & meta tag verified.`
-                : 'Live DOM <head> is missing the AdSense Auto Ads script or verification meta tag.',
+              status: adsenseDisconnected ? ('PASS' as const) : ('FAIL' as const),
+              detail: adsenseDisconnected
+                ? `${chk.detail} Live DOM confirms Google AdSense is disconnected; Adsterra & Monetag are active.`
+                : 'Legacy Google AdSense meta tag or script still active in live DOM <head>.',
             };
           }
           if (chk.id === 'prohibited-gambling-misrepresentation-phrases' && hasProhibitedBodyText) {

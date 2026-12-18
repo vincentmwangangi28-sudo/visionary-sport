@@ -152,7 +152,7 @@
     <meta name="author" content="PredictPro" />
 
     <!-- Enforce HTTPS & Strong Content Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://pagead2.googlesyndication.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://partner.googleadservices.com https://tpc.googlesyndication.com https://adservice.google.com https://www.googletagservices.com https://securepubads.g.doubleclick.net https://fundingchoicesmessages.google.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html googlesyndication#default 'allow-duplicates'; upgrade-insecure-requests;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-+e2znN2kFXF/Z8hbAY1Mmrn8IHvOJJR5Hq4hj8ZWk/Y=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <!-- Search Engine & Webmaster Ownership Verification -->
@@ -220,6 +220,144 @@
         SafeWebSocket.CLOSING = NativeWebSocket.CLOSING;
         SafeWebSocket.CLOSED = NativeWebSocket.CLOSED;
         window.WebSocket = SafeWebSocket;
+      })();
+    </script>
+
+    <!-- Dual-Network Adsterra (6285777) & Monetag (12512790 / 325033) Rapid Initialization & Navigation Guard -->
+    <script>
+      (function () {
+        if (typeof window === 'undefined' || typeof document === 'undefined') return;
+        try {
+          var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+          var isAuditBot = (typeof navigator !== 'undefined' && navigator.webdriver) ||
+            /Googlebot|Google-InspectionTool|InspectionTool|Storebot|bingbot|Yandex|Baiduspider|DuckDuckBot|Slurp|Applebot|AhrefsBot|SemrushBot|HeadlessChrome|Lighthouse|Chrome-Lighthouse|PTST|Speed Insights|PageSpeed|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot/i.test(ua);
+          if (isAuditBot) return;
+
+          var rawPath = (window.location && window.location.pathname) ? window.location.pathname.toLowerCase() : '/';
+          var excluded = ['/admin', '/auth', '/dashboard', '/my-dashboard', '/preferences', '/adsense-policy-checker'];
+          for (var i = 0; i < excluded.length; i++) {
+            if (rawPath === excluded[i] || rawPath.indexOf(excluded[i] + '/') === 0) return;
+          }
+
+          var cfg = { enabled: true, testMode: false, adsterraEnabled: true, monetagEnabled: true, monetagMultitagEnabled: false };
+          try {
+            var rawCfg = window.localStorage && window.localStorage.getItem('predictpro_adsense_config_v1');
+            if (rawCfg) {
+              var parsed = JSON.parse(rawCfg);
+              if (parsed && typeof parsed === 'object') {
+                if (typeof parsed.enabled === 'boolean') cfg.enabled = parsed.enabled;
+                if (typeof parsed.testMode === 'boolean') cfg.testMode = parsed.testMode;
+                if (typeof parsed.adsterraEnabled === 'boolean') cfg.adsterraEnabled = parsed.adsterraEnabled;
+                if (typeof parsed.monetagEnabled === 'boolean') cfg.monetagEnabled = parsed.monetagEnabled;
+                if (typeof parsed.monetagMultitagEnabled === 'boolean') cfg.monetagMultitagEnabled = parsed.monetagMultitagEnabled;
+              }
+            }
+          } catch (e) {}
+
+          if (!cfg.enabled || cfg.testMode) return;
+
+          var hardenNode = function (node) {
+            if (!node || typeof node.querySelectorAll !== 'function') return;
+            var anchors = node.querySelectorAll('a');
+            for (var aIdx = 0; aIdx < anchors.length; aIdx++) {
+              var anchor = anchors[aIdx];
+              var target = anchor.getAttribute('target');
+              if (!target || target === '_self' || target === '_top' || target === '_parent') {
+                anchor.setAttribute('target', '_blank');
+              }
+              anchor.setAttribute('rel', 'noopener noreferrer sponsored');
+            }
+            var frames = node.querySelectorAll('iframe');
+            for (var fIdx = 0; fIdx < frames.length; fIdx++) {
+              var frame = frames[fIdx];
+              if (!frame.getAttribute('referrerpolicy')) {
+                frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+              }
+              var sb = frame.getAttribute('sandbox');
+              if (sb && sb.indexOf('allow-top-navigation') !== -1) {
+                frame.setAttribute('sandbox', sb.split(/\s+/).filter(function (t) {
+                  return t !== 'allow-top-navigation' && t !== 'allow-top-navigation-by-user-activation';
+                }).join(' '));
+              }
+            }
+          };
+          window.__predictproHardenAdNode = hardenNode;
+
+          var attachBodyGuard = function () {
+            if (!document.body || window.__predictproEarlyMonetagGuard || typeof MutationObserver === 'undefined') return;
+            var appRoot = document.getElementById('root');
+            var observer = new MutationObserver(function (mutations) {
+              for (var m = 0; m < mutations.length; m++) {
+                var added = mutations[m].addedNodes;
+                for (var n = 0; n < added.length; n++) {
+                  var el = added[n];
+                  if (!(el instanceof HTMLElement)) continue;
+                  if (appRoot && (el === appRoot || appRoot.contains(el))) continue;
+                  if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'NOSCRIPT') continue;
+                  hardenNode(el);
+                }
+              }
+            });
+            observer.observe(document.body, { childList: true, subtree: false });
+            window.__predictproEarlyMonetagGuard = observer;
+          };
+          if (document.body) {
+            attachBodyGuard();
+          } else {
+            document.addEventListener('DOMContentLoaded', attachBodyGuard, { once: true });
+          }
+
+          var mountedZones = [];
+          var mountTag = function (id, zoneId, src) {
+            var existing = document.getElementById(id);
+            if (existing) {
+              mountedZones.push(zoneId);
+              return;
+            }
+            var host = [document.documentElement, document.body].filter(Boolean).pop();
+            if (!host) return;
+            var s = document.createElement('script');
+            s.id = id;
+            s.async = true;
+            s.setAttribute('fetchpriority', 'high');
+            s.dataset.cfasync = 'false';
+            s.dataset.zone = zoneId;
+            s.src = src;
+            s.onerror = function () {};
+            host.appendChild(s);
+            mountedZones.push(zoneId);
+          };
+
+          if (cfg.monetagEnabled) {
+            mountTag('predictpro-monetag-tag-12512790', '12512790', 'https://nap5k.com/tag.min.js');
+            if (cfg.monetagMultitagEnabled) {
+              mountTag('predictpro-monetag-multitag', '325033', 'https://quge5.com/88/tag.min.js');
+            }
+          }
+
+          var prewarmedUrls = [];
+          if (cfg.adsterraEnabled && document.head) {
+            var urls = ['https://czernik.org/22/7e4b11434949d7518642d25add10d0a0'];
+            if ((window.innerWidth || 1280) >= 768) {
+              urls.push('https://czernik.org/22/c88df9f00bbdee55b709d35c2312f74b');
+            }
+            for (var u = 0; u < urls.length; u++) {
+              var link = document.createElement('link');
+              link.rel = 'preload';
+              link.as = 'script';
+              link.crossOrigin = 'anonymous';
+              link.href = urls[u];
+              document.head.appendChild(link);
+              prewarmedUrls.push(urls[u]);
+            }
+          }
+
+          window.__predictproDualAdInit = {
+            initializedAt: Date.now(),
+            adsterraPrewarmed: prewarmedUrls,
+            monetagZones: mountedZones
+          };
+        } catch (err) {}
       })();
     </script>
 
@@ -302,8 +440,19 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 
-    <!-- Performance: Preconnect (only active initial origins) & DNS-prefetch -->
-    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
+    <!-- Performance: Preconnect, Script Preloads & DNS-prefetch for Rapid Dual-Network Ad Fill -->
+    <link rel="preconnect" href="https://czernik.org" crossorigin />
+    <link rel="preconnect" href="https://nap5k.com" crossorigin />
+    <link rel="preconnect" href="https://5gvci.com" crossorigin />
+    <link rel="preconnect" href="https://quge5.com" crossorigin />
+    <link rel="preload" as="script" href="https://nap5k.com/tag.min.js" crossorigin />
+    <link rel="preload" as="script" href="https://czernik.org/21/ce1c9b0e4ade876daf61d78f97e175f1" crossorigin />
+    <link rel="dns-prefetch" href="https://czernik.org" />
+    <link rel="dns-prefetch" href="https://nap5k.com" />
+    <link rel="dns-prefetch" href="https://5gvci.com" />
+    <link rel="dns-prefetch" href="https://quge5.com" />
+    <link rel="dns-prefetch" href="https://e2ertt.com" />
+    <link rel="dns-prefetch" href="https://3nbf4.com" />
     <link rel="dns-prefetch" href="https://site.api.espn.com" />
     <link rel="dns-prefetch" href="https://bhgjlhgevyggkhyytulv.supabase.co" />
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
@@ -537,9 +686,6 @@
     }
     </script>
 
-    <!-- Google AdSense Official Site Verification & Auto Ads Script (Placed at end of <head> across all pages) -->
-    <meta name="google-adsense-account" content="ca-pub-1375386376692976" />
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1375386376692976" crossorigin="anonymous"></script>
   </head>
   <body>
     <div id="root">

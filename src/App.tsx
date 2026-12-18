@@ -47,6 +47,9 @@ const FirstVisitSignupModal = lazyWithRetry(() =>
 const PWAInstallToast = lazyWithRetry(() =>
   import("@/components/PWAInstallToast").then((m) => ({ default: m.PWAInstallToast }))
 );
+const MonetagMultitag = lazyWithRetry(() =>
+  import("@/components/MonetagMultitag").then((m) => ({ default: m.MonetagMultitag }))
+);
 
 import Index from "./pages/Index";
 const MatchCentre           = lazyWithRetry(() => import("./pages/MatchCentre"));
@@ -526,6 +529,11 @@ const App = () => (
                     <SEOManagerInitializer />
                     <WebMCPInitializer />
                     <RouteHistoryTracker />
+                    <ErrorBoundary fallback={null}>
+                      <Suspense fallback={null}>
+                        <MonetagMultitag />
+                      </Suspense>
+                    </ErrorBoundary>
                     <BetSlipProvider>
                       <a
                         href="#main-content"

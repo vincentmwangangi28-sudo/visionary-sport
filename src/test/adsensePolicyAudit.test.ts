@@ -48,15 +48,15 @@ describe('Google AdSense Program Policy Compliance & Post-Build Auditor', () => 
     expect(pkg.scripts['audit:adsense']).toBe('node scripts/audit-adsense-policy.mjs');
   });
 
-  it('ensures index.html contains the literal AdSense <script async src="...adsbygoogle.js?client=ca-pub-1375386376692976" crossorigin="anonymous"></script> inside <head></head>', () => {
+  it('ensures Google AdSense is completely disconnected from index.html <head> and Adsterra/Monetag preconnects exist', () => {
     const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const headMatch = indexHtml.match(/<head[^>]*>([\s\S]*?)<\/head>/i);
     expect(headMatch).not.toBeNull();
     const headHtml = headMatch ? headMatch[1] : '';
-    expect(headHtml).toContain('<meta name="google-adsense-account" content="ca-pub-1375386376692976" />');
-    expect(headHtml).toMatch(
-      /<script\s+async\s+src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-1375386376692976"\s+crossorigin="anonymous"\s*><\/script>/i
-    );
+    expect(headHtml).not.toContain('google-adsense-account');
+    expect(headHtml).not.toContain('pagead2.googlesyndication.com');
+    expect(headHtml).toContain('https://czernik.org');
+    expect(headHtml).toContain('https://nap5k.com');
   });
 });
 

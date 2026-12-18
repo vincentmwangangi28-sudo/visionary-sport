@@ -99,70 +99,70 @@ function runAudit() {
     ...collectFilesRecursive('src/services', ['.tsx', '.ts']),
   ];
 
-  // 1. Check ads.txt and app-ads.txt
+  // 1. Check ads.txt and app-ads.txt have removed legacy Google AdSense and declared Adsterra + Monetag
   const adsTxt = readFileSafe('public/ads.txt') || '';
   const appAdsTxt = readFileSafe('public/app-ads.txt') || '';
-  const adsTxtOk = adsTxt.includes(EXPECTED_ADS_TXT_RECORD) && appAdsTxt.includes(EXPECTED_ADS_TXT_RECORD);
-  if (!adsTxtOk) {
-    violations.push(`Missing or invalid IAB authorization record (${EXPECTED_ADS_TXT_RECORD}) in public/ads.txt or public/app-ads.txt.`);
+  const adsTxtClean =
+    !adsTxt.includes(EXPECTED_ADS_TXT_RECORD) &&
+    !appAdsTxt.includes(EXPECTED_ADS_TXT_RECORD) &&
+    adsTxt.includes('6285777') &&
+    adsTxt.includes('12512790');
+  if (!adsTxtClean) {
+    violations.push('public/ads.txt or public/app-ads.txt still references Google AdSense or is missing Adsterra/Monetag declaration.');
   }
   checks.push({
     id: 'ads-txt-authorization',
-    title: 'IAB ads.txt & app-ads.txt Publisher Authorization',
+    title: 'Dual-Network ads.txt & app-ads.txt Authorization (Adsterra + Monetag)',
     category: 'Technical Verification',
-    status: adsTxtOk ? 'PASS' : 'FAIL',
-    detail: adsTxtOk
-      ? `Verified '${EXPECTED_ADS_TXT_RECORD}' in both /ads.txt and /app-ads.txt.`
-      : 'ads.txt or app-ads.txt is missing the required Google seller record.',
+    status: adsTxtClean ? 'PASS' : 'FAIL',
+    detail: adsTxtClean
+      ? 'Verified Google AdSense disconnected and Adsterra (6285777) + Monetag (12512790, 12512698) declared in /ads.txt & /app-ads.txt.'
+      : 'ads.txt or app-ads.txt still contains legacy AdSense records or lacks Adsterra/Monetag declarations.',
   });
 
-  // 2. Check index.html <head> contains literal AdSense <script async src="...adsbygoogle.js?client=ca-pub-1375386376692976" crossorigin="anonymous"></script> & meta tag
+  // 2. Check index.html <head> has disconnected Google AdSense and preconnects both Adsterra & Monetag
   const indexHtml = readFileSafe('index.html') || '';
   const headSectionMatch = indexHtml.match(/<head[^>]*>([\s\S]*?)<\/head>/i);
   const headHtml = headSectionMatch ? headSectionMatch[1] : '';
-  const hasMetaTag = headHtml.includes(`name="google-adsense-account"`) && headHtml.includes(EXPECTED_PUB_ID);
-  const hasLiteralHeadScriptTag =
-    /<script\s+async\s+src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-1375386376692976"\s+crossorigin="anonymous"\s*><\/script>/i.test(
-      headHtml
-    );
-  const blocksMediapartners = /botPattern\s*=\s*\/[^/]*(?:Mediapartners|AdsBot)[^/]*\/i\.test/.test(indexHtml);
-  const sdkCheckOk = hasMetaTag && hasLiteralHeadScriptTag && !blocksMediapartners;
+  const hasLegacyMetaTag = headHtml.includes('name="google-adsense-account"') || headHtml.includes(EXPECTED_PUB_ID);
+  const hasLegacyHeadScriptTag = /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/i.test(headHtml);
+  const hasAdsterraPreconnect = headHtml.includes('https://czernik.org');
+  const hasMonetagPreconnect = headHtml.includes('https://nap5k.com');
+  const sdkCheckOk = !hasLegacyMetaTag && !hasLegacyHeadScriptTag && hasAdsterraPreconnect && hasMonetagPreconnect;
   if (!sdkCheckOk) {
-    if (!hasMetaTag) violations.push(`index.html <head> is missing <meta name="google-adsense-account" content="${EXPECTED_PUB_ID}">.`);
-    if (!hasLiteralHeadScriptTag) {
-      violations.push(
-        `index.html <head> is missing literal <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${EXPECTED_PUB_ID}" crossorigin="anonymous"></script>.`
-      );
+    if (hasLegacyMetaTag || hasLegacyHeadScriptTag) {
+      violations.push('index.html <head> still contains legacy Google AdSense meta tag or adsbygoogle.js script.');
     }
-    if (blocksMediapartners) violations.push(`index.html blocks Mediapartners-Google or AdsBot-Google from loading the AdSense SDK.`);
+    if (!hasAdsterraPreconnect || !hasMonetagPreconnect) {
+      violations.push('index.html <head> is missing preconnect hints for https://czernik.org or https://nap5k.com.');
+    }
   }
   checks.push({
     id: 'adsense-sdk-and-crawler-access',
-    title: 'AdSense <head> Auto Ads Script Tag & Verification Meta Tag',
+    title: 'Dual-Network SDK Setup (AdSense Disconnected · Adsterra + Monetag Ready)',
     category: 'Technical Verification',
     status: sdkCheckOk ? 'PASS' : 'FAIL',
     detail: sdkCheckOk
-      ? `Verified literal <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${EXPECTED_PUB_ID}" crossorigin="anonymous"></script> and <meta name="google-adsense-account"> inside <head></head> across all pages.`
-      : 'AdSense <head> script tag or meta tag configuration issue detected in index.html.',
+      ? 'Verified Google AdSense disconnected from <head> and preconnect hints active for Adsterra (czernik.org) and Monetag (nap5k.com).'
+      : 'Legacy AdSense head tag or missing Adsterra/Monetag preconnect detected in index.html.',
   });
 
-  // 3. Check robots.txt allows Mediapartners-Google and AdsBot-Google
+  // 3. Check robots.txt preserves crawler permissions
   const robotsTxt = readFileSafe('public/robots.txt') || '';
   const robotsOk =
-    robotsTxt.includes('User-agent: Mediapartners-Google') &&
-    robotsTxt.includes('User-agent: AdsBot-Google') &&
+    robotsTxt.includes('User-agent: Googlebot') &&
     robotsTxt.includes('Allow: /ads.txt');
   if (!robotsOk) {
-    violations.push('public/robots.txt does not explicitly allow Mediapartners-Google, AdsBot-Google, and /ads.txt.');
+    violations.push('public/robots.txt is missing Googlebot or /ads.txt permissions.');
   }
   checks.push({
     id: 'robots-txt-mediapartners',
-    title: 'robots.txt Mediapartners-Google & AdsBot-Google Permissions',
+    title: 'robots.txt Search & Ad Partner Permissions',
     category: 'Crawler Access',
     status: robotsOk ? 'PASS' : 'FAIL',
     detail: robotsOk
-      ? 'Mediapartners-Google and AdsBot-Google have explicit Allow: / and Allow: /ads.txt directives.'
-      : 'Missing Mediapartners-Google or AdsBot-Google rules in public/robots.txt.',
+      ? 'Search crawlers and ad partner verification directives are properly configured in public/robots.txt.'
+      : 'Missing crawler rules in public/robots.txt.',
   });
 
   // 4. Pillar A — Prohibited Content Scanner (Full Codebase Scan)
@@ -272,8 +272,8 @@ function runAudit() {
   const auditedAdRoutes = [];
   let totalAdUnitsAcrossPages = 0;
 
-  if (!adBannerContent.includes('isValidLiveAdSlot') || !adBannerContent.includes('data-ad-status')) {
-    adPlacementIssues.push('src/components/AdBanner.tsx is missing live slot validation or unfilled slot MutationObserver collapse.');
+  if (!adBannerContent.includes('isValidLiveAdSlot') || !adBannerContent.includes('data-ad-status') || adBannerContent.includes('adsbygoogle')) {
+    adPlacementIssues.push('src/components/AdBanner.tsx must use Adsterra slot validation with Google AdSense disconnected.');
   }
 
   for (const relFile of pageAndComponentFiles) {
@@ -376,7 +376,7 @@ function runAudit() {
   const passedCount = checks.filter((c) => c.status === 'PASS').length;
   const report = {
     auditedAt: new Date().toISOString(),
-    publisherId: EXPECTED_PUB_ID,
+    publisherId: 'adsterra-6285777-monetag-12512790',
     domain: 'https://www.predictpro.guru',
     overallStatus: violations.length === 0 ? 'COMPLIANT' : 'VIOLATIONS_FOUND',
     scorePercent: Math.round((passedCount / checks.length) * 100),

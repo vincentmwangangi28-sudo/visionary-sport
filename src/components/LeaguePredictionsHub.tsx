@@ -13,7 +13,9 @@ import { useBetSlip } from '@/hooks/useBetSlip';
 import { matchesLeagueFilter } from '@/services/realtimeFootball';
 import { computeFixtureMultiMarketMatrix } from '@/utils/poissonMultiMarket';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
-import { Plus, Check } from 'lucide-react';
+import { AdBannerCardFooter } from '@/components/AdBanner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
+import { Plus, Check, Share2, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
 export interface LeagueHubFaqItem {
@@ -58,6 +60,28 @@ export const LeaguePredictionsHub: React.FC<LeaguePredictionsHubProps> = ({
 }) => {
   const { predictions = [] } = usePredictions(7);
   const { addSelection, isSelected } = useBetSlip();
+
+  const handleShareHub = async () => {
+    const shareUrl = buildCanonicalShareUrl(canonicalPath);
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: seoTitle,
+          text: lead,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success('League hub link copied to clipboard.');
+    } catch {
+      toast.info(shareUrl);
+    }
+  };
 
   const leagueMatrixRows = useMemo(() => {
     const matched = predictions.filter((m) => matchesLeagueFilter(m.league, leagueFilterName));
@@ -139,6 +163,26 @@ export const LeaguePredictionsHub: React.FC<LeaguePredictionsHubProps> = ({
                 xPTS Justice Table
               </Button>
             </Link>
+            <Link to="/football-explorer">
+              <Button
+                variant="outline"
+                size="sm"
+                className="bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800 hover:text-white text-xs gap-1"
+              >
+                <span>Data Explorer</span>
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </Button>
+            </Link>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleShareHub}
+              className="bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800 hover:text-white text-xs gap-1.5"
+            >
+              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Share</span>
+            </Button>
           </div>
         </header>
 
@@ -254,6 +298,18 @@ export const LeaguePredictionsHub: React.FC<LeaguePredictionsHubProps> = ({
         )}
 
         <PredictionsDashboard initialLeague={leagueFilterName} />
+
+        <section className="rounded-xl border border-border bg-card overflow-hidden">
+          <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-foreground">Explore Deeper {breadcrumbLabel} Analytics</span>
+            <div className="flex flex-wrap items-center gap-3 text-primary font-semibold">
+              <Link to="/match-centre" className="hover:underline">Match Centre</Link>
+              <Link to="/teams" className="hover:underline">Team Profiles</Link>
+              <Link to="/poisson-calculator" className="hover:underline">Poisson Simulator</Link>
+            </div>
+          </div>
+          <AdBannerCardFooter />
+        </section>
 
         {/* FAQ */}
         <section className="pt-4 border-t border-border space-y-3">

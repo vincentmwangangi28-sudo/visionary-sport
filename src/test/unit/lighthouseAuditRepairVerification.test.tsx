@@ -163,8 +163,9 @@ describe('Lighthouse Audit Repair, Accessibility Tree & Security Hardening Verif
 
     expect(isAllowedScriptUrl('javascript:alert(1)')).toBe(false);
     expect(isAllowedScriptUrl('https://evil.example/payload.js')).toBe(false);
-    expect(isAllowedScriptUrl('http://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')).toBe(false);
-    expect(isAllowedScriptUrl('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1375386376692976')).toBe(true);
+    expect(isAllowedScriptUrl('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1375386376692976')).toBe(false);
+    expect(isAllowedScriptUrl('https://czernik.org/22/7e4b11434949d7518642d25add10d0a0')).toBe(true);
+    expect(isAllowedScriptUrl('https://nap5k.com/tag.min.js')).toBe(true);
     expect(isAllowedScriptUrl('/assets/index-abc123.js')).toBe(true);
 
     const sanitizedHtml = sanitizeTrustedHtml('<div onclick="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)">x</a></div>');

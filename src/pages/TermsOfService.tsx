@@ -98,7 +98,7 @@ export default function TermsOfService() {
           <h2 className="text-xl font-bold text-foreground">5. Advertising &amp; Editorial Independence</h2>
           <div className="text-sm text-muted-foreground leading-relaxed space-y-2">
             <p>
-              PredictPro may display advertisements via Google AdSense in compliance with Google Publisher Policies. Advertising partners do not influence our statistical methodology or editorial standards—see our{' '}
+              PredictPro displays structured display and native advertisements via Adsterra and Monetag. Advertising partners do not influence our statistical methodology or editorial standards—see our{' '}
               <Link to="/editorial-policy" className="text-primary hover:underline">
                 Editorial Policy
               </Link>{' '}

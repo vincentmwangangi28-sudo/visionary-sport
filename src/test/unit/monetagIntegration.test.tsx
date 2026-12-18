@@ -1,13 +1,15 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import {
   MONETAG_MULTITAG_SCRIPT_ID,
   MONETAG_MULTITAG_SCRIPT_URL,
   MONETAG_MULTITAG_ZONE_ID,
+  MONETAG_NAVIGATION_GUARD_ACTIVE,
   MONETAG_POPUNDER_DISABLED,
   MONETAG_POPUPS_AND_REDIRECTS_DISABLED,
   MONETAG_SW_DOMAIN,
@@ -15,10 +17,12 @@ import {
   MONETAG_TAG_12512790_SCRIPT_ID,
   MONETAG_TAG_12512790_SCRIPT_URL,
   MONETAG_TAG_12512790_ZONE_ID,
+  hardenMonetagExternalNodes,
   isMonetagExcludedRoute,
   mountMonetagMultitag,
   unmountMonetagMultitag,
 } from '@/services/monetagService';
+import { saveAdSenseConfig } from '@/services/adsenseService';
 import { MonetagMultitag } from '@/components/MonetagMultitag';
 import { isAllowedScriptUrl } from '@/lib/trustedTypes';
 
@@ -30,19 +34,21 @@ vi.mock('@/hooks/useSubscription', () => ({
   }),
 }));
 
-describe('Zero Pop-Up & Zero Redirect Enforcement (Monetag Guardrail)', () => {
+describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', () => {
   beforeEach(() => {
     mockIsPremium = false;
+    localStorage.removeItem('predictpro_adsense_config_v1');
     unmountMonetagMultitag();
   });
 
   afterEach(() => {
     cleanup();
+    localStorage.removeItem('predictpro_adsense_config_v1');
     unmountMonetagMultitag();
     vi.restoreAllMocks();
   });
 
-  it('registers exact Monetag identifiers and marks pop-up/redirect tags disabled', () => {
+  it('registers exact Monetag identifiers and enables non-redirecting navigation guard', () => {
     expect(MONETAG_MULTITAG_ZONE_ID).toBe('325033');
     expect(MONETAG_MULTITAG_SCRIPT_URL).toBe('https://quge5.com/88/tag.min.js');
     expect(MONETAG_TAG_12512790_ZONE_ID).toBe('12512790');
@@ -51,6 +57,7 @@ describe('Zero Pop-Up & Zero Redirect Enforcement (Monetag Guardrail)', () => {
     expect(MONETAG_SW_ZONE_ID).toBe(12512698);
     expect(MONETAG_POPUNDER_DISABLED).toBe(true);
     expect(MONETAG_POPUPS_AND_REDIRECTS_DISABLED).toBe(true);
+    expect(MONETAG_NAVIGATION_GUARD_ACTIVE).toBe(true);
   });
 
   it('excludes admin, auth, dashboard, preferences, and audit routes cleanly', () => {
@@ -64,27 +71,83 @@ describe('Zero Pop-Up & Zero Redirect Enforcement (Monetag Guardrail)', () => {
     expect(isMonetagExcludedRoute('/standings')).toBe(false);
   });
 
-  it('never injects pop-up or redirecting Monetag scripts and removes any residual script elements', () => {
-    const rogueA = document.createElement('script');
-    rogueA.id = MONETAG_MULTITAG_SCRIPT_ID;
-    const rogueB = document.createElement('script');
-    rogueB.id = MONETAG_TAG_12512790_SCRIPT_ID;
-    document.head.append(rogueA, rogueB);
-
-    expect(mountMonetagMultitag()).toBe(false);
-    expect(document.getElementById(MONETAG_MULTITAG_SCRIPT_ID)).toBeNull();
+  it('mounts Monetag zone 12512790 on public routes, unmounts on excluded routes/VIP, and wires App.tsx', async () => {
+    expect(mountMonetagMultitag({ pathname: '/admin' })).toBe(false);
     expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
 
-    render(
+    expect(mountMonetagMultitag({ pathname: '/', isAdFree: true })).toBe(false);
+    expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
+
+    expect(mountMonetagMultitag({ pathname: '/', isAdFree: false })).toBe(true);
+    const mountedScript = document.getElementById(
+      MONETAG_TAG_12512790_SCRIPT_ID
+    ) as HTMLScriptElement | null;
+    expect(mountedScript).not.toBeNull();
+    expect(mountedScript?.src).toBe('https://nap5k.com/tag.min.js');
+    expect(mountedScript?.dataset.zone).toBe('12512790');
+
+    unmountMonetagMultitag();
+    expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
+
+    const { rerender } = render(
       <MemoryRouter initialEntries={['/']}>
         <MonetagMultitag />
       </MemoryRouter>
     );
-    expect(document.getElementById(MONETAG_MULTITAG_SCRIPT_ID)).toBeNull();
-    expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
+    await waitFor(() => {
+      expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).not.toBeNull();
+    });
+
+    mockIsPremium = true;
+    rerender(
+      <MemoryRouter initialEntries={['/']}>
+        <MonetagMultitag />
+      </MemoryRouter>
+    );
+    await waitFor(() => {
+      expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
+    });
+
+    mockIsPremium = false;
+    saveAdSenseConfig({ monetagEnabled: false });
+    rerender(
+      <MemoryRouter initialEntries={['/']}>
+        <MonetagMultitag />
+      </MemoryRouter>
+    );
+    await waitFor(() => {
+      expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
+    });
 
     const appSource = fs.readFileSync(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
-    expect(appSource).not.toContain('<MonetagMultitag');
+    expect(appSource).toContain('<MonetagMultitag />');
+    expect(MONETAG_MULTITAG_SCRIPT_ID).toBe('predictpro-monetag-multitag');
+  });
+
+  it('hardens injected external overlay nodes so links never redirect away from PredictPro', () => {
+    const appRoot = document.createElement('div');
+    appRoot.id = 'root';
+    const internalLink = document.createElement('a');
+    internalLink.href = '/match-centre';
+    appRoot.appendChild(internalLink);
+
+    const externalOverlay = document.createElement('div');
+    const adLink = document.createElement('a');
+    adLink.href = 'https://partner.example/promo';
+    adLink.setAttribute('target', '_top');
+    externalOverlay.appendChild(adLink);
+
+    document.body.append(appRoot, externalOverlay);
+
+    try {
+      hardenMonetagExternalNodes();
+      expect(adLink.getAttribute('target')).toBe('_blank');
+      expect(adLink.getAttribute('rel')).toBe('noopener noreferrer sponsored');
+      expect(internalLink.hasAttribute('target')).toBe(false);
+    } finally {
+      appRoot.remove();
+      externalOverlay.remove();
+    }
   });
 
   it('validates HTTPS URLs in Trusted Types/CSP parity files and keeps useSubscription ad-free semantics accurate', async () => {
@@ -95,6 +158,7 @@ describe('Zero Pop-Up & Zero Redirect Enforcement (Monetag Guardrail)', () => {
     expect(isAllowedScriptUrl('https://5gvci.com/act/files/service-worker.min.js?r=sw')).toBe(true);
     expect(isAllowedScriptUrl('https://cdn.monetag.com/tag.min.js')).toBe(true);
     expect(isAllowedScriptUrl('http://nap5k.com/tag.min.js')).toBe(false);
+    expect(isAllowedScriptUrl('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')).toBe(false);
 
     const root = process.cwd();
     for (const rel of ['index.html', 'public/_headers', 'vercel.json', 'src/server/apiRouter.ts']) {
@@ -102,6 +166,7 @@ describe('Zero Pop-Up & Zero Redirect Enforcement (Monetag Guardrail)', () => {
       expect(content).toContain('https://nap5k.com');
       expect(content).toContain('https://*.nap5k.com');
       expect(content).toContain('https://e2ertt.com');
+      expect(content).not.toContain('pagead2.googlesyndication.com');
     }
 
     const actualSubMod = await vi.importActual<typeof import('@/hooks/useSubscription')>(
@@ -120,5 +185,34 @@ describe('Zero Pop-Up & Zero Redirect Enforcement (Monetag Guardrail)', () => {
     const { getByTestId } = render(<HookProbe />);
     expect(getByTestId('sub-probe').getAttribute('data-ad-free')).toBe('false');
     expect(getByTestId('sub-probe').getAttribute('data-premium-fn')).toBe('true');
+  });
+
+  it('initializes Monetag (12512790 / 325033) and early navigation guard in index.html with valid SHA-256 CSP hashes across all configs', () => {
+    const root = process.cwd();
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+
+    expect(html).toContain('predictpro-monetag-tag-12512790');
+    expect(html).toContain('https://nap5k.com/tag.min.js');
+    expect(html).toContain('https://quge5.com/88/tag.min.js');
+    expect(html).toContain('__predictproDualAdInit');
+    expect(html).toContain('__predictproEarlyMonetagGuard');
+
+    const regex =
+      /<script(?![^>]*\bsrc=)(?![^>]*\btype=["']application\/ld\+json["'])[^>]*>([\s\S]*?)<\/script>/gi;
+    const inlineHashes: string[] = [];
+    let match: RegExpExecArray | null;
+    while ((match = regex.exec(html)) !== null) {
+      inlineHashes.push(
+        `'sha256-${crypto.createHash('sha256').update(match[1], 'utf8').digest('base64')}'`
+      );
+    }
+    expect(inlineHashes.length).toBeGreaterThanOrEqual(6);
+
+    for (const rel of ['index.html', 'public/_headers', 'vercel.json', 'src/server/apiRouter.ts']) {
+      const content = fs.readFileSync(path.join(root, rel), 'utf8');
+      for (const hash of inlineHashes) {
+        expect(content).toContain(hash);
+      }
+    }
   });
 });

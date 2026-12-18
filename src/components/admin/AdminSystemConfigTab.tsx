@@ -89,14 +89,6 @@ export const AdminSystemConfigTab: React.FC = () => {
     setIsDirty(true);
   };
 
-  const handleSlotChange = (slotKey: keyof AdSenseConfig['slots'], value: string) => {
-    setAdConfig(prev => ({
-      ...prev,
-      slots: { ...prev.slots, [slotKey]: value.trim() },
-    }));
-    setIsDirty(true);
-  };
-
   const handleCheckAdsTxt = async () => {
     setAdsTxtChecking(true);
     try {
@@ -107,7 +99,7 @@ export const AdminSystemConfigTab: React.FC = () => {
           status: res.status,
           message: `Verified: ${res.foundEntry}`,
         });
-        toast.success('ads.txt is active and valid for Google AdSense!');
+        toast.success('ads.txt confirms Adsterra + Monetag active (AdSense disconnected)!');
       } else {
         setAdsTxtResult({
           valid: false,
@@ -147,15 +139,15 @@ export const AdminSystemConfigTab: React.FC = () => {
         actorName: 'Vincent Mwangangi',
         actorEmail: 'vincentmwangangi28@gmail.com',
         category: 'config',
-        action: 'Updated Platform System Configuration & AdSense',
-        details: `Saved live config: VIP=${config.vipGateEnforced ? 'Strict' : 'Off'}, Model=${config.geminiModel}, AdSense=${adConfig.enabled ? 'Enabled' : 'Disabled'}, PubID=${adConfig.publisherId}`,
+        action: 'Updated Dual-Network Monetization (Adsterra + Monetag)',
+        details: `Saved live config: VIP=${config.vipGateEnforced ? 'Strict' : 'Off'}, Model=${config.geminiModel}, Ads=${adConfig.enabled ? 'Enabled' : 'Disabled'}, Adsterra=${adConfig.adsterraEnabled}, Monetag=${adConfig.monetagEnabled}`,
         severity: config.maintenanceMode ? 'warning' : 'info',
         ipAddress: '197.237.142.88 (Nairobi, KE)',
       });
 
       setIsDirty(false);
-      toast.success('System & AdSense configuration updated successfully', {
-        description: 'New parameters and ad slots are active across all pages.',
+      toast.success('System & Dual-Network Ad configuration updated successfully', {
+        description: 'Adsterra and Monetag settings are active across all public routes.',
       });
     } catch {
       toast.error('Failed to save configuration');
@@ -548,14 +540,19 @@ export const AdminSystemConfigTab: React.FC = () => {
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-amber-500" />
-                <CardTitle className="text-sm font-semibold">Adsterra Live Monetization &amp; Ad Configuration</CardTitle>
+                <CardTitle className="text-sm font-semibold">Dual-Network Monetization (Adsterra + Monetag)</CardTitle>
               </div>
-              <Badge variant={adConfig.enabled ? 'default' : 'secondary'} className="text-[10px]">
-                {adConfig.enabled ? 'Adsterra Active (Site 6285777)' : 'Ads Disabled'}
-              </Badge>
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                  AdSense Disconnected
+                </Badge>
+                <Badge variant={adConfig.enabled ? 'default' : 'secondary'} className="text-[10px]">
+                  {adConfig.enabled ? 'Adsterra + Monetag Active' : 'Ads Disabled'}
+                </Badge>
+              </div>
             </div>
             <CardDescription className="text-xs">
-              Active Adsterra units on predictpro.guru: Banner 728x90 (32898856), Banner 300x250 (32898855), and Native Banner (32898854).
+              Adsterra (Site 6285777: 728x90 #32898856, 300x250 #32898855, Native #32898854) + Monetag (Tag #12512790 nap5k.com + SW #12512698 5gvci.com).
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pt-1">
@@ -564,7 +561,7 @@ export const AdminSystemConfigTab: React.FC = () => {
                 <div className="space-y-0.5 pr-2">
                   <Label className="text-xs font-medium cursor-pointer">Enable Display &amp; Native Ads Globally</Label>
                   <p className="text-[11px] text-muted-foreground">
-                    Renders live Adsterra banners for non-VIP guest visitors. VIP users are automatically ad-free.
+                    Renders live Adsterra &amp; Monetag placements for non-VIP guest visitors. VIP users remain ad-free.
                   </p>
                 </div>
                 <Switch
@@ -577,7 +574,7 @@ export const AdminSystemConfigTab: React.FC = () => {
                 <div className="space-y-0.5 pr-2">
                   <Label className="text-xs font-medium cursor-pointer">Test / Preview Mode</Label>
                   <p className="text-[11px] text-muted-foreground">
-                    Displays styled placeholder banners indicating slots without triggering real ad impressions.
+                    Displays styled placeholder slots without triggering live ad scripts.
                   </p>
                 </div>
                 <Switch
@@ -585,60 +582,45 @@ export const AdminSystemConfigTab: React.FC = () => {
                   onCheckedChange={(checked) => handleAdConfigChange('testMode', checked)}
                 />
               </div>
+
+              <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/30">
+                <div className="space-y-0.5 pr-2">
+                  <Label className="text-xs font-medium cursor-pointer">Adsterra Structured Placements (6285777)</Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Sticky sidebars (300x250), card footers (728x90), and in-feed Native cards (#32898854).
+                  </p>
+                </div>
+                <Switch
+                  checked={adConfig.adsterraEnabled}
+                  onCheckedChange={(checked) => handleAdConfigChange('adsterraEnabled', checked)}
+                />
+              </div>
+
+              <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/30">
+                <div className="space-y-0.5 pr-2">
+                  <Label className="text-xs font-medium cursor-pointer">Monetag Live Tag (Zone 12512790 + SW 12512698)</Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Active across public routes with link/navigation hijack guard enabled.
+                  </p>
+                </div>
+                <Switch
+                  checked={adConfig.monetagEnabled}
+                  onCheckedChange={(checked) => handleAdConfigChange('monetagEnabled', checked)}
+                />
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium">AdSense Publisher ID (ca-pub-XXXXXXXXXX)</Label>
-                <Input
-                  value={adConfig.publisherId}
-                  onChange={(e) => handleAdConfigChange('publisherId', e.target.value.trim())}
-                  placeholder="ca-pub-1375386376692976"
-                  className="h-9 text-xs font-mono"
-                />
+            <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/20">
+              <div className="space-y-0.5 pr-2">
+                <Label className="text-xs font-medium cursor-pointer">Monetag Secondary MultiTag (Zone 325033 · quge5.com)</Label>
                 <p className="text-[11px] text-muted-foreground">
-                  Must match the client ID in <code className="text-foreground font-mono">/ads.txt</code> and <code className="text-foreground font-mono">index.html</code>.
+                  Optional extra MultiTag layer alongside primary Zone 12512790 (off by default to prevent tag overlap).
                 </p>
               </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium">Horizontal Leaderboard Slot ID</Label>
-                <Input
-                  value={adConfig.slots.horizontal}
-                  onChange={(e) => handleSlotChange('horizontal', e.target.value)}
-                  placeholder="9842105432"
-                  className="h-9 text-xs font-mono"
-                />
-                <p className="text-[11px] text-muted-foreground">
-                  Used on Match Predictor, BTTS, Best Bets, and News.
-                </p>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium">Medium Rectangle Slot ID</Label>
-                <Input
-                  value={adConfig.slots.rectangle}
-                  onChange={(e) => handleSlotChange('rectangle', e.target.value)}
-                  placeholder="8743209123"
-                  className="h-9 text-xs font-mono"
-                />
-                <p className="text-[11px] text-muted-foreground">
-                  Used in sidebar widgets and post content breaks.
-                </p>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium">In-Feed Responsive Slot ID</Label>
-                <Input
-                  value={adConfig.slots.feed}
-                  onChange={(e) => handleSlotChange('feed', e.target.value)}
-                  placeholder="6543210987"
-                  className="h-9 text-xs font-mono"
-                />
-                <p className="text-[11px] text-muted-foreground">
-                  Integrated between list items and prediction cards.
-                </p>
-              </div>
+              <Switch
+                checked={adConfig.monetagMultitagEnabled}
+                onCheckedChange={(checked) => handleAdConfigChange('monetagMultitagEnabled', checked)}
+              />
             </div>
 
             {/* Live Adsterra Publisher API v3 Stats */}
@@ -738,7 +720,7 @@ export const AdminSystemConfigTab: React.FC = () => {
             <div className="rounded-xl border border-border/80 bg-card p-3.5 space-y-2.5">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold">Google Ads.txt Crawler Status</span>
+                  <span className="text-xs font-semibold">Ads.txt Dual-Network Declaration Check</span>
                   {adsTxtResult ? (
                     adsTxtResult.valid ? (
                       <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px]">
@@ -788,7 +770,7 @@ export const AdminSystemConfigTab: React.FC = () => {
               )}
 
               <p className="text-[11px] text-muted-foreground">
-                Googlebot and Mediapartners-Google require <code className="text-foreground font-mono">google.com, pub-1375386376692976, DIRECT, f08c47fec0942fa0</code> at the domain root with standard <code className="text-foreground font-mono">text/plain</code> headers to avoid earnings-at-risk flags.
+                <code className="text-foreground font-mono">/ads.txt</code> declares Adsterra (6285777) &amp; Monetag (12512790 / 12512698) monetization with legacy Google AdSense tags removed.
               </p>
             </div>
           </CardContent>

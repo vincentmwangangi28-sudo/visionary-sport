@@ -11,6 +11,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
 import {
   Zap,
@@ -184,7 +185,8 @@ export default function OverUnderPredictions() {
             const matchSlug = formatMatchSlug(match.home_team, match.away_team, match.match_date);
 
             return (
-              <Card key={match.id || i} className="border bg-card hover:border-primary/40 transition-all">
+              <React.Fragment key={match.id || i}>
+              <Card className="border bg-card hover:border-primary/40 transition-all">
                 <CardContent className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -247,9 +249,15 @@ export default function OverUnderPredictions() {
                   </div>
                 </CardContent>
               </Card>
+              {i === 2 && filteredMatches.length > 3 && (
+                <AdBannerInFeed feedStyle="card" />
+              )}
+              </React.Fragment>
             );
           })}
         </div>
+
+        <AdBannerCardFooter className="rounded-xl border border-border" />
       </main>
 
       <Footer />

@@ -12,7 +12,11 @@ import { MetricDefinitionsGlossary } from '@/components/MetricDefinitionsGlossar
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AdBannerCardFooter } from '@/components/AdBanner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
+import { toast } from 'sonner';
 import {
   ARCHIVED_SEASON_STANDINGS,
   CURRENT_SEASON_STANDINGS,
@@ -38,6 +42,7 @@ import {
   Globe,
   Radio,
   Search,
+  Share2,
   Shield,
   Trophy,
 } from 'lucide-react';
@@ -316,12 +321,44 @@ export default function FootballExplorer() {
 
   const kplMatches = useMemo(() => kplFixturesRes?.data || [], [kplFixturesRes]);
 
+  const handleShareExplorer = async () => {
+    const shareUrl = buildCanonicalShareUrl('/football-explorer', { league: activeCompCode });
+    const title = `${activeCompetition?.name || 'Global Football'} Standings & Stats | PredictPro`;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title,
+          text: `Explore live standings, scoring rates, and fixture analytics for ${activeCompetition?.name || 'global football'}.`,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to clipboard copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success('Competition explorer link copied to clipboard.');
+    } catch {
+      toast.info(shareUrl);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#080D12] text-white flex flex-col">
       <SEO
         title="Football Data Explorer & Kenyan Premier League Hub | PredictPro"
         description="Explore verified international competitions, African leagues, and the Kenyan Premier League (ken.1) with live standings, match fixtures, scoring trends, and team profiles."
         canonical="/football-explorer"
+        breadcrumbs={[
+          { name: 'Home', item: '/' },
+          { name: 'Football Data Explorer', item: '/football-explorer' },
+        ]}
+        structuredData={{
+          '@type': 'CollectionPage',
+          name: 'PredictPro Global Football Data Explorer',
+          url: 'https://www.predictpro.guru/football-explorer',
+        }}
       />
       <Navbar />
 
@@ -329,17 +366,42 @@ export default function FootballExplorer() {
         <Breadcrumbs currentTitle="Football Data Explorer" />
 
         {/* Header */}
-        <div className="border-b border-white/10 pb-5 space-y-2">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#16C784] uppercase tracking-wider">
-            <Globe className="h-4 w-4" aria-hidden="true" />
-            <span>Central Football Data Explorer</span>
+        <div className="border-b border-white/10 pb-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#16C784] uppercase tracking-wider">
+              <Globe className="h-4 w-4" aria-hidden="true" />
+              <span>Central Football Data Explorer</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              Competitions, League Tables &amp; Kenyan Premier League Intelligence
+            </h1>
+            <p className="text-xs sm:text-sm text-[#A7B2BE] max-w-3xl">
+              Browse supported competitions powered directly by PredictPro&apos;s Central Football Data Engine — including top European leagues, UEFA &amp; CAF continental tournaments, and a dedicated Kenyan Premier League (<span className="font-mono text-white">ken.1</span>) tracker.
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            Competitions, League Tables &amp; Kenyan Premier League Intelligence
-          </h1>
-          <p className="text-xs sm:text-sm text-[#A7B2BE] max-w-3xl">
-            Browse supported competitions powered directly by PredictPro&apos;s Central Football Data Engine — including top European leagues, UEFA &amp; CAF continental tournaments, and a dedicated Kenyan Premier League (<span className="font-mono text-white">ken.1</span>) tracker.
-          </p>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link to={`/standings?league=${encodeURIComponent(activeCompCode)}`}>
+              <Button size="sm" variant="outline" className="bg-[#141E27] border-white/15 text-white hover:border-[#16C784] text-xs">
+                Full Standings
+              </Button>
+            </Link>
+            <Link to="/xpts-standings">
+              <Button size="sm" variant="outline" className="bg-[#141E27] border-white/15 text-white hover:border-[#16C784] text-xs">
+                xPTS Table
+              </Button>
+            </Link>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handleShareExplorer}
+              className="bg-[#141E27] border-white/15 text-white hover:border-[#16C784] text-xs gap-1.5"
+            >
+              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Share</span>
+            </Button>
+          </div>
         </div>
 
         {/* Quick Competition Jump Strip */}
@@ -869,6 +931,7 @@ export default function FootballExplorer() {
               </table>
             )}
           </CardContent>
+          <AdBannerCardFooter className="bg-[#101820] border-white/10 text-white" />
         </Card>
 
         {/* Scoring & Defensive Comparison Chart */}
@@ -915,6 +978,7 @@ export default function FootballExplorer() {
               </div>
             )}
           </CardContent>
+          <AdBannerCardFooter className="bg-[#101820] border-white/10 text-white" />
         </Card>
 
         <MetricDefinitionsGlossary compact />

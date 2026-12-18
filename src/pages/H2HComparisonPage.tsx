@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useParams, useNavigate, Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -14,6 +14,8 @@ import { Prediction } from '@/types/prediction';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { RefereeSetPieceMatrix } from '@/components/RefereeSetPieceMatrix';
+import { AdBannerCardFooter, AdBannerSidebar } from '@/components/AdBanner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 import { hapticService } from '@/services/hapticService';
 import { toast } from 'sonner';
 import {
@@ -417,8 +419,8 @@ export default function H2HComparisonPage() {
   const handleShare = () => {
     hapticService.success();
     const shareUrl = activeDerby?.slug
-      ? `https://www.predictpro.guru/h2h/${activeDerby.slug}`
-      : `https://www.predictpro.guru/h2h?team1=${encodeURIComponent(teamA.name)}&team2=${encodeURIComponent(teamB.name)}`;
+      ? buildCanonicalShareUrl(`/h2h/${activeDerby.slug}`)
+      : buildCanonicalShareUrl('/h2h', { team1: teamA.name, team2: teamB.name });
     const text = `⚽ H2H Simulation: ${teamA.name} vs ${teamB.name}\n` +
       `📊 Win Probabilities: ${teamA.name} ${simulation.homeWinProb}% | Draw ${simulation.drawProb}% | ${teamB.name} ${simulation.awayWinProb}%\n` +
       `🔥 Over 2.5: ${simulation.over25Prob}% | BTTS: ${simulation.bttsProb}% | 1H BTTS: ${derbyMarketBreakdown.firstHalfBttsProb}%\n` +
@@ -438,6 +440,18 @@ export default function H2HComparisonPage() {
         title={seoTitle}
         description={seoDescription.slice(0, 158)}
         canonical={canonicalH2HPath}
+        breadcrumbs={[
+          { name: 'Home', item: '/' },
+          { name: 'H2H Matchup Simulator', item: '/h2h' },
+          ...(activeDerby && derbySlug ? [{ name: activeDerby.name, item: canonicalH2HPath }] : []),
+        ]}
+        structuredData={{
+          '@type': 'WebApplication',
+          name: 'PredictPro Head-to-Head Matchup Simulator',
+          applicationCategory: 'SportsApplication',
+          operatingSystem: 'Web',
+          url: `https://www.predictpro.guru${canonicalH2HPath}`,
+        }}
       />
       <Navbar />
 
@@ -796,9 +810,24 @@ export default function H2HComparisonPage() {
                 ))}
               </div>
             </div>
+            <div className="pt-2 border-t border-border/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-muted-foreground">Explore full squad telemetry and 6×6 scorelines:</span>
+              <div className="flex flex-wrap items-center gap-3 font-semibold text-primary">
+                <Link to="/match-centre" className="hover:underline">Match Centre</Link>
+                <Link to={`/teams/${slugifyTeam(teamA.name)}`} className="hover:underline">{teamA.shortName} Profile</Link>
+                <Link
+                  to={`/poisson-calculator?home=${encodeURIComponent(teamA.name)}&away=${encodeURIComponent(teamB.name)}&hxg=${simulation.expectedHomeGoals}&axg=${simulation.expectedAwayGoals}`}
+                  className="hover:underline"
+                >
+                  Open in Poisson Lab
+                </Link>
+              </div>
+            </div>
+            <AdBannerCardFooter className="-mx-6 -mb-6 rounded-b-2xl" />
           </Card>
 
-          {/* Value Bet Recommendation Box */}
+          {/* Value Bet Recommendation Box + Sticky Sidebar Widget */}
+          <div className="space-y-5 lg:sticky lg:top-20 self-start">
           <Card className="p-6 bg-gradient-to-br from-primary/10 via-card to-card border-primary/30 rounded-2xl shadow-sm flex flex-col justify-between space-y-6">
             <div className="space-y-4">
               <div className="flex items-center gap-2 text-primary">
@@ -845,6 +874,8 @@ export default function H2HComparisonPage() {
               )}
             </Button>
           </Card>
+          <AdBannerSidebar eager className="bg-card" />
+          </div>
         </div>
 
         {/* Head-to-Head Comparative Attribute Meters */}

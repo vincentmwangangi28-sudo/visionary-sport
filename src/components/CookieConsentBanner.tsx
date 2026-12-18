@@ -84,7 +84,7 @@ export function CookieConsentBanner() {
               We Value Your Privacy &amp; Data Transparency
             </p>
             <p className="text-[12px] sm:text-xs text-muted-foreground">
-              PredictPro uses cookies to analyze traffic, remember your odds formats and regional settings, and deliver relevant ads via Google AdSense (Publisher ID <code className="font-mono text-[11px] text-foreground">pub-1375386376692976</code>). We comply with the Google EU User Consent Policy and GDPR. Read our{' '}
+              PredictPro uses cookies and local storage to analyze traffic, remember your regional settings, and deliver relevant display or native ads via our partners Adsterra and Monetag. Read our{' '}
               <Link to="/privacy" className="text-primary underline hover:text-primary/80 font-medium">Privacy Policy</Link> and{' '}
               <Link to="/cookies" className="text-primary underline hover:text-primary/80 font-medium">Cookie Policy</Link>.
             </p>

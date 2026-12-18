@@ -23,6 +23,9 @@ import {
   slugifyEntity,
 } from '@/lib/footballEngineTypes';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
+import { AdBannerCardFooter, AdBannerSidebar } from '@/components/AdBanner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
+import { toast } from 'sonner';
 import {
   Activity,
   AlertCircle,
@@ -34,6 +37,7 @@ import {
   MapPin,
   Newspaper,
   Search,
+  Share2,
   Shield,
   Target,
   Users,
@@ -259,12 +263,47 @@ export default function MatchCentre() {
 
   const isLoading = fixturesLoading && liveLoading;
 
+  const handleShareMatch = async () => {
+    if (!activeMatch) return;
+    const shareUrl = buildCanonicalShareUrl('/match-centre', { id: activeMatch.id });
+    const title = `${activeMatch.homeTeam} vs ${activeMatch.awayTeam} — Match Analytics | PredictPro`;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title,
+          text: `Inspect Poisson xG, form, and lineups for ${activeMatch.homeTeam} vs ${activeMatch.awayTeam}.`,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to clipboard copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success('Match analytics link copied to clipboard.');
+    } catch {
+      toast.info(shareUrl);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#080D12] text-white flex flex-col">
       <SEO
         title="Advanced Match Analytics Engine — xG, Lineups & Form | PredictPro"
         description="Inspect verified football match telemetry, starting XI lineups, play-by-play commentary, standings splits, bivariate Poisson probabilities, head-to-head history, and explicit data disclosures."
         canonical="/match-centre"
+        breadcrumbs={[
+          { name: 'Home', item: '/' },
+          { name: 'Match Intelligence Centre', item: '/match-centre' },
+        ]}
+        structuredData={{
+          '@type': 'WebApplication',
+          name: 'PredictPro Match Intelligence Centre',
+          applicationCategory: 'SportsApplication',
+          operatingSystem: 'Web',
+          url: 'https://www.predictpro.guru/match-centre',
+        }}
       />
       <Navbar />
 
@@ -366,12 +405,13 @@ export default function MatchCentre() {
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Sidebar: Fixture Directory */}
-            <aside className="lg:col-span-4 space-y-2 max-h-[760px] overflow-y-auto pr-1" aria-label="Match selector list">
-              <div aria-live="polite" className="flex items-center justify-between text-xs text-[#A7B2BE] px-1 pb-1">
-                <span className="font-semibold">Fixtures ({filteredMatches.length})</span>
-                <span className="font-mono">Select to inspect</span>
-              </div>
+            {/* Left Sticky Sidebar: Fixture Directory + Ad Widget */}
+            <div className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+              <aside className="space-y-2 max-h-[460px] overflow-y-auto pr-1" aria-label="Match selector list">
+                <div aria-live="polite" className="flex items-center justify-between text-xs text-[#A7B2BE] px-1 pb-1">
+                  <span className="font-semibold">Fixtures ({filteredMatches.length})</span>
+                  <span className="font-mono">Select to inspect</span>
+                </div>
               {filteredMatches.slice(0, 40).map((m) => {
                 const isSelected = m.id === activeMatch.id;
                 const isMatchLive = m.status === 'live' || m.status === 'halftime';
@@ -425,7 +465,12 @@ export default function MatchCentre() {
                   </button>
                 );
               })}
-            </aside>
+              </aside>
+              <AdBannerSidebar
+                eager
+                className="hidden lg:block bg-[#101820] border-slate-800 text-white"
+              />
+            </div>
 
             {/* Right Main Panel: Complete Match Analytics */}
             <div className="lg:col-span-8 space-y-5">
@@ -564,13 +609,35 @@ export default function MatchCentre() {
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#A7B2BE]">
                       <span>{analysis.probs.uncertaintyNote}</span>
-                      <Link
-                        to="/live-centre"
-                        className="inline-flex items-center gap-1 font-semibold text-[#16C784] hover:underline whitespace-nowrap"
-                      >
-                        <span>Open Live Centre</span>
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <Link
+                          to="/h2h"
+                          className="inline-flex items-center gap-1 font-semibold text-slate-200 hover:text-[#16C784] whitespace-nowrap"
+                        >
+                          <span>H2H Matrix</span>
+                        </Link>
+                        <Link
+                          to="/poisson-calculator"
+                          className="inline-flex items-center gap-1 font-semibold text-slate-200 hover:text-[#16C784] whitespace-nowrap"
+                        >
+                          <span>Poisson Lab</span>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={handleShareMatch}
+                          className="inline-flex items-center gap-1 font-semibold text-slate-200 hover:text-[#16C784] whitespace-nowrap cursor-pointer"
+                        >
+                          <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Share Match</span>
+                        </button>
+                        <Link
+                          to="/live-centre"
+                          className="inline-flex items-center gap-1 font-semibold text-[#16C784] hover:underline whitespace-nowrap"
+                        >
+                          <span>Open Live Centre</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
@@ -776,6 +843,7 @@ export default function MatchCentre() {
                     </p>
                   </div>
                 </CardContent>
+                <AdBannerCardFooter className="bg-[#141E27]/70 border-slate-800 text-white" />
               </Card>
 
               {/* Starting XI Lineups & Formations */}

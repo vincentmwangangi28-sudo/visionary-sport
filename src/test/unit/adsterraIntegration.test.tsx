@@ -8,8 +8,10 @@ import {
   ADSTERRA_UNITS,
   enqueueAdsterraBanner,
   hardenAdContainerElement,
+  mountAdsterraNativeBanner,
   resetAdsterraQueueForTests,
 } from '@/services/adsterraService';
+import { saveAdSenseConfig } from '@/services/adsenseService';
 import { isAllowedScriptUrl } from '@/lib/trustedTypes';
 import {
   AdBannerCardFooter,
@@ -31,6 +33,7 @@ vi.mock('@/hooks/useSubscription', () => ({
 describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
   beforeEach(() => {
     mockIsPremium = false;
+    localStorage.removeItem('predictpro_adsense_config_v1');
     resetAdsterraQueueForTests();
     Object.defineProperty(window, 'innerWidth', {
       configurable: true,
@@ -41,6 +44,7 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
 
   afterEach(() => {
     cleanup();
+    localStorage.removeItem('predictpro_adsense_config_v1');
     vi.restoreAllMocks();
   });
 
@@ -276,5 +280,91 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
       if (prevAdsterraKey === undefined) delete process.env.ADSTERRA_API_KEY;
       else process.env.ADSTERRA_API_KEY = prevAdsterraKey;
     }
+  });
+
+  it('eagerly loads AdBannerSidebar even when IntersectionObserver has not intersected', async () => {
+    const observeMock = vi.fn();
+    const disconnectMock = vi.fn();
+    class PassiveIntersectionObserver {
+      observe = observeMock;
+      disconnect = disconnectMock;
+      unobserve = vi.fn();
+    }
+    vi.stubGlobal('IntersectionObserver', PassiveIntersectionObserver);
+
+    try {
+      const { container } = render(<AdBannerSidebar />);
+      await waitFor(() => {
+        const script = container.querySelector('script');
+        expect(script).not.toBeNull();
+        expect(script?.src).toBe('https://czernik.org/22/7e4b11434949d7518642d25add10d0a0');
+      });
+      expect(observeMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps Google AdSense disconnected and respects adsterraEnabled toggle in AdBanner', async () => {
+    const { container, rerender } = render(<AdBannerHorizontal />);
+    await waitFor(() => {
+      const wrapper = container.querySelector('[data-ad-placement="card-footer"]');
+      expect(wrapper?.getAttribute('data-ad-network')).toBe('adsterra');
+      expect(wrapper?.getAttribute('data-ad-unit-id')).toBe('32898856');
+    });
+    expect(container.querySelector('ins.adsbygoogle')).toBeNull();
+
+    saveAdSenseConfig({ adsterraEnabled: false });
+    rerender(<AdBannerHorizontal />);
+    expect(container.querySelector('[data-ad-network="adsterra"]')).toBeNull();
+  });
+
+  it('clears stale native markup on SPA remount and settles filled when creative DOM is injected', async () => {
+    const containerEl = document.createElement('div');
+    containerEl.id = ADSTERRA_UNITS.nativeBanner.containerId;
+    const staleChild = document.createElement('div');
+    staleChild.textContent = 'Stale previous route creative';
+    containerEl.appendChild(staleChild);
+
+    const scriptParent = document.createElement('div');
+    document.body.append(containerEl, scriptParent);
+
+    try {
+      const promise = mountAdsterraNativeBanner(scriptParent);
+      expect(containerEl.childNodes.length).toBe(0);
+
+      const injectedLink = document.createElement('a');
+      injectedLink.href = 'https://partner.example/match';
+      injectedLink.setAttribute('target', '_top');
+      injectedLink.textContent = 'Match Stats Partner';
+      containerEl.appendChild(injectedLink);
+
+      await expect(promise).resolves.toBe('filled');
+      expect(injectedLink.getAttribute('target')).toBe('_blank');
+      expect(injectedLink.getAttribute('rel')).toBe('noopener noreferrer sponsored');
+    } finally {
+      containerEl.remove();
+      scriptParent.remove();
+    }
+  });
+
+  it('includes preconnect, script preloads, and dns-prefetch for Adsterra and Monetag in index.html without AdSense', () => {
+    const html = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+    expect(html).toContain('<link rel="preconnect" href="https://czernik.org"');
+    expect(html).toContain('<link rel="preconnect" href="https://nap5k.com"');
+    expect(html).toContain('<link rel="preconnect" href="https://5gvci.com"');
+    expect(html).toContain('<link rel="preconnect" href="https://quge5.com"');
+    expect(html).toContain(
+      '<link rel="preload" as="script" href="https://nap5k.com/tag.min.js" crossorigin />'
+    );
+    expect(html).toContain(
+      '<link rel="preload" as="script" href="https://czernik.org/21/ce1c9b0e4ade876daf61d78f97e175f1" crossorigin />'
+    );
+    expect(html).toContain('https://czernik.org/22/7e4b11434949d7518642d25add10d0a0');
+    expect(html).toContain('https://czernik.org/22/c88df9f00bbdee55b709d35c2312f74b');
+    expect(html).toContain('<link rel="dns-prefetch" href="https://czernik.org"');
+    expect(html).toContain('<link rel="dns-prefetch" href="https://nap5k.com"');
+    expect(html).not.toContain('pagead2.googlesyndication.com');
+    expect(html).not.toContain('google-adsense-account');
   });
 });

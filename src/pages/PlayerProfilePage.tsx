@@ -9,6 +9,9 @@ import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { PlayerProfileHeader } from '@/components/PlayerProfileHeader';
 import { ELITE_PLAYER_DATABASE, PlayerProfile } from '@/pages/PlayerSearch';
 import { PlayerPropComparator } from '@/components/PlayerPropComparator';
+import { AdBannerCardFooter } from '@/components/AdBanner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
+import { toast } from 'sonner';
 import {
   useEngineFixtures,
   useEnginePlayerProfile,
@@ -21,6 +24,7 @@ import {
   ArrowUpRight,
   Radio,
   AlertCircle,
+  Share2,
   TrendingUp,
 } from 'lucide-react';
 import {
@@ -279,6 +283,29 @@ export default function PlayerProfilePage() {
   const mergedAssists = player?.assists ?? enginePlayer?.stats.assists ?? null;
   const mergedYellows = enginePlayer?.stats.yellowCards ?? null;
 
+  const handleSharePlayer = async () => {
+    const sharePath = playerSlug ? `/players/${slug}` : '/players';
+    const shareUrl = buildCanonicalShareUrl(sharePath);
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: pageTitle,
+          text: `Explore ${displayName} (${displayTeam}) xG/90, xA/90, and tactical stats on PredictPro.`,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to clipboard copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success(`${displayName} profile link copied!`);
+    } catch {
+      toast.info(shareUrl);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#080D12] text-white flex flex-col">
       <SEO
@@ -286,6 +313,18 @@ export default function PlayerProfilePage() {
         description={pageDesc}
         canonical={playerSlug ? `/players/${slug}` : '/players'}
         keywords={`${displayName} player analytics, ${displayName} stats, ${displayTeam} player profile`}
+        breadcrumbs={[
+          { name: 'Home', item: '/' },
+          { name: 'Players', item: '/player-centre' },
+          { name: displayName, item: playerSlug ? `/players/${slug}` : '/players' },
+        ]}
+        structuredData={{
+          '@type': 'Person',
+          name: displayName,
+          jobTitle: displayPosition,
+          affiliation: { '@type': 'SportsTeam', name: displayTeam },
+          url: `https://www.predictpro.guru${playerSlug ? `/players/${slug}` : '/players'}`,
+        }}
       />
       <Navbar />
 
@@ -298,13 +337,23 @@ export default function PlayerProfilePage() {
               { label: `${displayName} Intelligence Profile` },
             ]}
           />
-          <Link
-            to="/players"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A7B2BE] hover:text-[#16C784] transition-colors"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            All Player Intelligence &amp; Comparison
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleSharePlayer}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-white/15 bg-[#141E27] text-white hover:border-[#16C784] transition-colors cursor-pointer"
+            >
+              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Share Profile</span>
+            </button>
+            <Link
+              to="/players"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A7B2BE] hover:text-[#16C784] transition-colors"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              All Player Intelligence &amp; Comparison
+            </Link>
+          </div>
         </div>
 
         {/* Quick Indexed Player Switcher */}
@@ -757,6 +806,8 @@ export default function PlayerProfilePage() {
             </CardContent>
           </Card>
         )}
+
+        <AdBannerCardFooter className="rounded-xl border border-white/10 bg-[#101820] text-white" />
 
         <PlayerPropComparator
           initialPlayerIdA={player?.id || 1100}

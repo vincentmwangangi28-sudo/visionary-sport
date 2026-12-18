@@ -81,9 +81,7 @@ function isAdNetworkRequest(url) {
     host === '3nbf4.com' ||
     host.endsWith('.3nbf4.com') ||
     host === 'czernik.org' ||
-    host.endsWith('.czernik.org') ||
-    host.endsWith('.googlesyndication.com') ||
-    host.endsWith('.doubleclick.net')
+    host.endsWith('.czernik.org')
   );
 }
 

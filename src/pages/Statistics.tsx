@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { getConfidence, getPrediction } from '@/types/prediction';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell } from 'recharts';
 import { TrendingUp, Target, Globe, BarChart3, RefreshCw, ShieldAlert } from 'lucide-react';
 
@@ -136,7 +137,21 @@ export default function Statistics() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <SEO title="Football Team & League Expected Goals (xG) Statistics" description="Explore real-time football intelligence, league coverage, outcome distributions, and model probability telemetry across global competitions." keywords="football expected goals statistics, xG football analytics, competition statistics, football model telemetry" />
+      <SEO
+        title="Football Team & League Expected Goals (xG) Statistics"
+        description="Explore real-time football intelligence, league coverage, outcome distributions, and model probability telemetry across global competitions."
+        canonical="/statistics"
+        keywords="football expected goals statistics, xG football analytics, competition statistics, football model telemetry"
+        breadcrumbs={[
+          { name: 'Home', item: '/' },
+          { name: 'Global Statistics', item: '/statistics' },
+        ]}
+        structuredData={{
+          '@type': 'Dataset',
+          name: 'PredictPro Global Football Probability & League Telemetry',
+          url: 'https://www.predictpro.guru/statistics',
+        }}
+      />
       <Navbar />
       <main id="main-content" className="flex-1 container mx-auto px-4 py-10 pb-20 md:pb-12 max-w-6xl">
         <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -235,7 +250,7 @@ export default function Statistics() {
               </Card>
             </div>
 
-            <Card>
+            <Card className="overflow-hidden">
               <CardHeader><CardTitle className="text-base">Model Probability Distribution</CardTitle></CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={200}>
@@ -247,7 +262,14 @@ export default function Statistics() {
                     <Bar dataKey="count" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
+                <div className="pt-4 mt-4 border-t border-border flex flex-wrap items-center gap-3 text-xs font-semibold text-primary">
+                  <Link to="/standings" className="hover:underline">League Standings</Link>
+                  <Link to="/xpts-standings" className="hover:underline">Expected Points (xPTS)</Link>
+                  <Link to="/match-centre" className="hover:underline">Match Centre</Link>
+                  <Link to="/poisson-calculator" className="hover:underline">Poisson Calculator</Link>
+                </div>
               </CardContent>
+              <AdBannerCardFooter />
             </Card>
           </>
         )}

@@ -30,6 +30,8 @@ import {
   Compass,
 } from 'lucide-react';
 import { PostMatchGeminiSummary } from '@/components/PostMatchGeminiSummary';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 import {
   getVerifiedWinProofs,
   getUserWatchlist,
@@ -242,7 +244,8 @@ export default function Archive() {
 
   // Copy Summary
   const handleCopySummary = () => {
-    const summary = `📊 PredictPro Verified Results Audit\nTotal Predictions: ${stats.total}\nWin Rate: ${stats.winRate}%\nTotal Yield / ROI: +${stats.roi}%\nAverage Winning Odds: ${stats.avgOdds}\nAudit link: https://predictpro.guru/archive`;
+    const shareUrl = buildCanonicalShareUrl('/archive');
+    const summary = `📊 PredictPro Verified Results Audit\nTotal Predictions: ${stats.total}\nWin Rate: ${stats.winRate}%\nTotal Yield / ROI: +${stats.roi}%\nAverage Winning Odds: ${stats.avgOdds}\nAudit link: ${shareUrl}`;
     navigator.clipboard.writeText(summary);
     toast({
       title: 'Summary Copied to Clipboard',
@@ -620,12 +623,12 @@ export default function Archive() {
             </Card>
           ) : (
             <div className="grid gap-3">
-              {filtered.map((item) => {
+              {filtered.map((item, idx) => {
                 const isWon = item.result === 'won';
                 const isExpanded = expandedSummaryId === item.id;
                 return (
+                  <div key={item.id} className="space-y-3">
                   <Card
-                    key={item.id}
                     className={`transition-all border-l-4 ${
                       isWon
                         ? 'border-l-green-500 bg-green-500/[0.02] border-border/70'
@@ -720,11 +723,16 @@ export default function Archive() {
                       )}
                     </CardContent>
                   </Card>
+                  {idx === 2 && filtered.length > 3 && (
+                    <AdBannerInFeed feedStyle="card" />
+                  )}
+                  </div>
                 );
               })}
             </div>
           )}
         </div>
+        <AdBannerCardFooter className="rounded-xl border border-border" />
       </main>
 
       <Footer />

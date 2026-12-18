@@ -17,7 +17,9 @@ import {
   type MultiMarketMatrixRow,
 } from '@/utils/poissonMultiMarket';
 import { Prediction } from '@/types/prediction';
-import { Calculator, ArrowRight, Plus, Check, Layers } from 'lucide-react';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
+import { Calculator, ArrowRight, Plus, Check, Layers, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 export type MarketHubKey =
@@ -595,6 +597,28 @@ export const MarketPredictionsHub: React.FC<MarketPredictionsHubProps> = ({
     toast.success(`Loaded Top ${top.length} ${h1} picks to Bet Slip!`);
   };
 
+  const handleShareMarketHub = async () => {
+    const shareUrl = buildCanonicalShareUrl(canonicalPath);
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: seoTitle,
+          text: lead,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to clipboard copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success('Market analysis link copied to clipboard.');
+    } catch {
+      toast.info(shareUrl);
+    }
+  };
+
   const faqSchema = useMemo(
     () => ({
       '@type': 'FAQPage',
@@ -668,6 +692,16 @@ export const MarketPredictionsHub: React.FC<MarketPredictionsHubProps> = ({
                   <span>Poisson Matrix</span>
                 </Button>
               </Link>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={handleShareMarketHub}
+                className="bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800 hover:text-white text-xs gap-1.5"
+              >
+                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Share</span>
+              </Button>
             </div>
           </div>
 
@@ -776,13 +810,13 @@ export const MarketPredictionsHub: React.FC<MarketPredictionsHubProps> = ({
             </div>
           ) : (
             <div className="divide-y divide-border">
-              {filteredRows.map((row) => {
+              {filteredRows.map((row, idx) => {
                 const selected = isSelected(row.match.id, row.selection);
                 return (
-                  <div
-                    key={row.match.id}
-                    className="p-4 space-y-3 hover:bg-muted/20 transition-colors"
-                  >
+                  <React.Fragment key={row.match.id}>
+                    <div
+                      className="p-4 space-y-3 hover:bg-muted/20 transition-colors"
+                    >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
@@ -870,7 +904,11 @@ export const MarketPredictionsHub: React.FC<MarketPredictionsHubProps> = ({
                         </span>
                       </div>
                     </div>
-                  </div>
+                    </div>
+                    {idx === 2 && filteredRows.length > 3 && (
+                      <AdBannerInFeed feedStyle="compact" />
+                    )}
+                  </React.Fragment>
                 );
               })}
             </div>
@@ -878,22 +916,32 @@ export const MarketPredictionsHub: React.FC<MarketPredictionsHubProps> = ({
         </section>
 
         {/* Cross-Cluster Links */}
-        <section className="rounded-xl border border-border bg-card p-4 space-y-2.5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Related Quantitative Markets &amp; Tools
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {relatedLinks.map((lnk) => (
+        <section className="rounded-xl border border-border bg-card overflow-hidden">
+          <div className="p-4 space-y-2.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Related Quantitative Markets &amp; Tools
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {relatedLinks.map((lnk) => (
+                <Link
+                  key={lnk.to}
+                  to={lnk.to}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background hover:border-primary/50 text-xs font-semibold transition-colors"
+                >
+                  <span>{lnk.label}</span>
+                  <ArrowRight className="h-3 w-3 text-muted-foreground" />
+                </Link>
+              ))}
               <Link
-                key={lnk.to}
-                to={lnk.to}
+                to="/match-centre"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background hover:border-primary/50 text-xs font-semibold transition-colors"
               >
-                <span>{lnk.label}</span>
+                <span>Match Analytics Workbench</span>
                 <ArrowRight className="h-3 w-3 text-muted-foreground" />
               </Link>
-            ))}
+            </div>
           </div>
+          <AdBannerCardFooter />
         </section>
 
         {/* FAQ Grid */}

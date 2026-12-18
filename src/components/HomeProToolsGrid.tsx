@@ -14,6 +14,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 
 type ToolCategory = 'core' | 'analytics' | 'research' | 'all';
 
@@ -216,6 +217,8 @@ export const HomeProToolsGrid: React.FC = () => {
           );
         })}
       </div>
+
+      <AdBannerCardFooter className="mt-6 rounded-xl border border-border" />
     </section>
   );
 };

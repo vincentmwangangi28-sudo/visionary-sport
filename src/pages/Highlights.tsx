@@ -20,6 +20,7 @@ import {
 } from '@/services/apiFootballHighlights';
 import { getMatchBroadcastInfo } from '@/services/liveBroadcastService';
 import { LiveStreamHubModal } from '@/components/LiveStreamHubModal';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { useGeoRegion } from '@/hooks/useGeoRegion';
 import {
   Film,
@@ -372,6 +373,7 @@ export default function Highlights() {
                   </div>
                 </div>
               </CardContent>
+              <AdBannerCardFooter />
             </Card>
           </div>
         )}
@@ -460,8 +462,8 @@ export default function Highlights() {
                 regionId: region.id,
               });
               return (
+                <React.Fragment key={h.id}>
                 <Card
-                  key={h.id}
                   onClick={() => handleSelectHighlight(h)}
                   className={`group cursor-pointer overflow-hidden transition-all duration-150 border flex flex-col justify-between ${
                     isActive
@@ -581,6 +583,10 @@ export default function Highlights() {
                     </div>
                   </div>
                 </Card>
+                {idx === 2 && filteredHighlights.length > 3 && (
+                  <AdBannerInFeed feedStyle="card" className="sm:col-span-2 lg:col-span-3" />
+                )}
+                </React.Fragment>
               );
             })}
           </div>

@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
 import { TeamLogo } from '@/components/TeamLogo';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { generateMatchGameId } from '@/services/bookmakerBookingCodes';
 import { toast } from 'sonner';
@@ -200,7 +201,7 @@ export default function CorrectScore() {
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {preds.map((p) => {
+            {preds.map((p, idx) => {
               const meta = (p.metadata as PredMeta) ?? {};
               const outcome = p.predicted_outcome || p.prediction || 'Home Win';
               const fallbackScore = outcome === 'Home Win' ? '2-1' : outcome === 'Away Win' ? '1-2' : '1-1';
@@ -218,8 +219,8 @@ export default function CorrectScore() {
               );
 
               return (
+                <div key={p.id} className="contents">
                 <Card
-                  key={p.id}
                   className={`hover:border-primary/40 transition-all duration-200 ease-out hover:scale-[1.015] hover:-translate-y-0.5 hover:shadow-md animate-card-reveal ${isPremium ? 'border-amber-500/30' : ''}`}
                 >
                   <CardContent className="p-4 flex flex-col justify-between h-full">
@@ -419,10 +420,15 @@ export default function CorrectScore() {
                     </div>
                   </CardContent>
                 </Card>
+                {idx === 2 && preds.length > 3 && (
+                  <AdBannerInFeed feedStyle="card" className="sm:col-span-2 lg:col-span-3" />
+                )}
+                </div>
               );
             })}
           </div>
         )}
+        <AdBannerCardFooter className="rounded-xl border border-border" />
       </main>
       <Footer />
     </div>

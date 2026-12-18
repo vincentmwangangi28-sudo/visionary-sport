@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -11,6 +11,8 @@ import { Slider } from '@/components/ui/slider';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { TeamLogo } from '@/components/TeamLogo';
+import { AdBannerCardFooter } from '@/components/AdBanner';
+import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 import { Calculator, Sparkles, Copy, Check, Ticket, Plus, Target } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -206,13 +208,19 @@ export default function PoissonCalculatorPage() {
   };
 
   const copyResults = () => {
+    const shareUrl = buildCanonicalShareUrl('/poisson-calculator', {
+      home: homeTeam,
+      away: awayTeam,
+      hxg: homeXG.toFixed(2),
+      axg: awayXG.toFixed(2),
+    });
     const text = `Poisson & Dixon-Coles Simulation for ${homeTeam} vs ${awayTeam}:
 Home Win: ${matrix.homeWin.toFixed(1)}% (Fair Odd: ${matrix.fairOdds.home})
 Draw: ${matrix.draw.toFixed(1)}% (Fair Odd: ${matrix.fairOdds.draw})
 Away Win: ${matrix.awayWin.toFixed(1)}% (Fair Odd: ${matrix.fairOdds.away})
 Over 2.5 Goals: ${matrix.over25.toFixed(1)}% | BTTS Yes: ${matrix.btts.toFixed(1)}%
 Top Exact Score: ${matrix.topScores[0]?.score} (${matrix.topScores[0]?.prob.toFixed(1)}%)
-Powered by PredictPro AI Poisson Calculator: https://predictpro.guru/poisson-calculator`;
+Explore on PredictPro: ${shareUrl}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     toast.success('Simulation results copied to clipboard!');
@@ -226,6 +234,17 @@ Powered by PredictPro AI Poisson Calculator: https://predictpro.guru/poisson-cal
         description="Interactive Dixon-Coles bivariate Poisson football calculator. Simulate 6x6 exact score matrices, adjust Home/Away xG sliders, and price fair decimal odds."
         canonical="/poisson-calculator"
         keywords="poisson football calculator, bivariate poisson 6x6 exact score matrix, dixon coles rho calculator, expected goals calculator, fair odds calculator football"
+        breadcrumbs={[
+          { name: 'Home', item: '/' },
+          { name: 'Poisson Calculator', item: '/poisson-calculator' },
+        ]}
+        structuredData={{
+          '@type': 'WebApplication',
+          name: 'PredictPro Bivariate Poisson & Dixon-Coles Calculator',
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'Web',
+          url: 'https://www.predictpro.guru/poisson-calculator',
+        }}
       />
       <Navbar />
 
@@ -521,7 +540,16 @@ Powered by PredictPro AI Poisson Calculator: https://predictpro.guru/poisson-cal
                 </tbody>
               </table>
             </div>
+            <div className="pt-4 mt-4 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-muted-foreground">Continue researching upcoming fixtures and model calibration:</span>
+              <div className="flex flex-wrap items-center gap-3 font-semibold text-primary">
+                <Link to="/match-centre" className="hover:underline">Match Intelligence Centre</Link>
+                <Link to="/h2h" className="hover:underline">H2H Simulator</Link>
+                <Link to="/methodology" className="hover:underline">Dixon-Coles Methodology</Link>
+              </div>
+            </div>
           </CardContent>
+          <AdBannerCardFooter />
         </Card>
       </main>
 

@@ -7,17 +7,7 @@
  */
 
 const ALLOWED_SCRIPT_ORIGINS = new Set<string>([
-  "https://pagead2.googlesyndication.com",
   "https://www.googletagmanager.com",
-  "https://googleads.g.doubleclick.net",
-  "https://ep1.adtrafficquality.google",
-  "https://ep2.adtrafficquality.google",
-  "https://partner.googleadservices.com",
-  "https://tpc.googlesyndication.com",
-  "https://adservice.google.com",
-  "https://www.googletagservices.com",
-  "https://securepubads.g.doubleclick.net",
-  "https://fundingchoicesmessages.google.com",
   "https://czernik.org",
   "https://quge5.com",
   "https://nap5k.com",
@@ -69,9 +59,7 @@ export function isAllowedScriptUrl(rawUrl: string, currentOrigin?: string): bool
         parsed.hostname.endsWith(".e2ertt.com") ||
         parsed.hostname.endsWith(".5gvci.com") ||
         parsed.hostname.endsWith(".3nbf4.com") ||
-        parsed.hostname.endsWith(".monetag.com") ||
-        parsed.hostname.endsWith(".googlesyndication.com") ||
-        parsed.hostname.endsWith(".doubleclick.net"))
+        parsed.hostname.endsWith(".monetag.com"))
     );
   } catch {
     return false;

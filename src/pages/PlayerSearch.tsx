@@ -11,6 +11,7 @@ import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { TeamLogo } from '@/components/TeamLogo';
 import { CompetitionLogo } from '@/components/CompetitionLogo';
 import { PlayerPropComparator } from '@/components/PlayerPropComparator';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { getCountryFlagEmoji } from '@/services/imageAssets';
 import {
   ELITE_PLAYER_DATABASE,
@@ -442,7 +443,17 @@ export default function PlayerSearch() {
       <SEO
         title="Player Intelligence Centre — Portraits, xG & Scouting | PredictPro"
         description={`Explore ${ELITE_PLAYER_DATABASE.length}+ football player profiles with club crests, verified matchday events, xG/90, xA/90, and side-by-side radar comparison.`}
+        canonical="/player-centre"
         keywords="football player intelligence, player xG per 90, expected assists football, player scouting radar, footballer analytics"
+        breadcrumbs={[
+          { name: 'Home', item: '/' },
+          { name: 'Player Intelligence Centre', item: '/player-centre' },
+        ]}
+        structuredData={{
+          '@type': 'SearchResultsPage',
+          name: 'PredictPro Football Player Intelligence Directory',
+          url: 'https://www.predictpro.guru/player-centre',
+        }}
       />
       <Navbar />
       <main id="main-content" className="container mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 pb-20 flex-1 space-y-5">
@@ -861,8 +872,9 @@ export default function PlayerSearch() {
 
         {/* Player Cards Grid */}
         {displayedPlayers.length > 0 && (
+          <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
-            {displayedPlayers.map((p) => {
+            {displayedPlayers.map((p, idx) => {
               const isSelectedForCompare = compareIds.includes(p.id);
               const detailLink =
                 p.telemetryVerified
@@ -877,8 +889,8 @@ export default function PlayerSearch() {
               const flag = getCountryFlagEmoji(p.nationality);
 
               return (
+                <React.Fragment key={`${p.slug}-${p.id}`}>
                 <Card
-                  key={`${p.slug}-${p.id}`}
                   className="border-white/10 bg-[#141E27] text-white hover:border-[#16C784]/50 transition-all"
                   data-testid={`player-card-${p.id}`}
                 >
@@ -1129,8 +1141,17 @@ export default function PlayerSearch() {
                     </div>
                   </CardContent>
                 </Card>
+                {idx === 3 && displayedPlayers.length > 4 && (
+                  <AdBannerInFeed
+                    feedStyle="card"
+                    className="md:col-span-2 bg-[#141E27] border-white/10 text-white"
+                  />
+                )}
+                </React.Fragment>
               );
             })}
+          </div>
+          <AdBannerCardFooter className="bg-[#101820] border-white/10 text-white rounded-xl border" />
           </div>
         )}
       </main>

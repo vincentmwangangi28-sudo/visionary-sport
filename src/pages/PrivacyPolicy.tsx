@@ -52,7 +52,7 @@ export default function PrivacyPolicy() {
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 pt-0 text-xs text-muted-foreground leading-relaxed">
-              Google AdSense advertising cookies are disclosed transparently with direct opt-out links.
+              Third-party display and native advertising disclosures are provided transparently with direct opt-out links.
             </CardContent>
           </Card>
 
@@ -91,27 +91,18 @@ export default function PrivacyPolicy() {
 
         <section className="space-y-4 rounded-xl border border-primary/20 bg-primary/5 p-5">
           <h2 className="text-xl font-bold text-foreground">
-            2. Google AdSense &amp; Third-Party Advertising Disclosure
+            2. Third-Party Advertising Disclosure (Adsterra &amp; Monetag)
           </h2>
           <div className="text-sm text-foreground/90 leading-relaxed space-y-3">
             <p>
-              To keep PredictPro educational tools and football data freely accessible, the platform may display advertisements served via Google AdSense:
+              To keep PredictPro educational tools and football data freely accessible, the platform displays structured display, native, and notification advertisements served via Adsterra and Monetag (Google AdSense is not active on this site):
             </p>
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
               <li>
-                <strong className="text-foreground">Third-Party Advertising Vendors:</strong> Third-party vendors, including Google, use cookies to serve ads based on prior visits to this site or other websites.
+                <strong className="text-foreground">Third-Party Advertising Vendors:</strong> Advertising partners including Adsterra (Site ID <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">6285777</code>) and Monetag (Zones <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">12512790</code> &amp; <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">12512698</code>) may use non-sensitive browser signals to deliver relevant promotional creatives.
               </li>
               <li>
-                <strong className="text-foreground">Opting Out of Personalized Ads:</strong> You can disable personalized advertising anytime via{' '}
-                <a
-                  href="https://www.google.com/settings/ads"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary font-semibold hover:underline inline-flex items-center gap-1"
-                >
-                  Google Ads Settings <ExternalLink className="h-3 w-3 inline" aria-hidden="true" />
-                </a>
-                ,{' '}
+                <strong className="text-foreground">Opting Out of Personalized Ads:</strong> You can manage interest-based advertising preferences anytime via{' '}
                 <a
                   href="https://www.aboutads.info/choices/"
                   target="_blank"
@@ -119,8 +110,8 @@ export default function PrivacyPolicy() {
                   className="text-primary font-semibold hover:underline inline-flex items-center gap-1"
                 >
                   aboutads.info <ExternalLink className="h-3 w-3 inline" aria-hidden="true" />
-                </a>
-                , or{' '}
+                </a>{' '}
+                or{' '}
                 <a
                   href="https://www.youronlinechoices.eu/"
                   target="_blank"
@@ -132,7 +123,7 @@ export default function PrivacyPolicy() {
                 .
               </li>
               <li>
-                <strong className="text-foreground">Publisher Verification:</strong> Authorized seller records are published at <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">/ads.txt</code> and <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">/app-ads.txt</code> for Google AdSense Publisher ID <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">pub-1375386376692976</code>.
+                <strong className="text-foreground">Navigation &amp; Safety Controls:</strong> All structured ad units enforce new-tab opening (`_blank`) with `noopener noreferrer sponsored` so external promotions never interrupt PredictPro browsing sessions.
               </li>
             </ul>
           </div>
@@ -199,7 +190,7 @@ export default function PrivacyPolicy() {
                 editorial@predictpro.guru
               </a>
             </p>
-            <p>Publisher ID: ca-pub-1375386376692976</p>
+            <p>Monetization Partners: Adsterra (6285777) &amp; Monetag (12512790)</p>
             <p>Website: https://www.predictpro.guru</p>
           </div>
         </section>

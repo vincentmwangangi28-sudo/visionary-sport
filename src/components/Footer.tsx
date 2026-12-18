@@ -93,6 +93,7 @@ export const Footer = () => {
                 <li><Link to="/teams" className="hover:text-foreground transition-colors">Teams</Link></li>
                 <li><Link to="/player-centre" className="hover:text-foreground transition-colors">Players</Link></li>
                 <li><Link to="/football-explorer" className="hover:text-foreground transition-colors">Competitions Explorer</Link></li>
+                <li><Link to="/highlights" className="hover:text-foreground transition-colors">Match Highlights</Link></li>
                 <li><Link to="/football-assistant" className="hover:text-foreground transition-colors">AI Football Analyst</Link></li>
                 <li><Link to="/statistics" className="hover:text-foreground transition-colors">Statistics Hub</Link></li>
               </ul>
@@ -123,6 +124,9 @@ export const Footer = () => {
                 <li><Link to="/beyond-the-scoreline" className="hover:text-foreground transition-colors font-semibold text-primary">Beyond the Scoreline</Link></li>
                 <li><Link to="/model-transparency" className="hover:text-foreground transition-colors font-semibold text-primary">Model Transparency</Link></li>
                 <li><Link to="/methodology" className="hover:text-foreground transition-colors">Data Methodology</Link></li>
+                <li><Link to="/poisson-calculator" className="hover:text-foreground transition-colors">Poisson 6×6 Simulator</Link></li>
+                <li><Link to="/over-under-predictions" className="hover:text-foreground transition-colors">Over/Under Goals Models</Link></li>
+                <li><Link to="/correct-score" className="hover:text-foreground transition-colors">Exact Score Matrices</Link></li>
                 <li><Link to="/standings" className="hover:text-foreground transition-colors">League Standings</Link></li>
                 <li><Link to="/xpts-standings" className="hover:text-foreground transition-colors">Expected Points (xPTS)</Link></li>
                 <li><Link to="/h2h" className="hover:text-foreground transition-colors">Head-to-Head Analysis</Link></li>

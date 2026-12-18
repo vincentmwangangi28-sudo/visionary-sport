@@ -105,16 +105,23 @@ export function enqueueAdsterraBanner(
   unitKey: AdsterraBannerKey,
   signal?: AbortSignal
 ): Promise<'filled' | 'unfilled'> {
-  const task = bannerLoadQueue
+  let releaseQueueLock!: () => void;
+  const queueGate = new Promise<void>((res) => {
+    releaseQueueLock = res;
+  });
+
+  const fillPromise = bannerLoadQueue
     .catch(() => undefined)
     .then(
       () =>
         new Promise<'filled' | 'unfilled'>((resolve) => {
           if (typeof window === 'undefined' || typeof document === 'undefined') {
+            releaseQueueLock();
             resolve('unfilled');
             return;
           }
           if (signal?.aborted || !hostElement.isConnected) {
+            releaseQueueLock();
             resolve('unfilled');
             return;
           }
@@ -134,16 +141,25 @@ export function enqueueAdsterraBanner(
           script.dataset.cfasync = 'false';
           script.src = unit.scriptUrl;
           script.async = true;
+          script.setAttribute('fetchpriority', 'high');
 
           let settled = false;
+          let queueReleased = false;
           let observer: MutationObserver | null = null;
           let postLoadTimer: number | null = null;
+
+          const unlockNextBanner = () => {
+            if (queueReleased) return;
+            queueReleased = true;
+            releaseQueueLock();
+          };
 
           const hasRenderedAdContent = () =>
             hostElement.querySelector('iframe, ins, a, img, div') !== null ||
             hostElement.children.length > 1;
 
           const finish = (status: 'filled' | 'unfilled') => {
+            unlockNextBanner();
             if (settled) return;
             settled = true;
             window.clearTimeout(timeoutId);
@@ -186,7 +202,7 @@ export function enqueueAdsterraBanner(
               finish('filled');
               return;
             }
-            // In non-browser test runners without real async iframe creation, settle cleanly if no observer mutation follows
+            // Release atOptions serial lock shortly after script execution so concurrent banner slots fill in parallel
             postLoadTimer = window.setTimeout(() => {
               if (signal?.aborted || !hostElement.isConnected) {
                 finish('unfilled');
@@ -195,10 +211,13 @@ export function enqueueAdsterraBanner(
               hardenAdContainerElement(hostElement);
               if (hasRenderedAdContent()) {
                 finish('filled');
-              } else if (import.meta.env.MODE === 'test') {
-                finish('unfilled');
+              } else {
+                unlockNextBanner();
+                if (import.meta.env.MODE === 'test') {
+                  finish('unfilled');
+                }
               }
-            }, 300);
+            }, import.meta.env.MODE === 'test' ? 300 : 120);
           };
 
           script.onerror = () => {
@@ -209,8 +228,8 @@ export function enqueueAdsterraBanner(
         })
     );
 
-  bannerLoadQueue = task;
-  return task;
+  bannerLoadQueue = queueGate;
+  return fillPromise;
 }
 
 /**
@@ -238,6 +257,9 @@ export function mountAdsterraNativeBanner(
       return;
     }
 
+    // Clear any stale injected markup on SPA route remount so native banner renders cleanly
+    containerEl.replaceChildren();
+
     const existingScript = document.getElementById('predictpro-adsterra-native-script');
     if (existingScript) {
       existingScript.remove();
@@ -250,46 +272,68 @@ export function mountAdsterraNativeBanner(
     script.dataset.cfasync = 'false';
     script.src = unit.scriptUrl;
 
-    let nativeObserver: MutationObserver | null = null;
-    if (typeof MutationObserver !== 'undefined') {
-      nativeObserver = new MutationObserver(() => {
-        hardenAdContainerElement(containerEl);
-      });
-      nativeObserver.observe(containerEl, { childList: true, subtree: true });
-    }
+    const hasNativeContent = () =>
+      containerEl.childNodes.length > 0 || containerEl.querySelector('a, img, iframe, div') !== null;
 
+    let nativeObserver: MutationObserver | null = null;
+    let postLoadTimer: number | null = null;
     let settled = false;
+
     const finish = (status: 'filled' | 'unfilled') => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timeoutId);
+      if (postLoadTimer !== null) {
+        window.clearTimeout(postLoadTimer);
+      }
       nativeObserver?.disconnect();
       signal?.removeEventListener('abort', onAbort);
       hardenAdContainerElement(containerEl);
       resolve(status);
     };
 
+    if (typeof MutationObserver !== 'undefined') {
+      nativeObserver = new MutationObserver(() => {
+        hardenAdContainerElement(containerEl);
+        if (hasNativeContent()) {
+          finish('filled');
+        }
+      });
+      nativeObserver.observe(containerEl, { childList: true, subtree: true });
+    }
+
     const onAbort = () => {
       script.remove();
+      containerEl.replaceChildren();
       finish('unfilled');
     };
 
     const timeoutId = window.setTimeout(() => {
-      const hasChildren = (document.getElementById(unit.containerId)?.childNodes.length ?? 0) > 0;
+      const currentEl = document.getElementById(unit.containerId);
+      const hasChildren = (currentEl?.childNodes.length ?? 0) > 0;
       finish(hasChildren ? 'filled' : 'unfilled');
     }, BANNER_LOAD_TIMEOUT_MS);
 
     signal?.addEventListener('abort', onAbort, { once: true });
 
     script.onload = () => {
-      window.setTimeout(() => {
-        if (signal?.aborted) {
+      if (signal?.aborted || !scriptParent.isConnected) {
+        finish('unfilled');
+        return;
+      }
+      hardenAdContainerElement(containerEl);
+      if (hasNativeContent()) {
+        finish('filled');
+        return;
+      }
+      postLoadTimer = window.setTimeout(() => {
+        if (signal?.aborted || !scriptParent.isConnected) {
           finish('unfilled');
           return;
         }
         hardenAdContainerElement(containerEl);
-        finish('filled');
-      }, 150);
+        finish(hasNativeContent() ? 'filled' : 'unfilled');
+      }, import.meta.env.MODE === 'test' ? 150 : 1200);
     };
 
     script.onerror = () => {

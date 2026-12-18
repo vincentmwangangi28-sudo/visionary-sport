@@ -1,12 +1,16 @@
 /**
- * Google AdSense Configuration & Validation Service
- * PredictPro Production Ad Engine
+ * Dual-Network Ad Monetization Configuration Service
+ * Active Networks: Adsterra (Site 6285777) + Monetag (Zones 12512790 / 12512698 / 325033)
+ * Google AdSense is disconnected.
  */
 
 export interface AdSenseConfig {
   publisherId: string;
   enabled: boolean;
   testMode: boolean;
+  adsterraEnabled: boolean;
+  monetagEnabled: boolean;
+  monetagMultitagEnabled: boolean;
   slots: {
     horizontal: string;
     rectangle: string;
@@ -18,32 +22,26 @@ export interface AdSenseConfig {
 const STORAGE_KEY = 'predictpro_adsense_config_v1';
 const ADSENSE_CHANGE_EVENT = 'predictpro:adsense-config-changed';
 
-export const DEFAULT_ADSENSE_PUB_ID = 'ca-pub-1375386376692976';
-
-const LEGACY_PLACEHOLDER_SLOTS = new Set([
-  '9842105432',
-  '8743209123',
-  '6543210987',
-  '5432109876',
-  '',
-]);
+export const DEFAULT_ADSENSE_PUB_ID = '';
 
 export function isValidLiveAdSlot(slot?: string): boolean {
   if (!slot) return false;
   const trimmed = slot.trim();
-  if (LEGACY_PLACEHOLDER_SLOTS.has(trimmed)) return false;
-  return /^\d{8,12}$/.test(trimmed);
+  return /^\d{6,12}$/.test(trimmed);
 }
 
 export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
-  publisherId: DEFAULT_ADSENSE_PUB_ID,
+  publisherId: '',
   enabled: true,
   testMode: false,
+  adsterraEnabled: true,
+  monetagEnabled: true,
+  monetagMultitagEnabled: false,
   slots: {
-    horizontal: '',
-    rectangle: '',
-    feed: '',
-    sticky: '',
+    horizontal: '32898856',
+    rectangle: '32898855',
+    feed: '32898854',
+    sticky: '32898855',
   },
 };
 
@@ -55,10 +53,29 @@ export function getAdSenseConfig(): AdSenseConfig {
       return DEFAULT_ADSENSE_CONFIG;
     }
     const parsed = JSON.parse(raw);
+    const storedSlots = parsed.slots || {};
     return {
       ...DEFAULT_ADSENSE_CONFIG,
       ...parsed,
-      slots: { ...DEFAULT_ADSENSE_CONFIG.slots, ...(parsed.slots || {}) },
+      publisherId: '',
+      adsterraEnabled: typeof parsed.adsterraEnabled === 'boolean' ? parsed.adsterraEnabled : true,
+      monetagEnabled: typeof parsed.monetagEnabled === 'boolean' ? parsed.monetagEnabled : true,
+      monetagMultitagEnabled:
+        typeof parsed.monetagMultitagEnabled === 'boolean' ? parsed.monetagMultitagEnabled : false,
+      slots: {
+        horizontal: isValidLiveAdSlot(storedSlots.horizontal)
+          ? storedSlots.horizontal
+          : DEFAULT_ADSENSE_CONFIG.slots.horizontal,
+        rectangle: isValidLiveAdSlot(storedSlots.rectangle)
+          ? storedSlots.rectangle
+          : DEFAULT_ADSENSE_CONFIG.slots.rectangle,
+        feed: isValidLiveAdSlot(storedSlots.feed)
+          ? storedSlots.feed
+          : DEFAULT_ADSENSE_CONFIG.slots.feed,
+        sticky: isValidLiveAdSlot(storedSlots.sticky)
+          ? storedSlots.sticky
+          : DEFAULT_ADSENSE_CONFIG.slots.sticky,
+      },
     };
   } catch {
     return DEFAULT_ADSENSE_CONFIG;
@@ -70,6 +87,7 @@ export function saveAdSenseConfig(updates: Partial<AdSenseConfig>): AdSenseConfi
   const next: AdSenseConfig = {
     ...current,
     ...updates,
+    publisherId: '',
     slots: {
       ...current.slots,
       ...(updates.slots || {}),
@@ -105,9 +123,6 @@ export function subscribeAdSenseConfig(callback: (config: AdSenseConfig) => void
   };
 }
 
-/**
- * Validates Google ads.txt crawler compliance and format.
- */
 export async function verifyAdsTxtStatus(): Promise<{
   valid: boolean;
   status: number;
@@ -115,48 +130,42 @@ export async function verifyAdsTxtStatus(): Promise<{
   foundEntry?: string;
   error?: string;
 }> {
-  const config = getAdSenseConfig();
-  const cleanPubId = config.publisherId.replace(/^ca-/, '');
+  const expected = 'Adsterra 6285777 + Monetag 12512790';
   try {
     const res = await fetch('/ads.txt', { cache: 'no-store' });
     if (!res.ok) {
       return {
         valid: false,
         status: res.status,
-        expectedPubId: cleanPubId,
-        error: `HTTP ${res.status}: ads.txt could not be fetched.`,
+        expectedPubId: expected,
+        error: `HTTP ${res.status}: /ads.txt could not be fetched.`,
       };
     }
 
     const text = await res.text();
-    const lines = text.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
-    
-    // Check if google.com entry exists with pub ID
-    const matchingLine = lines.find(l => {
-      const lower = l.toLowerCase();
-      return lower.includes('google.com') && lower.includes(cleanPubId.toLowerCase());
-    });
+    const hasAdsterraOrMonetag = text.includes('6285777') || text.includes('12512790');
+    const hasGoogle = text.toLowerCase().includes('google.com, pub-');
 
-    if (matchingLine) {
+    if (hasAdsterraOrMonetag && !hasGoogle) {
       return {
         valid: true,
         status: 200,
-        expectedPubId: cleanPubId,
-        foundEntry: matchingLine,
+        expectedPubId: expected,
+        foundEntry: 'Adsterra + Monetag active (Google AdSense disconnected)',
       };
     }
 
     return {
       valid: false,
       status: 200,
-      expectedPubId: cleanPubId,
-      error: `ads.txt loaded, but did not match publisher ID "${cleanPubId}". Current contents:\n${text}`,
+      expectedPubId: expected,
+      error: 'Legacy Google AdSense record still present or partner declaration missing in /ads.txt.',
     };
   } catch (err: any) {
     return {
       valid: false,
       status: 0,
-      expectedPubId: cleanPubId,
+      expectedPubId: expected,
       error: err?.message || 'Network error fetching /ads.txt',
     };
   }

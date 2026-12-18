@@ -107,8 +107,8 @@ export default function Contact() {
                   </a>
                 </div>
                 <div>
-                  <strong className="text-foreground block mb-0.5">AdSense Publisher ID</strong>
-                  <span className="font-mono text-foreground">pub-1375386376692976</span>
+                  <strong className="text-foreground block mb-0.5">Advertising Partners</strong>
+                  <span className="font-mono text-foreground">Adsterra (Site 6285777) · Monetag (Zone 12512790)</span>
                 </div>
               </CardContent>
             </Card>
