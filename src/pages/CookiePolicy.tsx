@@ -94,14 +94,14 @@ export default function CookiePolicy() {
                 <CardTitle className="text-base font-semibold flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-foreground">
                     <Cookie className="h-4 w-4 text-amber-500" aria-hidden="true" />
-                    4. Adsterra &amp; Monetag Advertising Cookies
+                    4. Adsterra, Monetag &amp; HilltopAds Advertising Cookies
                   </span>
                   <span className="text-xs font-mono text-primary font-semibold">Advertising</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 pt-1 text-xs text-muted-foreground leading-relaxed space-y-2">
                 <p>
-                  PredictPro partners with Adsterra and Monetag to sustain free open-access football research (Google AdSense is disconnected).
+                  PredictPro partners with Adsterra, Monetag, and HilltopAds to sustain free open-access football research (Google AdSense is disconnected).
                 </p>
                 <p>
                   These partners may use standard browser signals or frequency-capping cookies to deliver relevant display, native, and notification ads unless you opt out below.

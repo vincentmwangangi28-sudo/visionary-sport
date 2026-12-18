@@ -139,15 +139,15 @@ export const AdminSystemConfigTab: React.FC = () => {
         actorName: 'Vincent Mwangangi',
         actorEmail: 'vincentmwangangi28@gmail.com',
         category: 'config',
-        action: 'Updated Dual-Network Monetization (Adsterra + Monetag)',
-        details: `Saved live config: VIP=${config.vipGateEnforced ? 'Strict' : 'Off'}, Model=${config.geminiModel}, Ads=${adConfig.enabled ? 'Enabled' : 'Disabled'}, Adsterra=${adConfig.adsterraEnabled}, Monetag=${adConfig.monetagEnabled}`,
+        action: 'Updated Multi-Network Monetization (Adsterra + Monetag + HilltopAds)',
+        details: `Saved live config: VIP=${config.vipGateEnforced ? 'Strict' : 'Off'}, Model=${config.geminiModel}, Ads=${adConfig.enabled ? 'Enabled' : 'Disabled'}, Adsterra=${adConfig.adsterraEnabled}, Monetag=${adConfig.monetagEnabled}, HilltopAds=${adConfig.hilltopAdsEnabled}, HilltopPop=${adConfig.hilltopPopEnabled}`,
         severity: config.maintenanceMode ? 'warning' : 'info',
         ipAddress: '197.237.142.88 (Nairobi, KE)',
       });
 
       setIsDirty(false);
-      toast.success('System & Dual-Network Ad configuration updated successfully', {
-        description: 'Adsterra and Monetag settings are active across all public routes.',
+      toast.success('System & Multi-Network Ad configuration updated successfully', {
+        description: 'Adsterra, Monetag, and HilltopAds settings are active across all public routes.',
       });
     } catch {
       toast.error('Failed to save configuration');
@@ -540,19 +540,19 @@ export const AdminSystemConfigTab: React.FC = () => {
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-amber-500" />
-                <CardTitle className="text-sm font-semibold">Dual-Network Monetization (Adsterra + Monetag)</CardTitle>
+                <CardTitle className="text-sm font-semibold">Multi-Network Monetization (Adsterra + Monetag + HilltopAds)</CardTitle>
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="text-[10px] text-muted-foreground">
                   AdSense Disconnected
                 </Badge>
                 <Badge variant={adConfig.enabled ? 'default' : 'secondary'} className="text-[10px]">
-                  {adConfig.enabled ? 'Adsterra + Monetag Active' : 'Ads Disabled'}
+                  {adConfig.enabled ? '3 Networks Active' : 'Ads Disabled'}
                 </Badge>
               </div>
             </div>
             <CardDescription className="text-xs">
-              Adsterra (Site 6285777: 728x90 #32898856, 300x250 #32898855, Native #32898854) + Monetag (Tag #12512790 nap5k.com + SW #12512698 5gvci.com).
+              Adsterra (Site 6285777: 728x90 #32898856, 300x250 #32898855, Native #32898854) + Monetag (Tag #12512790 nap5k.com + SW #12512698 5gvci.com) + HilltopAds (4× juvenilechoice.com + troubled-entertainment.com Direct Link + periodic-teacher.com Anti-AdBlock).
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pt-1">
@@ -561,7 +561,7 @@ export const AdminSystemConfigTab: React.FC = () => {
                 <div className="space-y-0.5 pr-2">
                   <Label className="text-xs font-medium cursor-pointer">Enable Display &amp; Native Ads Globally</Label>
                   <p className="text-[11px] text-muted-foreground">
-                    Renders live Adsterra &amp; Monetag placements for non-VIP guest visitors. VIP users remain ad-free.
+                    Renders live Adsterra, Monetag &amp; HilltopAds placements for non-VIP guest visitors. VIP users remain ad-free.
                   </p>
                 </div>
                 <Switch
@@ -606,6 +606,32 @@ export const AdminSystemConfigTab: React.FC = () => {
                 <Switch
                   checked={adConfig.monetagEnabled}
                   onCheckedChange={(checked) => handleAdConfigChange('monetagEnabled', checked)}
+                />
+              </div>
+
+              <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/30">
+                <div className="space-y-0.5 pr-2">
+                  <Label className="text-xs font-medium cursor-pointer">HilltopAds Zones &amp; Direct Link (juvenilechoice.com)</Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Connects all 4 juvenilechoice.com zone scripts plus the troubled-entertainment.com partner link.
+                  </p>
+                </div>
+                <Switch
+                  checked={adConfig.hilltopAdsEnabled}
+                  onCheckedChange={(checked) => handleAdConfigChange('hilltopAdsEnabled', checked)}
+                />
+              </div>
+
+              <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/30">
+                <div className="space-y-0.5 pr-2">
+                  <Label className="text-xs font-medium cursor-pointer">HilltopAds Anti-AdBlock Runtime (periodic-teacher.com)</Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    New-tab non-disruptive mode (<code className="font-mono">newTab: true, onlyClickable: true</code>) protecting app navigation.
+                  </p>
+                </div>
+                <Switch
+                  checked={adConfig.hilltopPopEnabled}
+                  onCheckedChange={(checked) => handleAdConfigChange('hilltopPopEnabled', checked)}
                 />
               </div>
             </div>

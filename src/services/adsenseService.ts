@@ -1,6 +1,6 @@
 /**
- * Dual-Network Ad Monetization Configuration Service
- * Active Networks: Adsterra (Site 6285777) + Monetag (Zones 12512790 / 12512698 / 325033)
+ * Multi-Network Ad Monetization Configuration Service
+ * Active Networks: Adsterra (Site 6285777) + Monetag (Zones 12512790 / 12512698 / 325033) + HilltopAds (juvenilechoice.com / periodic-teacher.com)
  * Google AdSense is disconnected.
  */
 
@@ -11,6 +11,8 @@ export interface AdSenseConfig {
   adsterraEnabled: boolean;
   monetagEnabled: boolean;
   monetagMultitagEnabled: boolean;
+  hilltopAdsEnabled: boolean;
+  hilltopPopEnabled: boolean;
   slots: {
     horizontal: string;
     rectangle: string;
@@ -37,6 +39,8 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   adsterraEnabled: true,
   monetagEnabled: true,
   monetagMultitagEnabled: false,
+  hilltopAdsEnabled: true,
+  hilltopPopEnabled: true,
   slots: {
     horizontal: '32898856',
     rectangle: '32898855',
@@ -62,6 +66,10 @@ export function getAdSenseConfig(): AdSenseConfig {
       monetagEnabled: typeof parsed.monetagEnabled === 'boolean' ? parsed.monetagEnabled : true,
       monetagMultitagEnabled:
         typeof parsed.monetagMultitagEnabled === 'boolean' ? parsed.monetagMultitagEnabled : false,
+      hilltopAdsEnabled:
+        typeof parsed.hilltopAdsEnabled === 'boolean' ? parsed.hilltopAdsEnabled : true,
+      hilltopPopEnabled:
+        typeof parsed.hilltopPopEnabled === 'boolean' ? parsed.hilltopPopEnabled : true,
       slots: {
         horizontal: isValidLiveAdSlot(storedSlots.horizontal)
           ? storedSlots.horizontal

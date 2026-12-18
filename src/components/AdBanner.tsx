@@ -14,6 +14,7 @@ import {
   isAutomatedAuditBrowser,
   mountAdsterraNativeBanner,
 } from '@/services/adsterraService';
+import { HILLTOPADS_DIRECT_LINK_URL } from '@/services/hilltopAdsService';
 
 export type AdBannerPlacement = 'sidebar' | 'card-footer' | 'in-feed';
 export type AdBannerFeedStyle = 'compact' | 'condensed' | 'card';
@@ -258,9 +259,20 @@ export const AdBanner: React.FC<AdBannerProps> = ({
             <span aria-hidden="true">·</span>
             <span>Sponsored</span>
           </div>
-          <span className="font-mono tabular-nums text-[10px] shrink-0 text-muted-foreground/80">
-            Featured
-          </span>
+          {adConfig.hilltopAdsEnabled ? (
+            <a
+              href={HILLTOPADS_DIRECT_LINK_URL}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              className="font-mono tabular-nums text-[10px] shrink-0 text-primary hover:underline"
+            >
+              Featured Partner ↗
+            </a>
+          ) : (
+            <span className="font-mono tabular-nums text-[10px] shrink-0 text-muted-foreground/80">
+              Featured
+            </span>
+          )}
         </div>
 
         <div className="w-full overflow-hidden rounded-lg min-h-[88px]">
@@ -295,6 +307,19 @@ export const AdBanner: React.FC<AdBannerProps> = ({
             className="flex items-center justify-center w-full max-w-[300px] min-h-[250px] overflow-hidden rounded-lg"
           />
         </div>
+        {adConfig.hilltopAdsEnabled && (
+          <div className="px-4 py-2 border-t border-border/60 bg-muted/20 flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-muted-foreground truncate">Matchday Offers</span>
+            <a
+              href={HILLTOPADS_DIRECT_LINK_URL}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              className="font-semibold text-primary hover:underline shrink-0"
+            >
+              Visit Partner ↗
+            </a>
+          </div>
+        )}
       </aside>
     );
   }
@@ -314,7 +339,18 @@ export const AdBanner: React.FC<AdBannerProps> = ({
       {adStatus === 'filled' && (
         <div className="w-full max-w-[728px] flex items-center justify-between gap-2 text-[10px] text-muted-foreground mb-2">
           <span>Sponsored · PredictPro Partner</span>
-          <span className="font-mono">Ad</span>
+          {adConfig.hilltopAdsEnabled ? (
+            <a
+              href={HILLTOPADS_DIRECT_LINK_URL}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              className="font-mono text-primary hover:underline"
+            >
+              Partner Spotlight ↗
+            </a>
+          ) : (
+            <span className="font-mono">Ad</span>
+          )}
         </div>
       )}
 

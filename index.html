@@ -152,7 +152,7 @@
     <meta name="author" content="PredictPro" />
 
     <!-- Enforce HTTPS & Strong Content Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-+e2znN2kFXF/Z8hbAY1Mmrn8IHvOJJR5Hq4hj8ZWk/Y=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-wgA+c4rsBTI8eBWZuCm9GAyTgfF4lDmKbEPTdKKhkJc=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <!-- Search Engine & Webmaster Ownership Verification -->
@@ -226,7 +226,7 @@
       })();
     </script>
 
-    <!-- Dual-Network Adsterra (6285777) & Monetag (12512790 / 325033) Rapid Initialization & Navigation Guard -->
+    <!-- Multi-Network Adsterra (6285777), Monetag (12512790 / 325033) & HilltopAds (juvenilechoice.com / periodic-teacher.com) Rapid Initialization & Navigation Guard -->
     <script>
       (function () {
         if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -242,7 +242,7 @@
             if (rawPath === excluded[i] || rawPath.indexOf(excluded[i] + '/') === 0) return;
           }
 
-          var cfg = { enabled: true, testMode: false, adsterraEnabled: true, monetagEnabled: true, monetagMultitagEnabled: false };
+          var cfg = { enabled: true, testMode: false, adsterraEnabled: true, monetagEnabled: true, monetagMultitagEnabled: false, hilltopAdsEnabled: true, hilltopPopEnabled: true };
           try {
             var rawCfg = window.localStorage && window.localStorage.getItem('predictpro_adsense_config_v1');
             if (rawCfg) {
@@ -253,6 +253,8 @@
                 if (typeof parsed.adsterraEnabled === 'boolean') cfg.adsterraEnabled = parsed.adsterraEnabled;
                 if (typeof parsed.monetagEnabled === 'boolean') cfg.monetagEnabled = parsed.monetagEnabled;
                 if (typeof parsed.monetagMultitagEnabled === 'boolean') cfg.monetagMultitagEnabled = parsed.monetagMultitagEnabled;
+                if (typeof parsed.hilltopAdsEnabled === 'boolean') cfg.hilltopAdsEnabled = parsed.hilltopAdsEnabled;
+                if (typeof parsed.hilltopPopEnabled === 'boolean') cfg.hilltopPopEnabled = parsed.hilltopPopEnabled;
               }
             }
           } catch (e) {}
@@ -338,6 +340,45 @@
             }
           }
 
+          var mountedHilltopZones = [];
+          if (cfg.hilltopAdsEnabled) {
+            var hilltopZones = [
+              ['predictpro-hilltop-zone-1', 'https://juvenilechoice.com/bmXFV.std_G/lY0AYkW-cs/neMm/9ru/Z/UMl/kzP/TQcR3NN/DEkw1/NejIUatRN/z/cD0rOvT/Un2nOaQx'],
+              ['predictpro-hilltop-zone-2', 'https://juvenilechoice.com/b/XBVcs.dJGKlk0/YiW/cy/neom/9FuHZMUZllkaPxTLcG3/NMDPkr1FO/TpM/t_Ndz-cu0XO/TaUN5pNnwr'],
+              ['predictpro-hilltop-zone-3', 'https://juvenilechoice.com/bRX.Visdd/GTlM0kYYWHcB/Xe/mO9Zu/ZhUllxk-PAT/cr3-NJDQkO2aNEDAEXtRNtzLcv0WOgT/YL0CNPQS'],
+              ['predictpro-hilltop-zone-4', 'https://juvenilechoice.com/bZXVVts.d/G/lm0oYtWUcw/OegmB9euwZAUrlikoPGToc/3JNVDfk/2/N_jEUut/N/zjc/0MO/TeYn2/OXQo']
+            ];
+            var hHost = [document.documentElement, document.body].filter(Boolean).pop();
+            if (hHost) {
+              for (var h = 0; h < hilltopZones.length; h++) {
+                var zId = hilltopZones[h][0];
+                var zSrc = hilltopZones[h][1];
+                if (!document.getElementById(zId)) {
+                  var hs = document.createElement('script');
+                  hs.id = zId;
+                  hs.async = true;
+                  hs.referrerPolicy = 'no-referrer-when-downgrade';
+                  hs.dataset.cfasync = 'false';
+                  hs.settings = {};
+                  hs.src = zSrc;
+                  hs.onerror = function () {};
+                  hHost.appendChild(hs);
+                }
+                mountedHilltopZones.push(zId);
+              }
+              if (cfg.hilltopPopEnabled && !document.getElementById('predictpro-hilltop-anti-adblock')) {
+                var hp = document.createElement('script');
+                hp.id = 'predictpro-hilltop-anti-adblock';
+                hp.async = true;
+                hp.referrerPolicy = 'no-referrer-when-downgrade';
+                hp.dataset.cfasync = 'false';
+                hp.src = '/hilltop-pop.js';
+                hp.onerror = function () {};
+                hHost.appendChild(hp);
+              }
+            }
+          }
+
           var prewarmedUrls = [];
           if (cfg.adsterraEnabled && document.head) {
             var urls = ['https://czernik.org/22/7e4b11434949d7518642d25add10d0a0'];
@@ -358,7 +399,8 @@
           window.__predictproDualAdInit = {
             initializedAt: Date.now(),
             adsterraPrewarmed: prewarmedUrls,
-            monetagZones: mountedZones
+            monetagZones: mountedZones,
+            hilltopZones: mountedHilltopZones
           };
         } catch (err) {}
       })();
@@ -443,11 +485,13 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 
-    <!-- Performance: Preconnect, Script Preloads & DNS-prefetch for Rapid Dual-Network Ad Fill -->
+    <!-- Performance: Preconnect, Script Preloads & DNS-prefetch for Rapid Multi-Network Ad Fill -->
     <link rel="preconnect" href="https://czernik.org" crossorigin />
     <link rel="preconnect" href="https://nap5k.com" crossorigin />
     <link rel="preconnect" href="https://5gvci.com" crossorigin />
     <link rel="preconnect" href="https://quge5.com" crossorigin />
+    <link rel="preconnect" href="https://juvenilechoice.com" crossorigin />
+    <link rel="preconnect" href="https://periodic-teacher.com" crossorigin />
     <link rel="preload" as="script" href="https://nap5k.com/tag.min.js" crossorigin />
     <link rel="preload" as="script" href="https://czernik.org/21/ce1c9b0e4ade876daf61d78f97e175f1" crossorigin />
     <link rel="dns-prefetch" href="https://czernik.org" />
@@ -456,6 +500,10 @@
     <link rel="dns-prefetch" href="https://quge5.com" />
     <link rel="dns-prefetch" href="https://e2ertt.com" />
     <link rel="dns-prefetch" href="https://3nbf4.com" />
+    <link rel="dns-prefetch" href="https://juvenilechoice.com" />
+    <link rel="dns-prefetch" href="https://periodic-teacher.com" />
+    <link rel="dns-prefetch" href="https://troubled-entertainment.com" />
+    <link rel="dns-prefetch" href="https://ptekuwiny.pro" />
     <link rel="dns-prefetch" href="https://site.api.espn.com" />
     <link rel="dns-prefetch" href="https://bhgjlhgevyggkhyytulv.supabase.co" />
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />

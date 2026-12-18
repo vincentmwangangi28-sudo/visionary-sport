@@ -14,6 +14,10 @@ const ALLOWED_SCRIPT_ORIGINS = new Set<string>([
   "https://e2ertt.com",
   "https://5gvci.com",
   "https://3nbf4.com",
+  "https://juvenilechoice.com",
+  "https://troubled-entertainment.com",
+  "https://periodic-teacher.com",
+  "https://ptekuwiny.pro",
 ]);
 
 export function sanitizeTrustedHtml(input: string): string {
@@ -59,7 +63,11 @@ export function isAllowedScriptUrl(rawUrl: string, currentOrigin?: string): bool
         parsed.hostname.endsWith(".e2ertt.com") ||
         parsed.hostname.endsWith(".5gvci.com") ||
         parsed.hostname.endsWith(".3nbf4.com") ||
-        parsed.hostname.endsWith(".monetag.com"))
+        parsed.hostname.endsWith(".monetag.com") ||
+        parsed.hostname.endsWith(".juvenilechoice.com") ||
+        parsed.hostname.endsWith(".troubled-entertainment.com") ||
+        parsed.hostname.endsWith(".periodic-teacher.com") ||
+        parsed.hostname.endsWith(".ptekuwiny.pro"))
     );
   } catch {
     return false;

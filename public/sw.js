@@ -81,7 +81,15 @@ function isAdNetworkRequest(url) {
     host === '3nbf4.com' ||
     host.endsWith('.3nbf4.com') ||
     host === 'czernik.org' ||
-    host.endsWith('.czernik.org')
+    host.endsWith('.czernik.org') ||
+    host === 'juvenilechoice.com' ||
+    host.endsWith('.juvenilechoice.com') ||
+    host === 'troubled-entertainment.com' ||
+    host.endsWith('.troubled-entertainment.com') ||
+    host === 'periodic-teacher.com' ||
+    host.endsWith('.periodic-teacher.com') ||
+    host === 'ptekuwiny.pro' ||
+    host.endsWith('.ptekuwiny.pro')
   );
 }
 

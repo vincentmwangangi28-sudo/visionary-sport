@@ -12,11 +12,16 @@ import {
   mountMonetagMultitag,
   unmountMonetagMultitag,
 } from '@/services/monetagService';
+import {
+  mountHilltopAdsTags,
+  unmountHilltopAdsTags,
+} from '@/services/hilltopAdsService';
 
 /**
- * Dual-Network Monetag Tag Controller
+ * Multi-Network Tag Controller (Monetag + HilltopAds)
  * Activates Monetag Zone 12512790 (`https://nap5k.com/tag.min.js`) alongside the companion
- * Service Worker Zone 12512698 (`5gvci.com` in `/sw.js`), strictly for non-VIP visitors on
+ * Service Worker Zone 12512698 (`5gvci.com` in `/sw.js`), plus HilltopAds (4 `juvenilechoice.com`
+ * zone scripts & `/hilltop-pop.js` on `periodic-teacher.com`) strictly for non-VIP visitors on
  * public analytics routes with navigation hijack protection active.
  */
 export const MonetagMultitag: React.FC = () => {
@@ -50,14 +55,30 @@ export const MonetagMultitag: React.FC = () => {
       isAutomatedAuditBrowser()
     ) {
       unmountMonetagMultitag();
-      return;
+    } else {
+      mountMonetagMultitag({
+        pathname,
+        isAdFree: isAdFreeUser,
+        includeMultiTag325033: adConfig.monetagMultitagEnabled,
+      });
     }
 
-    mountMonetagMultitag({
-      pathname,
-      isAdFree: isAdFreeUser,
-      includeMultiTag325033: adConfig.monetagMultitagEnabled,
-    });
+    if (
+      isAdFreeUser ||
+      !adConfig.enabled ||
+      adConfig.testMode ||
+      !adConfig.hilltopAdsEnabled ||
+      isMonetagExcludedRoute(pathname) ||
+      isAutomatedAuditBrowser()
+    ) {
+      unmountHilltopAdsTags();
+    } else {
+      mountHilltopAdsTags({
+        pathname,
+        isAdFree: isAdFreeUser,
+        includeAntiAdblockPop: adConfig.hilltopPopEnabled,
+      });
+    }
   }, [
     pathname,
     isAdFreeUser,
@@ -65,11 +86,14 @@ export const MonetagMultitag: React.FC = () => {
     adConfig.testMode,
     adConfig.monetagEnabled,
     adConfig.monetagMultitagEnabled,
+    adConfig.hilltopAdsEnabled,
+    adConfig.hilltopPopEnabled,
   ]);
 
   useEffect(() => {
     return () => {
       unmountMonetagMultitag();
+      unmountHilltopAdsTags();
     };
   }, []);
 

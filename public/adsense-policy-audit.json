@@ -1,5 +1,5 @@
 {
-  "auditedAt": "2026-12-18T14:43:59.104Z",
+  "auditedAt": "2026-12-18T15:01:26.174Z",
   "publisherId": "adsterra-6285777-monetag-12512790",
   "domain": "https://www.predictpro.guru",
   "overallStatus": "COMPLIANT",
@@ -9,7 +9,7 @@
   "editorialWordCount": 725,
   "mainLinkCount": 38,
   "prohibitedContentScan": {
-    "filesScanned": 643,
+    "filesScanned": 644,
     "patternsChecked": 12,
     "violationsFound": 0
   },
@@ -193,7 +193,7 @@
       "title": "Prohibited Content & Unreliable Claims Codebase Scanner",
       "category": "Prohibited Content",
       "status": "PASS",
-      "detail": "Scanned 643 codebase files & templates across 12 prohibited content patterns: 0 violations found."
+      "detail": "Scanned 644 codebase files & templates across 12 prohibited content patterns: 0 violations found."
     },
     {
       "id": "editorial-depth-and-link-density",

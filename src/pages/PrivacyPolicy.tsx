@@ -91,15 +91,15 @@ export default function PrivacyPolicy() {
 
         <section className="space-y-4 rounded-xl border border-primary/20 bg-primary/5 p-5">
           <h2 className="text-xl font-bold text-foreground">
-            2. Third-Party Advertising Disclosure (Adsterra &amp; Monetag)
+            2. Third-Party Advertising Disclosure (Adsterra, Monetag &amp; HilltopAds)
           </h2>
           <div className="text-sm text-foreground/90 leading-relaxed space-y-3">
             <p>
-              To keep PredictPro educational tools and football data freely accessible, the platform displays structured display, native, and notification advertisements served via Adsterra and Monetag (Google AdSense is not active on this site):
+              To keep PredictPro educational tools and football data freely accessible, the platform displays structured display, native, and notification advertisements served via Adsterra, Monetag, and HilltopAds (Google AdSense is not active on this site):
             </p>
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
               <li>
-                <strong className="text-foreground">Third-Party Advertising Vendors:</strong> Advertising partners including Adsterra (Site ID <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">6285777</code>) and Monetag (Zones <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">12512790</code> &amp; <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">12512698</code>) may use non-sensitive browser signals to deliver relevant promotional creatives.
+                <strong className="text-foreground">Third-Party Advertising Vendors:</strong> Advertising partners including Adsterra (Site ID <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">6285777</code>), Monetag (Zones <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">12512790</code> &amp; <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">12512698</code>), and HilltopAds may use non-sensitive browser signals to deliver relevant promotional creatives.
               </li>
               <li>
                 <strong className="text-foreground">Opting Out of Personalized Ads:</strong> You can manage interest-based advertising preferences anytime via{' '}
