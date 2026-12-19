@@ -152,7 +152,7 @@
     <meta name="author" content="PredictPro" />
 
     <!-- Enforce HTTPS & Strong Content Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-wgA+c4rsBTI8eBWZuCm9GAyTgfF4lDmKbEPTdKKhkJc=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-9zW6YM2bLXE8KEPEoAVOSCsRWjqgHTBmHwzMy3Xu4xY=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https://phoroglopsu.com https://*.phoroglopsu.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <!-- Search Engine & Webmaster Ownership Verification -->
@@ -231,10 +231,44 @@
       (function () {
         if (typeof window === 'undefined' || typeof document === 'undefined') return;
         try {
+          if (!window.__predictproCrossOriginErrorGuard) {
+            window.__predictproCrossOriginErrorGuard = true;
+            var adErrorHosts = ['czernik.org', 'nap5k.com', 'quge5.com', '5gvci.com', 'e2ertt.com', '3nbf4.com', 'monetag.com', 'juvenilechoice.com', 'periodic-teacher.com', 'troubled-entertainment.com', 'ptekuwiny.pro', 'phoroglopsu.com', 'hilltop-pop.js'];
+            window.addEventListener('error', function (ev) {
+              if (!ev) return;
+              var msg = String(ev.message || '').trim();
+              var file = String(ev.filename || '').toLowerCase();
+              var isOpaqueScriptErr = !ev.error && !file && (ev.lineno || 0) === 0 && (ev.colno || 0) === 0 && /^script error\.?$/i.test(msg);
+              var isAdHostErr = false;
+              if (file) {
+                for (var ah = 0; ah < adErrorHosts.length; ah++) {
+                  if (file.indexOf(adErrorHosts[ah]) !== -1) {
+                    isAdHostErr = true;
+                    break;
+                  }
+                }
+              }
+              if ((isOpaqueScriptErr || isAdHostErr) && typeof ev.preventDefault === 'function') {
+                ev.preventDefault();
+              }
+            }, true);
+          }
           var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
           var isAuditBot = (typeof navigator !== 'undefined' && navigator.webdriver) ||
             /Googlebot|Google-InspectionTool|InspectionTool|Storebot|bingbot|Yandex|Baiduspider|DuckDuckBot|Slurp|Applebot|AhrefsBot|SemrushBot|HeadlessChrome|Lighthouse|Chrome-Lighthouse|PTST|Speed Insights|PageSpeed|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot/i.test(ua);
           if (isAuditBot) return;
+
+          var previewHost = (window.location && window.location.hostname) ? window.location.hostname : '';
+          if (/(?:^|\.)(?:run\.app|webcontainer\.io|stackblitz\.io)$/i.test(previewHost)) {
+            window.__predictproDualAdInit = {
+              initializedAt: Date.now(),
+              adsterraPrewarmed: [],
+              monetagZones: [],
+              hilltopZones: [],
+              skippedPreviewHost: true
+            };
+            return;
+          }
 
           var rawPath = (window.location && window.location.pathname) ? window.location.pathname.toLowerCase() : '/';
           var excluded = ['/admin', '/auth', '/dashboard', '/my-dashboard', '/preferences', '/adsense-policy-checker'];
@@ -348,8 +382,12 @@
               ['predictpro-hilltop-zone-3', 'https://juvenilechoice.com/bRX.Visdd/GTlM0kYYWHcB/Xe/mO9Zu/ZhUllxk-PAT/cr3-NJDQkO2aNEDAEXtRNtzLcv0WOgT/YL0CNPQS'],
               ['predictpro-hilltop-zone-4', 'https://juvenilechoice.com/bZXVVts.d/G/lm0oYtWUcw/OegmB9euwZAUrlikoPGToc/3JNVDfk/2/N_jEUut/N/zjc/0MO/TeYn2/OXQo']
             ];
-            var hHost = [document.documentElement, document.body].filter(Boolean).pop();
-            if (hHost) {
+            for (var hz = 0; hz < hilltopZones.length; hz++) {
+              mountedHilltopZones.push(hilltopZones[hz][0]);
+            }
+            var mountHilltopEarly = function () {
+              var hHost = document.body || document.documentElement;
+              if (!hHost) return;
               for (var h = 0; h < hilltopZones.length; h++) {
                 var zId = hilltopZones[h][0];
                 var zSrc = hilltopZones[h][1];
@@ -364,7 +402,6 @@
                   hs.onerror = function () {};
                   hHost.appendChild(hs);
                 }
-                mountedHilltopZones.push(zId);
               }
               if (cfg.hilltopPopEnabled && !document.getElementById('predictpro-hilltop-anti-adblock')) {
                 var hp = document.createElement('script');
@@ -376,6 +413,11 @@
                 hp.onerror = function () {};
                 hHost.appendChild(hp);
               }
+            };
+            if (document.body) {
+              mountHilltopEarly();
+            } else {
+              document.addEventListener('DOMContentLoaded', mountHilltopEarly, { once: true });
             }
           }
 

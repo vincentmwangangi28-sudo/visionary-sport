@@ -1,6 +1,7 @@
 import {
   hardenAdContainerElement,
   isAutomatedAuditBrowser,
+  isEmbeddedPreviewHost,
 } from '@/services/adsterraService';
 
 /**
@@ -168,7 +169,12 @@ export function mountMonetagMultitag(options?: MountMonetagOptions): boolean {
   }
 
   const pathname = options?.pathname ?? window.location?.pathname ?? '/';
-  if (options?.isAdFree || isAutomatedAuditBrowser() || isMonetagExcludedRoute(pathname)) {
+  if (
+    options?.isAdFree ||
+    isAutomatedAuditBrowser() ||
+    isEmbeddedPreviewHost() ||
+    isMonetagExcludedRoute(pathname)
+  ) {
     unmountMonetagMultitag();
     return false;
   }

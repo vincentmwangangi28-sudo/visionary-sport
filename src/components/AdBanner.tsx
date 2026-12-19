@@ -12,6 +12,7 @@ import {
   AdsterraBannerKey,
   enqueueAdsterraBanner,
   isAutomatedAuditBrowser,
+  isEmbeddedPreviewHost,
   mountAdsterraNativeBanner,
 } from '@/services/adsterraService';
 import { HILLTOPADS_DIRECT_LINK_URL } from '@/services/hilltopAdsService';
@@ -127,7 +128,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     if (isAdFreeUser || !isAdsterraActive || adConfig.testMode || !hasValidSlot) {
       return;
     }
-    if (isAutomatedAuditBrowser()) {
+    if (isAutomatedAuditBrowser() || isEmbeddedPreviewHost()) {
       setAdStatus('unfilled');
       return;
     }

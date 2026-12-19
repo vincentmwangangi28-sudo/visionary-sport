@@ -64,6 +64,17 @@ export function isAutomatedAuditBrowser(): boolean {
 }
 
 /**
+ * Detects sandboxed preview hosts (such as AI Studio / Cloud Run preview iframes)
+ * where third-party ad publisher domains are unregistered and throw cross-origin Script error.
+ * Production domains (predictpro.guru, vercel.app, onrender.com) and localhost return false.
+ */
+export function isEmbeddedPreviewHost(): boolean {
+  if (typeof window === 'undefined' || !window.location) return false;
+  const host = window.location.hostname || '';
+  return /(?:^|\.)(?:run\.app|webcontainer\.io|stackblitz\.io)$/i.test(host);
+}
+
+/**
  * Prevents injected third-party ad links or frames from redirecting the top-level window
  * or interrupting active SPA navigation.
  */

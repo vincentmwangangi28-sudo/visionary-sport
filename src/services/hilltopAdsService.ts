@@ -1,6 +1,7 @@
 import {
   hardenAdContainerElement,
   isAutomatedAuditBrowser,
+  isEmbeddedPreviewHost,
 } from '@/services/adsterraService';
 import { isMonetagExcludedRoute } from '@/services/monetagService';
 
@@ -85,6 +86,7 @@ export const HILLTOPADS_SCRIPT_ORIGINS = [
   'https://troubled-entertainment.com',
   'https://periodic-teacher.com',
   'https://ptekuwiny.pro',
+  'https://phoroglopsu.com',
 ] as const;
 
 export interface MountHilltopAdsOptions {
@@ -146,7 +148,12 @@ export function mountHilltopAdsTags(options?: MountHilltopAdsOptions): boolean {
   }
 
   const pathname = options?.pathname ?? window.location?.pathname ?? '/';
-  if (options?.isAdFree || isAutomatedAuditBrowser() || isMonetagExcludedRoute(pathname)) {
+  if (
+    options?.isAdFree ||
+    isAutomatedAuditBrowser() ||
+    isEmbeddedPreviewHost() ||
+    isMonetagExcludedRoute(pathname)
+  ) {
     unmountHilltopAdsTags();
     return false;
   }

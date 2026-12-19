@@ -89,7 +89,9 @@ function isAdNetworkRequest(url) {
     host === 'periodic-teacher.com' ||
     host.endsWith('.periodic-teacher.com') ||
     host === 'ptekuwiny.pro' ||
-    host.endsWith('.ptekuwiny.pro')
+    host.endsWith('.ptekuwiny.pro') ||
+    host === 'phoroglopsu.com' ||
+    host.endsWith('.phoroglopsu.com')
   );
 }
 

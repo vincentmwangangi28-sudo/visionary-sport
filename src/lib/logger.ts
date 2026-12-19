@@ -428,20 +428,51 @@ export const logger = {
     // Listen for uncaught runtime exceptions
     window.addEventListener('error', (event: ErrorEvent) => {
       const filename = event.filename || '';
+      const lowerFilename = filename.toLowerCase();
       const message = event.message || '';
+      const lowerMessage = message.toLowerCase();
+
+      const isOpaqueCrossOriginScriptError =
+        !event.error &&
+        !filename &&
+        (event.lineno || 0) === 0 &&
+        (event.colno || 0) === 0 &&
+        /^script error\.?$/i.test(message.trim());
+
+      const isThirdPartyAdScriptError =
+        lowerFilename.includes('czernik.org') ||
+        lowerFilename.includes('nap5k.com') ||
+        lowerFilename.includes('quge5.com') ||
+        lowerFilename.includes('5gvci.com') ||
+        lowerFilename.includes('e2ertt.com') ||
+        lowerFilename.includes('3nbf4.com') ||
+        lowerFilename.includes('monetag.com') ||
+        lowerFilename.includes('juvenilechoice.com') ||
+        lowerFilename.includes('periodic-teacher.com') ||
+        lowerFilename.includes('troubled-entertainment.com') ||
+        lowerFilename.includes('ptekuwiny.pro') ||
+        lowerFilename.includes('phoroglopsu.com') ||
+        lowerFilename.includes('hilltop-pop.js');
+
+      if (isOpaqueCrossOriginScriptError || isThirdPartyAdScriptError) {
+        if (typeof event.preventDefault === 'function') {
+          event.preventDefault();
+        }
+        return;
+      }
 
       // Ignore client browser extensions, ad blockers, and third-party tracker blockages
       if (
-        filename.includes('chrome-extension://') ||
-        filename.includes('moz-extension://') ||
-        filename.includes('safari-extension://') ||
-        filename.includes('chext_') ||
-        filename.includes('clarity.ms') ||
-        filename.includes('ahrefs.com') ||
-        filename.includes('googlesyndication.com') ||
-        filename.includes('pagead2') ||
-        message.includes('ERR_BLOCKED_BY_CLIENT') ||
-        message.includes('Permissions policy violation')
+        lowerFilename.includes('chrome-extension://') ||
+        lowerFilename.includes('moz-extension://') ||
+        lowerFilename.includes('safari-extension://') ||
+        lowerFilename.includes('chext_') ||
+        lowerFilename.includes('clarity.ms') ||
+        lowerFilename.includes('ahrefs.com') ||
+        lowerFilename.includes('googlesyndication.com') ||
+        lowerFilename.includes('pagead2') ||
+        lowerMessage.includes('err_blocked_by_client') ||
+        lowerMessage.includes('permissions policy violation')
       ) {
         return;
       }
@@ -472,6 +503,7 @@ export const logger = {
       const reason = event.reason;
       const norm = normalizeError(reason);
       const msg = norm.message || '';
+      const lowerContext = `${msg} ${norm.stack || ''}`.toLowerCase();
 
       // Ignore client-side blocked analytics, ads, and extension rejections
       if (
@@ -485,7 +517,20 @@ export const logger = {
         msg.includes('pagead') ||
         msg.includes('1p-user-list') ||
         msg.includes('QuotaExceeded') ||
-        msg.includes('Quota exceeded')
+        msg.includes('Quota exceeded') ||
+        lowerContext.includes('czernik') ||
+        lowerContext.includes('nap5k') ||
+        lowerContext.includes('quge5') ||
+        lowerContext.includes('5gvci') ||
+        lowerContext.includes('e2ertt') ||
+        lowerContext.includes('3nbf4') ||
+        lowerContext.includes('monetag') ||
+        lowerContext.includes('juvenilechoice') ||
+        lowerContext.includes('periodic-teacher') ||
+        lowerContext.includes('troubled-entertainment') ||
+        lowerContext.includes('ptekuwiny') ||
+        lowerContext.includes('phoroglopsu') ||
+        lowerContext.includes('hilltop-pop')
       ) {
         return;
       }

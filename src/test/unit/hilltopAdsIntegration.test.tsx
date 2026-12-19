@@ -16,9 +16,11 @@ import {
   unmountHilltopAdsTags,
 } from '@/services/hilltopAdsService';
 import { saveAdSenseConfig } from '@/services/adsenseService';
+import { isEmbeddedPreviewHost } from '@/services/adsterraService';
 import { MonetagMultitag } from '@/components/MonetagMultitag';
 import { AdBannerInFeed, AdBannerSidebar } from '@/components/AdBanner';
 import { isAllowedScriptUrl } from '@/lib/trustedTypes';
+import { logger } from '@/lib/logger';
 
 let mockIsPremium = false;
 
@@ -149,6 +151,8 @@ describe('HilltopAds Integration, Direct Link & Non-Disruptive Anti-AdBlock Conf
     expect(isAllowedScriptUrl(HILLTOPADS_ANTI_ADBLOCK_CONFIG.scriptSrc)).toBe(true);
     expect(isAllowedScriptUrl(HILLTOPADS_DIRECT_LINK_URL)).toBe(true);
     expect(isAllowedScriptUrl('https://sub.ptekuwiny.pro/report')).toBe(true);
+    expect(isAllowedScriptUrl('https://phoroglopsu.com/jserr?msg=test')).toBe(true);
+    expect(isAllowedScriptUrl('http://phoroglopsu.com/jserr?msg=test')).toBe(false);
     expect(isAllowedScriptUrl('http://juvenilechoice.com/test.js')).toBe(false);
 
     const root = process.cwd();
@@ -168,6 +172,8 @@ describe('HilltopAds Integration, Direct Link & Non-Disruptive Anti-AdBlock Conf
       expect(content).toContain('https://*.periodic-teacher.com');
       expect(content).toContain('https://troubled-entertainment.com');
       expect(content).toContain('https://ptekuwiny.pro');
+      expect(content).toContain('https://phoroglopsu.com');
+      expect(content).toContain('https://*.phoroglopsu.com');
     }
 
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -175,11 +181,110 @@ describe('HilltopAds Integration, Direct Link & Non-Disruptive Anti-AdBlock Conf
     expect(html).toContain('<link rel="preconnect" href="https://periodic-teacher.com"');
     expect(html).toContain('predictpro-hilltop-zone-1');
     expect(html).toContain('predictpro-hilltop-anti-adblock');
+    expect(html).toContain('__predictproCrossOriginErrorGuard');
+    expect(html).toContain('mountHilltopEarly');
+    expect(html).toContain('skippedPreviewHost');
 
     const sw = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
     expect(sw).toContain('juvenilechoice.com');
     expect(sw).toContain('periodic-teacher.com');
     expect(sw).toContain('troubled-entertainment.com');
     expect(sw).toContain('ptekuwiny.pro');
+    expect(sw).toContain('phoroglopsu.com');
+  });
+
+  it('ignores opaque cross-origin Script error. and third-party ad errors while logging real first-party errors', () => {
+    logger.clearRecentErrors();
+    logger.initGlobalErrorLogging();
+    const logSpy = vi.spyOn(logger, 'log').mockImplementation(() => {});
+
+    const opaqueEvent = new ErrorEvent('error', {
+      message: 'Script error.',
+      filename: '',
+      lineno: 0,
+      colno: 0,
+      cancelable: true,
+    });
+    window.dispatchEvent(opaqueEvent);
+    expect(opaqueEvent.defaultPrevented).toBe(true);
+    expect(logSpy).not.toHaveBeenCalled();
+
+    const adHostEvent = new ErrorEvent('error', {
+      message: 'TypeError: Cannot read properties of undefined',
+      filename: 'https://nap5k.com/tag.min.js',
+      lineno: 1,
+      colno: 22693,
+      cancelable: true,
+    });
+    window.dispatchEvent(adHostEvent);
+    expect(adHostEvent.defaultPrevented).toBe(true);
+    expect(logSpy).not.toHaveBeenCalled();
+
+    const realError = new TypeError('First-party bug');
+    const firstPartyEvent = new ErrorEvent('error', {
+      message: realError.message,
+      filename: 'https://www.predictpro.guru/assets/app.js',
+      lineno: 42,
+      colno: 7,
+      error: realError,
+      cancelable: true,
+    });
+    window.dispatchEvent(firstPartyEvent);
+    expect(firstPartyEvent.defaultPrevented).toBe(false);
+    expect(logSpy).toHaveBeenCalledTimes(1);
+    expect(logSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'uncaught_exception',
+        severity: 'error',
+        error: expect.objectContaining({
+          message: 'First-party bug',
+        }),
+      })
+    );
+  });
+
+  it('skips ad execution on sandboxed preview hosts while keeping production and localhost enabled', () => {
+    const originalLocation = window.location;
+    const setHost = (hostname: string) => {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: { ...originalLocation, hostname },
+      });
+    };
+
+    try {
+      setHost('localhost');
+      expect(isEmbeddedPreviewHost()).toBe(false);
+
+      setHost('www.predictpro.guru');
+      expect(isEmbeddedPreviewHost()).toBe(false);
+
+      setHost('predictpro.guru');
+      expect(isEmbeddedPreviewHost()).toBe(false);
+
+      setHost('predictpro-app.vercel.app');
+      expect(isEmbeddedPreviewHost()).toBe(false);
+
+      setHost('predictpro.onrender.com');
+      expect(isEmbeddedPreviewHost()).toBe(false);
+
+      setHost('ais-dev-utwwxl5ytt22cwj5s4o4rd-937574102702.europe-west2.run.app');
+      expect(isEmbeddedPreviewHost()).toBe(true);
+      expect(mountHilltopAdsTags({ pathname: '/', isAdFree: false })).toBe(false);
+
+      setHost('ais-pre-utwwxl5ytt22cwj5s4o4rd-937574102702.europe-west2.run.app');
+      expect(isEmbeddedPreviewHost()).toBe(true);
+
+      setHost('preview.webcontainer.io');
+      expect(isEmbeddedPreviewHost()).toBe(true);
+
+      setHost('demo.stackblitz.io');
+      expect(isEmbeddedPreviewHost()).toBe(true);
+    } finally {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: originalLocation,
+      });
+    }
   });
 });
