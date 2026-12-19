@@ -33,9 +33,10 @@ export const LiveParlaySettlementBar: React.FC<LiveParlaySettlementBarProps> = (
   >([]);
 
   useEffect(() => {
-    if (matches && matches.length > 0) return;
+    if ((matches && matches.length > 0) || selections.length === 0) return;
     let active = true;
     const loadFeed = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       try {
         const [liveRes, finishedList] = await Promise.all([
           fetchRealtimeLiveMatches(),
@@ -68,12 +69,12 @@ export const LiveParlaySettlementBar: React.FC<LiveParlaySettlementBarProps> = (
       }
     };
     loadFeed();
-    const timer = setInterval(loadFeed, 45000);
+    const timer = setInterval(loadFeed, 90000);
     return () => {
       active = false;
       clearInterval(timer);
     };
-  }, [matches]);
+  }, [matches, selections.length]);
 
   const effectiveMatches = matches && matches.length > 0 ? matches : autoFeed;
 

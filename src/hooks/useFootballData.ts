@@ -675,7 +675,7 @@ export function useLiveFixtures(options?: {
   refetchInterval?: number | false;
   enabled?: boolean;
 }) {
-  const { leagueId, refetchInterval = 30_000, enabled = true } = options || {};
+  const { leagueId, refetchInterval = 60_000, enabled = true } = options || {};
 
   return useQuery({
     queryKey: footballQueryKeys.liveFixtures(leagueId),
@@ -688,7 +688,7 @@ export function useLiveFixtures(options?: {
               ? false
               : refetchInterval,
     refetchIntervalInBackground: false,
-    staleTime: 25_000,
+    staleTime: 45_000,
     enabled,
     refetchOnWindowFocus: false,
     retry: (failureCount, error) => {
@@ -729,7 +729,7 @@ export function useUpcomingFixtures(options?: {
   refetchInterval?: number | false;
   enabled?: boolean;
 }) {
-  const { league, daysAhead = 7, refetchInterval = 180_000, enabled = true } = options || {};
+  const { league, daysAhead = 7, refetchInterval = 300_000, enabled = true } = options || {};
 
   return useQuery({
     queryKey: footballQueryKeys.upcomingFixtures(league, daysAhead),
@@ -742,7 +742,7 @@ export function useUpcomingFixtures(options?: {
               ? false
               : refetchInterval,
     refetchIntervalInBackground: false,
-    staleTime: 120_000,
+    staleTime: 240_000,
     enabled,
     retry: (failureCount, error) => {
       if (error instanceof FootballApiError && error.isAuthError) return false;

@@ -116,18 +116,23 @@ export const InPlayPredictionsPage: React.FC = () => {
   // Fetch real-time match events & telemetry from useFootballData + /api/football?type=live & upcoming
   useEffect(() => {
     let cancelled = false;
+    let cachedUpcoming: Array<Record<string, any>> | null = null;
     const syncRealInPlay = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       try {
         const [liveRes, upRes] = await Promise.all([
           fetch('/api/football?type=live', { headers: { Accept: 'application/json' } })
             .then((r) => (r.ok && (r.headers.get('content-type') || '').includes('application/json') ? r.json() : null))
             .catch(() => null),
-          fetch('/api/football?type=upcoming', { headers: { Accept: 'application/json' } })
-            .then((r) => (r.ok && (r.headers.get('content-type') || '').includes('application/json') ? r.json() : null))
-            .catch(() => null),
+          cachedUpcoming
+            ? Promise.resolve({ fixtures: cachedUpcoming })
+            : fetch('/api/football?type=upcoming', { headers: { Accept: 'application/json' } })
+                .then((r) => (r.ok && (r.headers.get('content-type') || '').includes('application/json') ? r.json() : null))
+                .catch(() => null),
         ]);
         const liveArr = (liveRes?.predictions || liveRes?.matches || []) as Array<Record<string, any>>;
         const upArr = (upRes?.fixtures || upRes?.predictions || upRes?.matches || []) as Array<Record<string, any>>;
+        if (!cachedUpcoming && upArr.length > 0) cachedUpcoming = upArr;
         const hookArr = (realtimeHookFixtures || []) as Array<Record<string, any>>;
 
         const seenIds = new Set<string>();
@@ -287,7 +292,7 @@ export const InPlayPredictionsPage: React.FC = () => {
     };
 
     syncRealInPlay();
-    const interval = setInterval(syncRealInPlay, 15000);
+    const interval = setInterval(syncRealInPlay, 60000);
     return () => {
       cancelled = true;
       clearInterval(interval);

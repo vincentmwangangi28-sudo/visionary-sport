@@ -96,8 +96,8 @@ export default async function handler(request: Request): Promise<Response> {
         'Cache-Control':
           statusCode === 200
             ? data?.type === 'live'
-              ? 'public, s-maxage=25, stale-while-revalidate=60'
-              : 'public, s-maxage=120, stale-while-revalidate=300'
+              ? 'public, max-age=30, s-maxage=60, stale-while-revalidate=120'
+              : 'public, max-age=180, s-maxage=300, stale-while-revalidate=600'
             : 'no-store, max-age=0',
       },
     });

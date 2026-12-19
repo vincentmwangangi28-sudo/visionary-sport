@@ -72,6 +72,7 @@ Allow: /
 
 User-agent: GPTBot
 Allow: /
+Crawl-delay: 10
 
 User-agent: ChatGPT-User
 Allow: /
@@ -81,15 +82,19 @@ Allow: /
 
 User-agent: ClaudeBot
 Allow: /
+Crawl-delay: 10
 
 User-agent: Claude-Web
 Allow: /
+Crawl-delay: 10
 
 User-agent: anthropic-ai
 Allow: /
+Crawl-delay: 10
 
 User-agent: PerplexityBot
 Allow: /
+Crawl-delay: 10
 
 User-agent: Google-Extended
 Allow: /
@@ -107,6 +112,7 @@ Allow: /favicon-32x32.png
 Allow: /favicon-16x16.png
 Allow: /sitemap.xml
 Allow: /sitemap-yandex.xml
+Crawl-delay: 5
 Disallow: /admin
 Disallow: /api/
 
@@ -118,9 +124,23 @@ Allow: /
 
 User-agent: AhrefsBot
 Allow: /
+Crawl-delay: 10
 
 User-agent: AhrefsSiteAudit
 Allow: /
+Crawl-delay: 10
+
+User-agent: SemrushBot
+Crawl-delay: 15
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
 
 Sitemap: https://www.predictpro.guru/sitemap.xml
 Sitemap: https://www.predictpro.guru/sitemap-index.xml

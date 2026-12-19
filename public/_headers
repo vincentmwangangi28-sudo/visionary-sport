@@ -2,58 +2,62 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /og-image.jpg
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000, immutable
+
+/badges/*
+  Cache-Control: public, max-age=2592000, immutable
+  Access-Control-Allow-Origin: *
 
 /icon-*.png
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000, immutable
   Access-Control-Allow-Origin: *
   Content-Type: image/png
   X-Robots-Tag: all
 
 /manifest.json
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=86400, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/manifest+json; charset=utf-8
   X-Robots-Tag: all
 
 /apple-touch-icon.png
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000, immutable
   Access-Control-Allow-Origin: *
   Content-Type: image/png
   X-Robots-Tag: all
 
 /favicon.ico
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000, immutable
   Access-Control-Allow-Origin: *
   Content-Type: image/x-icon
   X-Robots-Tag: all
 
 /favicon.svg
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000, immutable
   Access-Control-Allow-Origin: *
   Content-Type: image/svg+xml
   X-Robots-Tag: all
 
 /favicon-*.png
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000, immutable
   Access-Control-Allow-Origin: *
   Content-Type: image/png
   X-Robots-Tag: all
 
 /sw.js
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=3600, must-revalidate
   Service-Worker-Allowed: /
   Access-Control-Allow-Origin: *
   Content-Type: application/javascript; charset=utf-8
 
 /monetag-sw.js
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=3600, must-revalidate
   Service-Worker-Allowed: /
   Access-Control-Allow-Origin: *
   Content-Type: application/javascript; charset=utf-8
 
 /hilltop-pop.js
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=86400, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/javascript; charset=utf-8
 
@@ -69,84 +73,84 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /sitemap.xml
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=21600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/xml; charset=utf-8
   X-Robots-Tag: all
 
 /sitemap-index.xml
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=21600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/xml; charset=utf-8
   X-Robots-Tag: all
 
 /sitemap-core.xml
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=21600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/xml; charset=utf-8
   X-Robots-Tag: all
 
 /sitemap-leagues.xml
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=21600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/xml; charset=utf-8
   X-Robots-Tag: all
 
 /sitemap-matches.xml
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=21600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/xml; charset=utf-8
   X-Robots-Tag: all
 
 /sitemap-blog.xml
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=21600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/xml; charset=utf-8
   X-Robots-Tag: all
 
 /sitemap-discover-news.xml
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=21600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/xml; charset=utf-8
   X-Robots-Tag: all
 
 /sitemap-yandex.xml
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=21600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/xml; charset=utf-8
   X-Robots-Tag: all
 
 /rss.xml
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=21600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/xml; charset=utf-8
   X-Robots-Tag: all
 
 /feed.xml
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=21600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/xml; charset=utf-8
   X-Robots-Tag: all
 
 /feed-predictions.xml
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=21600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: application/xml; charset=utf-8
   X-Robots-Tag: all
 
 /robots.txt
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=86400, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: text/plain; charset=utf-8
   X-Robots-Tag: all
 
 /ads.txt
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=86400, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: text/plain; charset=utf-8
 
 /app-ads.txt
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=86400, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Content-Type: text/plain; charset=utf-8
 
@@ -284,6 +288,7 @@
 
 /
   Content-Type: text/html; charset=utf-8
+  Vary: Accept
 
 /index.html
   Content-Type: text/html; charset=utf-8
@@ -298,6 +303,5 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-9zW6YM2bLXE8KEPEoAVOSCsRWjqgHTBmHwzMy3Xu4xY=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https://phoroglopsu.com https://*.phoroglopsu.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'self'; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;
   X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
-  Vary: Accept
   Content-Signal: ai-train=yes, search=yes, ai-input=yes
   Link: </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </openapi.json>; rel="service-desc"; type="application/json", </llms-full.txt>; rel="service-doc"; type="text/plain", </auth.md>; rel="service-doc"; type="text/markdown", </.well-known/agent-skills/index.json>; rel="describedby"; type="application/json", </.well-known/agent-card.json>; rel="describedby"; type="application/json", </.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/json"

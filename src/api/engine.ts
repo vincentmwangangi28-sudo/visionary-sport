@@ -66,10 +66,10 @@ export default async function handler(request: Request) {
         ...(isPrivileged ? trustedCors : { 'Access-Control-Allow-Origin': '*' }),
         'Cache-Control':
           actionLower === 'live'
-            ? 'public, s-maxage=15, stale-while-revalidate=30'
+            ? 'public, max-age=30, s-maxage=60, stale-while-revalidate=120'
             : isPrivileged
             ? 'no-store'
-            : 'public, s-maxage=90, stale-while-revalidate=240',
+            : 'public, max-age=180, s-maxage=300, stale-while-revalidate=600',
       },
     });
   } catch (err: any) {

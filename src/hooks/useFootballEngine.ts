@@ -36,12 +36,19 @@ export function useEngineCompetitions(region?: string) {
   });
 }
 
-export function useEngineLiveMatches(league?: string, refetchInterval: number | false = 20_000) {
+export function useEngineLiveMatches(league?: string, refetchInterval: number | false = 60_000) {
   return useQuery({
     queryKey: engineQueryKeys.live(league),
     queryFn: () => footballDataEngine.getLiveMatches(league),
-    refetchInterval,
-    staleTime: 15_000,
+    refetchInterval:
+      refetchInterval === false
+        ? false
+        : () =>
+            typeof document !== 'undefined' && document.visibilityState === 'hidden'
+              ? false
+              : refetchInterval,
+    refetchIntervalInBackground: false,
+    staleTime: 45_000,
   });
 }
 

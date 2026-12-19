@@ -223,7 +223,7 @@ export default function LiveScores() {
     isFetching: liveFetching,
     refetch: refetchEngineLive,
     isError: liveError,
-  } = useEngineLiveMatches(selectedLeague === 'all' ? undefined : selectedLeague, 20_000);
+  } = useEngineLiveMatches(selectedLeague === 'all' ? undefined : selectedLeague, 60_000);
 
   const {
     data: allFixturesResp,

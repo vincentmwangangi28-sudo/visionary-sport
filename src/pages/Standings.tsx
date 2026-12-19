@@ -227,6 +227,7 @@ export default function Standings() {
   useEffect(() => {
     let active = true;
     const loadLive = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       try {
         const res = await fetchRealtimeLiveMatches();
         const matchesList = Array.isArray(res)
@@ -240,7 +241,7 @@ export default function Standings() {
       }
     };
     loadLive();
-    const timer = setInterval(loadLive, 30000);
+    const timer = setInterval(loadLive, 120000);
     return () => {
       active = false;
       clearInterval(timer);

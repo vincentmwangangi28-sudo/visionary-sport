@@ -145,8 +145,10 @@ export const BetSlipDrawer = () => {
 
   // Sync live & finished ESPN scores to grade active selections and saved slips
   useEffect(() => {
+    if (!isOpen && selections.length === 0) return;
     let mounted = true;
     const syncFeed = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       try {
         const [liveRes, finishedList] = await Promise.all([
           fetch('/api/football?type=live').then((r) => (r.ok ? r.json() : null)).catch(() => null),
@@ -165,12 +167,12 @@ export const BetSlipDrawer = () => {
 
     syncFeed();
     if (!isOpen) return () => { mounted = false; };
-    const timer = setInterval(syncFeed, 30000);
+    const timer = setInterval(syncFeed, 60000);
     return () => {
       mounted = false;
       clearInterval(timer);
     };
-  }, [isOpen]);
+  }, [isOpen, selections.length]);
 
   // Flashscore-style Web Audio Notification Engine state & live fixture diff monitor
   const [audioEnabled, setAudioEnabled] = useState<boolean>(() => isGoalHornAudioEnabled());

@@ -22,7 +22,7 @@ try {
  *    and never impersonates offline cached pages as live match updates.
  */
 
-const CACHE_VERSION = 'predictpro-v13';
+const CACHE_VERSION = 'predictpro-v14';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const IMAGES_CACHE = `${CACHE_VERSION}-images`;
 const ACTIVE_CACHES = [STATIC_CACHE, IMAGES_CACHE];
@@ -149,6 +149,29 @@ function isStaticAssetRequest(url, request) {
   return false;
 }
 
+function isImmutableStaticAsset(url) {
+  if (url.origin === self.location.origin) {
+    if (url.pathname.startsWith('/assets/')) return true;
+    if (
+      url.pathname.startsWith('/badges/') ||
+      url.pathname === '/og-image.jpg' ||
+      url.pathname === '/favicon.ico' ||
+      url.pathname === '/favicon.svg' ||
+      url.pathname === '/apple-touch-icon.png' ||
+      /^\/(?:favicon|icon)-.+\.png$/i.test(url.pathname)
+    ) {
+      return true;
+    }
+  }
+  return (
+    url.hostname === 'fonts.gstatic.com' ||
+    url.hostname.includes('crests.football-data.org') ||
+    url.hostname.includes('media.api-sports.io') ||
+    url.hostname.includes('a.espncdn.com') ||
+    url.hostname.includes('upload.wikimedia.org')
+  );
+}
+
 async function staleWhileRevalidateStaticAsset(event, request, url) {
   const isImage =
     request.destination === 'image' ||
@@ -158,6 +181,12 @@ async function staleWhileRevalidateStaticAsset(event, request, url) {
 
   const cache = await caches.open(targetCacheName);
   const cachedResponse = await cache.match(request);
+
+  // Cache-First for content-hashed bundles, fonts, icons, and crests:
+  // prevents 20+ redundant CDN requests on every page load for returning visitors.
+  if (cachedResponse && isImmutableStaticAsset(url)) {
+    return cachedResponse;
+  }
 
   const networkRevalidatePromise = fetch(request)
     .then(async (networkResponse) => {
