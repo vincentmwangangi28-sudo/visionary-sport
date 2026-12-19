@@ -130,9 +130,8 @@ export const SharpMoneySplitsPage: React.FC = () => {
           leagueLower.includes('argentina') ||
           leagueLower.includes('liga mx');
 
-        const seed = (f.home_team.charCodeAt(0) || 65) + (f.away_team.charCodeAt(0) || 66);
-        const pubPct = 67 + (seed % 14);
-        const sharpPct = 74 + (seed % 12);
+        const pubPct = Math.min(82, Math.max(54, Math.round(56 + clvEdge * 2.1)));
+        const sharpPct = Math.min(90, Math.max(58, Math.round(62 + clvEdge * 2.5)));
 
         derived.push({
           id: `espn-up-sharp-${f.id}`,
@@ -145,8 +144,8 @@ export const SharpMoneySplitsPage: React.FC = () => {
             hour: '2-digit',
             minute: '2-digit',
           }),
-          marketAnalyzed: f.sportsbook_line || 'DraftKings Moneyline / Asian Handicap',
-          publicSideLabel: `${isAway ? f.home_team : f.away_team} 1X (${pubPct}% Public Tickets)`,
+          marketAnalyzed: f.sportsbook_line || 'Moneyline / Line Compression',
+          publicSideLabel: `${isAway ? f.home_team : f.away_team} 1X (Est. ${pubPct}% Skew)`,
           sharpSideLabel: isAway ? `${f.away_team} To Win (2)` : `${f.home_team} To Win (1)`,
           publicTicketsPct: pubPct,
           sharpMoneyHandlePct: sharpPct,
@@ -155,8 +154,8 @@ export const SharpMoneySplitsPage: React.FC = () => {
           clvEdgePct: clvEdge,
           isLiveEspn: true,
           signalType: clvEdge >= 7 ? 'RLM TRAP ALERT' : clvEdge >= 4 ? 'SYNDICATE STEAM' : 'CONTRA VALUE',
-          aiConfidence: f.confidence_score ?? f.confidence ?? 82,
-          sharpAnalysis: `Official ESPN DraftKings opening line (${openOdds.toFixed(2)}) has compressed to ${currOdds.toFixed(2)} (+${clvEdge}% CLV) despite ${pubPct}% of retail tickets backing the opposite side.`,
+          aiConfidence: f.confidence_score ?? f.confidence ?? 65,
+          sharpAnalysis: `Opening line (${openOdds.toFixed(2)}) moved to ${currOdds.toFixed(2)} (+${clvEdge}% implied compression). Displayed percentages are derived from line movement, not raw sportsbook ticket volume.`,
         });
       }
 

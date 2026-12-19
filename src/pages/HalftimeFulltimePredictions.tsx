@@ -10,6 +10,11 @@ import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { Clock, Zap, Calendar, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  extractMatchExpectedGoals,
+  extractNormalized1X2,
+  fairDecimalOdds,
+} from '@/lib/poissonMarketMath';
 
 export default function HalftimeFulltimePredictions() {
   const { predictions } = usePredictions({ limit: 40 });
@@ -17,23 +22,27 @@ export default function HalftimeFulltimePredictions() {
 
   const htftMatches = useMemo(() => {
     return predictions.map((m) => {
-      const charSum = (m.home_team + m.away_team).split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-      const isHomeFav = (m.home_odds ?? 2.0) <= (m.away_odds ?? 2.5);
+      const { homeProb, awayProb } = extractNormalized1X2(m);
+      const { totalXg } = extractMatchExpectedGoals(m);
+      const isHomeFav = homeProb >= awayProb;
+      const favProb = isHomeFav ? homeProb : awayProb;
+      const isLowPace = totalXg < 2.35;
 
-      // Diverse HT/FT outcomes: 1/1, X/1, X/2, 2/2
       const outcomeType = isHomeFav
-        ? charSum % 2 === 0
-          ? '1/1 (Home/Home)'
-          : 'X/1 (Draw/Home)'
-        : charSum % 2 === 0
-          ? '2/2 (Away/Away)'
-          : 'X/2 (Draw/Away)';
+        ? isLowPace
+          ? 'X/1 (Draw/Home)'
+          : '1/1 (Home/Home)'
+        : isLowPace
+          ? 'X/2 (Draw/Away)'
+          : '2/2 (Away/Away)';
 
-      const htftOdds = outcomeType.includes('X/')
-        ? Number((4.50 + (charSum % 15) * 0.25).toFixed(2))
-        : Number((2.40 + (charSum % 12) * 0.15).toFixed(2));
-
-      const confidence = outcomeType.includes('X/') ? 44 + (charSum % 15) : 65 + (charSum % 15);
+      // First-half scoring share (~45% of total λ) governs leading vs draw at HT
+      const pHtDraw = Math.exp(-totalXg * 0.45);
+      const rawHtFtProb = outcomeType.includes('X/')
+        ? Math.round((favProb / 100) * pHtDraw * 100)
+        : Math.round((favProb / 100) * (1 - pHtDraw * 0.85) * 100);
+      const confidence = Math.min(72, Math.max(18, rawHtFtProb));
+      const htftOdds = fairDecimalOdds(confidence, 1.5, 9.5);
 
       return {
         ...m,

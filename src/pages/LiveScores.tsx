@@ -13,6 +13,7 @@ import {
   Bell,
   Calendar,
   ChevronDown,
+  Clock,
   Columns,
   Crosshair,
   Flame,
@@ -23,11 +24,13 @@ import {
   Search,
   Send,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Star,
   Tv,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import { ApiFootballLiveFixture } from '@/hooks/useFootballData';
 import {
@@ -48,7 +51,9 @@ import { LiveMatchCenterInspector, ComputedLiveStats } from '@/components/LiveMa
 import { playLiveEventChime } from '@/services/autoSettlementService';
 import { getMatchBroadcastInfo } from '@/services/liveBroadcastService';
 import { supabase } from '@/integrations/supabase/client';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { SavedFavoritesBar } from '@/components/SavedFavoritesBar';
+import { useAccuracyStats } from '@/hooks/useAccuracyStats';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { evaluateLiveMomentumWithGemini, GeminiLiveMomentumResult } from '@/services/geminiTasksService';
@@ -62,6 +67,15 @@ import {
 } from '@/services/liveCommentaryPushService';
 
 const PINNED_STORAGE_KEY = 'predictpro_pinned_live_matches';
+const TOP_5_LEAGUE_IDS = new Set(['eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1']);
+const TOP_5_LEAGUE_NAMES = ['premier league', 'la liga', 'laliga', 'serie a', 'bundesliga', 'ligue 1'];
+
+function isTop5League(leagueName?: string | null, competitionId?: string | null): boolean {
+  if (competitionId && TOP_5_LEAGUE_IDS.has(competitionId.toLowerCase())) return true;
+  const lower = String(leagueName ?? '').toLowerCase();
+  if (!lower || lower.includes('2') || lower.includes('segunda') || lower.includes('women')) return false;
+  return TOP_5_LEAGUE_NAMES.some((p) => lower.includes(p));
+}
 
 interface EnrichedEngineFixture extends ApiFootballLiveFixture {
   country: string;
@@ -173,12 +187,24 @@ function mapCanonicalMatchToLiveFixture(
 }
 
 export default function LiveScores() {
-  const [selectedLeague, setSelectedLeague] = useState<string>('all');
+  const [searchParams] = useSearchParams();
+  const urlLeague = searchParams.get('league');
+  const urlQuery = searchParams.get('q');
+  const [selectedLeague, setSelectedLeague] = useState<string>(() => urlLeague || 'all');
   const [selectedCountry, setSelectedCountry] = useState<string>('ALL');
   const [statusTab, setStatusTab] = useState<'all' | 'live' | 'watchable' | 'pinned' | 'upcoming' | 'finished'>('all');
   const [dateOffset, setDateOffset] = useState<number>(0);
   const [viewMode, setViewMode] = useState<'split' | 'multiplex'>('split');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>(() => urlQuery || '');
+
+  useEffect(() => {
+    if (urlLeague !== null) {
+      setSelectedLeague(urlLeague || 'all');
+    }
+    if (urlQuery !== null) {
+      setSearchQuery(urlQuery);
+    }
+  }, [urlLeague, urlQuery]);
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [collapsedLeagues, setCollapsedLeagues] = useState<Record<string, boolean>>({});
@@ -207,6 +233,7 @@ export default function LiveScores() {
   const dateRibbonOptions = useMemo(() => buildDateRibbonOptions(), []);
   const { regionId, prioritizedLeagues, sortLiveFixtures, getLeagueBadge } = useGeoRegion();
   const { formatKickoff } = useUserPreferences();
+  const { stats: accuracyStats } = useAccuracyStats();
 
   const { data: competitionsResp } = useEngineCompetitions();
   const compCountryMap = useMemo(() => {
@@ -223,7 +250,7 @@ export default function LiveScores() {
     isFetching: liveFetching,
     refetch: refetchEngineLive,
     isError: liveError,
-  } = useEngineLiveMatches(selectedLeague === 'all' ? undefined : selectedLeague, 60_000);
+  } = useEngineLiveMatches(undefined, 60_000);
 
   const {
     data: allFixturesResp,
@@ -231,7 +258,7 @@ export default function LiveScores() {
     isFetching: fixturesFetching,
     refetch: refetchEngineFixtures,
   } = useEngineFixtures({
-    league: selectedLeague === 'all' ? undefined : selectedLeague,
+    league: undefined,
     status: 'all',
   });
 
@@ -275,9 +302,10 @@ export default function LiveScores() {
     return Array.from(set).sort();
   }, [matches]);
 
-  // Real-time 1-second match clock ticker for active live matches
+  // Real-time 1-second match clock ticker for active live matches (paused when tab is hidden)
   useEffect(() => {
     const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       setLiveTickSeconds((prev) => (prev + 1) % 60);
     }, 1000);
     return () => clearInterval(timer);
@@ -708,12 +736,14 @@ export default function LiveScores() {
       result = result.filter((m) => m.country.toLowerCase() === selectedCountry.toLowerCase());
     }
 
-    if (selectedLeague !== 'all') {
+    if (selectedLeague === 'top5') {
+      result = result.filter((m) => isTop5League(m.league, m.competitionId));
+    } else if (selectedLeague !== 'all') {
       const selLower = selectedLeague.toLowerCase();
       result = result.filter(
         (m) =>
           String(m.league ?? '').toLowerCase().includes(selLower) ||
-          String(m.competitionId ?? '') === selectedLeague
+          String(m.competitionId ?? '').toLowerCase() === selLower
       );
     }
 
@@ -819,6 +849,29 @@ export default function LiveScores() {
   );
   const upcomingCount = useMemo(() => matches.filter((m) => m.status === 'upcoming').length, [matches]);
   const finishedCount = useMemo(() => matches.filter((m) => m.status === 'finished').length, [matches]);
+  const top5Count = useMemo(
+    () => matches.filter((m) => isTop5League(m.league, m.competitionId)).length,
+    [matches]
+  );
+  const leagueMatchCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const lg of prioritizedLeagues) {
+      const idLower = lg.id.toLowerCase();
+      const nameLower = lg.name.toLowerCase();
+      let count = 0;
+      for (const m of matches) {
+        const mLeague = String(m.league ?? '').toLowerCase();
+        const mId = String(m.competitionId ?? '').toLowerCase();
+        if (mId === idLower || mLeague.includes(nameLower) || mLeague.includes(idLower)) {
+          count += 1;
+        }
+      }
+      counts.set(lg.id, count);
+    }
+    return counts;
+  }, [matches, prioritizedLeagues]);
+  const hasActiveFilters =
+    selectedLeague !== 'all' || selectedCountry !== 'ALL' || searchQuery.trim() !== '';
 
   const groupedMatches = useMemo(() => {
     const groups: Record<string, EnrichedEngineFixture[]> = {};
@@ -883,12 +936,28 @@ export default function LiveScores() {
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
               Live Football Centre &amp; Matchday Telemetry
             </h1>
-            <p aria-live="polite" className="text-xs text-[#A7B2BE] font-mono tabular-nums">
-              20s live refresh cycle ·{' '}
-              {isLiveFetching
-                ? 'Refreshing match feed...'
-                : `Last updated ${formatKickoff(lastSyncTime, { includeTimezone: true })}`}
-            </p>
+            <div aria-live="polite" className="flex flex-wrap items-center gap-2 text-xs text-[#A7B2BE] font-mono tabular-nums">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-800 bg-[#101820] text-[#A7B2BE]">
+                <Clock className="h-3 w-3 text-[#16C784] shrink-0" aria-hidden="true" />
+                <span>
+                  {isLiveFetching
+                    ? 'Refreshing feed…'
+                    : `Updated ${formatKickoff(lastSyncTime, { includeTimezone: true })}`}
+                </span>
+              </span>
+              <span className="text-[11px] text-[#A7B2BE]">60s live refresh cycle</span>
+              {accuracyStats && accuracyStats.totalPredictions > 0 && (
+                <span
+                  data-testid="live-scores-accuracy-badge"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#16C784]/30 bg-[#16C784]/10 text-[#16C784] font-semibold"
+                >
+                  <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>
+                    {accuracyStats.overall.toFixed(1)}% · {accuracyStats.totalPredictions} audited
+                  </span>
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -1178,6 +1247,15 @@ export default function LiveScores() {
           </div>
         )}
 
+        {/* Saved Favourites & Quick Matchday Alerts Strip */}
+        <SavedFavoritesBar
+          tone="dark"
+          activeLeague={selectedLeague}
+          activeSearch={searchQuery}
+          onSelectLeague={(nextLeague) => setSelectedLeague(nextLeague)}
+          onSelectTeam={(nextTeam) => setSearchQuery(nextTeam)}
+        />
+
         {/* Status Tab Navigation + Country + Search Filters */}
         <div className="space-y-3">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -1246,10 +1324,28 @@ export default function LiveScores() {
                   : 'bg-[#141E27] border-slate-800 text-[#A7B2BE] hover:text-white'
               }`}
             >
-              All Competitions
+              <span>All Competitions</span>
+              <span className="ml-1 font-mono tabular-nums opacity-75">({matches.length})</span>
+            </Button>
+            <Button
+              size="sm"
+              variant={selectedLeague === 'top5' ? 'default' : 'outline'}
+              onClick={() => setSelectedLeague(selectedLeague === 'top5' ? 'all' : 'top5')}
+              data-testid="live-filter-top5-btn"
+              className={`text-xs min-h-[44px] sm:min-h-0 sm:h-7 px-2.5 font-semibold shrink-0 whitespace-nowrap ${
+                selectedLeague === 'top5'
+                  ? 'bg-[#16C784] text-[#080D12] hover:bg-[#16C784]/90'
+                  : 'bg-[#141E27] border-slate-800 text-[#A7B2BE] hover:text-white'
+              }`}
+            >
+              <span>Top 5 Leagues</span>
+              <span className="ml-1 font-mono tabular-nums opacity-75">({top5Count})</span>
             </Button>
             {prioritizedLeagues.map((lg) => {
-              const isSelected = selectedLeague === lg.id || selectedLeague === lg.name;
+              const isSelected =
+                selectedLeague.toLowerCase() === lg.id.toLowerCase() ||
+                selectedLeague.toLowerCase() === lg.name.toLowerCase();
+              const count = leagueMatchCounts.get(lg.id) ?? 0;
               return (
                 <Button
                   key={lg.id}
@@ -1264,9 +1360,28 @@ export default function LiveScores() {
                 >
                   <CompetitionLogo league={lg.id} size="xs" />
                   <span>{lg.name}</span>
+                  {count > 0 && (
+                    <span className="font-mono tabular-nums opacity-75">({count})</span>
+                  )}
                 </Button>
               );
             })}
+            {hasActiveFilters && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setSelectedLeague('all');
+                  setSelectedCountry('ALL');
+                  setSearchQuery('');
+                }}
+                data-testid="live-clear-filters-btn"
+                className="text-xs min-h-[44px] sm:min-h-0 sm:h-7 px-2.5 gap-1 font-semibold shrink-0 whitespace-nowrap border-amber-500/40 bg-amber-500/10 text-[#F5B942] hover:bg-amber-500/20"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+                <span>Clear filter</span>
+              </Button>
+            )}
           </div>
         </div>
 

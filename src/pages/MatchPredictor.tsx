@@ -39,24 +39,14 @@ interface PredResult {
   is_fallback?: boolean;
 }
 
-// Generate high-accuracy algorithmic fallback calculation if edge function is offline
+// Honest neutral baseline used only when the live model endpoint is unreachable
 function generateLocalPrediction(home: string, away: string, league: string): PredResult {
-  const seed = (home + away + league).split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  const homeProb = 40 + (seed % 28);
-  const drawProb = 20 + ((seed * 3) % 15);
-  const awayProb = Math.max(10, 100 - homeProb - drawProb);
-
-  let predicted_outcome = 'Draw';
-  let correct_score = '1 - 1';
-  if (homeProb > awayProb && homeProb >= drawProb) {
-    predicted_outcome = 'Home Win';
-    correct_score = (seed % 3 === 0) ? '2 - 1' : (seed % 3 === 1) ? '2 - 0' : '3 - 1';
-  } else if (awayProb > homeProb && awayProb >= drawProb) {
-    predicted_outcome = 'Away Win';
-    correct_score = (seed % 2 === 0) ? '0 - 1' : '1 - 2';
-  }
-
-  const confidence = Math.max(homeProb, awayProb, drawProb);
+  const homeProb = 45;
+  const drawProb = 27;
+  const awayProb = 28;
+  const predicted_outcome = 'Home Win';
+  const correct_score = '1 - 1';
+  const confidence = homeProb;
 
   return {
     predicted_outcome,
@@ -64,19 +54,13 @@ function generateLocalPrediction(home: string, away: string, league: string): Pr
     home_win_probability: homeProb,
     draw_probability: drawProb,
     away_win_probability: awayProb,
-    home_odds: +( (100 / homeProb) * 0.92 ).toFixed(2),
-    draw_odds: +( (100 / drawProb) * 0.90 ).toFixed(2),
-    away_odds: +( (100 / awayProb) * 0.92 ).toFixed(2),
+    home_odds: Number(((100 / homeProb) * 0.94).toFixed(2)),
+    draw_odds: Number(((100 / drawProb) * 0.94).toFixed(2)),
+    away_odds: Number(((100 / awayProb) * 0.94).toFixed(2)),
     correct_score,
     is_fallback: true,
-    analysis: `Statistical modeling for ${home} vs ${away} in ${league} predicts ${predictedOutcomeText(predicted_outcome, home, away)} with a projected ${confidence}% confidence score. Based on offensive conversion patterns and home pitch weight factors, our algorithmic forecast projects a ${correct_score} finish.`
+    analysis: `Live statistical inference for ${home} vs ${away} (${league}) is currently unreachable, so a neutral league-average home-advantage baseline (45% / 27% / 28%) is displayed. Retry when the model endpoint reconnects for fixture-specific probabilities.`,
   };
-}
-
-function predictedOutcomeText(outcome: string, home: string, away: string) {
-  if (outcome === 'Home Win') return `a victory for ${home}`;
-  if (outcome === 'Away Win') return `an away win for ${away}`;
-  return 'a shared draw';
 }
 
 export default function MatchPredictor() {

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -88,9 +88,11 @@ export const CashOutHedgeCalculatorPage: React.FC = () => {
     }
   };
 
+  const applyPresetRef = useRef(applyPreset);
+  applyPresetRef.current = applyPreset;
   useEffect(() => {
     if (!selectedPresetId && liveScenarios.length > 0) {
-      applyPreset(liveScenarios[0], true);
+      applyPresetRef.current(liveScenarios[0], true);
     }
   }, [liveScenarios, selectedPresetId]);
 

@@ -18,6 +18,11 @@ import { AdBannerInFeed } from '@/components/AdBanner';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { toast } from 'sonner';
+import {
+  computeBttsProbPct,
+  extractMatchExpectedGoals,
+  poissonOverProbPct,
+} from '@/lib/poissonMarketMath';
 import type { Prediction } from '@/types/prediction';
 
 interface Meta { btts_probability?: number; over25_probability?: number; }
@@ -56,11 +61,11 @@ export default function BTTS() {
     if (meta.btts_probability && meta.over25_probability) {
       return { btts: meta.btts_probability, over25: meta.over25_probability };
     }
-    // Calculate derived probabilities from team hash and odds
-    const seed = (p.home_team + p.away_team).split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-    const btts = 48 + (seed % 38);
-    const over25 = 46 + ((seed * 2) % 40);
-    return { btts, over25 };
+    const { homeXg, awayXg, totalXg } = extractMatchExpectedGoals(p);
+    return {
+      btts: computeBttsProbPct(homeXg, awayXg),
+      over25: poissonOverProbPct(totalXg, 2),
+    };
   };
 
   const sorted = [...preds].sort((a, b) => {

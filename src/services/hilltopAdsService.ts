@@ -89,6 +89,31 @@ export const HILLTOPADS_SCRIPT_ORIGINS = [
   'https://phoroglopsu.com',
 ] as const;
 
+const HILLTOP_POP_EXCLUDED_PATH_PREFIXES = [
+  '/live',
+  '/match-centre',
+  '/accumulator-builder',
+  '/bet-builder',
+  '/slip-generator',
+  '/shop',
+  '/checkout',
+  '/bankroll',
+  '/alert-center',
+  '/preferences',
+  '/dashboard',
+  '/my-dashboard',
+  '/admin',
+  '/auth',
+  '/adsense-policy-checker',
+] as const;
+
+export function isHilltopPopExcludedRoute(pathname: string): boolean {
+  const normalized = (pathname || '/').toLowerCase();
+  return HILLTOP_POP_EXCLUDED_PATH_PREFIXES.some(
+    (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
+  );
+}
+
 export interface MountHilltopAdsOptions {
   pathname?: string;
   isAdFree?: boolean;
@@ -169,7 +194,9 @@ export function mountHilltopAdsTags(options?: MountHilltopAdsOptions): boolean {
     injectHilltopScript(zone.id, zone.src, target, {});
   }
 
-  if (options?.includeAntiAdblockPop ?? true) {
+  const shouldMountPop =
+    (options?.includeAntiAdblockPop ?? true) && !isHilltopPopExcludedRoute(pathname);
+  if (shouldMountPop) {
     injectHilltopScript(
       HILLTOPADS_ANTI_ADBLOCK_SCRIPT_ID,
       HILLTOPADS_ANTI_ADBLOCK_RUNTIME_URL,

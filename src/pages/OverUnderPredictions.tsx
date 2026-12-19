@@ -18,6 +18,10 @@ import {
   Calendar,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  extractMatchExpectedGoals,
+  poissonOverProbPct,
+} from '@/lib/poissonMarketMath';
 
 type GoalMarket = 'over25' | 'under25' | 'over15' | 'over35';
 
@@ -34,17 +38,14 @@ export default function OverUnderPredictions() {
   const { addSelection } = useBetSlip();
   const [activeMarket, setActiveMarket] = useState<GoalMarket>('over25');
 
-  // Calculate goal probabilities deterministically based on team names / stats
+  // Exact Poisson goal probabilities derived from match expected goals (xG)
   const processedMatches = useMemo(() => {
     return rawPool.map((m) => {
-      const charSum = (m.home_team + m.away_team).split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-      const over25Prob = 48 + (charSum % 40);
+      const { homeXg, awayXg, totalXg } = extractMatchExpectedGoals(m);
+      const over15Prob = poissonOverProbPct(totalXg, 1);
+      const over25Prob = poissonOverProbPct(totalXg, 2);
       const under25Prob = 100 - over25Prob;
-      const over15Prob = Math.min(95, 74 + (charSum % 22));
-      const over35Prob = Math.max(20, Math.min(65, 30 + (charSum % 34)));
-      const xGHome = (1.1 + (charSum % 14) * 0.12).toFixed(2);
-      const xGAway = (0.9 + (charSum % 11) * 0.11).toFixed(2);
-      const totalXG = (Number(xGHome) + Number(xGAway)).toFixed(2);
+      const over35Prob = poissonOverProbPct(totalXg, 3);
 
       return {
         ...m,
@@ -52,9 +53,9 @@ export default function OverUnderPredictions() {
         under25Prob,
         over15Prob,
         over35Prob,
-        xGHome,
-        xGAway,
-        totalXG,
+        xGHome: homeXg.toFixed(2),
+        xGAway: awayXg.toFixed(2),
+        totalXG: totalXg.toFixed(2),
       };
     });
   }, [rawPool]);

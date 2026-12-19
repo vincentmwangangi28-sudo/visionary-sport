@@ -10,25 +10,35 @@ import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { Scale, Zap, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  extractMatchExpectedGoals,
+  extractNormalized1X2,
+  fairDecimalOdds,
+} from '@/lib/poissonMarketMath';
 
 export default function DrawPredictions() {
   const { predictions } = usePredictions({ limit: 40 });
   const { addSelection } = useBetSlip();
 
   const drawMatches = useMemo(() => {
-    return predictions.map((m) => {
-      const charSum = (m.home_team + m.away_team).split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-      const drawOdds = Number((3.15 + (charSum % 15) * 0.05).toFixed(2));
-      const drawProb = 30 + (charSum % 14); // 30-43% is exceptionally high for draw probability
-      const xGDiff = Math.abs((charSum % 5) * 0.1).toFixed(2);
+    return predictions
+      .map((m) => {
+        const { drawProb } = extractNormalized1X2(m);
+        const { homeXg, awayXg } = extractMatchExpectedGoals(m);
+        const drawOdds =
+          Number(m.draw_odds ?? m.odds?.draw ?? 0) > 1.01
+            ? Number(Number(m.draw_odds ?? m.odds?.draw).toFixed(2))
+            : fairDecimalOdds(drawProb, 2.5, 5.5);
+        const xGDiff = Math.abs(homeXg - awayXg).toFixed(2);
 
-      return {
-        ...m,
-        drawOdds,
-        drawProb,
-        xGDiff,
-      };
-    }).sort((a, b) => b.drawProb - a.drawProb);
+        return {
+          ...m,
+          drawOdds,
+          drawProb,
+          xGDiff,
+        };
+      })
+      .sort((a, b) => b.drawProb - a.drawProb);
   }, [predictions]);
 
   return (

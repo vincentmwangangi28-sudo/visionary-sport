@@ -20,6 +20,10 @@ import {
   Radio,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  extractMatchExpectedGoals,
+  poissonOverProbPct,
+} from '@/lib/poissonMarketMath';
 
 type CornerMarket = 'over85' | 'over95' | 'over105' | 'mostCorners';
 
@@ -81,24 +85,32 @@ export default function CornersPredictions() {
 
   const processedMatches = useMemo(() => {
     return predictions.map((m) => {
-      const charSum = (m.home_team + m.away_team).split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-      
-      const homeCornersAvg = (4.8 + (charSum % 25) * 0.12).toFixed(1);
-      const awayCornersAvg = (3.9 + (charSum % 21) * 0.11).toFixed(1);
-      const expectedTotalCorners = (Number(homeCornersAvg) + Number(awayCornersAvg)).toFixed(1);
-
-      const over85Prob = Math.min(94, Math.max(62, 70 + (charSum % 22)));
-      const over95Prob = Math.min(88, Math.max(50, 56 + (charSum % 28)));
-      const over105Prob = Math.min(75, Math.max(38, 42 + (charSum % 30)));
-      const mostCornersPick = Number(homeCornersAvg) >= Number(awayCornersAvg) ? `${m.home_team} Most Corners` : `${m.away_team} Most Corners`;
+      const { homeXg, awayXg } = extractMatchExpectedGoals(m);
       const key = `${normTeam(m.home_team)}_${normTeam(m.away_team)}`;
       const liveBox = liveBoxscoreMap[key];
 
+      // Scale league-average corner rates (~5.2H / ~4.4A) using relative attacking pressure (xG)
+      const homeCornersVal = liveBox && liveBox.homeCorners > 0
+        ? liveBox.homeCorners
+        : Number(Math.max(2.5, Math.min(8.5, 3.3 + homeXg * 1.35)).toFixed(1));
+      const awayCornersVal = liveBox && liveBox.awayCorners > 0
+        ? liveBox.awayCorners
+        : Number(Math.max(2.0, Math.min(7.5, 2.9 + awayXg * 1.3)).toFixed(1));
+      const totalExpected = Number((homeCornersVal + awayCornersVal).toFixed(1));
+
+      const over85Prob = poissonOverProbPct(totalExpected, 8);
+      const over95Prob = poissonOverProbPct(totalExpected, 9);
+      const over105Prob = poissonOverProbPct(totalExpected, 10);
+      const mostCornersPick =
+        homeCornersVal >= awayCornersVal
+          ? `${m.home_team} Most Corners`
+          : `${m.away_team} Most Corners`;
+
       return {
         ...m,
-        homeCornersAvg,
-        awayCornersAvg,
-        expectedTotalCorners,
+        homeCornersAvg: homeCornersVal.toFixed(1),
+        awayCornersAvg: awayCornersVal.toFixed(1),
+        expectedTotalCorners: totalExpected.toFixed(1),
         over85Prob,
         over95Prob,
         over105Prob,

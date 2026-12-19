@@ -217,7 +217,7 @@ export const XptsJusticeStandingsPage: React.FC = () => {
                 <span>Expected Points (xPTS) Justice Standings &amp; Form Splits</span>
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                League tables lie over small sample sizes due to woodwork hits and goalkeeper variance. Our <strong>xPTS Justice Table</strong> simulates every match’s shot-by-shot Expected Goals 10,000 times to reveal <strong>Underperforming Value Clubs</strong> (positive Justice Delta) primed for a winning streak vs. <strong>Overperforming Fade Clubs</strong>.
+                League tables can diverge from underlying scoring balance over short stretches. Our <strong>xPTS Justice Table</strong> compares actual points against a deterministic <strong>Pythagorean goal-ratio expectation</strong> derived from verified goals scored and conceded (disclosing where shot-level xG is unavailable) to flag potential over- and under-performers.
               </p>
             </div>
 

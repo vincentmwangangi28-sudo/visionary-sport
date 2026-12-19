@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -94,11 +94,14 @@ export const AdminJackpotAndCodesManagerTab: React.FC = () => {
     }
   };
 
+  const initialJackpotSyncDone = useRef(false);
   useEffect(() => {
+    if (initialJackpotSyncDone.current) return;
+    initialJackpotSyncDone.current = true;
     if (jackpotPool.length === 0) {
       syncLiveJackpotFromApi(false);
     }
-  }, []);
+  });
 
   useEffect(() => {
     try {

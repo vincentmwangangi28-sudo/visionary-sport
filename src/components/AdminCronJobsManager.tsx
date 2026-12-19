@@ -375,7 +375,10 @@ SELECT cron.schedule(
   useEffect(() => {
     fetchSchedulerStatus();
     fetchTgConfig();
-    const interval = setInterval(fetchSchedulerStatus, 10000);
+    const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      void fetchSchedulerStatus();
+    }, 30000);
     return () => clearInterval(interval);
   }, [fetchSchedulerStatus, fetchTgConfig]);
 

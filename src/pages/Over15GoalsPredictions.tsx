@@ -31,26 +31,40 @@ export default function Over15GoalsPredictions() {
   const [filter, setFilter] = useState<Over15Filter>('all');
 
   const processedMatches = useMemo(() => {
-    return predictions.map((m) => {
-      const charSum = (m.home_team + m.away_team).split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-      
-      const over15Prob = Math.min(96, Math.max(78, 80 + (charSum % 17)));
-      const firstHalfGoalProb = Math.min(88, Math.max(65, 70 + (charSum % 19)));
-      const homeAvgGoals = (1.4 + (charSum % 14) * 0.1).toFixed(1);
-      const awayAvgGoals = (1.1 + (charSum % 12) * 0.1).toFixed(1);
-      const combinedAvg = (Number(homeAvgGoals) + Number(awayAvgGoals)).toFixed(1);
-      const odds = Math.min(1.45, Math.max(1.20, 1.18 + (charSum % 22) * 0.01));
+    return predictions
+      .map((m) => {
+        const homeXg = Number(m.expected_home_goals ?? 0);
+        const awayXg = Number(m.expected_away_goals ?? 0);
+        const hasRealXg = homeXg > 0 && awayXg > 0;
+        const safeHomeXg = hasRealXg ? homeXg : 1.35;
+        const safeAwayXg = hasRealXg ? awayXg : 1.1;
+        const lambda = safeHomeXg + safeAwayXg;
 
-      return {
-        ...m,
-        over15Prob,
-        firstHalfGoalProb,
-        homeAvgGoals,
-        awayAvgGoals,
-        combinedAvg,
-        odds: Number(odds.toFixed(2)),
-      };
-    }).sort((a, b) => b.over15Prob - a.over15Prob);
+        // Exact Poisson probabilities from total expected goals (λ)
+        const pZero = Math.exp(-lambda);
+        const pOne = lambda * pZero;
+        const over15Prob = Math.min(96, Math.max(45, Math.round((1 - (pZero + pOne)) * 100)));
+        const firstHalfLambda = lambda * 0.45;
+        const firstHalfGoalProb = Math.min(
+          92,
+          Math.max(40, Math.round((1 - Math.exp(-firstHalfLambda)) * 100))
+        );
+        const homeAvgGoals = safeHomeXg.toFixed(2);
+        const awayAvgGoals = safeAwayXg.toFixed(2);
+        const combinedAvg = lambda.toFixed(2);
+        const fairOdds = Number(Math.max(1.05, Math.min(2.2, 100 / Math.max(1, over15Prob))).toFixed(2));
+
+        return {
+          ...m,
+          over15Prob,
+          firstHalfGoalProb,
+          homeAvgGoals,
+          awayAvgGoals,
+          combinedAvg,
+          odds: fairOdds,
+        };
+      })
+      .sort((a, b) => b.over15Prob - a.over15Prob);
   }, [predictions]);
 
   const filteredMatches = useMemo(() => {

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -90,9 +90,11 @@ export const CashOutEquityAuditorPage: React.FC = () => {
     }
   };
 
+  const applyScenarioRef = useRef(applyScenario);
+  applyScenarioRef.current = applyScenario;
   useEffect(() => {
     if (!selectedScenarioId && liveScenarios.length > 0) {
-      applyScenario(liveScenarios[0], true);
+      applyScenarioRef.current(liveScenarios[0], true);
     }
   }, [liveScenarios, selectedScenarioId]);
 

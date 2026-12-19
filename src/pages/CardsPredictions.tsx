@@ -21,6 +21,10 @@ import {
   Radio,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  extractNormalized1X2,
+  poissonOverProbPct,
+} from '@/lib/poissonMarketMath';
 
 type CardMarket = 'over35' | 'over45' | 'derby' | 'redCard';
 
@@ -82,22 +86,23 @@ export default function CardsPredictions() {
 
   const processedMatches = useMemo(() => {
     return predictions.map((m) => {
-      const charSum = (m.home_team + m.away_team).split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-      
-      const tensionIndex = 50 + (charSum % 48); // 50 to 98
-      const refereeCardsAvg = (3.4 + (charSum % 18) * 0.12).toFixed(1);
-      const isDerbyOrRivalry = tensionIndex >= 78;
+      const { homeProb, awayProb } = extractNormalized1X2(m);
+      // Closer fixtures (smaller win-probability gap) typically produce higher card tension
+      const parity = Math.max(0, 1 - Math.abs(homeProb - awayProb) / 70);
+      const tensionIndex = Math.round(52 + parity * 42);
+      const expectedCards = Number((3.4 + parity * 1.8).toFixed(1));
+      const isDerbyOrRivalry = tensionIndex >= 82;
 
-      const over35Prob = Math.min(92, Math.max(55, 62 + (charSum % 26)));
-      const over45Prob = Math.min(84, Math.max(40, 48 + (charSum % 32)));
-      const redCardProb = Math.min(45, Math.max(12, 14 + (charSum % 22)));
+      const over35Prob = poissonOverProbPct(expectedCards, 3);
+      const over45Prob = poissonOverProbPct(expectedCards, 4);
+      const redCardProb = Math.min(32, Math.max(10, Math.round(12 + parity * 16)));
       const key = `${normCardTeam(m.home_team)}_${normCardTeam(m.away_team)}`;
       const liveCards = liveCardsMap[key];
 
       return {
         ...m,
         tensionIndex,
-        refereeCardsAvg,
+        refereeCardsAvg: expectedCards.toFixed(1),
         isDerbyOrRivalry,
         over35Prob,
         over45Prob,

@@ -16,7 +16,22 @@ describe('LeagueTableStats Component & Standings Advanced Sorting', () => {
       expect(typeof row.xgDiff).toBe('number');
       expect(typeof row.goalVariance).toBe('number');
       expect(row.goalVariance).toBe(Number((row.gd - row.xgDiff).toFixed(1)));
+      expect(row.xgf).toBe(Number((row.gf ?? 0).toFixed(1)));
+      expect(row.xga).toBe(Number((row.ga ?? 0).toFixed(1)));
     }
+    const base = sampleRaw[0];
+    const cloned = computeEnrichedStandings(
+      [
+        { ...base, team: 'Alpha FC' },
+        { ...base, team: 'Zulu United' },
+      ],
+      'all',
+      'official',
+      []
+    );
+    expect(cloned[0].xPts).toBe(cloned[1].xPts);
+    expect(cloned[0].xgf).toBe(cloned[1].xgf);
+    expect(cloned[0].xga).toBe(cloned[1].xga);
   });
 
   it('renders LeagueTableStats and allows sorting by xPTS, xG-Diff, and Goal Variance', () => {

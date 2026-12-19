@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -90,11 +90,14 @@ export function AdminAutoSettlerTab() {
     }
   };
 
+  const initialSyncDone = useRef(false);
   useEffect(() => {
+    if (initialSyncDone.current) return;
+    initialSyncDone.current = true;
     if (matches.length === 0) {
       syncLiveResults(false);
     }
-  }, []);
+  });
 
   useEffect(() => {
     try {

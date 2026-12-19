@@ -76,10 +76,10 @@ export const Hero = () => {
 
   return (
     <StadiumHero priority>
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-11">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          <div className="lg:col-span-7 flex flex-col justify-center gap-4">
-            <div className="space-y-3.5">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 py-5 sm:py-7">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center">
+          <div className="lg:col-span-7 flex flex-col justify-center gap-3">
+            <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#A7B2BE]">
                 <span className="text-[#16C784] font-bold">PredictPro Intelligence</span>
                 <span aria-hidden="true">·</span>
@@ -88,7 +88,7 @@ export const Hero = () => {
                 <span className="text-[#F5B942] font-semibold">Transparent Statistical Models</span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-white leading-[1.08] text-balance max-w-2xl">
+              <h1 className="text-2xl sm:text-3xl lg:text-[2.35rem] font-extrabold tracking-tight text-white leading-[1.08] text-balance max-w-2xl">
                 UNDERSTAND FOOTBALL BEYOND THE SCORELINE.
               </h1>
 
@@ -138,7 +138,7 @@ export const Hero = () => {
           </div>
 
           <div className="lg:col-span-5 flex">
-            <div className="w-full rounded-xl border border-white/10 bg-[#141E27]/95 backdrop-blur-xs text-white p-4 sm:p-5 flex flex-col justify-between gap-4 min-h-[224px] shadow-lg">
+            <div className="w-full rounded-xl border border-white/10 bg-[#141E27]/95 backdrop-blur-xs text-white p-3.5 sm:p-4 flex flex-col justify-between gap-3 min-h-[196px] shadow-lg">
               {spotlightMatch && spotlightMeta ? (
                 <>
                   <div className="flex items-center justify-between gap-2 text-[11px] text-[#A7B2BE]">

@@ -1,8 +1,10 @@
 import { Suspense, startTransition, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { GlobalMatchdayCommandRibbon } from '@/components/GlobalMatchdayCommandRibbon';
 import { Hero } from '@/components/Hero';
 import { HomeViewTabs, HomeViewMode } from '@/components/HomeViewTabs';
+import { SavedFavoritesBar } from '@/components/SavedFavoritesBar';
 import { PredictionsDashboard } from '@/components/PredictionsDashboard';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SEO } from '@/components/SEO';
@@ -183,7 +185,7 @@ const Index = () => {
         <GlobalMatchdayCommandRibbon />
       </ErrorBoundary>
 
-      <main id="main-content" className="flex-1 w-full">
+      <main id="main-content" className="flex-1 w-full pb-16 md:pb-0">
         <ErrorBoundary compact>
           <Hero />
         </ErrorBoundary>
@@ -194,6 +196,22 @@ const Index = () => {
             activeMode={activeMode}
             onModeChange={(nextMode) => startTransition(() => setActiveMode(nextMode))}
           />
+        </div>
+
+        {/* Saved Favourites & Quick Matchday Alerts Strip */}
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 pt-2.5 space-y-2">
+          <ErrorBoundary compact>
+            <SavedFavoritesBar />
+          </ErrorBoundary>
+          <div className="flex md:hidden items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground px-0.5">
+            <span>Quick Tools:</span>
+            <div className="flex items-center gap-3 overflow-x-auto scrollbar-none">
+              <a href="#section-daily-top-5" className="text-primary hover:underline whitespace-nowrap">Top 5</a>
+              <a href="#section-predictions" className="hover:text-foreground whitespace-nowrap">Match Grid</a>
+              <Link to="/h2h" className="hover:text-foreground whitespace-nowrap">H2H Compare</Link>
+              <Link to="/screener" className="hover:text-foreground whitespace-nowrap">Screener</Link>
+            </div>
+          </div>
         </div>
         {/* Live, Upcoming & Completed Football Scoreboard */}
         {(activeMode === 'predictions' || activeMode === 'live' || activeMode === 'all') && (
@@ -218,7 +236,7 @@ const Index = () => {
           <section
             id="section-predictions"
             aria-label="Matchday Fixtures and Statistical Models"
-            className="container mx-auto max-w-7xl px-4 sm:px-6 py-6"
+            className="container mx-auto max-w-7xl px-4 sm:px-6 py-4"
           >
             <ErrorBoundary compact>
               <PredictionsDashboard />

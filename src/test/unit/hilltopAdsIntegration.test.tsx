@@ -12,6 +12,7 @@ import {
   HILLTOPADS_META_CONTENT,
   HILLTOPADS_META_NAME,
   HILLTOPADS_ZONE_SCRIPTS,
+  isHilltopPopExcludedRoute,
   mountHilltopAdsTags,
   unmountHilltopAdsTags,
 } from '@/services/hilltopAdsService';
@@ -286,5 +287,22 @@ describe('HilltopAds Integration, Direct Link & Non-Disruptive Anti-AdBlock Conf
         value: originalLocation,
       });
     }
+  });
+
+  it('suppresses HilltopAds popups on core interactive views while keeping display zones active', () => {
+    expect(isHilltopPopExcludedRoute('/')).toBe(false);
+    expect(isHilltopPopExcludedRoute('/best-bets')).toBe(false);
+    expect(isHilltopPopExcludedRoute('/live')).toBe(true);
+    expect(isHilltopPopExcludedRoute('/match-centre/arsenal-vs-chelsea')).toBe(true);
+    expect(isHilltopPopExcludedRoute('/accumulator-builder')).toBe(true);
+    expect(isHilltopPopExcludedRoute('/shop')).toBe(true);
+
+    expect(mountHilltopAdsTags({ pathname: '/live', isAdFree: false })).toBe(true);
+    expect(document.getElementById('predictpro-hilltop-zone-1')).not.toBeNull();
+    expect(document.getElementById(HILLTOPADS_ANTI_ADBLOCK_SCRIPT_ID)).toBeNull();
+
+    unmountHilltopAdsTags();
+    expect(mountHilltopAdsTags({ pathname: '/', isAdFree: false })).toBe(true);
+    expect(document.getElementById(HILLTOPADS_ANTI_ADBLOCK_SCRIPT_ID)).not.toBeNull();
   });
 });

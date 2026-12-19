@@ -13,7 +13,10 @@ export default function EmbedWidget() {
   const isDark = !theme.includes('light');
 
   const { predictions: rawPredictions = [], isLoading } = usePredictions(7);
-  const predictions = Array.isArray(rawPredictions) ? rawPredictions : [];
+  const predictions = useMemo(
+    () => (Array.isArray(rawPredictions) ? rawPredictions : []),
+    [rawPredictions]
+  );
   const [liveMatches, setLiveMatches] = useState<NormalizedMatch[]>([]);
 
   useEffect(() => {

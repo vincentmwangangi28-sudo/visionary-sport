@@ -451,7 +451,7 @@ export default function JackpotPredictions() {
 
   const historicalEditions = useMemo(() => {
     return getHistoricalJackpotEditions(provider);
-  }, [provider, settlementSummary.isOver, settlementSummary.roundId]);
+  }, [provider]);
 
   const activeHistoryEdition = useMemo(() => {
     if (!selectedHistoryEditionId) return historicalEditions[0] || null;

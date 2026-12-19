@@ -125,36 +125,67 @@ export const AdminDiagnosticsTab: React.FC = () => {
     setProgress(60);
     await new Promise(r => setTimeout(r, 350));
 
-    // Step 3: Test Sports API Feed
-    setChecks(prev => prev.map(c => c.id === 'sports_api' ? { ...c, status: 'testing' } : c));
-    await new Promise(r => setTimeout(r, 350));
-    const sportsLatency = Math.floor(Math.random() * 40) + 75;
-    setChecks(prev => prev.map(c => c.id === 'sports_api' ? { 
-      ...c, 
-      status: 'healthy', 
-      latencyMs: sportsLatency,
-      details: `Live fixture schedule cache synchronized (${sportsLatency}ms).`
-    } : c));
+    // Step 3: Test Sports API Feed via live backend health check
+    setChecks((prev) => prev.map((c) => (c.id === 'sports_api' ? { ...c, status: 'testing' } : c)));
+    const apiStart = performance.now();
+    try {
+      const resp = await fetch('/api/health', { method: 'GET', cache: 'no-store' });
+      const apiLatency = Math.max(1, Math.round(performance.now() - apiStart));
+      setChecks((prev) =>
+        prev.map((c) =>
+          c.id === 'sports_api'
+            ? {
+                ...c,
+                status: resp.ok ? 'healthy' : 'error',
+                latencyMs: apiLatency,
+                details: resp.ok
+                  ? `Backend health endpoint responded (${apiLatency}ms).`
+                  : `Health endpoint returned HTTP ${resp.status}.`,
+              }
+            : c
+        )
+      );
+    } catch {
+      const apiLatency = Math.max(1, Math.round(performance.now() - apiStart));
+      setChecks((prev) =>
+        prev.map((c) =>
+          c.id === 'sports_api'
+            ? {
+                ...c,
+                status: 'error',
+                latencyMs: apiLatency,
+                details: 'Unable to reach /api/health endpoint from browser.',
+              }
+            : c
+        )
+      );
+    }
 
     setProgress(80);
-    await new Promise(r => setTimeout(r, 300));
 
-    // Step 4 & 5: Payments and PWA Cache
-    setChecks(prev => prev.map(c => {
-      if (c.id === 'mpesa_daraja') {
-        return { ...c, status: 'healthy', latencyMs: Math.floor(Math.random() * 50) + 90 };
-      }
-      if (c.id === 'pwa_sw') {
-        const hasCache = typeof caches !== 'undefined';
-        return { 
-          ...c, 
-          status: 'healthy', 
-          latencyMs: 8,
-          details: hasCache ? 'Browser CacheStorage API supported & healthy.' : 'Memory cache fallback.'
-        };
-      }
-      return c;
-    }));
+    // Step 4 & 5: Payments note and PWA Cache API check
+    setChecks((prev) =>
+      prev.map((c) => {
+        if (c.id === 'mpesa_daraja') {
+          return {
+            ...c,
+            status: 'warning',
+            latencyMs: undefined,
+            details: 'No client-side ping performed; verify Daraja keys on server deployment.',
+          };
+        }
+        if (c.id === 'pwa_sw') {
+          const hasCache = typeof caches !== 'undefined';
+          return {
+            ...c,
+            status: 'healthy',
+            latencyMs: undefined,
+            details: hasCache ? 'Browser CacheStorage API supported.' : 'Memory cache fallback.',
+          };
+        }
+        return c;
+      })
+    );
 
     setProgress(100);
     setRunning(false);

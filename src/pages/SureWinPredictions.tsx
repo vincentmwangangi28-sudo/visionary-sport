@@ -26,6 +26,12 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  extractMatchExpectedGoals,
+  extractNormalized1X2,
+  fairDecimalOdds,
+  poissonOverProbPct,
+} from '@/lib/poissonMarketMath';
 
 type BankerCategory = 'all' | 'ultra' | 'solid' | 'acca';
 
@@ -35,35 +41,41 @@ export default function SureWinPredictions() {
   const { addSelection, isSelected } = useBetSlip();
   const [activeCategory, setActiveCategory] = useState<BankerCategory>('all');
 
-  // Filter and score matches to isolate high-probability banker picks
+  // Filter and score matches from normalized 1X2 & Poisson expected-goals models
   const bankerMatches = useMemo(() => {
     return rawPool
       .map((m) => {
-        const homeOdds = Number(m.home_odds || m.odds?.home || 1.85);
-        const awayOdds = Number(m.away_odds || m.odds?.away || 3.4);
+        const homeOdds = Number(m.home_odds || m.odds?.home || 0);
+        const awayOdds = Number(m.away_odds || m.odds?.away || 0);
+        const { homeProb, drawProb, awayProb } = extractNormalized1X2(m);
+        const { totalXg } = extractMatchExpectedGoals(m);
+        const over15Prob = poissonOverProbPct(totalXg, 1);
 
-        const charSum = (m.home_team + m.away_team).split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-        // Deterministic calculated AI probability between 76% and 94%
-        const aiWinProb = Math.min(94, Math.max(76, 75 + (charSum % 20)));
-        
-        let recommendedPick = `${m.home_team} to Win`;
-        let pickOdds = Math.min(homeOdds, 1.65);
-        let marketType = '1X2';
+        let recommendedPick = `${m.home_team} or Draw (1X)`;
+        let aiWinProb = Math.min(96, homeProb + drawProb);
+        let pickOdds = fairDecimalOdds(aiWinProb, 1.05, 3.0);
+        let marketType = 'Double Chance';
 
-        if (homeOdds <= 1.55) {
+        if (homeProb >= 62 && homeOdds > 1.01) {
           recommendedPick = `${m.home_team} Win`;
+          aiWinProb = homeProb;
           pickOdds = homeOdds;
-        } else if (homeOdds <= 2.10) {
-          recommendedPick = `${m.home_team} or Draw (1X)`;
-          pickOdds = 1.28 + (charSum % 15) * 0.01;
-          marketType = 'Double Chance';
-        } else if (awayOdds <= 1.60) {
+          marketType = '1X2';
+        } else if (awayProb >= 62 && awayOdds > 1.01) {
           recommendedPick = `${m.away_team} Win`;
+          aiWinProb = awayProb;
           pickOdds = awayOdds;
-        } else {
+          marketType = '1X2';
+        } else if (over15Prob >= Math.max(homeProb + drawProb, drawProb + awayProb)) {
           recommendedPick = 'Over 1.5 Goals';
-          pickOdds = 1.25 + (charSum % 12) * 0.01;
+          aiWinProb = over15Prob;
+          pickOdds = fairDecimalOdds(over15Prob, 1.08, 2.5);
           marketType = 'Over/Under';
+        } else if (drawProb + awayProb > homeProb + drawProb) {
+          recommendedPick = `${m.away_team} or Draw (X2)`;
+          aiWinProb = Math.min(96, drawProb + awayProb);
+          pickOdds = fairDecimalOdds(aiWinProb, 1.05, 3.0);
+          marketType = 'Double Chance';
         }
 
         const tier: 'ultra' | 'solid' = pickOdds <= 1.45 ? 'ultra' : 'solid';

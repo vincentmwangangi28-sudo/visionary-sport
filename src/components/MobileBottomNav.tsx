@@ -6,7 +6,7 @@ import {
   Menu,
   Calendar,
   BarChart3,
-  Users,
+  Trophy,
   X,
   Download,
 } from 'lucide-react';
@@ -45,20 +45,20 @@ export const MobileBottomNav = () => {
       to: '/live',
       label: 'Live Centre',
       icon: Activity,
-      isActive: pathname === '/live',
+      isActive: pathname === '/live' || pathname === '/live-centre',
       hasBeacon: true,
     },
     {
       to: '/match-centre',
       label: 'Matches',
       icon: BarChart3,
-      isActive: pathname === '/match-centre',
+      isActive: pathname === '/match-centre' || pathname === '/best-bets',
     },
     {
-      to: '/teams',
-      label: 'Teams',
-      icon: Users,
-      isActive: pathname === '/teams',
+      to: '/standings',
+      label: 'Standings',
+      icon: Trophy,
+      isActive: pathname === '/standings',
     },
   ];
 
@@ -113,6 +113,8 @@ export const MobileBottomNav = () => {
                   <p className="text-xs font-semibold text-muted-foreground mb-2">Football Intelligence</p>
                   <div className="grid grid-cols-2 gap-1.5 text-xs">
                     {[
+                      { to: '/upcoming', label: 'Upcoming Fixtures' },
+                      { to: '/alert-center', label: 'Matchday Alerts' },
                       { to: '/match-centre', label: 'Match Centre' },
                       { to: '/teams', label: 'Teams Profiles' },
                       { to: '/player-centre', label: 'Player Centre' },

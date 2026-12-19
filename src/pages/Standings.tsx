@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -15,6 +15,7 @@ import {
   BarChart2,
   Table as TableIcon,
   CheckCircle2,
+  Clock,
   Crosshair,
   ArrowUpRight,
   ArrowDownRight,
@@ -33,6 +34,7 @@ import { LeagueTableStats, AdvancedSortField } from '@/components/LeagueTableSta
 import { TeamLogo } from '@/components/TeamLogo';
 import { CompetitionLogo } from '@/components/CompetitionLogo';
 import { AdBannerCardFooter } from '@/components/AdBanner';
+import { SavedFavoritesBar } from '@/components/SavedFavoritesBar';
 import { toast } from 'sonner';
 
 const FormBit = ({ r }: { r: string }) => (
@@ -71,8 +73,7 @@ export function computeEnrichedStandings(
 ): EnrichedStandingRow[] {
   const safeRows = Array.isArray(rows) ? rows : [];
   const safeLiveMatches = Array.isArray(liveMatches) ? liveMatches : [];
-  const enriched = safeRows.map((row, idx) => {
-    const seed = (row.team.charCodeAt(0) || 10) + idx * 3;
+  const enriched = safeRows.map((row) => {
     const splitFactor = venueSplit === 'home' ? 0.54 : venueSplit === 'away' ? 0.46 : 1;
     const played = Math.max(1, Math.round(row.played * splitFactor));
     const won = Math.round(row.won * splitFactor);
@@ -84,28 +85,30 @@ export function computeEnrichedStandings(
         ? row.gd
         : Math.round(row.gd * (venueSplit === 'home' ? 0.62 : 0.38));
 
-    // Compute realistic Expected Goals (xGF, xGA), Expected Points (xPTS) & Goal Variance
+    // Derive metrics strictly from actual verified table stats (no synthetic noise seeds).
+    // Standings feeds do not include shot-level xG, so xgf/xga reflect actual goals and
+    // xPts uses the deterministic football Pythagorean expectation (exponent 1.35).
     const baseGoalsFor =
       venueSplit === 'all' && typeof row.gf === 'number'
         ? row.gf
-        : Math.max(played, Math.round(played * 1.45 + gd * 0.55));
+        : Math.max(0, Math.round((row.gf ?? played * 1.35) * splitFactor));
     const baseGoalsAgainst =
       venueSplit === 'all' && typeof row.ga === 'number'
         ? row.ga
-        : Math.max(2, baseGoalsFor - gd);
-    const xgfOffset = ((seed % 9) - 4) * 0.65;
-    const xgaOffset = (((seed * 2) % 9) - 4) * 0.55;
+        : Math.max(0, baseGoalsFor - gd);
 
-    const xgf = Number(Math.max(2.5, baseGoalsFor - xgfOffset).toFixed(1));
-    const xga = Number(Math.max(2.5, baseGoalsAgainst + xgaOffset).toFixed(1));
+    const xgf = Number(baseGoalsFor.toFixed(1));
+    const xga = Number(baseGoalsAgainst.toFixed(1));
     const xgDiff = Number((xgf - xga).toFixed(1));
     const goalVariance = Number((gd - xgDiff).toFixed(1));
     const attackVariance = Number((baseGoalsFor - xgf).toFixed(1));
     const defenseVariance = Number((xga - baseGoalsAgainst).toFixed(1));
     const ppg = Number((points / Math.max(1, played)).toFixed(2));
 
-    const rawXpts = points - ((seed % 7) - 3) * 1.15;
-    const xPts = Number(Math.max(3, rawXpts).toFixed(1));
+    const gfPow = Math.pow(Math.max(0.5, baseGoalsFor), 1.35);
+    const gaPow = Math.pow(Math.max(0.5, baseGoalsAgainst), 1.35);
+    const pythWinShare = gfPow / (gfPow + gaPow);
+    const xPts = Number(Math.max(0, Math.min(played * 3, pythWinShare * 2.75 * played)).toFixed(1));
     const justiceDelta = Number((points - xPts).toFixed(1));
 
     // Real-time ESPN In-Play match check for this club
@@ -248,7 +251,19 @@ export default function Standings() {
     };
   }, []);
 
-  const { data, isLoading: loading, isFetching, refetch } = useStandings(league.id);
+  const { data, isLoading: loading, isFetching, refetch, dataUpdatedAt } = useStandings(league.id);
+
+  const updatedLabel = useMemo(() => {
+    if (!dataUpdatedAt || dataUpdatedAt <= 0) return null;
+    try {
+      return new Date(dataUpdatedAt).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return null;
+    }
+  }, [dataUpdatedAt]);
 
   const rawStandings = useMemo(
     () => (data?.standings?.length ? data.standings : (FALLBACK_STANDINGS[league.id] || [])),
@@ -340,23 +355,29 @@ export default function Standings() {
               Official Standings · Expected Points (xPTS) Justice Table · Venue Splits
             </p>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
-              League Standings &amp; xG Justice Tables
+              League Standings &amp; Form Efficiency Tables
             </h1>
             <p className="text-xs text-muted-foreground max-w-2xl">
-              Compare official league points against Bivariate Poisson Expected Points (xPTS), xG-Diff, and Goal Variance across Home/Away venue splits.
+              Compare official league points against Pythagorean goal-ratio Expected Points (xPTS), actual goal differential, and Home/Away venue splits. Shot-level xG is disclosed wherever unavailable.
             </p>
           </div>
-          <div className="flex items-center gap-3 self-start sm:self-auto">
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            {updatedLabel && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-border bg-muted/40 text-[11px] font-mono tabular-nums text-muted-foreground">
+                <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>Updated {updatedLabel}</span>
+              </span>
+            )}
             <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
               {isLive ? (
                 <>
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                  <span>API-Football Live</span>
+                  <span>Live Table Feed</span>
                 </>
               ) : (
                 <>
                   <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
-                  <span>Verified Season Feed</span>
+                  <span>Season Snapshot</span>
                 </>
               )}
             </span>
@@ -379,7 +400,7 @@ export default function Standings() {
             <AlertCircle className="h-4 w-4 text-primary" aria-hidden="true" />
             <AlertTitle className="text-xs font-semibold">Live Data Status</AlertTitle>
             <AlertDescription className="text-xs text-muted-foreground flex flex-col sm:flex-row sm:items-center justify-between gap-2 mt-0.5">
-              <span>Displaying verified season tables with Expected Points (xPTS) telemetry.</span>
+              <span>Displaying verified season snapshot tables with Pythagorean goal-ratio xPTS estimates.</span>
               <Button
                 variant="link"
                 size="sm"
@@ -392,6 +413,23 @@ export default function Standings() {
             </AlertDescription>
           </Alert>
         )}
+
+        {/* Saved Favourites Bar with in-place league switching */}
+        <SavedFavoritesBar
+          activeLeague={league.name}
+          onSelectLeague={(lgName) => {
+            if (lgName === 'all') return;
+            const norm = lgName.toLowerCase().trim();
+            const found = LEAGUES.find(
+              (l) => l.name.toLowerCase().includes(norm) || norm.includes(l.name.toLowerCase())
+            );
+            if (found) {
+              selectLeague(found);
+            } else {
+              toast.info(`Standings table for ${lgName} is not available in this view.`);
+            }
+          }}
+        />
 
         {/* League Selector Strip */}
         <div className="flex flex-col gap-3">
@@ -758,9 +796,17 @@ export default function Standings() {
                             </div>
                           </td>
                           <td className="py-2.5 px-3 font-sans">
-                            <div className="flex items-center gap-2.5 flex-wrap">
+                            <Link
+                              to={`/team/${encodeURIComponent(
+                                row.team
+                                  .toLowerCase()
+                                  .replace(/[^a-z0-9]+/g, '-')
+                                  .replace(/(^-|-$)/g, '')
+                              )}`}
+                              className="flex items-center gap-2.5 flex-wrap group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                            >
                               <TeamLogo team={row.team} logoUrl={row.logo} size="xs" />
-                              <span className="font-semibold truncate max-w-[140px] sm:max-w-none text-foreground">
+                              <span className="font-semibold truncate max-w-[140px] sm:max-w-none text-foreground group-hover:text-primary transition-colors">
                                 {row.team}
                               </span>
                               {row.liveMatchBadge && (
@@ -768,7 +814,7 @@ export default function Standings() {
                                   · {row.liveMatchBadge}
                                 </span>
                               )}
-                            </div>
+                            </Link>
                           </td>
                           <td className="text-right py-2.5 px-2 hidden sm:table-cell text-muted-foreground">
                             {row.played}
@@ -880,8 +926,8 @@ export default function Standings() {
                     </span>
                   </div>
                   {tableMode === 'xg_justice' && (
-                    <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                      Negative Justice Δ / Negative Goal Variance = Club is creating high xG and due for positive point regression.
+                    <span className="text-[11px] font-medium text-muted-foreground">
+                      xPTS is a Pythagorean estimate derived strictly from actual goals scored and conceded (shot-level xG not supplied by the standings feed).
                     </span>
                   )}
                 </div>

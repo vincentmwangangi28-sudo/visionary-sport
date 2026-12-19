@@ -1165,19 +1165,19 @@ export const LeagueTableStats: React.FC<LeagueTableStatsProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-muted-foreground">
           <div className="flex flex-wrap items-center gap-3">
             <span>
-              <strong className="text-foreground">xPTS:</strong> Expected Points from Bivariate Poisson simulation
+              <strong className="text-foreground">xPTS:</strong> Pythagorean goal-ratio Expected Points estimate
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              <strong className="text-foreground">xG-Diff:</strong> Expected Goals For minus Expected Goals Against (xGF − xGA)
+              <strong className="text-foreground">xG-Diff:</strong> Goal differential proxy (actual GF − GA when shot-level xG is unavailable)
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              <strong className="text-foreground">Goal Variance:</strong> Actual GD minus Expected GD (GD − xGD)
+              <strong className="text-foreground">Justice Δ:</strong> Actual Pts minus Pythagorean xPTS
             </span>
           </div>
-          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-            Negative Goal Variance = Club is creating high-quality chances and due for positive goal regression
+          <span className="text-muted-foreground font-medium">
+            Derived strictly from verified table results; no shot-level xG is fabricated.
           </span>
         </div>
       </CardContent>

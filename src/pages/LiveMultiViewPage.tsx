@@ -247,9 +247,10 @@ export const LiveMultiViewPage: React.FC = () => {
     }
   }, [activePool, hasInitializedLiveIds]);
 
-  // Subtle live telemetry pulse every 8 seconds
+  // Subtle live telemetry pulse every 8 seconds (paused when tab is hidden)
   useEffect(() => {
     const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       setTickOffset((t) => (t + 1) % 4);
     }, 8000);
     return () => clearInterval(timer);

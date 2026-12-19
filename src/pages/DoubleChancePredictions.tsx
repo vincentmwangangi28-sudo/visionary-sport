@@ -10,37 +10,40 @@ import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { ShieldCheck, Zap, Calendar, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
+import { extractNormalized1X2, fairDecimalOdds } from '@/lib/poissonMarketMath';
 
 export default function DoubleChancePredictions() {
   const { predictions } = usePredictions({ limit: 40 });
   const { addSelection } = useBetSlip();
 
   const dcMatches = useMemo(() => {
-    return predictions.map((m) => {
-      const charSum = (m.home_team + m.away_team).split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-      const isHomeFav = (m.home_odds ?? 2.0) <= (m.away_odds ?? 2.5);
-      const dcType = isHomeFav ? '1X (Home or Draw)' : 'X2 (Draw or Away)';
-      const dcOdds = isHomeFav
-        ? Number((1.18 + (charSum % 18) * 0.01).toFixed(2))
-        : Number((1.25 + (charSum % 22) * 0.01).toFixed(2));
-      const confidence = Math.min(94, 82 + (charSum % 13));
+    return predictions
+      .map((m) => {
+        const { homeProb, drawProb, awayProb } = extractNormalized1X2(m);
+        const oneXProb = Math.min(96, homeProb + drawProb);
+        const xTwoProb = Math.min(96, drawProb + awayProb);
+        const isHomeFav = oneXProb >= xTwoProb;
+        const dcType = isHomeFav ? '1X (Home or Draw)' : 'X2 (Draw or Away)';
+        const confidence = isHomeFav ? oneXProb : xTwoProb;
+        const dcOdds = fairDecimalOdds(confidence, 1.05, 3.2);
 
-      return {
-        ...m,
-        dcType,
-        dcOdds,
-        confidence,
-      };
-    }).sort((a, b) => b.confidence - a.confidence);
+        return {
+          ...m,
+          dcType,
+          dcOdds,
+          confidence,
+        };
+      })
+      .sort((a, b) => b.confidence - a.confidence);
   }, [predictions]);
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between">
       <SEO
-        title="Double Chance Predictions Today (1X/X2): 89% Strike Rate"
-        description="Daily 1X, X2, and 12 Double Chance football predictions with 89% AI confidence. Low-risk accumulator builders and underdog hedging across 40+ leagues."
+        title="Double Chance Predictions Today (1X/X2) | PredictPro"
+        description="Daily 1X, X2, and 12 Double Chance football probabilities derived from normalized win/draw/away models across global leagues."
         canonical="/double-chance-predictions"
-        keywords="double chance predictions today, 1x predictions today, x2 tips, double chance sure wins, low risk football tips, accumulator hedges"
+        keywords="double chance predictions today, 1x predictions today, x2 tips, double chance football tips, low risk football analysis"
       />
       <Navbar />
 
@@ -53,7 +56,7 @@ export default function DoubleChancePredictions() {
               2-Way Outcome Coverage · 1X / X2 / 12
             </span>
             <span className="text-slate-600">•</span>
-            <span className="text-[11px] font-mono text-slate-400">89% Non-Losing Rate</span>
+            <span className="text-[11px] font-mono text-slate-400">Normalized 1X2 Probabilities</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
             Double Chance Predictions (1X / X2)

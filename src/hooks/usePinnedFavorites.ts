@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+import { useOptionalAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 
 const getSupabase = () => import('@/integrations/supabase/client').then((m) => m.supabase);
@@ -197,7 +197,9 @@ export function recordAnalyticsPageVisit(
 }
 
 export function usePinnedFavorites() {
-  const { user, session } = useAuth();
+  const auth = useOptionalAuth();
+  const user = auth?.user ?? null;
+  const session = auth?.session ?? null;
   const hasLiveSession = Boolean(user?.id && session?.user?.id === user.id);
 
   const storageKey = useMemo(() => getStorageKeyForUser(user?.id), [user?.id]);

@@ -204,7 +204,13 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
       <>
         <article
           data-testid="prediction-card-compact"
-          className="px-4 py-3 bg-card hover:bg-muted/30 transition-all duration-200 ease-out hover:scale-[1.01] hover:shadow-xs animate-card-reveal grid grid-cols-1 sm:grid-cols-[64px_1fr_130px_168px] items-center gap-3"
+          className={`px-4 py-3.5 bg-card hover:bg-muted/35 transition-all duration-200 ease-out hover:scale-[1.01] hover:shadow-xs animate-card-reveal grid grid-cols-1 sm:grid-cols-[64px_1fr_130px_168px] items-center gap-3 border-l-2 ${
+            relativeKickoff.status === 'live'
+              ? 'border-l-rose-500'
+              : confidence >= 75
+              ? 'border-l-emerald-500'
+              : 'border-l-transparent'
+          }`}
         >
           <div className="flex sm:flex-col items-center sm:items-start justify-between sm:justify-center gap-2 sm:gap-0.5 font-mono tabular-nums sm:border-r sm:border-border/60 sm:pr-3">
             <div className="flex items-center gap-1.5">
@@ -252,8 +258,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                 className="flex items-center gap-2 min-w-0 group/team"
               >
                 <TeamLogo team={p.home_team} logoUrl={p.home_logo} league={p.league} size="xs" />
-                <TeamJerseyBadge team={p.home_team} league={p.league} size="xs" />
-                <span className="text-sm font-medium text-foreground truncate group-hover/team:text-primary transition-colors">
+                <span className="text-sm font-semibold text-foreground truncate group-hover/team:text-primary transition-colors">
                   {p.home_team}
                 </span>
               </Link>
@@ -268,8 +273,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                 className="flex items-center gap-2 min-w-0 group/team"
               >
                 <TeamLogo team={p.away_team} logoUrl={p.away_logo} league={p.league} size="xs" />
-                <TeamJerseyBadge team={p.away_team} league={p.league} size="xs" />
-                <span className="text-sm font-medium text-foreground truncate group-hover/team:text-primary transition-colors">
+                <span className="text-sm font-semibold text-foreground truncate group-hover/team:text-primary transition-colors">
                   {p.away_team}
                 </span>
               </Link>
@@ -278,15 +282,12 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
               </span>
             </div>
 
-            <div className="flex items-center gap-2 pt-0.5" aria-hidden="true">
-              <div className="h-1 flex-1 rounded-full overflow-hidden flex bg-muted">
-                <div className="h-full bg-primary/80" style={{ width: `${winProbabilities.home}%` }} />
-                <div className="h-full bg-muted-foreground/35" style={{ width: `${winProbabilities.draw}%` }} />
-                <div className="h-full bg-sky-600/75 dark:bg-sky-400/75" style={{ width: `${winProbabilities.away}%` }} />
+            <div className="pt-0.5" aria-hidden="true">
+              <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-muted">
+                <div className="h-full bg-primary/85 transition-all" style={{ width: `${winProbabilities.home}%` }} />
+                <div className="h-full bg-muted-foreground/30 transition-all" style={{ width: `${winProbabilities.draw}%` }} />
+                <div className="h-full bg-sky-600/80 dark:bg-sky-400/80 transition-all" style={{ width: `${winProbabilities.away}%` }} />
               </div>
-              <span className="font-mono tabular-nums text-[10px] text-muted-foreground shrink-0">
-                {winProbabilities.home}% / {winProbabilities.draw}% / {winProbabilities.away}%
-              </span>
             </div>
           </div>
 
@@ -334,7 +335,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                   aria-pressed={isFavored}
                   aria-label={`${key} ${prob}% probability for ${p.home_team} vs ${p.away_team} ${label}`}
                   onClick={openAnalytics}
-                  className={`h-9 rounded-md text-xs border flex flex-col items-center justify-center transition-all select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
+                  className={`min-h-[40px] sm:h-9 sm:min-h-0 rounded-md text-xs border flex flex-col items-center justify-center transition-all select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
                     isFavored
                       ? 'bg-primary/10 hover:bg-primary/20 border-primary/35 text-primary font-bold'
                       : 'bg-muted/40 hover:bg-muted border-border text-foreground font-medium'
