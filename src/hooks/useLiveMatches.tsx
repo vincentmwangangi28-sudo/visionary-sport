@@ -93,7 +93,10 @@ export const useLiveMatches = () => {
 
   useEffect(() => {
     refresh();
-    const iv = setInterval(refresh, 20_000); // 20-second live polling
+    const iv = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      refresh();
+    }, 60_000); // 60-second live polling (paused when hidden)
 
     // Real-time goal and score updates subscription via Supabase Realtime
     const channel = supabase

@@ -77,8 +77,10 @@ export default function AccumulatorBuilder() {
   >([]);
 
   useEffect(() => {
+    if (selections.length === 0) return;
     let active = true;
     const syncFeed = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       try {
         const [liveRes, finishedList] = await Promise.all([
           fetchRealtimeLiveMatches(),
@@ -106,12 +108,12 @@ export default function AccumulatorBuilder() {
       }
     };
     syncFeed();
-    const timer = setInterval(syncFeed, 45000);
+    const timer = setInterval(syncFeed, 90000);
     return () => {
       active = false;
       clearInterval(timer);
     };
-  }, []);
+  }, [selections.length]);
 
   const settledOrLostIds = useMemo(() => {
     return selections

@@ -44,8 +44,9 @@ export function useMatchNotifications() {
       checkUpcomingMatchAlerts();
     }, 30000);
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       checkUpcomingMatchAlerts();
-    }, 60000);
+    }, 120_000);
 
     return () => {
       clearTimeout(initTimer);

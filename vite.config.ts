@@ -202,6 +202,19 @@ export default defineConfig(({ mode }) => ({
             if (id.includes("date-fns")) {
               return "vendor-date";
             }
+            if (id.includes("/lucide-react/")) {
+              return "vendor-icons";
+            }
+            if (id.includes("/@radix-ui/")) {
+              return "vendor-radix";
+            }
+            if (
+              id.includes("/recharts/") ||
+              id.includes("/d3-") ||
+              id.includes("/victory-vendor/")
+            ) {
+              return "vendor-charts";
+            }
             return undefined;
           }
         },

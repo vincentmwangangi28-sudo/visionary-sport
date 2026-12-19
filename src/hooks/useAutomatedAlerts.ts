@@ -48,8 +48,9 @@ export function useAutomatedAlerts() {
 
     evaluateAutomatedAlerts();
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       evaluateAutomatedAlerts();
-    }, 45000);
+    }, 120_000);
 
     const onFocus = () => {
       evaluateAutomatedAlerts();
