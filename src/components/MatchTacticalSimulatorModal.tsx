@@ -206,7 +206,7 @@ export const MatchTacticalSimulatorModal: React.FC<MatchTacticalSimulatorModalPr
     try {
       await navigator.clipboard.writeText(simResult.tacticalSummaryText);
       setCopiedReport(true);
-      toast.success('Copied 10,000-Run Tactical Sandbox Report!');
+      toast.success('Copied Tactical Sandbox Report!');
       setTimeout(() => setCopiedReport(false), 2000);
     } catch {
       toast.error('Clipboard copy failed');
@@ -220,7 +220,7 @@ export const MatchTacticalSimulatorModal: React.FC<MatchTacticalSimulatorModalPr
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Badge className="bg-emerald-500/15 text-emerald-500 border-emerald-500/30 font-mono text-[11px]">
-                10,000-RUN MONTE CARLO SANDBOX
+                POISSON SCENARIO SANDBOX
               </Badge>
               <span className="text-xs text-muted-foreground font-mono tabular-nums">
                 Computed in {simResult.executionTimeMs}ms
@@ -243,7 +243,7 @@ export const MatchTacticalSimulatorModal: React.FC<MatchTacticalSimulatorModalPr
             </span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Stress-test this fixture against lineup absences, red cards, pitch conditions, and pressing tempo across 10,000 Bivariate Poisson-Gamma simulations.
+            Stress-test this fixture against lineup absences, red cards, pitch conditions, and pressing tempo using our interactive Poisson goal model.
           </DialogDescription>
         </DialogHeader>
 
@@ -598,7 +598,7 @@ export const MatchTacticalSimulatorModal: React.FC<MatchTacticalSimulatorModalPr
               <div className="rounded-xl border border-border bg-card p-3 space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
                   <span>Total Goals Distribution</span>
-                  <span className="font-mono text-[10px] text-primary">n = 10,000</span>
+                  <span className="font-mono text-[10px] text-primary">Poisson model</span>
                 </p>
                 <div className="space-y-1.5">
                   {simResult.goalDistribution.map((b) => (

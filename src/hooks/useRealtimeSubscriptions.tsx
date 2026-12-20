@@ -48,7 +48,6 @@ export const useRealtimePredictionsSubscription = () => {
           table: 'predictions',
         },
         (payload) => {
-          console.log('New prediction:', payload.new);
           setPredictions((prev) => [payload.new as Prediction, ...prev]);
         }
       )
@@ -60,7 +59,6 @@ export const useRealtimePredictionsSubscription = () => {
           table: 'predictions',
         },
         (payload) => {
-          console.log('Updated prediction:', payload.new);
           setPredictions((prev) =>
             prev.map((p) => (p.id === (payload.new as Prediction).id ? (payload.new as Prediction) : p))
           );
@@ -106,7 +104,6 @@ export const useRealtimeContests = () => {
           table: 'contests',
         },
         (payload) => {
-          console.log('Contest change:', payload);
           if (payload.eventType === 'INSERT') {
             setContests((prev) => [...prev, payload.new]);
           } else if (payload.eventType === 'UPDATE') {
@@ -165,7 +162,6 @@ export const useRealtimeProfile = () => {
           filter: `id=eq.${user.id}`,
         },
         (payload) => {
-          console.log('Profile updated:', payload.new);
           setProfile(payload.new);
         }
       )
@@ -217,7 +213,6 @@ export const useRealtimeTransactions = () => {
           filter: `user_id=eq.${user.id}`,
         },
         (payload) => {
-          console.log('New transaction:', payload.new);
           setTransactions((prev) => [payload.new, ...prev]);
         }
       )
@@ -230,7 +225,6 @@ export const useRealtimeTransactions = () => {
           filter: `user_id=eq.${user.id}`,
         },
         (payload) => {
-          console.log('Transaction updated:', payload.new);
           setTransactions((prev) =>
             prev.map((t) => (t.id === payload.new.id ? payload.new : t))
           );

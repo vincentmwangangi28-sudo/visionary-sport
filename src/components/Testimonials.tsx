@@ -93,7 +93,7 @@ export const Testimonials = () => {
           {/* Trust Badge */}
           <div className="text-center mt-12">
             <p className="text-sm text-muted-foreground">
-              Join <span className="text-primary font-semibold">10,000+ active readers</span> exploring football data science
+              Explore <span className="text-primary font-semibold">transparent football data science</span> and match analytics
             </p>
           </div>
         </div>

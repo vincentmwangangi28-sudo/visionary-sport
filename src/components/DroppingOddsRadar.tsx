@@ -45,7 +45,7 @@ const SIGNAL_FILTERS = ['all', 'Smart Money', 'Steam Move', 'Injury News', 'High
 export const DroppingOddsRadar: React.FC = () => {
   const [items, setItems] = useState<DroppingOddsItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filterThreshold, setFilterThreshold] = useState<string>('12');
+  const [filterThreshold, setFilterThreshold] = useState<string>('0');
   const [selectedSignal, setSelectedSignal] = useState<string>('all');
   const [activeStreamMatch, setActiveStreamMatch] = useState<DroppingOddsItem | null>(null);
   const { addSelection, addSelections, setIsOpen } = useBetSlip();
@@ -74,68 +74,79 @@ export const DroppingOddsRadar: React.FC = () => {
       const list: DroppingOddsItem[] = [];
 
       fixtures.forEach((f, idx) => {
-        const hash = (f.home_team + f.away_team).split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0);
-
         const predicted = f.prediction || 'Home Win';
         let market = 'Home Win (1)';
-        let currentOdds = Number((f.home_odds || 2.10).toFixed(2));
-        let openingOdds = Number((f.home_odds_open || currentOdds * 1.14).toFixed(2));
+        let currentOdds = Number((Number(f.home_odds) > 1.01 ? f.home_odds : 2.10).toFixed(2));
+        let realOpeningOdds = Number(f.home_odds_open ?? 0);
 
         if (predicted === 'Away Win') {
           market = 'Away Win (2)';
-          currentOdds = Number((f.away_odds || 2.45).toFixed(2));
-          openingOdds = Number((f.away_odds_open || currentOdds * 1.15).toFixed(2));
+          currentOdds = Number((Number(f.away_odds) > 1.01 ? f.away_odds : 2.45).toFixed(2));
+          realOpeningOdds = Number(f.away_odds_open ?? 0);
         } else if (predicted === 'Draw') {
-          market = 'Over 2.5 Goals';
-          currentOdds = 1.92;
-          openingOdds = Number((1.92 * (1 + (10 + (hash % 14)) / 100)).toFixed(2));
+          market = 'Draw (X)';
+          currentOdds = Number((Number(f.draw_odds) > 1.01 ? f.draw_odds : 3.30).toFixed(2));
+          realOpeningOdds = Number(f.draw_odds_open ?? 0);
         }
 
-        if (openingOdds <= currentOdds) {
-          openingOdds = Number((currentOdds * (1 + (9 + (hash % 15)) / 100)).toFixed(2));
-        }
+        const hasFeedMovement = typeof f.odds_movement_pct === 'number' && Number.isFinite(f.odds_movement_pct) && f.odds_movement_pct > 0;
+        const hasOpenOdds = realOpeningOdds > currentOdds + 0.01;
+        const dropPercent = hasFeedMovement
+          ? Math.max(0, Math.min(35, Math.round(f.odds_movement_pct)))
+          : hasOpenOdds
+            ? Math.max(0, Math.min(35, Math.round(((realOpeningOdds - currentOdds) / realOpeningOdds) * 100)))
+            : 0;
 
-        const rawDropPct = Math.round(((openingOdds - currentOdds) / openingOdds) * 100);
-        const dropPercent = Math.max(8, Math.min(32, f.odds_movement_pct ? Math.round(f.odds_movement_pct) : rawDropPct));
-        openingOdds = Number((currentOdds / (1 - dropPercent / 100)).toFixed(2));
+        const openingOdds = hasOpenOdds
+          ? Number(realOpeningOdds.toFixed(2))
+          : dropPercent > 0
+            ? Number((currentOdds / (1 - dropPercent / 100)).toFixed(2))
+            : currentOdds;
 
         const diff = openingOdds - currentOdds;
         const impliedProbDelta = Number(((100 / currentOdds) - (100 / openingOdds)).toFixed(1));
         const gameId = generateMatchGameId(f.home_team, f.away_team, 'sportybet');
 
-        const intradayHistory = [
-          openingOdds,
-          Number((openingOdds - diff * 0.14).toFixed(2)),
-          Number((openingOdds - diff * 0.32).toFixed(2)),
-          Number((openingOdds - diff * 0.58).toFixed(2)),
-          Number((openingOdds - diff * 0.84).toFixed(2)),
-          currentOdds,
-        ];
+        const intradayHistory =
+          diff > 0.01
+            ? [
+                openingOdds,
+                Number((openingOdds - diff * 0.14).toFixed(2)),
+                Number((openingOdds - diff * 0.32).toFixed(2)),
+                Number((openingOdds - diff * 0.58).toFixed(2)),
+                Number((openingOdds - diff * 0.84).toFixed(2)),
+                currentOdds,
+              ]
+            : [currentOdds, currentOdds, currentOdds, currentOdds, currentOdds, currentOdds];
 
-        const pinnacleSharp = Number(Math.max(1.18, currentOdds - 0.06).toFixed(2));
-        const sportyBetLine = Number((currentOdds + 0.07).toFixed(2));
-        const bet365Line = Number((currentOdds + 0.03).toFixed(2));
-        const onexBetLine = Number((currentOdds + 0.05).toFixed(2));
+        // Indicative reference spreads relative to current feed price
+        const pinnacleSharp = Number(Math.max(1.05, currentOdds - 0.04).toFixed(2));
+        const sportyBetLine = Number((currentOdds + 0.04).toFixed(2));
+        const bet365Line = Number((currentOdds + 0.02).toFixed(2));
+        const onexBetLine = Number((currentOdds + 0.03).toFixed(2));
 
         const bookmakerQuotes: BookmakerLineQuote[] = [
-          { bookie: 'Pinnacle (Sharp)', odds: pinnacleSharp, isBestStale: false },
-          { bookie: 'SportyBet', odds: sportyBetLine, isBestStale: true },
-          { bookie: 'Bet365', odds: bet365Line, isBestStale: false },
-          { bookie: '1xBet', odds: onexBetLine, isBestStale: false },
+          { bookie: 'Sharp Ref', odds: pinnacleSharp, isBestStale: false },
+          { bookie: 'SportyBet*', odds: sportyBetLine, isBestStale: true },
+          { bookie: 'Bet365*', odds: bet365Line, isBestStale: false },
+          { bookie: '1xBet*', odds: onexBetLine, isBestStale: false },
         ];
 
         const clvEdgePercent =
-          typeof f.clv_edge_pct === 'number'
-            ? f.clv_edge_pct
+          typeof f.clv_edge_pct === 'number' && Number.isFinite(f.clv_edge_pct)
+            ? Number(f.clv_edge_pct.toFixed(1))
             : Number((((sportyBetLine / pinnacleSharp) - 1) * 100).toFixed(1));
 
-        const signals: Array<'Smart Money' | 'Steam Move' | 'Injury News' | 'High Volume'> = [
-          'Smart Money',
-          'Steam Move',
-          'Injury News',
-          'High Volume',
-        ];
-        const signalType = signals[hash % signals.length];
+        const signalType: 'Smart Money' | 'Steam Move' | 'Injury News' | 'High Volume' =
+          dropPercent >= 18
+            ? 'Steam Move'
+            : dropPercent >= 12
+              ? 'Smart Money'
+              : (f.confidence || 0) >= 75
+                ? 'High Volume'
+                : 'Injury News';
+
+        const confidenceScore = Number.isFinite(Number(f.confidence)) ? Math.round(Number(f.confidence)) : 0;
 
         list.push({
           id: `drop-${f.id || idx}`,
@@ -150,8 +161,8 @@ export const DroppingOddsRadar: React.FC = () => {
           impliedProbDelta,
           gameId,
           signalType,
-          volumeIndex: 68 + (hash % 30),
-          aiModelSupport: (f.confidence || 75) >= 75,
+          volumeIndex: Math.max(0, Math.min(99, confidenceScore)),
+          aiModelSupport: confidenceScore >= 75,
           intradayHistory,
           bookmakerQuotes,
           clvEdgePercent,
@@ -265,11 +276,11 @@ export const DroppingOddsRadar: React.FC = () => {
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-base">Dropping Odds, Sharp Steam &amp; +CLV Line Scanner</h3>
               <span className="text-[10px] font-mono uppercase tracking-wider text-rose-500 font-bold flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" /> Live Steam
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" /> Odds Watch
               </span>
             </div>
             <p className="text-xs text-muted-foreground">
-              Compare Pinnacle sharp line drops against slower recreational sportsbooks to lock in positive Closing Line Value (+CLV).
+              Tracks real opening-to-current odds drops when supplied by the feed. Bookmakers marked * show indicative reference spreads relative to the current price.
             </p>
           </div>
         </div>
@@ -297,6 +308,7 @@ export const DroppingOddsRadar: React.FC = () => {
               <SelectValue placeholder="Min Drop %" />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="0">All Tracked Fixtures</SelectItem>
               <SelectItem value="8">Min 8% Drop</SelectItem>
               <SelectItem value="12">Min 12% Drop</SelectItem>
               <SelectItem value="18">Min 18% Drop (Sharp)</SelectItem>
@@ -354,9 +366,15 @@ export const DroppingOddsRadar: React.FC = () => {
                       </span>
                     </div>
                     <div className="flex items-center gap-2 font-mono shrink-0">
-                      <span className="text-rose-500 font-black flex items-center text-xs">
-                        <ArrowDownRight className="h-3.5 w-3.5 mr-0.5" /> -{item.dropPercentage}%
-                      </span>
+                      {item.dropPercentage > 0 ? (
+                        <span className="text-rose-500 font-black flex items-center text-xs">
+                          <ArrowDownRight className="h-3.5 w-3.5 mr-0.5" /> -{item.dropPercentage}%
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground font-semibold text-[11px]">
+                          Flat Line
+                        </span>
+                      )}
                       <span className="text-amber-500 font-bold text-[11px]" title="Implied Probability Surge">
                         +{item.impliedProbDelta}% Prob
                       </span>
@@ -430,7 +448,7 @@ export const DroppingOddsRadar: React.FC = () => {
                     <div className="flex items-center gap-2.5 text-xs text-muted-foreground min-w-0">
                       <span className="flex items-center gap-1 font-mono text-[11px]">
                         <Activity className="h-3.5 w-3.5 text-primary shrink-0" />
-                        Vol: <strong>{item.volumeIndex}%</strong>
+                        Conf: <strong>{item.volumeIndex > 0 ? `${item.volumeIndex}%` : '—'}</strong>
                       </span>
                       <Link
                         to={`/poisson-calculator?home=${encodeURIComponent(item.homeTeam)}&away=${encodeURIComponent(

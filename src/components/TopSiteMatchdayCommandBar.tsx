@@ -377,7 +377,7 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 border-t border-border bg-muted/15 text-xs">
             <span className="text-muted-foreground">
-              Mathematical edge &amp; opening-to-current steam drops verified across 10,000 Bivariate Poisson simulations.
+              Mathematical edge &amp; odds movement derived from our Poisson goal model and current feed prices.
             </span>
             <Button
               type="button"
@@ -903,7 +903,7 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
               to={`/predict/${formatMatchSlug(featuredPollMatch.home_team, featuredPollMatch.away_team)}`}
               className="text-xs font-semibold text-primary hover:underline"
             >
-              Open Full 10,000-Run Match Breakdown →
+              Open Full Match Breakdown →
             </Link>
           </div>
 

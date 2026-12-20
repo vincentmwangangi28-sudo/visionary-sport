@@ -59,7 +59,7 @@ export const ConfidenceFactorBreakdown: React.FC<Props> = ({
   const teamA = homeTeam || 'Home Team';
   const teamB = awayTeam || 'Away Team';
 
-  const simulatedQueries = [
+  const checklistQueries = [
     `${teamA} vs ${teamB} injury report starting 11`,
     `${teamA} recent form xG trends`,
     `${teamB} away defensive stats`,
@@ -78,7 +78,7 @@ export const ConfidenceFactorBreakdown: React.FC<Props> = ({
         <div className="flex items-center gap-1 shrink-0">
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
             <Search className="h-2.5 w-2.5" />
-            <span>Google Grounded</span>
+            <span>Model Factors</span>
           </span>
           {predictionTip && (
             <span className="text-[10px] font-bold text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded border hidden sm:inline">
@@ -110,16 +110,13 @@ export const ConfidenceFactorBreakdown: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Google Search Live Grounding Context Pill */}
+      {/* Pre-Match Verification Checklist */}
       <div className="p-2 rounded-lg bg-primary/5 border border-primary/20 text-[11px] text-muted-foreground flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <span className="relative flex h-1.5 w-1.5 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-            </span>
+            <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
             <span className="font-semibold text-foreground text-[11px]">
-              Verified with Google Search Data
+              Pre-Match Research Checklist
             </span>
           </div>
           <button
@@ -127,7 +124,7 @@ export const ConfidenceFactorBreakdown: React.FC<Props> = ({
             onClick={() => setShowSearchQueries(!showSearchQueries)}
             className="text-[10px] text-primary hover:underline flex items-center gap-0.5 font-medium"
           >
-            {showSearchQueries ? 'Hide queries' : 'View queries'}
+            {showSearchQueries ? 'Hide checks' : 'View checks'}
             {showSearchQueries ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
           </button>
         </div>
@@ -135,10 +132,10 @@ export const ConfidenceFactorBreakdown: React.FC<Props> = ({
         {showSearchQueries && (
           <div className="pt-1.5 border-t border-primary/10 space-y-1 animate-in fade-in">
             <span className="text-[10px] text-muted-foreground block font-medium">
-              Live Google Search Grounding Queries (gemini-3.5-flash):
+              Recommended manual checks before finalizing a pick:
             </span>
             <div className="flex flex-col gap-1">
-              {simulatedQueries.map((q, idx) => (
+              {checklistQueries.map((q, idx) => (
                 <div
                   key={idx}
                   className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-background/80 text-[10px] font-mono text-muted-foreground border"

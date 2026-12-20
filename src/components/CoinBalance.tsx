@@ -44,7 +44,6 @@ export const CoinBalance = () => {
           filter: `id=eq.${user.id}`
         },
         (payload) => {
-          console.log('💰 Coin balance updated:', payload);
           const rawCoins = (payload.new as { coins?: number })?.coins;
           const newCoins = typeof rawCoins === 'number' ? rawCoins : 0;
           setCoins((prev) => {
@@ -57,11 +56,7 @@ export const CoinBalance = () => {
           });
         }
       )
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          console.log('✅ Real-time coin updates connected');
-        }
-      });
+      .subscribe();
 
     return () => {
       supabase.removeChannel(channel);

@@ -12,6 +12,11 @@ import { Badge } from '@/components/ui/badge';
 import { TeamLogo } from '@/components/TeamLogo';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { hapticService } from '@/services/hapticService';
+import {
+  computeBttsProbPct,
+  poissonOverProbPct,
+  poissonPmf,
+} from '@/lib/poissonMarketMath';
 import { 
   Cpu, 
   Play, 
@@ -133,19 +138,32 @@ export const MonteCarloMatchSimulatorModal: React.FC<{
         setIsSimulating(false);
         hapticService.success();
 
-        // Derive Poisson/Monte Carlo outcome
-        const totalXg = selectedMatch.homeXg + selectedMatch.awayXg;
-        const homeWeight = selectedMatch.homeXg / totalXg;
-        const awayWeight = selectedMatch.awayXg / totalXg;
+        // Exact Poisson goal matrix (0..6 goals per side)
+        const homeXg = selectedMatch.homeXg;
+        const awayXg = selectedMatch.awayXg;
+        let pHome = 0;
+        let pDraw = 0;
+        let pAway = 0;
+        const scoreMatrix: { score: string; prob: number }[] = [];
 
-        const homeWinPct = Math.round((homeWeight * 0.72 + 0.15) * 100);
-        const awayWinPct = Math.round((awayWeight * 0.65) * 100);
-        const drawPct = Math.max(10, 100 - homeWinPct - awayWinPct);
+        for (let h = 0; h <= 6; h += 1) {
+          const ph = poissonPmf(homeXg, h);
+          for (let a = 0; a <= 6; a += 1) {
+            const p = ph * poissonPmf(awayXg, a);
+            if (h > a) pHome += p;
+            else if (h === a) pDraw += p;
+            else pAway += p;
+            scoreMatrix.push({ score: `${h} - ${a}`, prob: Number((p * 100).toFixed(1)) });
+          }
+        }
 
-        const bttsPct = Math.round(
-          (1 - Math.exp(-selectedMatch.homeXg)) * (1 - Math.exp(-selectedMatch.awayXg)) * 100
-        );
-        const over25Pct = Math.min(88, Math.round(totalXg * 24 + 18));
+        const totalP = Math.max(0.01, pHome + pDraw + pAway);
+        const homeWinPct = Math.round((pHome / totalP) * 100);
+        const drawPct = Math.round((pDraw / totalP) * 100);
+        const awayWinPct = Math.max(1, 100 - homeWinPct - drawPct);
+        const bttsPct = computeBttsProbPct(homeXg, awayXg);
+        const over25Pct = poissonOverProbPct(homeXg + awayXg, 2);
+        const topScores = scoreMatrix.sort((a, b) => b.prob - a.prob).slice(0, 5);
 
         setSimResult({
           homeWinPct,
@@ -153,20 +171,14 @@ export const MonteCarloMatchSimulatorModal: React.FC<{
           awayWinPct,
           bttsPct,
           over25Pct,
-          topScores: [
-            { score: '2 - 1', prob: 14.8 },
-            { score: '2 - 0', prob: 12.4 },
-            { score: '1 - 1', prob: 11.6 },
-            { score: '3 - 1', prob: 9.8 },
-            { score: '1 - 0', prob: 8.5 },
-          ],
+          topScores,
           simulatedXg: {
-            home: selectedMatch.homeXg,
-            away: selectedMatch.awayXg,
+            home: homeXg,
+            away: awayXg,
           },
         });
 
-        toast.success(`10,000 Monte Carlo match simulations computed successfully!`);
+        toast.success(`Exact Poisson goal distribution computed for ${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}!`);
       }
     }, 150);
   };
@@ -206,10 +218,10 @@ export const MonteCarloMatchSimulatorModal: React.FC<{
             </Badge>
           </div>
           <DialogTitle className="text-xl sm:text-2xl font-black text-foreground">
-            10,000x Monte Carlo Match Simulator
+            Poisson Goal Distribution Simulator
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
-            Executes ten thousand algorithmic match variations factoring in Expected Goals (xG), pressing intensity, and finishing variance.
+            Calculates exact independent Poisson outcome and scoreline probabilities directly from each club&apos;s expected goals (xG).
           </DialogDescription>
         </DialogHeader>
 
@@ -267,7 +279,7 @@ export const MonteCarloMatchSimulatorModal: React.FC<{
               <Badge variant="secondary" className="font-black text-[11px] uppercase">
                 VS
               </Badge>
-              <div className="text-[10px] text-muted-foreground mt-1">10,000 Iterations</div>
+              <div className="text-[10px] text-muted-foreground mt-1">Exact Poisson</div>
             </div>
 
             <div className="flex items-center gap-3 text-right">
@@ -292,7 +304,7 @@ export const MonteCarloMatchSimulatorModal: React.FC<{
               className="w-full gap-2 font-black text-sm shadow-md bg-primary hover:bg-primary/90"
             >
               <Play className="w-4 h-4 fill-current" />
-              <span>Simulate 10,000 Matches Now</span>
+              <span>Calculate Match Distribution</span>
             </Button>
           )}
 

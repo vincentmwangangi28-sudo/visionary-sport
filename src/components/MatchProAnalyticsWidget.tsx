@@ -1196,14 +1196,14 @@ export const MatchProAnalyticsWidget: React.FC<MatchProAnalyticsWidgetProps> = (
           <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
             <span className="font-semibold text-primary">Pro Match Intelligence</span>
             <span aria-hidden="true">·</span>
-            <span>10,000 Poisson Runs</span>
+            <span>Poisson Goal Model</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">APm {analytics.attackPressureIndex}/100</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">Ref: {analytics.refereeProfile.name}</span>
           </div>
           <h3 className="text-sm sm:text-base font-bold text-foreground mt-0.5">
-            10k Simulation, 2D Shot Map &amp; xT, Referee Card Matrix, SGP Copula &amp; Starting XI Lab
+            Poisson Probabilities, 2D Shot Map &amp; xT, Referee Card Matrix, SGP Copula &amp; Starting XI Lab
           </h3>
         </div>
 
@@ -2244,7 +2244,7 @@ export const MatchProAnalyticsWidget: React.FC<MatchProAnalyticsWidgetProps> = (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">
-                Cast your prediction to compare Community Fan Consensus against our 10,000-run Bivariate Poisson model.
+                Cast your prediction to compare Community Fan Consensus against our Poisson goal model.
               </p>
               <span className="text-xs font-mono tabular-nums text-foreground font-semibold">
                 {voteTotals.total.toLocaleString()} Total Verified Votes

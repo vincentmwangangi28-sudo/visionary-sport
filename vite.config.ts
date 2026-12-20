@@ -217,46 +217,7 @@ export default defineConfig(({ mode }) => ({
             }
             return undefined;
           }
-          if (
-            id.includes("/src/components/admin/") ||
-            /\/src\/pages\/Admin[A-Za-z]*\.tsx$/.test(id)
-          ) {
-            if (
-              /(?:Indexing|SEO|Ahrefs|AppStore|PartnerWidget|SocialProof|SocialStory)/i.test(id)
-            ) {
-              return "chunk-admin-seo";
-            }
-            if (
-              /(?:Revenue|Payments|Store|Affiliate|Promo|Jackpot|Clv|BroadcastBanner)/i.test(id)
-            ) {
-              return "chunk-admin-monetization";
-            }
-            if (
-              /(?:Users|UserAnalysis|UserRoles|CustomAdmins|Community|AuditLog|Errors|Diagnostics|Database|ExternalApis)/i.test(
-                id
-              )
-            ) {
-              return "chunk-admin-users";
-            }
-            return "chunk-admin-core";
-          }
-          if (
-            /\/src\/pages\/.*(?:Calculator|Simulator|Converter|Matrix|Auditor|LabPage)\.tsx$/.test(
-              id
-            )
-          ) {
-            return "chunk-tools";
-          }
-          if (
-            /\/src\/pages\/(?:Over|Under|Asian|Btts|BTTS|CleanSheet|CorrectScore|DoubleChance|Draw|Exact|FirstHalf|SecondHalf|Halftime|HomeOver|HomeWin|AwayOver|AwayUnder|AwayWin|BothHalves|Cards|Corners|EuropeanHandicap|Multigoals|ScoreDraw|ShotsOnTarget|TeamOver|WinAnd|WinEither|WinToNil|WinningMargin|AnytimeGoalscorer|BetBuilder|Daily2Odds|FiveOdds|TwoOdds|Rollover|SureWin|RefereeStats).*\.tsx$/.test(
-              id
-            )
-          ) {
-            return "chunk-markets";
-          }
-          if (/\/src\/pages\/[A-Za-z0-9]+Predictions\.tsx$/.test(id)) {
-            return "chunk-leagues";
-          }
+          return undefined;
         },
       },
     },

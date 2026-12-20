@@ -323,7 +323,7 @@ export default function BTTS() {
             <h2 className="text-lg font-bold">How PredictPro AI Computes Both Teams To Score (BTTS)</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Our goal prediction engine simulates every match 10,000 times using bivariate Poisson distributions and Expected Goals (xG). It accounts for each club's recent 6-match conversion efficiency, defensive error propensity under high pressing, and referee card tendencies to detect market discrepancies before bookmakers adjust.
+            Our goal model computes Both Teams To Score (BTTS) probabilities directly from each fixture&apos;s expected goals (xG) using exact independent Poisson distributions — estimating the likelihood that both sides score at least once. When provider xG is unavailable for a fixture, goal expectations are derived from normalized 1X2 probabilities, and actual match outcomes remain subject to variance, injuries, and game state.
           </p>
         </div>
       </main>

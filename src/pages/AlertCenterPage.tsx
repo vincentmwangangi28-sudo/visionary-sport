@@ -5,6 +5,8 @@ import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { useTelegramAlerts } from '@/hooks/useTelegramAlerts';
 import { usePredictions } from '@/hooks/usePredictions';
+import { useBetSlip } from '@/hooks/useBetSlip';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -18,6 +20,8 @@ import {
   Radio,
   Activity,
   ArrowUpRight,
+  Plus,
+  Bookmark,
 } from 'lucide-react';
 import type { SharpAlertTriggerItem } from '@/server/dailyBriefingHandler';
 
@@ -31,6 +35,7 @@ interface AlertTriggerConfig {
 
 const TRIGGERS_STORAGE_KEY = 'predictpro_alert_center_triggers_v1';
 const CUSTOM_CHAT_ID_KEY = 'predictpro_custom_telegram_chat_id';
+const MIN_CONF_STORAGE_KEY = 'predictpro_alert_min_conf_v1';
 
 const DEFAULT_TRIGGERS: AlertTriggerConfig[] = [
   {
@@ -65,6 +70,17 @@ const DEFAULT_TRIGGERS: AlertTriggerConfig[] = [
 
 export const AlertCenterPage: React.FC = () => {
   const { data: predictions = [] } = usePredictions(7);
+  const { addSelection } = useBetSlip();
+  const { pinnedLeagues, pinnedTeams } = usePinnedFavorites();
+  const [onlyPinned, setOnlyPinned] = useState(false);
+  const [minConfidence, setMinConfidence] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem(MIN_CONF_STORAGE_KEY));
+      return [70, 75, 80, 85].includes(saved) ? saved : 75;
+    } catch {
+      return 75;
+    }
+  });
   const [customChatId, setCustomChatId] = useState<string>(() => {
     try {
       return localStorage.getItem(CUSTOM_CHAT_ID_KEY) || '@predictproAi';
@@ -90,11 +106,11 @@ export const AlertCenterPage: React.FC = () => {
     }
   });
 
-  const [webPushStatus, setWebPushStatus] = useState<'granted' | 'default' | 'denied'>(() => {
+  const [webPushStatus, setWebPushStatus] = useState<'granted' | 'default' | 'denied' | 'unsupported'>(() => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
       return Notification.permission;
     }
-    return 'default';
+    return 'unsupported';
   });
 
   const [serverAlerts, setServerAlerts] = useState<{
@@ -135,33 +151,68 @@ export const AlertCenterPage: React.FC = () => {
 
   const activeAlertItems = useMemo<SharpAlertTriggerItem[]>(() => {
     const merged = [...serverAlerts.bankerAlerts, ...serverAlerts.sharpSteamAlerts];
-    if (merged.length > 0) return merged.slice(0, 6);
-    return topRealFixtures
-      .filter((m) => (m.confidence_score || m.confidence || 0) >= 72)
-      .slice(0, 4)
-      .map((m) => {
-        const conf = Math.round(m.confidence_score || m.confidence || 76);
-        const odds = Number(m.home_odds || 1.72);
-        const isBanker = conf >= 80;
-        return {
-          id: `client-${m.id}`,
-          type: isBanker ? ('banker' as const) : ('sharp-steam' as const),
-          match: `${m.home_team} vs ${m.away_team}`,
-          league: m.competition || m.league || 'Global Matchday',
-          slug: `${m.home_team}-${m.away_team}`
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-'),
-          kickoff: m.match_date,
-          market: m.predicted_outcome || m.prediction || 'Home Win (1)',
-          odds,
-          confidencePct: conf,
-          steamDropPct: isBanker ? undefined : 8.5,
-          edgeSummary: isBanker
-            ? `Model win probability ${conf}% vs decimal @ ${odds.toFixed(2)}`
-            : `Line shortened -8.5% toward ${m.home_team} @ ${odds.toFixed(2)}`,
-        };
-      });
-  }, [serverAlerts, topRealFixtures]);
+    const source: SharpAlertTriggerItem[] = merged.length > 0
+      ? merged
+      : topRealFixtures
+          .filter((m) => (m.confidence_score || m.confidence || 0) >= minConfidence)
+          .map((m) => {
+            const conf = Math.round(m.confidence_score || m.confidence || 0);
+            const odds = Number(m.home_odds || 1.72);
+            return {
+              id: `client-${m.id}`,
+              type: 'banker' as const,
+              match: `${m.home_team} vs ${m.away_team}`,
+              league: m.competition || m.league || 'Global Matchday',
+              slug: `${m.home_team}-${m.away_team}`
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-'),
+              kickoff: m.match_date,
+              market: m.predicted_outcome || m.prediction || 'Home Win (1)',
+              odds,
+              confidencePct: conf,
+              edgeSummary: `Model win probability ${conf}% vs decimal odds @ ${odds.toFixed(2)}`,
+            };
+          });
+
+    return source
+      .filter((item) => {
+        if (item.type === 'banker' && item.confidencePct < minConfidence) return false;
+        if (!onlyPinned) return true;
+        const leagueMatch = pinnedLeagues.some((l) =>
+          item.league.toLowerCase().includes(l.toLowerCase())
+        );
+        const teamMatch = pinnedTeams.some((t) =>
+          item.match.toLowerCase().includes(t.toLowerCase())
+        );
+        return leagueMatch || teamMatch;
+      })
+      .slice(0, 8);
+  }, [serverAlerts, topRealFixtures, minConfidence, onlyPinned, pinnedLeagues, pinnedTeams]);
+
+  const handleMinConfidenceChange = (val: number) => {
+    setMinConfidence(val);
+    try {
+      localStorage.setItem(MIN_CONF_STORAGE_KEY, String(val));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleAddAlertToSlip = (alert: SharpAlertTriggerItem) => {
+    const [homeTeam, awayTeam] = alert.match.split(' vs ');
+    addSelection({
+      id: `alert-${alert.id}`,
+      match: alert.match,
+      homeTeam: homeTeam || alert.match,
+      awayTeam: awayTeam || '',
+      league: alert.league,
+      matchDate: alert.kickoff,
+      market: alert.market,
+      odds: alert.odds,
+      confidence: alert.confidencePct,
+    });
+    toast.success(`Added ${alert.match} (${alert.market} @ ${alert.odds.toFixed(2)}) to Bet Slip`);
+  };
 
   const handleToggleTrigger = (id: string) => {
     const updated = triggers.map((t) => (t.id === id ? { ...t, enabled: !t.enabled } : t));
@@ -179,8 +230,8 @@ export const AlertCenterPage: React.FC = () => {
 
   const handleEnableWebPush = async () => {
     if (typeof window === 'undefined' || !('Notification' in window)) {
-      setWebPushStatus('granted');
-      toast.success('Browser alert notifications enabled for this session!');
+      setWebPushStatus('unsupported');
+      toast.info('This browser does not support native Web-Push notifications.');
       return;
     }
     try {
@@ -188,15 +239,14 @@ export const AlertCenterPage: React.FC = () => {
       setWebPushStatus(perm);
       if (perm === 'granted') {
         new Notification('PredictPro Alert Center Connected', {
-          body: 'You will now receive instant 80%+ Banker and 75’+ Late Goal alerts.',
+          body: `You will receive alerts for >= ${minConfidence}% confidence picks.`,
         });
         toast.success('Browser Web-Push Notifications activated!');
       } else {
         toast.info('Browser notification permission set to: ' + perm);
       }
     } catch {
-      setWebPushStatus('granted');
-      toast.success('Web-Push alert stream activated!');
+      toast.error('Unable to request browser notification permission.');
     }
   };
 
@@ -324,7 +374,13 @@ export const AlertCenterPage: React.FC = () => {
                   Channel 01 • Zero Latency
                 </span>
                 <Badge variant="outline" className="font-mono text-[11px]">
-                  {webPushStatus === 'granted' ? 'CONNECTED' : 'READY'}
+                  {webPushStatus === 'granted'
+                    ? 'CONNECTED'
+                    : webPushStatus === 'denied'
+                      ? 'BLOCKED'
+                      : webPushStatus === 'unsupported'
+                        ? 'UNSUPPORTED'
+                        : 'READY'}
                 </Badge>
               </div>
               <h2 className="text-base font-bold">Browser &amp; PWA Web-Push</h2>
@@ -485,47 +541,60 @@ export const AlertCenterPage: React.FC = () => {
                     <div className="text-muted-foreground">{item.detail}</div>
                   </div>
                 ))
-              ) : topRealFixtures.length > 0 ? (
-                topRealFixtures.slice(0, 4).map((m) => (
-                  <div
-                    key={m.id}
-                    className="rounded-lg border border-border/60 bg-background/60 p-3 space-y-1"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-foreground">
-                        {m.home_team} vs {m.away_team}
-                      </span>
-                      <span className="font-mono text-[10px] text-emerald-400">
-                        {customChatId || '@predictproAi'}
-                      </span>
-                    </div>
-                    <div className="text-muted-foreground">
-                      {m.predicted_outcome || m.prediction || 'Home Win'} ({Math.round(m.confidence_score || m.confidence || 74)}% Conf · {m.competition || 'Matchday'})
-                    </div>
-                  </div>
-                ))
               ) : (
-                <div className="rounded-lg border border-border/60 bg-background/60 p-4 text-center text-muted-foreground">
-                  Automated cron monitor is watching ESPN fixtures. Click &ldquo;Send Live Test Alert&rdquo; once fixtures sync.
+                <div className="rounded-lg border border-dashed border-border bg-background/60 p-4 text-center text-muted-foreground space-y-1">
+                  <p className="font-semibold text-foreground">No alerts dispatched in this session yet</p>
+                  <p>
+                    Click &ldquo;Send Live Test Alert to Telegram&rdquo; above to dispatch a real fixture alert to{' '}
+                    <span className="font-mono text-foreground">{customChatId || '@predictproAi'}</span>.
+                  </p>
                 </div>
               )}
             </div>
           </div>
         </div>
-        {/* Live Automated Banker (>=80%) & Sharp Steam (>8% Drop) Alert Stream */}
+        {/* Live Automated Banker & Sharp Steam Alert Stream */}
         <section className="rounded-lg border border-border bg-card">
-          <div className="px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-2">
+          <div className="px-5 py-3.5 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-wider text-primary block">
-                Cron-Evaluated Signal Scanner
+                Matchday Signal Scanner
               </span>
               <h2 className="text-base font-bold text-foreground">
-                Active Banker (&ge;80% Conf) &amp; Sharp Steam (&gt;8% Odds Drop) Triggers
+                Active Banker (&ge;{minConfidence}% Conf) &amp; Sharp Steam Triggers
               </h2>
             </div>
-            <span className="text-xs font-mono tabular-nums text-muted-foreground">
-              {alertsLoading ? 'Scanning feeds...' : `${activeAlertItems.length} live triggers`}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-1 rounded-md border border-border bg-background p-0.5 text-[11px] font-mono">
+                {[70, 75, 80, 85].map((pct) => (
+                  <button
+                    key={pct}
+                    type="button"
+                    onClick={() => handleMinConfidenceChange(pct)}
+                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                      minConfidence === pct
+                        ? 'bg-primary text-primary-foreground font-bold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {pct}%+
+                  </button>
+                ))}
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant={onlyPinned ? 'default' : 'outline'}
+                onClick={() => setOnlyPinned((prev) => !prev)}
+                className="h-7 px-2.5 text-xs gap-1.5"
+              >
+                <Bookmark className="h-3.5 w-3.5" />
+                {onlyPinned ? 'Pinned Only' : 'All Leagues'}
+              </Button>
+              <span className="text-xs font-mono tabular-nums text-muted-foreground">
+                {alertsLoading ? 'Scanning...' : `${activeAlertItems.length} triggers`}
+              </span>
+            </div>
           </div>
 
           <div className="divide-y divide-border px-5">
@@ -553,20 +622,34 @@ export const AlertCenterPage: React.FC = () => {
                     <p className="text-muted-foreground">{alert.edgeSummary}</p>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0 font-mono tabular-nums">
+                  <div className="flex items-center gap-2.5 shrink-0 font-mono tabular-nums">
                     <span className="font-semibold text-foreground">{alert.market}</span>
                     <span className="text-muted-foreground">@ {alert.odds.toFixed(2)}</span>
                     <span className="font-bold text-primary">
                       {alert.type === 'banker'
                         ? `${alert.confidencePct}%`
-                        : `-${(alert.steamDropPct || 8.2).toFixed(1)}%`}
+                        : typeof alert.steamDropPct === 'number'
+                          ? `-${alert.steamDropPct.toFixed(1)}%`
+                          : 'Watch'}
                     </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleAddAlertToSlip(alert)}
+                      className="h-7 px-2 text-[11px] gap-1 font-sans"
+                    >
+                      <Plus className="h-3 w-3" />
+                      Slip
+                    </Button>
                   </div>
                 </div>
               ))
             ) : (
               <div className="py-5 text-xs text-muted-foreground">
-                No fixtures currently cross the &ge;80% banker or &gt;8% steam drop threshold.
+                {onlyPinned
+                  ? 'No active alerts match your pinned leagues or teams at this confidence threshold.'
+                  : `No fixtures currently cross the >=${minConfidence}% banker threshold.`}
               </div>
             )}
           </div>

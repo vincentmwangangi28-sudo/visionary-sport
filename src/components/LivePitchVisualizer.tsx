@@ -446,9 +446,12 @@ export const LivePitchVisualizer: React.FC<LivePitchVisualizerProps> = (props) =
       {/* 1. 2D SVG Tactical Pitch, Shot Map & Touch Heatmap */}
       <div className="p-3 rounded-xl bg-card border border-border/80 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] font-bold flex items-center gap-1.5 text-foreground">
+          <span className="text-[11px] font-bold flex items-center gap-1.5 text-foreground flex-wrap">
             <Crosshair className="h-3.5 w-3.5 text-emerald-500" />
             2D Tactical Pitch Control, Shot Map &amp; Touch Heatmap
+            <span className="text-[10px] font-normal text-muted-foreground">
+              (Model visualization)
+            </span>
           </span>
           <div className="flex items-center gap-2">
             <div className="inline-flex rounded-lg border border-border/70 p-0.5 bg-muted/40">

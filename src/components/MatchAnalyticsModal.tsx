@@ -558,7 +558,13 @@ export const MatchAnalyticsModal: React.FC<Props> = ({ prediction: p, open, onCl
                 homeTeam={p.home_team}
                 awayTeam={p.away_team}
                 league={p.league}
+                homeXg={p.expected_home_goals}
+                awayXg={p.expected_away_goals}
+                homeWinProb={p.home_win_probability}
+                drawProb={p.draw_probability}
+                awayWinProb={p.away_win_probability}
                 homeOdds={baseHome}
+                drawOdds={p.draw_odds}
                 awayOdds={baseAway}
               />
             </TabsContent>

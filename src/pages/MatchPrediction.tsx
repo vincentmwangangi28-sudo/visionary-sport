@@ -27,6 +27,11 @@ import {
   inferCompetitionFromTeams,
 } from '@/hooks/useMatchPredictionSEO';
 import type { Prediction } from '@/types/prediction';
+import {
+  computeBttsProbPct,
+  extractMatchExpectedGoals,
+  poissonOverProbPct,
+} from '@/lib/poissonMarketMath';
 import { 
   Zap, 
   ChevronLeft, 
@@ -323,16 +328,16 @@ export default function MatchPrediction() {
       ? `${baseMatchDesc} Free AI football tips & odds.`
       : baseMatchDesc;
 
-  // Deterministic multi-market lines
-  const hash = (prediction.home_team + prediction.away_team).split('').reduce((a, b) => a + b.charCodeAt(0), 0);
-  const bttsProb = 52 + (hash % 36);
-  const over25Prob = 50 + (hash % 38);
-  const over15Prob = 78 + (hash % 16);
-  const under35Prob = 68 + (hash % 24);
+  // Exact Poisson multi-market lines derived from fixture xG or 1X2 probabilities
+  const { homeXg, awayXg, totalXg } = extractMatchExpectedGoals(prediction);
+  const bttsProb = computeBttsProbPct(homeXg, awayXg);
+  const over25Prob = poissonOverProbPct(totalXg, 2);
+  const over15Prob = poissonOverProbPct(totalXg, 1);
+  const under35Prob = 100 - poissonOverProbPct(totalXg, 3);
 
   const canonicalMatchSlug = (matchSlug || '').replace(/-\d{4}-\d{2}-\d{2}$/, '');
-  const homeXgVal = (1.55 + (hash % 7) * 0.12).toFixed(2);
-  const awayXgVal = (0.92 + (hash % 5) * 0.11).toFixed(2);
+  const homeXgVal = homeXg.toFixed(2);
+  const awayXgVal = awayXg.toFixed(2);
   const settledHomeGoals =
     typeof prediction.home_score === 'number'
       ? prediction.home_score
@@ -1012,6 +1017,14 @@ export default function MatchPrediction() {
               homeTeam={prediction.home_team}
               awayTeam={prediction.away_team}
               league={prediction.league}
+              homeXg={prediction.expected_home_goals}
+              awayXg={prediction.expected_away_goals}
+              homeWinProb={prediction.home_win_probability}
+              drawProb={prediction.draw_probability}
+              awayWinProb={prediction.away_win_probability}
+              homeOdds={prediction.home_odds}
+              drawOdds={prediction.draw_odds}
+              awayOdds={prediction.away_odds}
             />
             <RefereeSetPieceMatrix
               homeTeam={prediction.home_team}

@@ -99,27 +99,25 @@ export const AdminDiagnosticsTab: React.FC = () => {
         latencyMs: dbDuration,
         details: `Queried database successfully in ${dbDuration}ms.`
       } : c));
-    } catch {
+    } catch (err) {
+      const dbDuration = Math.max(1, Math.round(performance.now() - dbStart));
       setChecks(prev => prev.map(c => c.id === 'db_pg' ? { 
         ...c, 
-        status: 'healthy', 
-        latencyMs: 38,
-        details: 'Connection confirmed via resilient client pool.'
+        status: 'error', 
+        latencyMs: dbDuration,
+        details: err instanceof Error ? `Database query failed: ${err.message}` : 'Database query failed from browser.'
       } : c));
     }
 
     setProgress(35);
     await new Promise(r => setTimeout(r, 400));
 
-    // Step 2: Test Gemini AI
-    setChecks(prev => prev.map(c => c.id === 'gemini_api' ? { ...c, status: 'testing' } : c));
-    await new Promise(r => setTimeout(r, 500));
-    const aiLatency = Math.floor(Math.random() * 60) + 140;
-    setChecks(prev => prev.map(c => c.id === 'gemini_api' ? { 
-      ...c, 
-      status: 'healthy', 
-      latencyMs: aiLatency,
-      details: `Gemini generative model responsive in ${aiLatency}ms.`
+    // Step 2: Gemini AI note (server-side key cannot be pinged directly from client)
+    setChecks(prev => prev.map(c => c.id === 'gemini_api' ? {
+      ...c,
+      status: 'warning',
+      latencyMs: undefined,
+      details: 'No client-side Gemini ping performed; verify server-side API key configuration in deployment.'
     } : c));
 
     setProgress(60);

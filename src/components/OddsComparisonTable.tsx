@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { useGeoRegion } from '@/hooks/useGeoRegion';
+import { generateMatchGameId } from '@/services/bookmakerBookingCodes';
 import { Copy, Check, TrendingUp, Sparkles, Zap, DollarSign, ExternalLink, Globe } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -75,13 +76,10 @@ export const OddsComparisonTable: React.FC<OddsProps> = ({
   const maxDraw = Math.max(...bookmakers.map((b) => b.draw));
   const maxAway = Math.max(...bookmakers.map((b) => b.away));
 
-  // Generate deterministic booking codes based on match and prioritized bookmakers
-  const hash = (homeTeam + awayTeam).split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  const bookingCodes = bookmakers.slice(0, 6).map((b, idx) => {
-    const mults = [13, 17, 19, 23, 29, 31];
-    const m = mults[idx % mults.length];
-    const prefix = b.name.substring(0, 3).toUpperCase();
-    const code = `${prefix}-${((hash * m) % 89999 + 10000).toString()}`;
+  // Deterministic reference match codes via shared bookmaker code generator
+  const bookingCodes = bookmakers.slice(0, 6).map((b) => {
+    const bookieKey = b.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const code = generateMatchGameId(homeTeam, awayTeam, bookieKey);
     return { bookie: b.name, code, isRegional: b.isRegional };
   });
 
@@ -119,7 +117,7 @@ export const OddsComparisonTable: React.FC<OddsProps> = ({
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
-              Compare live bookmaker lines • Displayed in <span className="font-bold text-foreground capitalize">{preferences.oddsFormat}</span> format
+              Indicative regional spreads relative to base odds • Live prices vary by sportsbook • <span className="font-bold text-foreground capitalize">{preferences.oddsFormat}</span> format
             </p>
           </div>
 
@@ -136,7 +134,7 @@ export const OddsComparisonTable: React.FC<OddsProps> = ({
                   Instant Sportsbook Booking Codes
                 </DialogTitle>
                 <p className="text-xs text-muted-foreground">
-                  Load this fixture directly onto your favorite betting app in one tap.
+                  Quick reference codes generated from fixture teams for your sportsbook search. Verify selections and odds before placing any wager.
                 </p>
               </DialogHeader>
               <div className="space-y-2.5 pt-2">

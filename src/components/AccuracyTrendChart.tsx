@@ -60,7 +60,6 @@ interface DayTrendPoint {
 
 export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({ bets }) => {
   const [viewMode, setViewMode] = useState<'accuracy' | 'volume' | 'combined'>('accuracy');
-  const [includeBaseline, setIncludeBaseline] = useState(true);
 
   // Generate 30 days of data ending today
   const trendData = useMemo(() => {
@@ -96,21 +95,11 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({ bets }) 
       const dayProfit = dayBets.reduce((sum, b) => sum + (b.profit || 0), 0);
 
       let dailyAcc = 0;
-      let isSimulated = false;
-      let daySettledCount = settled.length;
-      let dayWinCount = wins;
+      const daySettledCount = settled.length;
+      const dayWinCount = wins;
 
       if (settled.length > 0) {
         dailyAcc = Math.round((wins / settled.length) * 100);
-      } else if (includeBaseline) {
-        // Deterministic baseline trend based on date hash to provide realistic 30-day visualization
-        // Fluctuating realistically between 62% and 84% based on PredictPro AI calibrated accuracy
-        const daySeed = d.getDate() * 17 + d.getMonth() * 31;
-        const pseudoAcc = 68 + (Math.sin(daySeed) * 12);
-        dailyAcc = Math.min(92, Math.max(54, Math.round(pseudoAcc)));
-        daySettledCount = 3 + (daySeed % 4);
-        dayWinCount = Math.round((dailyAcc / 100) * daySettledCount);
-        isSimulated = true;
       }
 
       runningTotalWins += dayWinCount;
@@ -118,16 +107,15 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({ bets }) 
 
       const cumAcc = runningTotalSettled > 0 
         ? Math.round((runningTotalWins / runningTotalSettled) * 100) 
-        : dailyAcc;
+        : 0;
 
-      pastDailyAccuracies.push(dailyAcc);
+      if (settled.length > 0) {
+        pastDailyAccuracies.push(dailyAcc);
+      }
       const recentWindow = pastDailyAccuracies.slice(-7);
-      const movingAvg7d = Math.round(
-        recentWindow.reduce((a, b) => a + b, 0) / recentWindow.length
-      );
-
-      const daySeed = d.getDate() * 11 + d.getMonth() * 7;
-      const simulatedConfidence = 74 + Math.round(Math.cos(daySeed) * 9);
+      const movingAvg7d = recentWindow.length > 0
+        ? Math.round(recentWindow.reduce((a, b) => a + b, 0) / recentWindow.length)
+        : 0;
 
       points.push({
         dateKey,
@@ -137,35 +125,38 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({ bets }) 
         cumulativeAccuracy: cumAcc,
         movingAverage7d: movingAvg7d,
         wins: dayWinCount,
-        losses: Math.max(0, daySettledCount - dayWinCount),
+        losses: losses,
         totalSettled: daySettledCount,
-        totalVolume: dayBets.length > 0 ? dayBets.length : daySettledCount,
+        totalVolume: dayBets.length,
         profit: dayProfit,
-        confidenceAvg: simulatedConfidence,
-        isSimulatedFallback: isSimulated,
+        confidenceAvg: 0,
+        isSimulatedFallback: false,
       });
     }
 
     return points;
-  }, [bets, includeBaseline]);
+  }, [bets]);
 
-  // Overall 30-day analytics summary
+  // Overall 30-day analytics summary computed strictly from settled picks
   const summaryStats = useMemo(() => {
-    if (trendData.length === 0) {
-      return { avgAccuracy: 0, highestAccuracy: 0, totalPicks: 0, trendDelta: 0, winningDays: 0 };
+    const activeDays = trendData.filter(d => d.totalSettled > 0);
+    if (activeDays.length === 0) {
+      return { avgAccuracy: 0, highestAccuracy: 0, totalPicks: 0, trendDelta: 0, winningDays: 0, hasSettledData: false };
     }
 
-    const accuracies = trendData.map(d => d.dailyAccuracy);
-    const avgAccuracy = Math.round(accuracies.reduce((a, b) => a + b, 0) / accuracies.length);
-    const highestAccuracy = Math.max(...accuracies);
-    const totalPicks = trendData.reduce((sum, d) => sum + d.totalSettled, 0);
-    const winningDays = trendData.filter(d => d.dailyAccuracy >= 60).length;
+    const totalWins = activeDays.reduce((sum, d) => sum + d.wins, 0);
+    const totalPicks = activeDays.reduce((sum, d) => sum + d.totalSettled, 0);
+    const avgAccuracy = totalPicks > 0 ? Math.round((totalWins / totalPicks) * 100) : 0;
+    const highestAccuracy = Math.max(...activeDays.map(d => d.dailyAccuracy));
+    const winningDays = activeDays.filter(d => d.dailyAccuracy >= 60).length;
 
-    // Compare first 15 days vs last 15 days trend
-    const firstHalf = accuracies.slice(0, 15);
-    const secondHalf = accuracies.slice(15);
-    const avgFirst = firstHalf.reduce((a, b) => a + b, 0) / firstHalf.length;
-    const avgSecond = secondHalf.reduce((a, b) => a + b, 0) / secondHalf.length;
+    const mid = Math.max(1, Math.floor(activeDays.length / 2));
+    const firstHalf = activeDays.slice(0, mid);
+    const secondHalf = activeDays.slice(mid);
+    const avgFirst = firstHalf.reduce((a, b) => a + b.dailyAccuracy, 0) / firstHalf.length;
+    const avgSecond = secondHalf.length > 0
+      ? secondHalf.reduce((a, b) => a + b.dailyAccuracy, 0) / secondHalf.length
+      : avgFirst;
     const trendDelta = parseFloat((avgSecond - avgFirst).toFixed(1));
 
     return {
@@ -174,6 +165,7 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({ bets }) 
       totalPicks,
       trendDelta,
       winningDays,
+      hasSettledData: true,
     };
   }, [trendData]);
 
@@ -277,6 +269,15 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({ bets }) 
       </CardHeader>
 
       <CardContent className="p-4 pt-5">
+        {!summaryStats.hasSettledData ? (
+          <div className="h-[220px] w-full flex flex-col items-center justify-center text-center rounded-xl border border-dashed border-border bg-muted/20 px-6">
+            <Target className="h-7 w-7 text-muted-foreground/60 mb-2" />
+            <p className="text-sm font-semibold text-foreground">No settled picks in the last 30 days</p>
+            <p className="text-xs text-muted-foreground max-w-sm mt-1">
+              Accuracy trends are calculated strictly from your settled logged picks. Log and settle picks to unlock daily win rates and 7-day moving averages.
+            </p>
+          </div>
+        ) : (
         <div className="h-[280px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={trendData} margin={{ top: 10, right: 15, left: -10, bottom: 5 }}>
@@ -471,6 +472,7 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({ bets }) 
             </ComposedChart>
           </ResponsiveContainer>
         </div>
+        )}
 
         <div className="mt-3 pt-3 border-t flex items-center justify-between text-xs text-muted-foreground flex-wrap gap-2">
           <div className="flex items-center gap-1.5 text-[11px]">

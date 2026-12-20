@@ -92,7 +92,7 @@ export const AdminTelegramWebhookTab: React.FC = () => {
         `🎟️ <b>SportyBet Code:</b> <code>${sporty?.code || 'PENDING'}</code>`,
         `🎟️ <b>1xBet Code:</b> <code>${onex?.code || 'PENDING'}</code>`,
         `📐 <b>Recommended Kelly Stake:</b> 2.5% Bankroll`,
-        `🌐 <b>Interactive 10,000-Run Simulator:</b> https://predictpro.guru/live-multiview`,
+        `🌐 <b>Interactive Match Multi-View:</b> https://predictpro.guru/live-multiview`,
       ].join('\n');
     }
 

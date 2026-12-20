@@ -997,9 +997,17 @@ export const BetSlipDrawer = () => {
                   Build 12-Game Weekly Long Bet
                 </Button>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => setIsOpen(false)} className="text-xs">
-                Explore All Matches
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+                <Button variant="ghost" size="sm" asChild onClick={() => setIsOpen(false)} className="text-xs h-8">
+                  <Link to="/match-centre">Match Centre</Link>
+                </Button>
+                <Button variant="ghost" size="sm" asChild onClick={() => setIsOpen(false)} className="text-xs h-8">
+                  <Link to="/upcoming">Upcoming Fixtures</Link>
+                </Button>
+                <Button variant="ghost" size="sm" asChild onClick={() => setIsOpen(false)} className="text-xs h-8">
+                  <Link to="/alert-center">Alert Center</Link>
+                </Button>
+              </div>
             </div>
           ) : (
             <div className="flex-1 flex flex-col overflow-hidden">
