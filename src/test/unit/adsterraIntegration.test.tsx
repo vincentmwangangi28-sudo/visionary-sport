@@ -5,11 +5,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   ADSTERRA_SITE_ID,
+  ADSTERRA_SOCIAL_BAR_SCRIPT_ID,
   ADSTERRA_UNITS,
   enqueueAdsterraBanner,
   hardenAdContainerElement,
+  isValidAdsterraKey,
   mountAdsterraNativeBanner,
+  mountAdsterraSocialBar,
   resetAdsterraQueueForTests,
+  unmountAdsterraSocialBar,
 } from '@/services/adsterraService';
 import { saveAdSenseConfig } from '@/services/adsenseService';
 import { isAllowedScriptUrl } from '@/lib/trustedTypes';
@@ -18,8 +22,10 @@ import {
   AdBannerFluid,
   AdBannerHorizontal,
   AdBannerInFeed,
+  AdBannerMobile,
   AdBannerRect,
   AdBannerSidebar,
+  AdBannerSkyscraper,
 } from '@/components/AdBanner';
 
 let mockIsPremium = false;
@@ -70,6 +76,41 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
       height: 90,
       scriptUrl: 'https://czernik.org/22/c88df9f00bbdee55b709d35c2312f74b',
     });
+    expect(ADSTERRA_UNITS.banner468x60).toEqual({
+      unitId: '',
+      key: '1529312ec454deaa336240773152e309',
+      width: 468,
+      height: 60,
+      scriptUrl: 'https://czernik.org/22/1529312ec454deaa336240773152e309',
+    });
+    expect(ADSTERRA_UNITS.banner320x50).toEqual({
+      unitId: '',
+      key: '84186b1151060fbf91be867c277ad859',
+      width: 320,
+      height: 50,
+      scriptUrl: 'https://czernik.org/22/84186b1151060fbf91be867c277ad859',
+    });
+    expect(ADSTERRA_UNITS.banner160x300).toEqual({
+      unitId: '',
+      key: '595243afb535fa51d9d0c6f8f08472f2',
+      width: 160,
+      height: 300,
+      scriptUrl: 'https://czernik.org/22/595243afb535fa51d9d0c6f8f08472f2',
+    });
+    expect(ADSTERRA_UNITS.banner160x600).toEqual({
+      unitId: '',
+      key: 'f9538c4e7d44e500d43d61d9abefb97b',
+      width: 160,
+      height: 600,
+      scriptUrl: 'https://czernik.org/22/f9538c4e7d44e500d43d61d9abefb97b',
+    });
+    expect(ADSTERRA_UNITS.socialBar).toEqual({
+      unitId: '',
+      key: '377dd588ca789fd97ea84577f2beb73f',
+      scriptUrl: 'https://czernik.org/14/377dd588ca789fd97ea84577f2beb73f',
+    });
+    expect(isValidAdsterraKey('1529312ec454deaa336240773152e309')).toBe(true);
+    expect(isValidAdsterraKey('bad-key')).toBe(false);
   });
 
   it('validates Adsterra HTTPS script URLs in Trusted Types while blocking insecure or unknown hosts', () => {
@@ -366,5 +407,49 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
     expect(html).toContain('<link rel="dns-prefetch" href="https://nap5k.com"');
     expect(html).not.toContain('pagead2.googlesyndication.com');
     expect(html).not.toContain('google-adsense-account');
+  });
+
+  it('mounts tablet 468x60, mobile 320x50, skyscrapers (160x300 / 160x600), and Social Bar with VIP/route guards', async () => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 600,
+    });
+    const { container, rerender } = render(<AdBannerHorizontal />);
+    await waitFor(() => {
+      const el = container.querySelector('[data-ad-network="adsterra"]');
+      expect(el?.getAttribute('data-ad-unit-id')).toBe('1529312ec454deaa336240773152e309');
+    });
+
+    rerender(<AdBannerMobile />);
+    await waitFor(() => {
+      const el = container.querySelector('[data-ad-placement="mobile-strip"]');
+      expect(el?.getAttribute('data-ad-unit-id')).toBe('84186b1151060fbf91be867c277ad859');
+    });
+
+    rerender(<AdBannerSkyscraper size="160x300" />);
+    await waitFor(() => {
+      const el = container.querySelector('[data-ad-placement="skyscraper"]');
+      expect(el?.getAttribute('data-ad-unit-id')).toBe('595243afb535fa51d9d0c6f8f08472f2');
+    });
+
+    rerender(<AdBannerSkyscraper size="160x600" />);
+    await waitFor(() => {
+      const el = container.querySelector('[data-ad-placement="skyscraper"]');
+      expect(el?.getAttribute('data-ad-unit-id')).toBe('f9538c4e7d44e500d43d61d9abefb97b');
+    });
+
+    unmountAdsterraSocialBar();
+    expect(mountAdsterraSocialBar({ isExcludedRoute: true })).toBe(false);
+    expect(document.getElementById(ADSTERRA_SOCIAL_BAR_SCRIPT_ID)).toBeNull();
+    expect(mountAdsterraSocialBar({ isAdFree: true })).toBe(false);
+    expect(document.getElementById(ADSTERRA_SOCIAL_BAR_SCRIPT_ID)).toBeNull();
+    expect(mountAdsterraSocialBar({ isAdFree: false, isExcludedRoute: false })).toBe(true);
+    const barScript = document.getElementById(
+      ADSTERRA_SOCIAL_BAR_SCRIPT_ID
+    ) as HTMLScriptElement | null;
+    expect(barScript?.src).toBe('https://czernik.org/14/377dd588ca789fd97ea84577f2beb73f');
+    unmountAdsterraSocialBar();
+    expect(document.getElementById(ADSTERRA_SOCIAL_BAR_SCRIPT_ID)).toBeNull();
   });
 });

@@ -6,6 +6,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { ShieldCheck, Zap, Calendar, TrendingUp } from 'lucide-react';
@@ -126,6 +127,8 @@ export default function DoubleChancePredictions() {
             </Card>
           ))}
         </div>
+
+        <AdBannerCardFooter className="mt-8 rounded-xl border border-border/60" />
       </main>
 
       <Footer />

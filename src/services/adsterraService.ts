@@ -3,13 +3,19 @@
  * Website: https://www.predictpro.guru/ (Site ID: 6285777)
  *
  * Units:
- * - Banner 300x250 (ID: 32898855)
- * - Native Banner  (ID: 32898854)
- * - Banner 728x90  (ID: 32898856)
+ * - Banner 300x250   (ID: 32898855)
+ * - Native Banner    (ID: 32898854)
+ * - Banner 728x90    (ID: 32898856)
+ * - Banner 468x60    (key: 1529312ec454deaa336240773152e309)
+ * - Banner 160x300   (key: 595243afb535fa51d9d0c6f8f08472f2)
+ * - Banner 320x50    (key: 84186b1151060fbf91be867c277ad859)
+ * - Banner 160x600   (key: f9538c4e7d44e500d43d61d9abefb97b)
+ * - Social Bar       (key: 377dd588ca789fd97ea84577f2beb73f)
  */
 
 export const ADSTERRA_SITE_ID = '6285777';
 export const ADSTERRA_SCRIPT_ORIGINS = ['https://czernik.org'] as const;
+export const ADSTERRA_SOCIAL_BAR_SCRIPT_ID = 'predictpro-adsterra-social-bar';
 
 export interface AdsterraBannerUnit {
   readonly unitId: string;
@@ -23,6 +29,12 @@ export interface AdsterraNativeUnit {
   readonly unitId: string;
   readonly key: string;
   readonly containerId: string;
+  readonly scriptUrl: string;
+}
+
+export interface AdsterraSocialBarUnit {
+  readonly unitId: string;
+  readonly key: string;
   readonly scriptUrl: string;
 }
 
@@ -41,15 +53,59 @@ export const ADSTERRA_UNITS = {
     height: 90,
     scriptUrl: 'https://czernik.org/22/c88df9f00bbdee55b709d35c2312f74b',
   } satisfies AdsterraBannerUnit,
+  banner468x60: {
+    unitId: '',
+    key: '1529312ec454deaa336240773152e309',
+    width: 468,
+    height: 60,
+    scriptUrl: 'https://czernik.org/22/1529312ec454deaa336240773152e309',
+  } satisfies AdsterraBannerUnit,
+  banner320x50: {
+    unitId: '',
+    key: '84186b1151060fbf91be867c277ad859',
+    width: 320,
+    height: 50,
+    scriptUrl: 'https://czernik.org/22/84186b1151060fbf91be867c277ad859',
+  } satisfies AdsterraBannerUnit,
+  banner160x300: {
+    unitId: '',
+    key: '595243afb535fa51d9d0c6f8f08472f2',
+    width: 160,
+    height: 300,
+    scriptUrl: 'https://czernik.org/22/595243afb535fa51d9d0c6f8f08472f2',
+  } satisfies AdsterraBannerUnit,
+  banner160x600: {
+    unitId: '',
+    key: 'f9538c4e7d44e500d43d61d9abefb97b',
+    width: 160,
+    height: 600,
+    scriptUrl: 'https://czernik.org/22/f9538c4e7d44e500d43d61d9abefb97b',
+  } satisfies AdsterraBannerUnit,
   nativeBanner: {
     unitId: '32898854',
     key: 'ce1c9b0e4ade876daf61d78f97e175f1',
     containerId: 'container-ce1c9b0e4ade876daf61d78f97e175f1',
     scriptUrl: 'https://czernik.org/21/ce1c9b0e4ade876daf61d78f97e175f1',
   } satisfies AdsterraNativeUnit,
+  socialBar: {
+    unitId: '',
+    key: '377dd588ca789fd97ea84577f2beb73f',
+    scriptUrl: 'https://czernik.org/14/377dd588ca789fd97ea84577f2beb73f',
+  } satisfies AdsterraSocialBarUnit,
 } as const;
 
-export type AdsterraBannerKey = 'banner300x250' | 'banner728x90';
+export type AdsterraBannerKey =
+  | 'banner300x250'
+  | 'banner728x90'
+  | 'banner468x60'
+  | 'banner320x50'
+  | 'banner160x300'
+  | 'banner160x600';
+
+export function isValidAdsterraKey(key?: string): boolean {
+  if (!key) return false;
+  return /^[a-f0-9]{32}$/i.test(key.trim());
+}
 
 const BANNER_LOAD_TIMEOUT_MS = 8000;
 let bannerLoadQueue: Promise<unknown> = Promise.resolve();
@@ -353,6 +409,68 @@ export function mountAdsterraNativeBanner(
 
     scriptParent.appendChild(script);
   });
+}
+
+/**
+ * Mounts Adsterra Social Bar script (`https://czernik.org/14/377dd588ca789fd97ea84577f2beb73f`)
+ * strictly for non-VIP visitors on public routes outside preview/audit environments.
+ */
+export function mountAdsterraSocialBar(options?: {
+  isAdFree?: boolean;
+  isExcludedRoute?: boolean;
+}): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return false;
+  }
+  if (
+    options?.isAdFree ||
+    options?.isExcludedRoute ||
+    isAutomatedAuditBrowser() ||
+    isEmbeddedPreviewHost()
+  ) {
+    unmountAdsterraSocialBar();
+    return false;
+  }
+
+  const unit = ADSTERRA_UNITS.socialBar;
+  const existing = document.getElementById(
+    ADSTERRA_SOCIAL_BAR_SCRIPT_ID
+  ) as HTMLScriptElement | null;
+  if (
+    existing &&
+    (existing.src === unit.scriptUrl || existing.getAttribute('src') === unit.scriptUrl)
+  ) {
+    return true;
+  }
+  if (existing) {
+    existing.remove();
+  }
+
+  const target = [document.documentElement, document.body].filter(Boolean).pop() as
+    | HTMLElement
+    | undefined;
+  if (!target) {
+    return false;
+  }
+
+  const script = document.createElement('script');
+  script.id = ADSTERRA_SOCIAL_BAR_SCRIPT_ID;
+  script.async = true;
+  script.dataset.cfasync = 'false';
+  script.src = unit.scriptUrl;
+  script.onerror = () => {
+    // Non-blocking: ad blockers should never interrupt app execution
+  };
+  target.appendChild(script);
+  return true;
+}
+
+export function unmountAdsterraSocialBar(): void {
+  if (typeof document === 'undefined') return;
+  const existing = document.getElementById(ADSTERRA_SOCIAL_BAR_SCRIPT_ID);
+  if (existing) {
+    existing.remove();
+  }
 }
 
 export function resetAdsterraQueueForTests(): void {

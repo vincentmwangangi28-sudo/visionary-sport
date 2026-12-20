@@ -6,8 +6,13 @@ import {
   subscribeAdSenseConfig,
   type AdSenseConfig,
 } from '@/services/adsenseService';
-import { isAutomatedAuditBrowser } from '@/services/adsterraService';
 import {
+  isAutomatedAuditBrowser,
+  mountAdsterraSocialBar,
+  unmountAdsterraSocialBar,
+} from '@/services/adsterraService';
+import {
+  installMonetagNavigationGuard,
   isMonetagExcludedRoute,
   mountMonetagMultitag,
   unmountMonetagMultitag,
@@ -18,9 +23,10 @@ import {
 } from '@/services/hilltopAdsService';
 
 /**
- * Multi-Network Tag Controller (Monetag + HilltopAds)
+ * Multi-Network Tag Controller (Adsterra Social Bar + Monetag + HilltopAds)
  * Activates Monetag Zone 12512790 (`https://nap5k.com/tag.min.js`) alongside the companion
- * Service Worker Zone 12512698 (`5gvci.com` in `/sw.js`), plus HilltopAds (4 `juvenilechoice.com`
+ * Service Worker Zone 12512698 (`5gvci.com` in `/sw.js`), Adsterra Social Bar
+ * (`https://czernik.org/14/377dd588ca789fd97ea84577f2beb73f`), plus HilltopAds (4 `juvenilechoice.com`
  * zone scripts & `/hilltop-pop.js` on `periodic-teacher.com`) strictly for non-VIP visitors on
  * public analytics routes with navigation hijack protection active.
  */
@@ -46,14 +52,14 @@ export const MonetagMultitag: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (
+    const isBlockedContext =
       isAdFreeUser ||
       !adConfig.enabled ||
       adConfig.testMode ||
-      !adConfig.monetagEnabled ||
       isMonetagExcludedRoute(pathname) ||
-      isAutomatedAuditBrowser()
-    ) {
+      isAutomatedAuditBrowser();
+
+    if (isBlockedContext || !adConfig.monetagEnabled) {
       unmountMonetagMultitag();
     } else {
       mountMonetagMultitag({
@@ -63,14 +69,19 @@ export const MonetagMultitag: React.FC = () => {
       });
     }
 
-    if (
-      isAdFreeUser ||
-      !adConfig.enabled ||
-      adConfig.testMode ||
-      !adConfig.hilltopAdsEnabled ||
-      isMonetagExcludedRoute(pathname) ||
-      isAutomatedAuditBrowser()
-    ) {
+    if (isBlockedContext || !adConfig.adsterraEnabled) {
+      unmountAdsterraSocialBar();
+    } else {
+      const mounted = mountAdsterraSocialBar({
+        isAdFree: isAdFreeUser,
+        isExcludedRoute: isMonetagExcludedRoute(pathname),
+      });
+      if (mounted) {
+        installMonetagNavigationGuard();
+      }
+    }
+
+    if (isBlockedContext || !adConfig.hilltopAdsEnabled) {
       unmountHilltopAdsTags();
     } else {
       mountHilltopAdsTags({
@@ -84,6 +95,7 @@ export const MonetagMultitag: React.FC = () => {
     isAdFreeUser,
     adConfig.enabled,
     adConfig.testMode,
+    adConfig.adsterraEnabled,
     adConfig.monetagEnabled,
     adConfig.monetagMultitagEnabled,
     adConfig.hilltopAdsEnabled,
@@ -92,6 +104,7 @@ export const MonetagMultitag: React.FC = () => {
 
   useEffect(() => {
     return () => {
+      unmountAdsterraSocialBar();
       unmountMonetagMultitag();
       unmountHilltopAdsTags();
     };

@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { LeagueNavigationStrip } from '@/components/LeagueNavigationStrip';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Link } from 'react-router-dom';
 import {
   isPlayedOrPastMatch,
@@ -428,6 +429,8 @@ export default function UpcomingFixturesPage() {
             </div>
           </Card>
         )}
+
+        <AdBannerCardFooter className="mt-8 rounded-xl border border-border/60" />
 
         <LeagueNavigationStrip className="mt-10" />
       </div>

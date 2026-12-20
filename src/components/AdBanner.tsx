@@ -13,16 +13,30 @@ import {
   enqueueAdsterraBanner,
   isAutomatedAuditBrowser,
   isEmbeddedPreviewHost,
+  isValidAdsterraKey,
   mountAdsterraNativeBanner,
 } from '@/services/adsterraService';
 import { HILLTOPADS_DIRECT_LINK_URL } from '@/services/hilltopAdsService';
 
-export type AdBannerPlacement = 'sidebar' | 'card-footer' | 'in-feed';
+export type AdBannerPlacement =
+  | 'sidebar'
+  | 'card-footer'
+  | 'in-feed'
+  | 'mobile-strip'
+  | 'skyscraper';
 export type AdBannerFeedStyle = 'compact' | 'condensed' | 'card';
 
 interface AdBannerProps {
   slot?: string;
-  format?: 'auto' | 'fluid' | 'rectangle' | 'horizontal';
+  format?:
+    | 'auto'
+    | 'fluid'
+    | 'rectangle'
+    | 'horizontal'
+    | 'mobile'
+    | 'tablet'
+    | 'skyscraper'
+    | 'half-skyscraper';
   placement?: AdBannerPlacement;
   feedStyle?: AdBannerFeedStyle;
   layoutKey?: string;
@@ -33,29 +47,40 @@ interface AdBannerProps {
 }
 
 const DESKTOP_BREAKPOINT_PX = 768;
+const TABLET_BREAKPOINT_PX = 468;
 
-function useIsDesktopBannerViewport(): boolean {
-  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    return window.innerWidth >= DESKTOP_BREAKPOINT_PX;
+type BannerViewportTier = 'mobile' | 'tablet' | 'desktop';
+
+function getBannerViewportTier(width: number): BannerViewportTier {
+  if (width >= DESKTOP_BREAKPOINT_PX) return 'desktop';
+  if (width >= TABLET_BREAKPOINT_PX) return 'tablet';
+  return 'mobile';
+}
+
+function useBannerViewportTier(): BannerViewportTier {
+  const [tier, setTier] = useState<BannerViewportTier>(() => {
+    if (typeof window === 'undefined') return 'desktop';
+    return getBannerViewportTier(window.innerWidth);
   });
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onResize = () => {
-      const next = window.innerWidth >= DESKTOP_BREAKPOINT_PX;
-      setIsDesktop((prev) => (prev !== next ? next : prev));
+      const next = getBannerViewportTier(window.innerWidth);
+      setTier((prev) => (prev !== next ? next : prev));
     };
     window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  return isDesktop;
+  return tier;
 }
 
 function resolveDefaultPlacement(format: AdBannerProps['format']): AdBannerPlacement {
   if (format === 'fluid') return 'in-feed';
   if (format === 'rectangle') return 'sidebar';
+  if (format === 'mobile') return 'mobile-strip';
+  if (format === 'skyscraper' || format === 'half-skyscraper') return 'skyscraper';
   return 'card-footer';
 }
 
@@ -96,7 +121,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
 
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const isDesktop = useIsDesktopBannerViewport();
+  const viewportTier = useBannerViewportTier();
 
   useEffect(() => {
     const unsub = subscribeAdSenseConfig((next) => {
@@ -106,16 +131,26 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   }, []);
 
   const isNative = format === 'fluid' || resolvedPlacement === 'in-feed';
-  const selectedBannerKey: AdsterraBannerKey =
-    resolvedPlacement === 'sidebar' || format === 'rectangle' || !isDesktop
-      ? 'banner300x250'
-      : 'banner728x90';
+  const selectedBannerKey: AdsterraBannerKey = (() => {
+    if (format === 'mobile' || resolvedPlacement === 'mobile-strip') return 'banner320x50';
+    if (format === 'tablet') return 'banner468x60';
+    if (format === 'half-skyscraper') return 'banner160x300';
+    if (format === 'skyscraper' || resolvedPlacement === 'skyscraper') return 'banner160x600';
+    if (resolvedPlacement === 'sidebar' || format === 'rectangle') return 'banner300x250';
+    if (viewportTier === 'desktop') return 'banner728x90';
+    if (viewportTier === 'tablet') return 'banner468x60';
+    return 'banner300x250';
+  })();
   const activeUnit = isNative
     ? ADSTERRA_UNITS.nativeBanner
     : ADSTERRA_UNITS[selectedBannerKey];
 
-  const activeUnitId = slot && isValidLiveAdSlot(slot) ? slot : activeUnit.unitId;
-  const hasValidSlot = isValidLiveAdSlot(activeUnitId);
+  const activeUnitId =
+    slot && isValidLiveAdSlot(slot)
+      ? slot
+      : activeUnit.unitId || activeUnit.key;
+  const hasValidSlot =
+    isValidLiveAdSlot(activeUnitId) || isValidAdsterraKey(activeUnit.key);
   const isAdsterraActive = adConfig.enabled && adConfig.adsterraEnabled;
 
   useEffect(() => {
@@ -325,7 +360,63 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     );
   }
 
-  const minHeightClass = selectedBannerKey === 'banner728x90' ? 'min-h-[90px]' : 'min-h-[250px]';
+  if (resolvedPlacement === 'mobile-strip') {
+    return (
+      <div
+        ref={wrapperRef}
+        data-ad-network="adsterra"
+        data-ad-unit-id={activeUnitId}
+        data-ad-placement="mobile-strip"
+        data-ad-status={adStatus}
+        className={`ad-container w-full rounded-xl border border-border/60 bg-muted/15 px-2 py-2 overflow-hidden flex flex-col items-center justify-center ${className}`}
+        style={style}
+      >
+        {adStatus === 'filled' && (
+          <div className="w-full max-w-[320px] flex items-center justify-between text-[10px] text-muted-foreground mb-1">
+            <span>Sponsored</span>
+            <span className="font-mono">Ad</span>
+          </div>
+        )}
+        <div
+          ref={hostRef}
+          className="flex items-center justify-center w-full max-w-[320px] min-h-[50px] overflow-hidden"
+        />
+      </div>
+    );
+  }
+
+  if (resolvedPlacement === 'skyscraper') {
+    const skyUnit = ADSTERRA_UNITS[selectedBannerKey];
+    const minHeightClass = skyUnit.height >= 600 ? 'min-h-[600px]' : 'min-h-[300px]';
+    return (
+      <aside
+        ref={wrapperRef}
+        aria-label="Sponsored sidebar partner"
+        data-ad-network="adsterra"
+        data-ad-unit-id={activeUnitId}
+        data-ad-placement="skyscraper"
+        data-ad-status={adStatus}
+        className={`ad-container flex flex-col items-center rounded-xl border border-border bg-card overflow-hidden shadow-sm p-2 ${className}`}
+        style={style}
+      >
+        <div className="w-full flex items-center justify-between px-1 pb-1.5 mb-1.5 border-b border-border/60 text-[10px] text-muted-foreground">
+          <span className="font-semibold uppercase tracking-wider">Partner</span>
+          <span>Ad</span>
+        </div>
+        <div
+          ref={hostRef}
+          className={`flex items-center justify-center w-[160px] ${minHeightClass} overflow-hidden rounded-md`}
+        />
+      </aside>
+    );
+  }
+
+  const minHeightClass =
+    selectedBannerKey === 'banner728x90'
+      ? 'min-h-[90px]'
+      : selectedBannerKey === 'banner468x60'
+      ? 'min-h-[60px]'
+      : 'min-h-[250px]';
 
   return (
     <div
@@ -377,6 +468,37 @@ export const AdBannerCardFooter: React.FC<{
   eager?: boolean;
 }> = ({ className, slot, eager }) => (
   <AdBanner format="horizontal" placement="card-footer" slot={slot} eager={eager} className={className} />
+);
+
+export const AdBannerMobile: React.FC<{
+  className?: string;
+  slot?: string;
+  eager?: boolean;
+}> = ({ className, slot, eager }) => (
+  <AdBanner format="mobile" placement="mobile-strip" slot={slot} eager={eager} className={className} />
+);
+
+export const AdBannerTablet: React.FC<{
+  className?: string;
+  slot?: string;
+  eager?: boolean;
+}> = ({ className, slot, eager }) => (
+  <AdBanner format="tablet" placement="card-footer" slot={slot} eager={eager} className={className} />
+);
+
+export const AdBannerSkyscraper: React.FC<{
+  className?: string;
+  size?: '160x600' | '160x300';
+  slot?: string;
+  eager?: boolean;
+}> = ({ className, size = '160x600', slot, eager }) => (
+  <AdBanner
+    format={size === '160x300' ? 'half-skyscraper' : 'skyscraper'}
+    placement="skyscraper"
+    slot={slot}
+    eager={eager}
+    className={className}
+  />
 );
 
 export const AdBannerInFeed: React.FC<{

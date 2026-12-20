@@ -78,6 +78,9 @@ import { SharePrediction } from '@/components/SharePrediction';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
 import { resolveLeagueHub } from '@/utils/referralLinks';
 import { isPlayedOrPastMatch } from '@/lib/dateFilterUtils';
+import { recordLastViewedMatch } from '@/hooks/useDailyVisitStreak';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
+import { Bookmark, BookmarkCheck } from 'lucide-react';
 
 // Slug format: home-team-vs-away-team-2026-08-22
 function parseSlug(slug: string) {
@@ -139,6 +142,7 @@ export default function MatchPrediction() {
   const { formatKickoff, formatOdds } = useUserPreferences();
   const { region } = useGeoRegion();
   const { addSelection, setIsOpen } = useBetSlip();
+  const { isLeaguePinned, toggleLeague } = usePinnedFavorites();
 
   // Automatically generate and inject Google Discover & Schema.org JSON-LD markup for this match
   useMatchPredictionSEO(prediction, matchSlug);
@@ -250,8 +254,16 @@ export default function MatchPrediction() {
       if (prediction.league) {
         preloadLeagueTeamLogos(prediction.league).catch(() => {});
       }
+      const slug = (matchSlug || '').replace(/-\d{4}-\d{2}-\d{2}$/, '');
+      if (slug && prediction.home_team && prediction.away_team) {
+        recordLastViewedMatch({
+          slug,
+          label: `${prediction.home_team} vs ${prediction.away_team}`,
+          league: prediction.league,
+        });
+      }
     }
-  }, [prediction]);
+  }, [prediction, matchSlug]);
 
   const handleRetry = () => {
     setRetrying(true);
@@ -365,6 +377,24 @@ export default function MatchPrediction() {
         )
       : null;
 
+  const pinnedThisLeague = Boolean(prediction.league && isLeaguePinned(prediction.league));
+
+  const sportsEventSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'SportsEvent',
+    name: `${prediction.home_team} vs ${prediction.away_team}`,
+    description,
+    startDate: prediction.match_date,
+    sport: 'Association Football',
+    url: `https://www.predictpro.guru/predict/${canonicalMatchSlug}`,
+    homeTeam: { '@type': 'SportsTeam', name: prediction.home_team },
+    awayTeam: { '@type': 'SportsTeam', name: prediction.away_team },
+    organizer: {
+      '@type': 'SportsOrganization',
+      name: prediction.league || 'Global Football',
+    },
+  };
+
   return (
     <div className="min-h-screen bg-background flex flex-col justify-between">
       <SEO
@@ -375,9 +405,10 @@ export default function MatchPrediction() {
         keywords={`${prediction.home_team} vs ${prediction.away_team} prediction, ${prediction.league} lineups, tactical formation ${prediction.home_team}, ${prediction.away_team} referee stats, xG match stats`}
         breadcrumbs={[
           { name: 'Home', item: '/' },
-          { name: 'Predictions', item: '/best-bets' },
+          { name: 'Match Centre', item: '/match-centre' },
           { name: `${prediction.home_team} vs ${prediction.away_team}`, item: `/predict/${canonicalMatchSlug}` }
         ]}
+        structuredData={sportsEventSchema}
         matchPrediction={prediction}
       />
       <Navbar />
@@ -386,14 +417,31 @@ export default function MatchPrediction() {
           currentTitle={`${prediction.home_team} vs ${prediction.away_team}`}
           className="mb-4"
         />
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
           <Link to="/" className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
             <ChevronLeft className="h-4 w-4" />All Fixtures
           </Link>
-          <Button variant="ghost" size="sm" onClick={handleRetry} disabled={retrying} className="h-8 gap-1.5 text-xs text-muted-foreground">
-            <RefreshCw className={`h-3.5 w-3.5 ${retrying ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
+          <div className="flex items-center gap-1.5">
+            {prediction.league && (
+              <Button
+                variant={pinnedThisLeague ? 'secondary' : 'outline'}
+                size="sm"
+                onClick={() => toggleLeague(prediction.league)}
+                className="h-8 gap-1.5 text-xs"
+              >
+                {pinnedThisLeague ? (
+                  <BookmarkCheck className="h-3.5 w-3.5 text-primary" />
+                ) : (
+                  <Bookmark className="h-3.5 w-3.5" />
+                )}
+                {pinnedThisLeague ? 'Pinned' : `Pin ${prediction.league}`}
+              </Button>
+            )}
+            <Button variant="ghost" size="sm" onClick={handleRetry} disabled={retrying} className="h-8 gap-1.5 text-xs text-muted-foreground">
+              <RefreshCw className={`h-3.5 w-3.5 ${retrying ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+          </div>
         </div>
 
         {/* Broadcast Match Center Scoreboard Header */}

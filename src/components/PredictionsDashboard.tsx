@@ -9,7 +9,7 @@ import { PredictionCard } from '@/components/PredictionCard';
 import { PredictionListSkeleton } from '@/components/PredictionCardSkeleton';
 import { DateFilterType } from '@/components/LeagueDateFilterBar';
 import { TeamLogo } from '@/components/TeamLogo';
-import { AdBannerInFeed, AdBannerSidebar } from '@/components/AdBanner';
+import { AdBannerInFeed, AdBannerSidebar, AdBannerSkyscraper } from '@/components/AdBanner';
 import { hapticService } from '@/services/hapticService';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -672,9 +672,10 @@ export const PredictionsDashboard = ({
           </div>
         </div>
 
-        {/* 4. Designated Sticky Sidebar Widget */}
-        <div className="sticky top-20">
-          <AdBannerSidebar />
+        {/* 4. Designated Sidebar Widgets (300x250 spotlight + sticky 160x600 skyscraper) */}
+        <AdBannerSidebar />
+        <div className="sticky top-20 hidden lg:flex justify-center">
+          <AdBannerSkyscraper size="160x600" />
         </div>
       </aside>
 

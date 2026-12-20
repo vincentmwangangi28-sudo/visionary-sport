@@ -7,6 +7,7 @@ import { useTelegramAlerts } from '@/hooks/useTelegramAlerts';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -654,6 +655,8 @@ export const AlertCenterPage: React.FC = () => {
             )}
           </div>
         </section>
+
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
       </main>
 
       <Footer />

@@ -1,5 +1,5 @@
 {
-  "auditedAt": "2026-12-20T09:11:18.107Z",
+  "auditedAt": "2026-12-20T19:32:10.228Z",
   "publisherId": "adsterra-6285777-monetag-12512790",
   "domain": "https://www.predictpro.guru",
   "overallStatus": "COMPLIANT",
@@ -9,18 +9,23 @@
   "editorialWordCount": 725,
   "mainLinkCount": 38,
   "prohibitedContentScan": {
-    "filesScanned": 645,
+    "filesScanned": 647,
     "patternsChecked": 12,
     "violationsFound": 0
   },
   "adPlacementScan": {
-    "uiFilesScanned": 527,
-    "routesWithAds": 27,
-    "totalAdUnits": 40,
+    "uiFilesScanned": 528,
+    "routesWithAds": 32,
+    "totalAdUnits": 45,
     "maxAdsPerPageAllowed": 3,
     "adsInsideModalsCount": 0,
     "deceptiveLabelCount": 0,
     "auditedRoutes": [
+      {
+        "file": "src/pages/AlertCenterPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
       {
         "file": "src/pages/Archive.tsx",
         "adCount": 2,
@@ -49,6 +54,16 @@
       {
         "file": "src/pages/CorrectScore.tsx",
         "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/DoubleChancePredictions.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/DrawPredictions.tsx",
+        "adCount": 1,
         "maxAllowed": 3
       },
       {
@@ -127,12 +142,22 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/SureWinPredictions.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/TeamAnalyticsHub.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
       {
         "file": "src/pages/TrackRecordPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/UpcomingFixturesPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -159,7 +184,7 @@
     ]
   },
   "popupAndInterstitialScan": {
-    "uiFilesScanned": 527,
+    "uiFilesScanned": 528,
     "windowOpenOrAlertCount": 0,
     "singleOverlayMutexActive": true,
     "mediapartnersExempted": true,
@@ -193,7 +218,7 @@
       "title": "Prohibited Content & Unreliable Claims Codebase Scanner",
       "category": "Prohibited Content",
       "status": "PASS",
-      "detail": "Scanned 645 codebase files & templates across 12 prohibited content patterns: 0 violations found."
+      "detail": "Scanned 647 codebase files & templates across 12 prohibited content patterns: 0 violations found."
     },
     {
       "id": "editorial-depth-and-link-density",
@@ -214,14 +239,14 @@
       "title": "Non-Compliant Ad Placements, Density & Overlay Audit",
       "category": "Ad Placement Policies",
       "status": "PASS",
-      "detail": "Audited 527 component/page files (27 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
+      "detail": "Audited 528 component/page files (32 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
     },
     {
       "id": "excessive-popups-and-interstitials",
       "title": "Excessive Pop-Ups, window.open & Intrusive Interstitial Scanner",
       "category": "Pop-Up & Interstitial Policy",
       "status": "PASS",
-      "detail": "Scanned 527 UI files: 0 window.open/alert pop-ups, single-overlay mutex enforced, Mediapartners-Google exempted, all modals dismissible."
+      "detail": "Scanned 528 UI files: 0 window.open/alert pop-ups, single-overlay mutex enforced, Mediapartners-Google exempted, all modals dismissible."
     }
   ],
   "violations": []

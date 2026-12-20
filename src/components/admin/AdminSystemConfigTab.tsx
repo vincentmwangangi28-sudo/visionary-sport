@@ -552,7 +552,7 @@ export const AdminSystemConfigTab: React.FC = () => {
               </div>
             </div>
             <CardDescription className="text-xs">
-              Adsterra (Site 6285777: 728x90 #32898856, 300x250 #32898855, Native #32898854) + Monetag (Tag #12512790 nap5k.com + SW #12512698 5gvci.com) + HilltopAds (4× juvenilechoice.com + troubled-entertainment.com Direct Link + periodic-teacher.com Anti-AdBlock).
+              Adsterra (Site 6285777: 728x90 #32898856, 300x250 #32898855, Native #32898854, 468x60, 320x50, 160x600, 160x300 &amp; Social Bar) + Monetag (Tag #12512790 nap5k.com + SW #12512698 5gvci.com) + HilltopAds (4× juvenilechoice.com + troubled-entertainment.com Direct Link + periodic-teacher.com Anti-AdBlock).
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pt-1">
@@ -587,7 +587,7 @@ export const AdminSystemConfigTab: React.FC = () => {
                 <div className="space-y-0.5 pr-2">
                   <Label className="text-xs font-medium cursor-pointer">Adsterra Structured Placements (6285777)</Label>
                   <p className="text-[11px] text-muted-foreground">
-                    Sticky sidebars (300x250), card footers (728x90), and in-feed Native cards (#32898854).
+                    Sidebars (300x250, 160x600, 160x300), footers (728x90/468x60/320x50), Native (#32898854), and Social Bar.
                   </p>
                 </div>
                 <Switch

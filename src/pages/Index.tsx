@@ -5,7 +5,9 @@ import { GlobalMatchdayCommandRibbon } from '@/components/GlobalMatchdayCommandR
 import { Hero } from '@/components/Hero';
 import { HomeViewTabs, HomeViewMode } from '@/components/HomeViewTabs';
 import { SavedFavoritesBar } from '@/components/SavedFavoritesBar';
+import { MatchdayReturnStrip } from '@/components/MatchdayReturnStrip';
 import { PredictionsDashboard } from '@/components/PredictionsDashboard';
+import { AdBannerMobile } from '@/components/AdBanner';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SEO } from '@/components/SEO';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -177,7 +179,14 @@ const Index = () => {
         description="Explore international football through team statistics, player performance, expected goals, match analysis and AI-powered football education."
         keywords="predictpro intelligence, football statistics, expected goals xg, player performance, team form analysis, match analytics, football education"
         canonical="/"
-        structuredData={HOME_SCHEMA[0]}
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@graph': HOME_SCHEMA.map((node) => {
+            const copy = { ...node } as Record<string, unknown>;
+            delete copy['@context'];
+            return copy;
+          }),
+        }}
       />
 
       <Navbar />
@@ -202,6 +211,9 @@ const Index = () => {
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 pt-2.5 space-y-2">
           <ErrorBoundary compact>
             <SavedFavoritesBar />
+          </ErrorBoundary>
+          <ErrorBoundary compact>
+            <MatchdayReturnStrip />
           </ErrorBoundary>
           <div className="flex md:hidden items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground px-0.5">
             <span>Quick Tools:</span>
@@ -300,6 +312,49 @@ const Index = () => {
             </Suspense>
           </DeferredSection>
         </ErrorBoundary>
+
+        {/* Compact Mobile Display Banner (320x50) */}
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 pb-2 md:hidden">
+          <ErrorBoundary compact>
+            <AdBannerMobile />
+          </ErrorBoundary>
+        </div>
+
+        {/* Internal SEO Discovery Cluster — Key Matchday & Market Hubs */}
+        <section
+          aria-label="Popular Football Analytics Hubs"
+          className="container mx-auto max-w-7xl px-4 sm:px-6 pt-2 pb-4"
+        >
+          <div className="rounded-xl border border-border/70 bg-card/60 px-4 py-3.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
+              Explore Matchday Hubs &amp; Markets
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 text-xs">
+              {[
+                { label: 'Live Scores', to: '/live' },
+                { label: 'Standings & xPTS', to: '/standings' },
+                { label: 'Upcoming Fixtures', to: '/upcoming' },
+                { label: 'Match Centre', to: '/match-centre' },
+                { label: 'BTTS Predictions', to: '/btts' },
+                { label: 'Over / Under Goals', to: '/over-under' },
+                { label: 'Draw Predictions', to: '/draw-predictions' },
+                { label: 'Double Chance', to: '/double-chance' },
+                { label: 'High-Consensus Picks', to: '/sure-win' },
+                { label: 'Poisson Calculator', to: '/poisson-calculator' },
+                { label: 'H2H Comparison', to: '/h2h' },
+                { label: 'Match Alerts', to: '/alert-center' },
+              ].map((hub) => (
+                <Link
+                  key={hub.to}
+                  to={hub.to}
+                  className="rounded-lg border border-border/60 bg-background/70 px-2.5 py-1.5 font-medium text-foreground/90 hover:border-primary/50 hover:text-primary transition-colors truncate"
+                >
+                  {hub.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* Contained FAQ Section */}
         <div className="container mx-auto max-w-7xl px-4 sm:px-6">

@@ -11,6 +11,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -384,7 +385,7 @@ export default function SureWinPredictions() {
                 <strong className="text-foreground text-sm block mb-0.5">
                   How often do these High-Consensus picks hit?
                 </strong>
-                PredictPro&apos;s Ultra Consensus selections historically achieve an audited 86.4% to 89.2% accuracy rate across major European domestic leagues.
+                High-consensus selections highlight fixtures where our probability model estimates the strongest win likelihood, though real football outcomes still carry upset variance and should always be evaluated against market odds.
               </div>
               <div>
                 <strong className="text-foreground text-sm block mb-0.5">
@@ -395,6 +396,8 @@ export default function SureWinPredictions() {
             </div>
           </div>
         </section>
+
+        <AdBannerCardFooter className="mt-8 rounded-xl border border-border/60" />
       </main>
       <Footer />
     </div>
