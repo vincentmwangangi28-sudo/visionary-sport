@@ -1,0 +1,579 @@
+2026-12-21T19:42:53.215Z	Initializing build environment...
+2026-12-21T19:43:04.089Z	Success: Finished initializing build environment
+2026-12-21T19:43:05.458Z	Cloning repository...
+2026-12-21T19:43:08.064Z	No build output detected to cache. Skipping.
+2026-12-21T19:43:08.064Z	No dependencies detected to cache. Skipping.
+2026-12-21T19:43:08.067Z	Detected the following tools from environment: bun@1.4.4, nodejs@24.22.1
+2026-12-21T19:43:08.069Z	Installing project dependencies: bun install
+2026-12-21T19:43:08.258Z	bun install v1.4.4 (38afee6c8)
+2026-12-21T19:43:08.263Z	Resolving dependencies
+2026-12-21T19:43:11.910Z	Resolved, downloaded and extracted [2209]
+2026-12-21T19:43:11.911Z	warn: deprecated recharts@2.15.4: 1.x and 2.x branches are no longer active. Bump to Recharts v3 to receive latest features and bugfixes. See https://github.com/recharts/recharts/wiki/3.0-migration-guide
+2026-12-21T19:43:12.558Z	Saved lockfile
+2026-12-21T19:43:12.558Z	
+2026-12-21T19:43:12.558Z	+ @eslint/js@9.39.5 (v10.0.1 available)
+2026-12-21T19:43:12.558Z	+ @tailwindcss/typography@0.5.20
+2026-12-21T19:43:12.558Z	+ @testing-library/dom@10.4.2
+2026-12-21T19:43:12.558Z	+ @testing-library/jest-dom@6.9.1 (v8.0.0 available)
+2026-12-21T19:43:12.559Z	+ @testing-library/react@16.3.3
+2026-12-21T19:43:12.559Z	+ @testing-library/user-event@14.6.15
+2026-12-21T19:43:12.559Z	+ @types/node@22.20.8 (v26.6.12 available)
+2026-12-21T19:43:12.559Z	+ @types/react@18.3.33 (v19.3.4 available)
+2026-12-21T19:43:12.560Z	+ @types/react-dom@18.3.7 (v19.3.0 available)
+2026-12-21T19:43:12.560Z	+ @typescript-eslint/eslint-plugin@8.77.0
+2026-12-21T19:43:12.560Z	+ @typescript-eslint/parser@8.77.0
+2026-12-21T19:43:12.560Z	+ @vitejs/plugin-react@6.3.1
+2026-12-21T19:43:12.560Z	+ @vitest/coverage-v8@4.1.12 (v5.1.2 available)
+2026-12-21T19:43:12.560Z	+ autoprefixer@10.7.1
+2026-12-21T19:43:12.560Z	+ esbuild@0.28.2
+2026-12-21T19:43:12.560Z	+ eslint@10.17.0
+2026-12-21T19:43:12.560Z	+ eslint-config-prettier@9.1.2 (v10.2.0 available)
+2026-12-21T19:43:12.560Z	+ eslint-plugin-react-hooks@5.2.0 (v7.1.1 available)
+2026-12-21T19:43:12.560Z	+ eslint-plugin-react-refresh@0.5.8
+2026-12-21T19:43:12.561Z	+ globals@15.15.0 (v17.15.1 available)
+2026-12-21T19:43:12.561Z	+ husky@8.0.3 (v9.1.7 available)
+2026-12-21T19:43:12.561Z	+ jsdom@24.1.3 (v31.3.0 available)
+2026-12-21T19:43:12.561Z	+ lint-staged@14.0.1 (v17.7.1 available)
+2026-12-21T19:43:12.561Z	+ postcss@8.5.35
+2026-12-21T19:43:12.561Z	+ prettier@2.8.8 (v3.10.3 available)
+2026-12-21T19:43:12.561Z	+ tailwindcss@3.4.19 (v4.3.5 available)
+2026-12-21T19:43:12.561Z	+ typescript@5.9.3 (v7.1.2 available)
+2026-12-21T19:43:12.561Z	+ typescript-eslint@8.77.0
+2026-12-21T19:43:12.562Z	+ vite@8.4.5
+2026-12-21T19:43:12.562Z	+ vitest@4.1.12 (v5.1.2 available)
+2026-12-21T19:43:12.562Z	+ @google/genai@2.32.0 (v3.12.0 available)
+2026-12-21T19:43:12.562Z	+ @hookform/resolvers@3.10.0 (v7.0.24 available)
+2026-12-21T19:43:12.562Z	+ @radix-ui/react-accordion@1.3.6
+2026-12-21T19:43:12.562Z	+ @radix-ui/react-alert-dialog@1.2.6
+2026-12-21T19:43:12.562Z	+ @radix-ui/react-aspect-ratio@1.2.4
+2026-12-21T19:43:12.562Z	+ @radix-ui/react-avatar@1.3.5
+2026-12-21T19:43:12.562Z	+ @radix-ui/react-checkbox@1.4.6
+2026-12-21T19:43:12.562Z	+ @radix-ui/react-collapsible@1.2.6
+2026-12-21T19:43:12.563Z	+ @radix-ui/react-context-menu@2.5.1
+2026-12-21T19:43:12.563Z	+ @radix-ui/react-dialog@1.3.6
+2026-12-21T19:43:12.563Z	+ @radix-ui/react-dropdown-menu@2.3.1
+2026-12-21T19:43:12.564Z	+ @radix-ui/react-hover-card@1.3.1
+2026-12-21T19:43:12.564Z	+ @radix-ui/react-label@2.1.21
+2026-12-21T19:43:12.564Z	+ @radix-ui/react-menubar@1.3.1
+2026-12-21T19:43:12.564Z	+ @radix-ui/react-navigation-menu@1.4.6
+2026-12-21T19:43:12.564Z	+ @radix-ui/react-popover@1.4.1
+2026-12-21T19:43:12.564Z	+ @radix-ui/react-progress@1.2.5
+2026-12-21T19:43:12.564Z	+ @radix-ui/react-radio-group@1.5.6
+2026-12-21T19:43:12.564Z	+ @radix-ui/react-scroll-area@1.4.5
+2026-12-21T19:43:12.566Z	+ @radix-ui/react-select@2.5.1
+2026-12-21T19:43:12.567Z	+ @radix-ui/react-separator@1.2.4
+2026-12-21T19:43:12.567Z	+ @radix-ui/react-slider@1.7.1
+2026-12-21T19:43:12.567Z	+ @radix-ui/react-slot@1.5.4
+2026-12-21T19:43:12.567Z	+ @radix-ui/react-switch@1.4.6
+2026-12-21T19:43:12.567Z	+ @radix-ui/react-tabs@1.2.6
+2026-12-21T19:43:12.567Z	+ @radix-ui/react-toast@1.3.6
+2026-12-21T19:43:12.567Z	+ @radix-ui/react-toggle@1.2.5
+2026-12-21T19:43:12.567Z	+ @radix-ui/react-toggle-group@1.2.6
+2026-12-21T19:43:12.567Z	+ @radix-ui/react-tooltip@1.5.1
+2026-12-21T19:43:12.568Z	+ @supabase/supabase-js@2.121.0
+2026-12-21T19:43:12.568Z	+ @tanstack/react-query@5.108.9
+2026-12-21T19:43:12.568Z	+ @vercel/analytics@1.6.1 (v2.0.1 available)
+2026-12-21T19:43:12.572Z	+ @vercel/edge@1.3.5
+2026-12-21T19:43:12.572Z	+ @vercel/speed-insights@1.3.1 (v2.1.1 available)
+2026-12-21T19:43:12.572Z	+ class-variance-authority@0.7.1
+2026-12-21T19:43:12.572Z	+ clsx@2.1.1
+2026-12-21T19:43:12.572Z	+ cmdk@1.1.1
+2026-12-21T19:43:12.572Z	+ date-fns@3.6.0 (v4.4.0 available)
+2026-12-21T19:43:12.572Z	+ embla-carousel-react@8.6.0
+2026-12-21T19:43:12.573Z	+ framer-motion@13.5.1 (v15.0.3 available)
+2026-12-21T19:43:12.573Z	+ input-otp@1.5.0
+2026-12-21T19:43:12.573Z	+ lucide-react@0.577.0 (v1.94.0 available)
+2026-12-21T19:43:12.573Z	+ next-themes@0.4.6
+2026-12-21T19:43:12.573Z	+ react@18.3.1 (v19.3.1 available)
+2026-12-21T19:43:12.573Z	+ react-day-picker@8.10.2 (v10.0.3 available)
+2026-12-21T19:43:12.573Z	+ react-dom@18.3.1 (v19.3.1 available)
+2026-12-21T19:43:12.573Z	+ react-helmet-async@2.0.5 (v3.2.0 available)
+2026-12-21T19:43:12.573Z	+ react-hook-form@7.94.0
+2026-12-21T19:43:12.573Z	+ react-resizable-panels@2.1.9 (v4.27.7 available)
+2026-12-21T19:43:12.573Z	+ react-router@6.30.6 (v8.5.5 available)
+2026-12-21T19:43:12.573Z	+ react-router-dom@6.30.6 (v7.18.8 available)
+2026-12-21T19:43:12.573Z	+ recharts@2.15.4 (v3.11.3 available)
+2026-12-21T19:43:12.573Z	+ sonner@1.7.4 (v2.0.8 available)
+2026-12-21T19:43:12.573Z	+ tailwind-merge@2.6.2 (v3.7.3 available)
+2026-12-21T19:43:12.573Z	+ tailwindcss-animate@1.0.7
+2026-12-21T19:43:12.573Z	+ vaul@0.9.9 (v1.1.2 available)
+2026-12-21T19:43:12.573Z	+ zod@3.25.76 (v4.6.7 available)
+2026-12-21T19:43:12.573Z	
+2026-12-21T19:43:12.574Z	538 packages installed [4.34s]
+2026-12-21T19:43:12.574Z	
+2026-12-21T19:43:12.574Z	Blocked 2 postinstalls. Run `bun pm untrusted` for details.
+2026-12-21T19:43:12.909Z	Executing user build command: npm run build
+2026-12-21T19:43:13.270Z	
+2026-12-21T19:43:13.270Z	> predictpro@0.0.0 build
+2026-12-21T19:43:13.270Z	> node scripts/generate-sitemap.mjs && node scripts/generate-rss-feeds.mjs && NODE_ENV=production vite build && node scripts/prerender-seo-routes.mjs && node scripts/audit-adsense-policy.mjs && node scripts/build-server.mjs
+2026-12-21T19:43:13.270Z	
+2026-12-21T19:43:13.961Z	✅ [Sitemap Generator] Crawled 153 active match slugs from Supabase & matchday slate
+2026-12-21T19:43:13.961Z	✅ [Sitemap Generator] Published 453 match/club URLs to public/sitemap-matches.xml
+2026-12-21T19:43:13.962Z	✅ [Sitemap Generator] Wrote 893 total indexed URLs to /opt/buildhome/repo/public/sitemap.xml, /opt/buildhome/repo/public/sitemap-yandex.xml, sitemap-discover-news.xml, and sitemap-index.xml
+2026-12-21T19:43:13.962Z	📅 Generated date: 2026-12-21
+2026-12-21T19:43:13.962Z	🌐 Base URL: https://www.predictpro.guru
+2026-12-21T19:43:14.011Z	✅ Generated public/rss.xml
+2026-12-21T19:43:14.012Z	✅ Generated public/feed.xml
+2026-12-21T19:43:14.012Z	✅ Generated public/feed-predictions.xml
+2026-12-21T19:43:14.778Z	(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+2026-12-21T19:43:14.778Z	  - import "./cronAuthGuard" without a file extension (src/server/footballDataEngine.ts:392:53). Add the file extension
+2026-12-21T19:43:14.778Z	Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+2026-12-21T19:43:14.796Z	vite v8.4.5 building client environment for production...
+2026-12-21T19:43:14.807Z	transforming...
+2026-12-21T19:43:19.636Z	✓ 2826 modules transformed.
+2026-12-21T19:43:19.943Z	rendering chunks...
+2026-12-21T19:43:20.331Z	computing gzip size...
+2026-12-21T19:43:20.379Z	dist/assets/episode_xg_detective_1796472661567-NDdGb1C2.webp      15.10 kB
+2026-12-21T19:43:20.379Z	dist/assets/episode_inside_numbers_1796472663323-BT462t-p.webp    18.92 kB
+2026-12-21T19:43:20.379Z	dist/assets/episode_form_reputation_1796472663102-CCSiSnRa.webp   20.59 kB
+2026-12-21T19:43:20.379Z	dist/assets/episode_match_lab_1796472663283-txlWUiIy.webp         23.70 kB
+2026-12-21T19:43:20.379Z	dist/assets/episode_rivalry_rewind_1796472663790-cDV4mml9.webp    31.91 kB
+2026-12-21T19:43:20.379Z	dist/index.html                                                   57.12 kB │ gzip:  15.17 kB
+2026-12-21T19:43:20.380Z	dist/assets/hero_stadium_night_1796472661269-j7n88Xyo.webp       128.80 kB
+2026-12-21T19:43:20.380Z	dist/assets/index-BBY2bTuk.css                                   184.24 kB │ gzip:  29.34 kB
+2026-12-21T19:43:20.380Z	dist/assets/EducationalDisclaimer-BNodLUm4.js                      0.05 kB │ gzip:   0.07 kB
+2026-12-21T19:43:20.380Z	dist/assets/AdSensePolicyAuditor-DZeif0X6.js                       0.07 kB │ gzip:   0.08 kB
+2026-12-21T19:43:20.380Z	dist/assets/safeJsonLd-BhrQ5xcb.js                                 0.18 kB │ gzip:   0.12 kB
+2026-12-21T19:43:20.380Z	dist/assets/skeleton-DttJM8WN.js                                   0.27 kB │ gzip:   0.21 kB
+2026-12-21T19:43:20.380Z	dist/assets/GuestAccountPrompt-CTOOSslh.js                         0.34 kB │ gzip:   0.24 kB
+2026-12-21T19:43:20.380Z	dist/assets/label-C605Htux.js                                      0.52 kB │ gzip:   0.32 kB
+2026-12-21T19:43:20.380Z	dist/assets/use-toast-1kzjKxhO.js                                  0.57 kB │ gzip:   0.32 kB
+2026-12-21T19:43:20.380Z	dist/assets/progress-CdAmSW5a.js                                   0.58 kB │ gzip:   0.38 kB
+2026-12-21T19:43:20.380Z	dist/assets/textarea-otu8F5qX.js                                   0.62 kB │ gzip:   0.39 kB
+2026-12-21T19:43:20.381Z	dist/assets/sonner-C4K4Vk3B.js                                     0.77 kB │ gzip:   0.40 kB
+2026-12-21T19:43:20.381Z	dist/assets/rolldown-runtime-BLXQ4ufn.js                           0.77 kB │ gzip:   0.44 kB
+2026-12-21T19:43:20.381Z	dist/assets/slider-ImI0FTwH.js                                     0.89 kB │ gzip:   0.49 kB
+2026-12-21T19:43:20.381Z	dist/assets/switch-DcaA1UX8.js                                     0.96 kB │ gzip:   0.50 kB
+2026-12-21T19:43:20.381Z	dist/assets/MonetagMultitag-Ecni_nQC.js                            0.99 kB │ gzip:   0.52 kB
+2026-12-21T19:43:20.381Z	dist/assets/AdSensePolicyCheckerPage-DkZRiH5_.js                   1.00 kB │ gzip:   0.58 kB
+2026-12-21T19:43:20.381Z	dist/assets/FormIndicator-D7JNenfn.js                              1.02 kB │ gzip:   0.59 kB
+2026-12-21T19:43:20.381Z	dist/assets/LeagueNavigationStrip-shQr9mBG.js                      1.07 kB │ gzip:   0.63 kB
+2026-12-21T19:43:20.381Z	dist/assets/alert-nQ4SLaTR.js                                      1.08 kB │ gzip:   0.55 kB
+2026-12-21T19:43:20.381Z	dist/assets/card-BJiMZvkf.js                                       1.12 kB │ gzip:   0.45 kB
+2026-12-21T19:43:20.381Z	dist/assets/privacyAnalyticsService-DddLkmAf.js                    1.21 kB │ gzip:   0.74 kB
+2026-12-21T19:43:20.382Z	dist/assets/tabs-B1qGRbwN.js                                       1.25 kB │ gzip:   0.53 kB
+2026-12-21T19:43:20.382Z	dist/assets/poissonMarketMath-Ci-hIkHZ.js                          1.52 kB │ gzip:   0.61 kB
+2026-12-21T19:43:20.383Z	dist/assets/table-wc63fHnZ.js                                      1.61 kB │ gzip:   0.59 kB
+2026-12-21T19:43:20.383Z	dist/assets/useAccuracyStats-KCZS87EH.js                           1.73 kB │ gzip:   0.90 kB
+2026-12-21T19:43:20.384Z	dist/assets/Turkish1LigPredictions-BNBw0FUx.js                     1.76 kB │ gzip:   0.95 kB
+2026-12-21T19:43:20.384Z	dist/assets/QatarStarsLeaguePredictions-Cyp801HN.js                1.77 kB │ gzip:   0.96 kB
+2026-12-21T19:43:20.384Z	dist/assets/SouthAfricaPslPredictions-C4vt0AO7.js                  1.82 kB │ gzip:   0.88 kB
+2026-12-21T19:43:20.385Z	dist/assets/JLeaguePredictions-C-MATQLP.js                         1.82 kB │ gzip:   0.94 kB
+2026-12-21T19:43:20.385Z	dist/assets/AustralianALeaguePredictions-D3A6zcSs.js               1.83 kB │ gzip:   0.91 kB
+2026-12-21T19:43:20.385Z	dist/assets/KnvbBekerPredictions-DBgI0Dp1.js                       1.84 kB │ gzip:   1.00 kB
+2026-12-21T19:43:20.386Z	dist/assets/NigerianNpflPredictions-DMCtbUu8.js                    1.84 kB │ gzip:   0.92 kB
+2026-12-21T19:43:20.386Z	dist/assets/UgandaPremierLeaguePredictions-CqHcVqaU.js             1.84 kB │ gzip:   0.90 kB
+2026-12-21T19:43:20.386Z	dist/assets/UaeProLeaguePredictions-Bp97UIfe.js                    1.84 kB │ gzip:   0.96 kB
+2026-12-21T19:43:20.386Z	dist/assets/MoroccoBotolaPredictions-Bk1B1FPO.js                   1.85 kB │ gzip:   0.92 kB
+2026-12-21T19:43:20.386Z	dist/assets/GreekSuperLeaguePredictions-BWu8S2L8.js                1.85 kB │ gzip:   0.92 kB
+2026-12-21T19:43:20.386Z	dist/assets/EgyptianPremierLeaguePredictions-Fm7KHGjU.js           1.85 kB │ gzip:   0.90 kB
+2026-12-21T19:43:20.386Z	dist/assets/GhanaPremierLeaguePredictions-w_PPCbln.js              1.85 kB │ gzip:   0.92 kB
+2026-12-21T19:43:20.387Z	dist/assets/EersteDivisiePredictions-23OIDfe8.js                   1.85 kB │ gzip:   0.97 kB
+2026-12-21T19:43:20.387Z	dist/assets/SlovakNikeLigaPredictions-BynyaG0P.js                  1.86 kB │ gzip:   0.97 kB
+2026-12-21T19:43:20.387Z	dist/assets/BelgianChallengerProLeaguePredictions-BTUHkbaJ.js      1.86 kB │ gzip:   0.96 kB
+2026-12-21T19:43:20.388Z	dist/assets/PeruLiga1Predictions-8yZq8IE2.js                       1.86 kB │ gzip:   1.00 kB
+2026-12-21T19:43:20.388Z	dist/assets/LigaPortugal2Predictions-CyYrqBGY.js                   1.87 kB │ gzip:   1.02 kB
+2026-12-21T19:43:20.388Z	dist/assets/Ligue2Predictions-JSOYNDye.js                          1.87 kB │ gzip:   1.01 kB
+2026-12-21T19:43:20.388Z	dist/assets/KoreanKLeaguePredictions-D-8dj5bG.js                   1.87 kB │ gzip:   0.93 kB
+2026-12-21T19:43:20.388Z	dist/assets/LigaMxPredictions-Cwet2YRf.js                          1.87 kB │ gzip:   0.95 kB
+2026-12-21T19:43:20.388Z	dist/assets/SerieBPredictions-C36y4bst.js                          1.87 kB │ gzip:   0.99 kB
+2026-12-21T19:43:20.388Z	dist/assets/CopaDoBrasilPredictions-BU0Hap_F.js                    1.88 kB │ gzip:   1.03 kB
+2026-12-21T19:43:20.388Z	dist/assets/TacaDePortugalPredictions-C_bupcRp.js                  1.89 kB │ gzip:   1.00 kB
+2026-12-21T19:43:20.388Z	dist/assets/JapaneseJ2LeaguePredictions-DIEjbT92.js                1.89 kB │ gzip:   1.04 kB
+2026-12-21T19:43:20.388Z	dist/assets/ScottishChampionshipPredictions-CB_9bwLk.js            1.89 kB │ gzip:   0.96 kB
+2026-12-21T19:43:20.388Z	dist/assets/FinnishVeikkausliigaPredictions-25HJBTe-.js            1.90 kB │ gzip:   1.02 kB
+2026-12-21T19:43:20.388Z	dist/assets/LigaFPredictions-CVtbI59a.js                           1.90 kB │ gzip:   1.01 kB
+2026-12-21T19:43:20.388Z	dist/assets/UruguayPrimeraPredictions-Bml2XpD_.js                  1.90 kB │ gzip:   0.98 kB
+2026-12-21T19:43:20.389Z	dist/assets/ConmebolWorldCupQualifiersPredictions-5wKhTogI.js      1.90 kB │ gzip:   1.01 kB
+2026-12-21T19:43:20.389Z	dist/assets/EcuadorLigaProPredictions-B3ObBuPr.js                  1.90 kB │ gzip:   1.01 kB
+2026-12-21T19:43:20.389Z	dist/assets/ConcacafNationsLeaguePredictions-DZtwKlDZ.js           1.91 kB │ gzip:   0.97 kB
+2026-12-21T19:43:20.389Z	dist/assets/CafWorldCupQualifiersPredictions-D75_rArV.js           1.91 kB │ gzip:   0.99 kB
+2026-12-21T19:43:20.389Z	dist/assets/FrauenBundesligaPredictions-DDkJ3pQw.js                1.91 kB │ gzip:   0.97 kB
+2026-12-21T19:43:20.389Z	dist/assets/CafChampionsLeaguePredictions-2IuS0Wqy.js              1.92 kB │ gzip:   0.93 kB
+2026-12-21T19:43:20.389Z	dist/assets/CopaArgentinaPredictions-E82C0N-E.js                   1.92 kB │ gzip:   1.01 kB
+2026-12-21T19:43:20.389Z	dist/assets/NwslPredictions-Co_z7iqM.js                            1.92 kB │ gzip:   1.04 kB
+2026-12-21T19:43:20.389Z	dist/assets/ScottishLeagueCupPredictions-B3oDuFez.js               1.92 kB │ gzip:   1.01 kB
+2026-12-21T19:43:20.389Z	dist/assets/CafConfederationCupPredictions-CgvrTwcd.js             1.92 kB │ gzip:   1.03 kB
+2026-12-21T19:43:20.389Z	dist/assets/AfcWorldCupQualifiersPredictions-DPtAUAJc.js           1.92 kB │ gzip:   1.02 kB
+2026-12-21T19:43:20.389Z	dist/assets/HomeOver25GoalsPredictions-B8I3U4Lv.js                 1.93 kB │ gzip:   1.01 kB
+2026-12-21T19:43:20.389Z	dist/assets/RomanianLiga1Predictions-CfbWQyBc.js                   1.95 kB │ gzip:   1.02 kB
+2026-12-21T19:43:20.389Z	dist/assets/EflLeagueTwoPredictions-BSKwm1Dc.js                    1.95 kB │ gzip:   1.04 kB
+2026-12-21T19:43:20.389Z	dist/assets/IrishPremierDivisionPredictions-BkAnW666.js            1.96 kB │ gzip:   1.00 kB
+2026-12-21T19:43:20.389Z	dist/assets/IndianSuperLeaguePredictions-BgeLpZVA.js               1.96 kB │ gzip:   1.02 kB
+2026-12-21T19:43:20.389Z	dist/assets/CzechFirstLeaguePredictions-CQ4Q--6q.js                1.97 kB │ gzip:   1.03 kB
+2026-12-21T19:43:20.389Z	dist/assets/ParaguayanPrimeraDivisionPredictions-CiNpAV_I.js       1.97 kB │ gzip:   1.02 kB
+2026-12-21T19:43:20.389Z	dist/assets/LaLiga2Predictions-DwctHNte.js                         1.97 kB │ gzip:   1.07 kB
+2026-12-21T19:43:20.390Z	dist/assets/WinEitherHalfPredictions-yST2adZM.js                   1.97 kB │ gzip:   1.04 kB
+2026-12-21T19:43:20.390Z	dist/assets/UefaWorldCupQualifiersPredictions-DQB5eQYN.js          1.97 kB │ gzip:   1.03 kB
+2026-12-21T19:43:20.390Z	dist/assets/WomensChampionsLeaguePredictions-BS6O9qqI.js           1.97 kB │ gzip:   1.00 kB
+2026-12-21T19:43:20.390Z	dist/assets/CroatianHnlPredictions-CHRJy8FY.js                     1.97 kB │ gzip:   1.06 kB
+2026-12-21T19:43:20.390Z	dist/assets/ChineseSuperLeaguePredictions-DaY_BR1o.js              1.98 kB │ gzip:   1.00 kB
+2026-12-21T19:43:20.390Z	dist/assets/Exact23GoalsPredictions-C2FRtFzE.js                    1.98 kB │ gzip:   1.01 kB
+2026-12-21T19:43:20.390Z	dist/assets/DanishSuperligaPredictions-GnR4KgSW.js                 1.98 kB │ gzip:   1.07 kB
+2026-12-21T19:43:20.390Z	dist/assets/CarabaoCupPredictions-BzY_Yqdz.js                      1.98 kB │ gzip:   1.09 kB
+2026-12-21T19:43:20.390Z	dist/assets/ScoreDrawPredictions-CFnJc60i.js                       1.98 kB │ gzip:   1.04 kB
+2026-12-21T19:43:20.391Z	dist/assets/TanzaniaLigaPredictions-CkGHhi0f.js                    1.99 kB │ gzip:   1.00 kB
+2026-12-21T19:43:20.391Z	dist/assets/SecondHalfOver15Predictions--0xigrOZ.js                1.99 kB │ gzip:   1.03 kB
+2026-12-21T19:43:20.391Z	dist/assets/TeamOver05GoalsPredictions-DSP8T0Ss.js                 1.99 kB │ gzip:   1.01 kB
+2026-12-21T19:43:20.391Z	dist/assets/FirstHalfOver15Predictions-sVZVWUFF.js                 1.99 kB │ gzip:   1.04 kB
+2026-12-21T19:43:20.392Z	dist/assets/button-SUacOCgs.js                                     1.99 kB │ gzip:   0.95 kB
+2026-12-21T19:43:20.392Z	dist/assets/AsianHandicapMinus025Predictions-B10EZ6Yw.js           1.99 kB │ gzip:   1.01 kB
+2026-12-21T19:43:20.392Z	dist/assets/ChileanPrimeraPredictions-DZms_uDo.js                  2.00 kB │ gzip:   1.01 kB
+2026-12-21T19:43:20.392Z	dist/assets/SwedishAllsvenskanPredictions-DoPs9A6U.js              2.01 kB │ gzip:   1.07 kB
+2026-12-21T19:43:20.392Z	dist/assets/EflLeagueOnePredictions-sNNE6AZF.js                    2.01 kB │ gzip:   1.07 kB
+2026-12-21T19:43:20.393Z	dist/assets/vendor-react-BJEgYVud.js                               2.02 kB │ gzip:   1.03 kB
+2026-12-21T19:43:20.393Z	dist/assets/WinningMargin1GoalPredictions-LzYd89Tr.js              2.02 kB │ gzip:   1.04 kB
+2026-12-21T19:43:20.393Z	dist/assets/FirstHalfOver05Predictions-DLWSFtGd.js                 2.03 kB │ gzip:   1.00 kB
+2026-12-21T19:43:20.393Z	dist/assets/AwayUnder05GoalsPredictions-Dh8UMQB0.js                2.03 kB │ gzip:   1.08 kB
+2026-12-21T19:43:20.393Z	dist/assets/ClubWorldCupPredictions-BZXTEAai.js                    2.04 kB │ gzip:   1.06 kB
+2026-12-21T19:43:20.393Z	dist/assets/CoppaItaliaPredictions-CiNRFKAH.js                     2.04 kB │ gzip:   1.09 kB
+2026-12-21T19:43:20.393Z	dist/assets/Under35GoalsPredictions-DvxJFf_2.js                    2.04 kB │ gzip:   1.05 kB
+2026-12-21T19:43:20.393Z	dist/assets/AfcChampionsLeaguePredictions-BpUA4eQz.js              2.04 kB │ gzip:   1.05 kB
+2026-12-21T19:43:20.393Z	dist/assets/ColombianPrimeraAPredictions-C2MImFEI.js               2.04 kB │ gzip:   1.06 kB
+2026-12-21T19:43:20.394Z	dist/assets/AsianGoalLinesPredictions-DdBg4YS0.js                  2.04 kB │ gzip:   0.99 kB
+2026-12-21T19:43:20.394Z	dist/assets/CopaDelReyPredictions-CXxVmSLY.js                      2.05 kB │ gzip:   1.11 kB
+2026-12-21T19:43:20.394Z	dist/assets/AsianHandicapMinus075Predictions-ClcJgZv5.js           2.05 kB │ gzip:   1.09 kB
+2026-12-21T19:43:20.394Z	dist/assets/AsianHandicapPlus025Predictions-Bz0EF6U9.js            2.05 kB │ gzip:   1.05 kB
+2026-12-21T19:43:20.394Z	dist/assets/SwissSuperLeaguePredictions-DgYvuu1A.js                2.05 kB │ gzip:   1.07 kB
+2026-12-21T19:43:20.394Z	dist/assets/CopaSudamericanaPredictions-BoPGyW9U.js                2.05 kB │ gzip:   1.08 kB
+2026-12-21T19:43:20.394Z	dist/assets/DfbPokalPredictions-lrTFqcJ4.js                        2.05 kB │ gzip:   1.09 kB
+2026-12-21T19:43:20.394Z	dist/assets/ConcacafChampionsCupPredictions-Ut-JRFsp.js            2.05 kB │ gzip:   1.07 kB
+2026-12-21T19:43:20.395Z	dist/assets/WinningMarginPredictions-BmpgNSIN.js                   2.06 kB │ gzip:   1.08 kB
+2026-12-21T19:43:20.395Z	dist/assets/Bundesliga2Predictions-DMh773-k.js                     2.06 kB │ gzip:   1.07 kB
+2026-12-21T19:43:20.395Z	dist/assets/CoupeDeFrancePredictions-DxawrGQ1.js                   2.08 kB │ gzip:   1.07 kB
+2026-12-21T19:43:20.395Z	dist/assets/CleanSheetPredictions-CLtg8kL9.js                      2.08 kB │ gzip:   1.08 kB
+2026-12-21T19:43:20.395Z	dist/assets/AwayOver15GoalsPredictions-DkvyG0VW.js                 2.09 kB │ gzip:   1.06 kB
+2026-12-21T19:43:20.395Z	dist/assets/EkstraklasaPredictions-COjFJxWy.js                     2.09 kB │ gzip:   1.09 kB
+2026-12-21T19:43:20.395Z	dist/assets/DoubleChanceBttsPredictions-B0brfrZf.js                2.09 kB │ gzip:   1.06 kB
+2026-12-21T19:43:20.395Z	dist/assets/HomeWinPredictions-BtDojUNL.js                         2.09 kB │ gzip:   1.09 kB
+2026-12-21T19:43:20.395Z	dist/assets/WomensSuperLeaguePredictions-B7IGa-US.js               2.10 kB │ gzip:   1.03 kB
+2026-12-21T19:43:20.395Z	dist/assets/NorwegianEliteserienPredictions-pGv_0Rw0.js            2.12 kB │ gzip:   1.10 kB
+2026-12-21T19:43:20.395Z	dist/assets/AwayWinPredictions-SBeznV2s.js                         2.12 kB │ gzip:   1.07 kB
+2026-12-21T19:43:20.396Z	dist/assets/WinAndOver15Predictions-FGUMd96b.js                    2.12 kB │ gzip:   1.08 kB
+2026-12-21T19:43:20.396Z	dist/assets/callEdgeFunction-CvcSpUZM.js                           2.13 kB │ gzip:   1.06 kB
+2026-12-21T19:43:20.396Z	dist/assets/BttsNoPredictions-BOrBYWdu.js                          2.13 kB │ gzip:   1.08 kB
+2026-12-21T19:43:20.396Z	dist/assets/DoubleChanceUnder35Predictions-BUgdCPw_.js             2.13 kB │ gzip:   1.07 kB
+2026-12-21T19:43:20.396Z	dist/assets/UefaNationsLeaguePredictions-CSKSUgmw.js               2.13 kB │ gzip:   1.10 kB
+2026-12-21T19:43:20.396Z	dist/assets/FirstHalfBttsPredictions-Bx8tDjIn.js                   2.15 kB │ gzip:   1.14 kB
+2026-12-21T19:43:20.396Z	dist/assets/AustrianBundesligaPredictions-CPW5TBZR.js              2.16 kB │ gzip:   1.09 kB
+2026-12-21T19:43:20.396Z	dist/assets/HomeOver15GoalsPredictions-CiCHKN3c.js                 2.17 kB │ gzip:   1.07 kB
+2026-12-21T19:43:20.396Z	dist/assets/MultigoalsPredictions-CMTr1PpQ.js                      2.17 kB │ gzip:   1.07 kB
+2026-12-21T19:43:20.396Z	dist/assets/ShotsOnTargetPredictions-DpUrH5on.js                   2.18 kB │ gzip:   1.11 kB
+2026-12-21T19:43:20.396Z	dist/assets/Under15GoalsPredictions-B5CDulMZ.js                    2.18 kB │ gzip:   1.14 kB
+2026-12-21T19:43:20.396Z	dist/assets/Over05GoalsPredictions-Cdt2uZOK.js                     2.20 kB │ gzip:   1.14 kB
+2026-12-21T19:43:20.396Z	dist/assets/PWAInstallToast-BcO3SYqg.js                            2.27 kB │ gzip:   1.20 kB
+2026-12-21T19:43:20.396Z	dist/assets/WinAndOver25Predictions-BEZOU4V5.js                    2.35 kB │ gzip:   1.16 kB
+2026-12-21T19:43:20.396Z	dist/assets/OfflineBanner-BQwSwfOf.js                              2.35 kB │ gzip:   1.06 kB
+2026-12-21T19:43:20.396Z	dist/assets/dialog-BUK6i4fY.js                                     2.42 kB │ gzip:   0.96 kB
+2026-12-21T19:43:20.396Z	dist/assets/EpisodeThumbnail-CLZBwmQx.js                           2.49 kB │ gzip:   1.16 kB
+2026-12-21T19:43:20.397Z	dist/assets/useNetworkStatus-C1OxW7Tl.js                           2.52 kB │ gzip:   1.02 kB
+2026-12-21T19:43:20.397Z	dist/assets/EuropaLeaguePredictions-BCAauA-d.js                    2.60 kB │ gzip:   1.10 kB
+2026-12-21T19:43:20.397Z	dist/assets/SerieAPredictions-CnRjVRDU.js                          2.63 kB │ gzip:   1.18 kB
+2026-12-21T19:43:20.397Z	dist/assets/BundesligaPredictions-B6NtQPxw.js                      2.67 kB │ gzip:   1.17 kB
+2026-12-21T19:43:20.397Z	dist/assets/ChampionsLeaguePredictions-0R3y-mWg.js                 2.67 kB │ gzip:   1.19 kB
+2026-12-21T19:43:20.397Z	dist/assets/LaLigaPredictions-CNHeGQp1.js                          2.68 kB │ gzip:   1.20 kB
+2026-12-21T19:43:20.397Z	dist/assets/Ligue1Predictions-CC9ws0Nu.js                          2.71 kB │ gzip:   1.20 kB
+2026-12-21T19:43:20.397Z	dist/assets/MlsPredictions-CWS70hl-.js                             2.72 kB │ gzip:   1.24 kB
+2026-12-21T19:43:20.397Z	dist/assets/FaCupPredictions-D5WxfxRQ.js                           2.78 kB │ gzip:   1.27 kB
+2026-12-21T19:43:20.397Z	dist/assets/TurkishSuperLigPredictions-BCr9lQgW.js                 2.91 kB │ gzip:   1.29 kB
+2026-12-21T19:43:20.397Z	dist/assets/BelgianProLeaguePredictions-DR5bYg1h.js                2.91 kB │ gzip:   1.28 kB
+2026-12-21T19:43:20.397Z	dist/assets/ArgentinaPrimeraPredictions-BBTfAP3U.js                2.91 kB │ gzip:   1.27 kB
+2026-12-21T19:43:20.397Z	dist/assets/ScottishPremiershipPredictions-zR0vtlEs.js             2.93 kB │ gzip:   1.28 kB
+2026-12-21T19:43:20.398Z	dist/assets/autoSettlementService-Jf1AvLRR.js                      2.97 kB │ gzip:   1.28 kB
+2026-12-21T19:43:20.398Z	dist/assets/adminAuditService-C4BovuZF.js                          2.97 kB │ gzip:   1.20 kB
+2026-12-21T19:43:20.398Z	dist/assets/NotFound-CEeWbL2v.js                                   3.01 kB │ gzip:   1.22 kB
+2026-12-21T19:43:20.398Z	dist/assets/ConferenceLeaguePredictions-DR_mvvps.js                3.04 kB │ gzip:   1.30 kB
+2026-12-21T19:43:20.398Z	dist/assets/PrimeiraLigaPredictions-UAWiDxK7.js                    3.04 kB │ gzip:   1.32 kB
+2026-12-21T19:43:20.398Z	dist/assets/ChampionshipPredictions-BuF172L4.js                    3.05 kB │ gzip:   1.35 kB
+2026-12-21T19:43:20.398Z	dist/assets/CopaLibertadoresPredictions-lyhtLa3x.js                3.08 kB │ gzip:   1.34 kB
+2026-12-21T19:43:20.398Z	dist/assets/select-5ZIyZBeh.js                                     3.13 kB │ gzip:   1.15 kB
+2026-12-21T19:43:20.398Z	dist/assets/CookieConsentBanner-DwOAyexI.js                        3.21 kB │ gzip:   1.47 kB
+2026-12-21T19:43:20.398Z	dist/assets/predictiveEngine-TDYCCM4l.js                           3.23 kB │ gzip:   1.27 kB
+2026-12-21T19:43:20.398Z	dist/assets/SaudiProLeaguePredictions-BPO6cnPj.js                  3.29 kB │ gzip:   1.36 kB
+2026-12-21T19:43:20.398Z	dist/assets/BrazilianSerieAPredictions-CbXY0nGN.js                 3.30 kB │ gzip:   1.37 kB
+2026-12-21T19:43:20.398Z	dist/assets/WorldCupPredictions-B8czhQtT.js                        3.31 kB │ gzip:   1.50 kB
+2026-12-21T19:43:20.398Z	dist/assets/adminRolesService-DbPVszQI.js                          3.38 kB │ gzip:   1.53 kB
+2026-12-21T19:43:20.398Z	dist/assets/ResponsibleGaming-BXf2lWEB.js                          3.43 kB │ gzip:   1.32 kB
+2026-12-21T19:43:20.398Z	dist/assets/AdminPrivacyAnalyticsCard-BD9hMu7U.js                  3.56 kB │ gzip:   1.53 kB
+2026-12-21T19:43:20.399Z	dist/assets/goalHornAudioService-CNWkmVc2.js                       3.72 kB │ gzip:   1.14 kB
+2026-12-21T19:43:20.399Z	dist/assets/useTelegramAlerts-CCjkdiB-.js                          3.73 kB │ gzip:   1.52 kB
+2026-12-21T19:43:20.399Z	dist/assets/imageAssets-px0B0iQ0.js                                3.84 kB │ gzip:   1.54 kB
+2026-12-21T19:43:20.399Z	dist/assets/telegramTasksService-BxVyoMJz.js                       3.85 kB │ gzip:   1.62 kB
+2026-12-21T19:43:20.399Z	dist/assets/PremierLeaguePredictions-DcFV4fHC.js                   3.85 kB │ gzip:   1.68 kB
+2026-12-21T19:43:20.399Z	dist/assets/EredivisiePredictions-MEBL2kYU.js                      3.99 kB │ gzip:   1.56 kB
+2026-12-21T19:43:20.399Z	dist/assets/phase15PropSystemService-lFcHdfyI.js                   4.05 kB │ gzip:   1.66 kB
+2026-12-21T19:43:20.399Z	dist/assets/AdminRevenueTab-DD52QEJ2.js                            4.16 kB │ gzip:   1.70 kB
+2026-12-21T19:43:20.399Z	dist/assets/BothHalvesPredictions-Bju0nEHJ.js                      4.27 kB │ gzip:   1.74 kB
+2026-12-21T19:43:20.399Z	dist/assets/DoubleChancePredictions-BcERYUqK.js                    4.31 kB │ gzip:   1.84 kB
+2026-12-21T19:43:20.399Z	dist/assets/HalftimeFulltimePredictions-_6A7jYfe.js                4.43 kB │ gzip:   1.91 kB
+2026-12-21T19:43:20.399Z	dist/assets/DrawPredictions-qH_y1D6A.js                            4.43 kB │ gzip:   1.90 kB
+2026-12-21T19:43:20.399Z	dist/assets/SharePrediction-PjcpZiji.js                            4.44 kB │ gzip:   2.14 kB
+2026-12-21T19:43:20.399Z	dist/assets/matchNotificationService-CYknNxEd.js                   4.57 kB │ gzip:   1.80 kB
+2026-12-21T19:43:20.399Z	dist/assets/Over35GoalsPredictions-BHwxVXEc.js                     4.62 kB │ gzip:   1.93 kB
+2026-12-21T19:43:20.399Z	dist/assets/TeamLogo-Dxnie7ST.js                                   4.80 kB │ gzip:   2.04 kB
+2026-12-21T19:43:20.399Z	dist/assets/WinToNilPredictions-OmghCMZi.js                        4.82 kB │ gzip:   1.97 kB
+2026-12-21T19:43:20.399Z	dist/assets/offlineSyncService-wt7PmR1_.js                         4.89 kB │ gzip:   1.83 kB
+2026-12-21T19:43:20.399Z	dist/assets/BttsAndWinPredictions-DkUDGmFt.js                      4.90 kB │ gzip:   1.97 kB
+2026-12-21T19:43:20.399Z	dist/assets/hapticService-D0vElZWG.js                              5.03 kB │ gzip:   1.57 kB
+2026-12-21T19:43:20.399Z	dist/assets/FooterFAQ-BUOlUoBa.js                                  5.04 kB │ gzip:   2.26 kB
+2026-12-21T19:43:20.400Z	dist/assets/OtherSports-C-wk02de.js                                5.26 kB │ gzip:   2.08 kB
+2026-12-21T19:43:20.400Z	dist/assets/TodayPredictions-Cv70-CUL.js                           5.29 kB │ gzip:   1.80 kB
+2026-12-21T19:43:20.400Z	dist/assets/SEOAuthorityHub-QzD9rFAI.js                            5.37 kB │ gzip:   2.12 kB
+2026-12-21T19:43:20.400Z	dist/assets/highlightsHandler-DcSBBxyP.js                          5.41 kB │ gzip:   2.17 kB
+2026-12-21T19:43:20.400Z	dist/assets/footballDataCache-B6pG0HcJ.js                          5.41 kB │ gzip:   2.08 kB
+2026-12-21T19:43:20.400Z	dist/assets/DrawNoBetPredictions-DLyD4KXq.js                       5.51 kB │ gzip:   2.17 kB
+2026-12-21T19:43:20.400Z	dist/assets/FirstHalfGoalsPredictions-D2nAO6Rb.js                  5.69 kB │ gzip:   2.24 kB
+2026-12-21T19:43:20.400Z	dist/assets/useFootballEngine-CqKekQ32.js                          5.81 kB │ gzip:   2.09 kB
+2026-12-21T19:43:20.400Z	dist/assets/socialCardPngGenerator-DoT_IkPs.js                     5.88 kB │ gzip:   2.15 kB
+2026-12-21T19:43:20.400Z	dist/assets/HomeProToolsGrid-BeWW7-jk.js                           5.88 kB │ gzip:   2.37 kB
+2026-12-21T19:43:20.400Z	dist/assets/footballEngineTypes-DdCtQ38J.js                        6.06 kB │ gzip:   2.54 kB
+2026-12-21T19:43:20.400Z	dist/assets/EditorialPolicy-CDRqjqzR.js                            6.31 kB │ gzip:   2.14 kB
+2026-12-21T19:43:20.400Z	dist/assets/realUserTelemetryService-DIophrsd.js                   6.32 kB │ gzip:   2.61 kB
+2026-12-21T19:43:20.401Z	dist/assets/SecondHalfGoalsPredictions-DgUQKDFE.js                 6.37 kB │ gzip:   2.52 kB
+2026-12-21T19:43:20.401Z	dist/assets/EuropeanHandicapPredictions-DOIklIDp.js                6.45 kB │ gzip:   2.59 kB
+2026-12-21T19:43:20.401Z	dist/assets/monteCarloSimulatorService-DF0X-dkV.js                 6.73 kB │ gzip:   3.14 kB
+2026-12-21T19:43:20.401Z	dist/assets/MarketQuickStrip-CivMae-N.js                           6.83 kB │ gzip:   2.24 kB
+2026-12-21T19:43:20.401Z	dist/assets/backgroundCoordinator-DEz2uIls.js                      6.98 kB │ gzip:   2.16 kB
+2026-12-21T19:43:20.401Z	dist/assets/AdminLiveMatchOverrideTab-t8QMjpSm.js                  7.06 kB │ gzip:   2.54 kB
+2026-12-21T19:43:20.401Z	dist/assets/TermsOfService-CJg9ABum.js                             7.08 kB │ gzip:   2.45 kB
+2026-12-21T19:43:20.401Z	dist/assets/client-2M2TILyS.js                                     7.25 kB │ gzip:   2.69 kB
+2026-12-21T19:43:20.401Z	dist/assets/CookiePolicy-C4a7Lf__.js                               7.29 kB │ gzip:   2.13 kB
+2026-12-21T19:43:20.402Z	dist/assets/AdminSocialStoryStudioTab-BSVvvr3_.js                  7.33 kB │ gzip:   2.37 kB
+2026-12-21T19:43:20.402Z	dist/assets/OverUnderPredictions-Dyj2GGqI.js                       7.45 kB │ gzip:   2.67 kB
+2026-12-21T19:43:20.402Z	dist/assets/sportsNewsService-3VyRJKCc.js                          7.50 kB │ gzip:   2.85 kB
+2026-12-21T19:43:20.402Z	dist/assets/ForecastCalibrationPortfolio-91dPhZQI.js               7.57 kB │ gzip:   2.54 kB
+2026-12-21T19:43:20.402Z	dist/assets/DeferredBackgroundHooks-URi61NPD.js                    7.59 kB │ gzip:   3.19 kB
+2026-12-21T19:43:20.402Z	dist/assets/phase11AnalyticsService-CXVt-iVd.js                    7.64 kB │ gzip:   2.98 kB
+2026-12-21T19:43:20.402Z	dist/assets/AdminAuditLogTab-B-mSpfbu.js                           7.67 kB │ gzip:   2.38 kB
+2026-12-21T19:43:20.402Z	dist/assets/Insights-CtHAVyri.js                                   7.70 kB │ gzip:   2.34 kB
+2026-12-21T19:43:20.403Z	dist/assets/AdminAffiliateManagerTab-D0XfODLw.js                   7.76 kB │ gzip:   2.36 kB
+2026-12-21T19:43:20.403Z	dist/assets/geminiTasksService-Bob_9hNM.js                         7.90 kB │ gzip:   3.06 kB
+2026-12-21T19:43:20.403Z	dist/assets/jackpotService-CW3azu5t.js                             7.91 kB │ gzip:   3.28 kB
+2026-12-21T19:43:20.403Z	dist/assets/WeekendPredictions-KmobxZUG.js                         8.00 kB │ gzip:   2.81 kB
+2026-12-21T19:43:20.403Z	dist/assets/phase14SyndicateService-mhsb0irj.js                    8.03 kB │ gzip:   2.42 kB
+2026-12-21T19:43:20.403Z	dist/assets/sportmonksFootball-u8-VAAXl.js                         8.16 kB │ gzip:   2.61 kB
+2026-12-21T19:43:20.403Z	dist/assets/AsianHandicapPredictions-hOIqAaT1.js                   8.57 kB │ gzip:   2.89 kB
+2026-12-21T19:43:20.403Z	dist/assets/AnytimeGoalscorerPredictions-BGpr-15O.js               8.72 kB │ gzip:   3.19 kB
+2026-12-21T19:43:20.403Z	dist/assets/Statistics-DUjEltBW.js                                 8.79 kB │ gzip:   3.24 kB
+2026-12-21T19:43:20.403Z	dist/assets/AFCONPredictions-DklEdigA.js                           8.88 kB │ gzip:   3.36 kB
+2026-12-21T19:43:20.403Z	dist/assets/MatchDeepSummaryPanel-DMrTrcBK.js                      8.96 kB │ gzip:   2.42 kB
+2026-12-21T19:43:20.403Z	dist/assets/jackpotDirectHandler-C9ktytMJ.js                       8.96 kB │ gzip:   3.52 kB
+2026-12-21T19:43:20.403Z	dist/assets/Under25GoalsPredictions-CPfPurMG.js                    9.10 kB │ gzip:   3.31 kB
+2026-12-21T19:43:20.403Z	dist/assets/PostMatchGeminiSummary-Dlh2jqvv.js                     9.12 kB │ gzip:   3.09 kB
+2026-12-21T19:43:20.403Z	dist/assets/PastResultsArchive-Bw5TS7St.js                         9.20 kB │ gzip:   3.30 kB
+2026-12-21T19:43:20.404Z	dist/assets/LeaguePredictionsHub-Ia6ZjV5D.js                       9.25 kB │ gzip:   2.96 kB
+2026-12-21T19:43:20.404Z	dist/assets/AdminGoogleIndexingSuite-DhRhvsZL.js                   9.29 kB │ gzip:   2.89 kB
+2026-12-21T19:43:20.404Z	dist/assets/Contact-maIQ7GX7.js                                    9.41 kB │ gzip:   2.66 kB
+2026-12-21T19:43:20.404Z	dist/assets/Over15GoalsPredictions-q8rjtfte.js                     9.63 kB │ gzip:   3.26 kB
+2026-12-21T19:43:20.404Z	dist/assets/BeyondTheScoreline-ZjWS2E9f.js                         9.63 kB │ gzip:   3.12 kB
+2026-12-21T19:43:20.404Z	dist/assets/AdminErrorsTab-uYAjVnkD.js                             9.71 kB │ gzip:   3.03 kB
+2026-12-21T19:43:20.404Z	dist/assets/About-UBLvLa2C.js                                      9.72 kB │ gzip:   3.06 kB
+2026-12-21T19:43:20.404Z	dist/assets/AdminClvAndLocalizationTab-CU_YgRai.js                 9.75 kB │ gzip:   3.23 kB
+2026-12-21T19:43:20.404Z	dist/assets/CardsPredictions-CYTy92yF.js                          10.04 kB │ gzip:   3.54 kB
+2026-12-21T19:43:20.404Z	dist/assets/clvAndCopulaService-xtJFiX09.js                       10.04 kB │ gzip:   4.06 kB
+2026-12-21T19:43:20.404Z	dist/assets/PrivacyPolicy-RcfeKHCE.js                             10.13 kB │ gzip:   3.10 kB
+2026-12-21T19:43:20.404Z	dist/assets/Footer-BIbj_uGm.js                                    10.14 kB │ gzip:   2.55 kB
+2026-12-21T19:43:20.404Z	dist/assets/RefereeSetPieceMatrix-BXRWhHzy.js                     10.21 kB │ gzip:   2.85 kB
+2026-12-21T19:43:20.404Z	dist/assets/AdminAutoSettlerTab-9NRtqhAy.js                       10.26 kB │ gzip:   3.23 kB
+2026-12-21T19:43:20.404Z	dist/assets/BTTS-rc8PPDNw.js                                      10.44 kB │ gzip:   3.91 kB
+2026-12-21T19:43:20.404Z	dist/assets/ViralSlipShareCard-CHpFBQdA.js                        10.45 kB │ gzip:   3.61 kB
+2026-12-21T19:43:20.404Z	dist/assets/AdminDiagnosticsTab-DwbKnL8O.js                       10.53 kB │ gzip:   3.33 kB
+2026-12-21T19:43:20.404Z	dist/assets/AdminSocialProofStudioTab-U9sSRzSy.js                 10.60 kB │ gzip:   3.27 kB
+2026-12-21T19:43:20.404Z	dist/assets/useSiteKeepalive-DGRZt2Dd.js                          10.75 kB │ gzip:   4.11 kB
+2026-12-21T19:43:20.404Z	dist/assets/EmbedWidget-COn1ozCc.js                               10.81 kB │ gzip:   3.40 kB
+2026-12-21T19:43:20.404Z	dist/assets/googleIndexingCron-D3GzLQUv.js                        10.84 kB │ gzip:   3.52 kB
+2026-12-21T19:43:20.404Z	dist/assets/bookmakerBookingCodes-BCkWuK1y.js                     10.86 kB │ gzip:   3.26 kB
+2026-12-21T19:43:20.404Z	dist/assets/XptsJusticeStandingsPage-DMnMmXZj.js                  10.91 kB │ gzip:   3.91 kB
+2026-12-21T19:43:20.404Z	dist/assets/StadiumAltitudeWeatherPage-1pPOIWFV.js                11.06 kB │ gzip:   3.91 kB
+2026-12-21T19:43:20.404Z	dist/assets/useMatchPredictionSEO-CmOU93zk.js                     11.11 kB │ gzip:   4.48 kB
+2026-12-21T19:43:20.404Z	dist/assets/CornersPredictions-DzyxYJ9x.js                        11.17 kB │ gzip:   3.80 kB
+2026-12-21T19:43:20.404Z	dist/assets/KPLPredictions-CLqoHY6C.js                            11.33 kB │ gzip:   3.43 kB
+2026-12-21T19:43:20.404Z	dist/assets/CornerPressureScannerPage-RawOXz_U.js                 11.34 kB │ gzip:   3.14 kB
+2026-12-21T19:43:20.404Z	dist/assets/AdminBroadcastBannerManager-CSrdTYVg.js               11.39 kB │ gzip:   3.43 kB
+2026-12-21T19:43:20.404Z	dist/assets/SEOInternalLinkMesh-tT1OYJBv.js                       11.68 kB │ gzip:   3.28 kB
+2026-12-21T19:43:20.405Z	dist/assets/AdminPartnerWidgetStudioTab-LxtFpGYh.js               11.74 kB │ gzip:   3.90 kB
+2026-12-21T19:43:20.405Z	dist/assets/Leaderboard-BtFpSpvK.js                               11.90 kB │ gzip:   3.89 kB
+2026-12-21T19:43:20.405Z	dist/assets/CorrectScore-C_bb4QHm.js                              12.16 kB │ gzip:   3.99 kB
+2026-12-21T19:43:20.405Z	dist/assets/AdminPromoCodesManager-CsLdXZWz.js                    12.17 kB │ gzip:   3.72 kB
+2026-12-21T19:43:20.405Z	dist/assets/FeaturedIntelligenceSection-B7iXjvOx.js               12.48 kB │ gzip:   3.21 kB
+2026-12-21T19:43:20.405Z	dist/assets/USSoccerPredictions-BhWr948_.js                       12.82 kB │ gzip:   4.56 kB
+2026-12-21T19:43:20.405Z	dist/assets/TournamentGroupSimulatorPage-CMsRPCBs.js              12.89 kB │ gzip:   3.45 kB
+2026-12-21T19:43:20.405Z	dist/assets/TomorrowPredictions-eTd4zPWB.js                       12.92 kB │ gzip:   3.86 kB
+2026-12-21T19:43:20.405Z	dist/assets/FootballAssistant-VRIYfmfy.js                         12.93 kB │ gzip:   4.41 kB
+2026-12-21T19:43:20.405Z	dist/assets/ClosingLineValuePage-CieyXpeW.js                      13.18 kB │ gzip:   3.89 kB
+2026-12-21T19:43:20.405Z	dist/assets/TacticalMismatchMatrixPage-Qz_R5Sv9.js                13.50 kB │ gzip:   4.44 kB
+2026-12-21T19:43:20.405Z	dist/assets/DailyTopFiveBestBets-BSN5sId6.js                      13.52 kB │ gzip:   4.23 kB
+2026-12-21T19:43:20.405Z	dist/assets/realUserAnalyticsService-DBSt0c3e.js                  13.60 kB │ gzip:   4.79 kB
+2026-12-21T19:43:20.405Z	dist/assets/useAuth-BrN3MQDo.js                                   13.81 kB │ gzip:   4.50 kB
+2026-12-21T19:43:20.405Z	dist/assets/Breadcrumbs-C4lV7Uvc.js                               13.91 kB │ gzip:   5.02 kB
+2026-12-21T19:43:20.405Z	dist/assets/AsianHandicapMatrixPage-CxFtd3ms.js                   14.02 kB │ gzip:   4.01 kB
+2026-12-21T19:43:20.405Z	dist/assets/NotifyMeButton-DgR15yXZ.js                            14.09 kB │ gzip:   3.96 kB
+2026-12-21T19:43:20.405Z	dist/assets/AdminTrendsVisualization-w6PYgHZT.js                  14.14 kB │ gzip:   3.90 kB
+2026-12-21T19:43:20.405Z	dist/assets/Auth-CWkmUpAY.js                                      14.31 kB │ gzip:   4.82 kB
+2026-12-21T19:43:20.405Z	dist/assets/InjuryLineupImpactPage-EvNS1aCp.js                    14.33 kB │ gzip:   5.17 kB
+2026-12-21T19:43:20.405Z	dist/assets/Blog-CJcO02bh.js                                      14.55 kB │ gzip:   4.33 kB
+2026-12-21T19:43:20.405Z	dist/assets/viralKeywordIntelligence-CX9DP8dH.js                  14.56 kB │ gzip:   4.48 kB
+2026-12-21T19:43:20.405Z	dist/assets/AdminJackpotAndCodesManagerTab-CDArxmbe.js            14.78 kB │ gzip:   4.80 kB
+2026-12-21T19:43:20.406Z	dist/assets/GlobalTournaments-BFZ00ps0.js                         14.80 kB │ gzip:   4.45 kB
+2026-12-21T19:43:20.408Z	dist/assets/LiveServerSeoInspector-BkpUcrCS.js                    15.08 kB │ gzip:   4.18 kB
+2026-12-21T19:43:20.408Z	dist/assets/Methodology-JF6fW3PB.js                               15.12 kB │ gzip:   4.18 kB
+2026-12-21T19:43:20.408Z	dist/assets/SocialCardStudioPage-B3tFC9sM.js                      15.26 kB │ gzip:   5.01 kB
+2026-12-21T19:43:20.408Z	dist/assets/AdminOverviewTab-CQRO7_uF.js                          15.26 kB │ gzip:   2.94 kB
+2026-12-21T19:43:20.408Z	dist/assets/vendor-helmet-BeX__b91.js                             15.44 kB │ gzip:   5.80 kB
+2026-12-21T19:43:20.408Z	dist/assets/poissonMultiMarket-D3l__EHI.js                        15.46 kB │ gzip:   5.59 kB
+2026-12-21T19:43:20.408Z	dist/assets/AhDutchingLabPage-D1I-T5pw.js                         15.60 kB │ gzip:   4.33 kB
+2026-12-21T19:43:20.408Z	dist/assets/UpcomingFixturesPage-CsDyJecH.js                      15.61 kB │ gzip:   4.81 kB
+2026-12-21T19:43:20.408Z	dist/assets/MatchScreenerPage-BTN20GvF.js                         15.72 kB │ gzip:   4.50 kB
+2026-12-21T19:43:20.408Z	dist/assets/PoissonCalculatorPage-DLCWVkD3.js                     15.91 kB │ gzip:   5.13 kB
+2026-12-21T19:43:20.408Z	dist/assets/TrackRecordPage-MxWGKjmi.js                           16.43 kB │ gzip:   4.69 kB
+2026-12-21T19:43:20.408Z	dist/assets/AdminPredictionsTab-g6RD0Mbv.js                       16.59 kB │ gzip:   4.65 kB
+2026-12-21T19:43:20.408Z	dist/assets/FirstVisitSignupModal-Di-UJEDl.js                     16.80 kB │ gzip:   5.69 kB
+2026-12-21T19:43:20.408Z	dist/assets/MatchTacticalSimulatorModal-C9mVuxWe.js               16.99 kB │ gzip:   4.22 kB
+2026-12-21T19:43:20.409Z	dist/assets/RefereeDisciplineMatrixPage-B8A6-m5W.js               17.16 kB │ gzip:   4.21 kB
+2026-12-21T19:43:20.409Z	dist/assets/useFootballData-CPRAqnpk.js                           17.27 kB │ gzip:   5.52 kB
+2026-12-21T19:43:20.409Z	dist/assets/AlertCenterPage-CtPOijwP.js                           17.28 kB │ gzip:   5.44 kB
+2026-12-21T19:43:20.409Z	dist/assets/AdminSystemHealth-GzaMzFoa.js                         17.38 kB │ gzip:   4.57 kB
+2026-12-21T19:43:20.409Z	dist/assets/AdminDataControl-C4qeLbea.js                          17.70 kB │ gzip:   4.88 kB
+2026-12-21T19:43:20.409Z	dist/assets/PlayerPropsCardsHubPage-8lfAFLZT.js                   17.94 kB │ gzip:   4.60 kB
+2026-12-21T19:43:20.409Z	dist/assets/Sitemap-bPJsIebv.js                                   18.26 kB │ gzip:   5.12 kB
+2026-12-21T19:43:20.409Z	dist/assets/BracketSimulatorPage-BGNdUc2-.js                      18.57 kB │ gzip:   5.41 kB
+2026-12-21T19:43:20.409Z	dist/assets/InPlayPredictionsPage-B_sRB0-G.js                     18.57 kB │ gzip:   6.41 kB
+2026-12-21T19:43:20.409Z	dist/assets/LiveStreamHubModal-BCUILORJ.js                        18.76 kB │ gzip:   5.47 kB
+2026-12-21T19:43:20.409Z	dist/assets/LineupShockAnalyzerPage-2v9QfKvg.js                   19.37 kB │ gzip:   5.37 kB
+2026-12-21T19:43:20.409Z	dist/assets/ModelTransparency-mSOHqTsx.js                         19.40 kB │ gzip:   5.20 kB
+2026-12-21T19:43:20.409Z	dist/assets/Archive-Cr3uHKVP.js                                   19.58 kB │ gzip:   5.87 kB
+2026-12-21T19:43:20.409Z	dist/assets/LiveMultiViewPage-BotWg87t.js                         19.77 kB │ gzip:   6.11 kB
+2026-12-21T19:43:20.410Z	dist/assets/InPlayEdgeRadarPage-D7-3xJxs.js                       20.07 kB │ gzip:   5.64 kB
+2026-12-21T19:43:20.410Z	dist/assets/vendor-ui-DwSxttXL.js                                 20.28 kB │ gzip:   6.98 kB
+2026-12-21T19:43:20.410Z	dist/assets/AdminAnalyticsSummary-CBXn-mDx.js                     20.44 kB │ gzip:   5.25 kB
+2026-12-21T19:43:20.410Z	dist/assets/GeminiTelegramAutomationHub-CTRbi4JZ.js               20.68 kB │ gzip:   5.55 kB
+2026-12-21T19:43:20.410Z	dist/assets/LiveMatches-YmHhmdnP.js                               20.72 kB │ gzip:   5.64 kB
+2026-12-21T19:43:20.410Z	dist/assets/PlayerPropsLabPage-D-fqtgCX.js                        20.73 kB │ gzip:   4.56 kB
+2026-12-21T19:43:20.410Z	dist/assets/RefereeStatsPredictions-Ch0DL-Hm.js                   21.18 kB │ gzip:   6.50 kB
+2026-12-21T19:43:20.411Z	dist/assets/News-DVj3_hXX.js                                      21.24 kB │ gzip:   6.30 kB
+2026-12-21T19:43:20.411Z	dist/assets/AdSensePolicyChecker-CrkyCDv0.js                      21.61 kB │ gzip:   5.91 kB
+2026-12-21T19:43:20.411Z	dist/assets/Highlights-BQVriJAX.js                                21.67 kB │ gzip:   6.68 kB
+2026-12-21T19:43:20.411Z	dist/assets/vendor-router-BK11GP6F.js                             21.83 kB │ gzip:   8.04 kB
+2026-12-21T19:43:20.411Z	dist/assets/MarketPredictionsHub-D2apOm2-.js                      22.01 kB │ gzip:   6.47 kB
+2026-12-21T19:43:20.411Z	dist/assets/AdminTelegramWebhookTab-CjWDUxEj.js                   22.25 kB │ gzip:   6.92 kB
+2026-12-21T19:43:20.411Z	dist/assets/ConfidenceMeter-ZjgWSx-q.js                           22.58 kB │ gzip:   5.72 kB
+2026-12-21T19:43:20.411Z	dist/assets/AdminPaymentsAndStoreTab-N-xwm78M.js                  22.81 kB │ gzip:   5.36 kB
+2026-12-21T19:43:20.411Z	dist/assets/SetPieceSpecialistsPage-Fd2utmBY.js                   22.83 kB │ gzip:   5.99 kB
+2026-12-21T19:43:20.411Z	dist/assets/ClvCalibrationAuditorPage-Ce943oLR.js                 22.85 kB │ gzip:   5.60 kB
+2026-12-21T19:43:20.411Z	dist/assets/LivePitchVisualizer-CcSgZ4jn.js                       23.61 kB │ gzip:   6.58 kB
+2026-12-21T19:43:20.411Z	dist/assets/AdminUsersTab-DbJaLJ8Y.js                             24.02 kB │ gzip:   6.26 kB
+2026-12-21T19:43:20.411Z	dist/assets/PlayerProfilePage-BzKrbb4X.js                         24.34 kB │ gzip:   6.84 kB
+2026-12-21T19:43:20.412Z	dist/assets/Performance-B2objlkS.js                               25.01 kB │ gzip:   7.31 kB
+2026-12-21T19:43:20.412Z	dist/assets/PitchTelemetryPage-DdfVGKdU.js                        25.23 kB │ gzip:   7.55 kB
+2026-12-21T19:43:20.412Z	dist/assets/AdminCommunityAndContestsTab-C8deJiQ1.js              25.79 kB │ gzip:   5.98 kB
+2026-12-21T19:43:20.412Z	dist/assets/AdminSystemConfigTab-KxcCZI3t.js                      27.05 kB │ gzip:   6.63 kB
+2026-12-21T19:43:20.412Z	dist/assets/topSiteIntelEngine-QlI4hyO2.js                        27.66 kB │ gzip:   9.83 kB
+2026-12-21T19:43:20.412Z	dist/assets/MatchAnalyticsModal-RjVsfuJu.js                       27.83 kB │ gzip:   5.68 kB
+2026-12-21T19:43:20.412Z	dist/assets/Widgets-bie4mX8F.js                                   28.87 kB │ gzip:   7.78 kB
+2026-12-21T19:43:20.412Z	dist/assets/MatchCentre-BlkBL6vN.js                               29.30 kB │ gzip:   7.74 kB
+2026-12-21T19:43:20.412Z	dist/assets/FootballExplorer-DNiAjP98.js                          29.51 kB │ gzip:   7.57 kB
+2026-12-21T19:43:20.412Z	dist/assets/useUserPreferences-QY2OWqHU.js                        31.55 kB │ gzip:  10.20 kB
+2026-12-21T19:43:20.412Z	dist/assets/vendor-sonner-Cz0iJIr5.js                             31.75 kB │ gzip:   9.08 kB
+2026-12-21T19:43:20.413Z	dist/assets/AdminUserAnalysisTab-C8kYoYIt.js                      32.02 kB │ gzip:   7.83 kB
+2026-12-21T19:43:20.413Z	dist/assets/AdminDatabaseTab-YBq5BQ1o.js                          32.69 kB │ gzip:   7.40 kB
+2026-12-21T19:43:20.413Z	dist/assets/PageSpeedInsightsPanel-CVFTy2Er.js                    33.82 kB │ gzip:   8.55 kB
+2026-12-21T19:43:20.413Z	dist/assets/MetricDefinitionsGlossary-D-Okq6Z4.js                 34.23 kB │ gzip:  12.12 kB
+2026-12-21T19:43:20.413Z	dist/assets/AdminCronJobsManager-BzAcMPHy.js                      34.67 kB │ gzip:   9.29 kB
+2026-12-21T19:43:20.413Z	dist/assets/PlayerSearch--my9wqpO.js                              34.76 kB │ gzip:   8.94 kB
+2026-12-21T19:43:20.413Z	dist/assets/StreaksRadar-Dv4QhHj9.js                              35.26 kB │ gzip:   9.57 kB
+2026-12-21T19:43:20.413Z	dist/assets/footballDataEngine-DulUtssP.js                        36.35 kB │ gzip:  11.37 kB
+2026-12-21T19:43:20.413Z	dist/assets/geoRegionService-sMsRts1c.js                          36.78 kB │ gzip:   7.73 kB
+2026-12-21T19:43:20.414Z	dist/assets/AdminUserRolesManager-CWqYdyYR.js                     36.97 kB │ gzip:   9.59 kB
+2026-12-21T19:43:20.414Z	dist/assets/GoogleSearchConsoleHub-BSiOyOh_.js                    38.92 kB │ gzip:   9.52 kB
+2026-12-21T19:43:20.414Z	dist/assets/AdminAutomation-D0LmQNHg.js                           39.51 kB │ gzip:   8.81 kB
+2026-12-21T19:43:20.414Z	dist/assets/vendor-query-DJdCB4uw.js                              41.39 kB │ gzip:  12.16 kB
+2026-12-21T19:43:20.414Z	dist/assets/AhrefsOpportunitiesPage-C_b-Tsu3.js                   41.46 kB │ gzip:   7.84 kB
+2026-12-21T19:43:20.414Z	dist/assets/AdminExternalApisTab-Ci1NtcoN.js                      41.56 kB │ gzip:  10.44 kB
+2026-12-21T19:43:20.414Z	dist/assets/AIBrandRadarPanel-Cw501ag4.js                         42.10 kB │ gzip:  10.56 kB
+2026-12-21T19:43:20.414Z	dist/assets/vendor-icons-Byox0iH0.js                              42.11 kB │ gzip:  13.14 kB
+2026-12-21T19:43:20.414Z	dist/assets/AdminAppStoreStudioTab-CsXWUVWy.js                    42.51 kB │ gzip:  10.89 kB
+2026-12-21T19:43:20.414Z	dist/assets/MatchPredictor-ojQVjKHl.js                            42.66 kB │ gzip:  10.61 kB
+2026-12-21T19:43:20.414Z	dist/assets/realtimeFootball-D0gbFQYk.js                          42.95 kB │ gzip:  11.26 kB
+2026-12-21T19:43:20.414Z	dist/assets/AdminDashboard-bERvTY8Y.js                            43.46 kB │ gzip:  11.57 kB
+2026-12-21T19:43:20.414Z	dist/assets/AdminAppStoreMetadataTab-BJGj6RJG.js                  45.92 kB │ gzip:  12.52 kB
+2026-12-21T19:43:20.414Z	dist/assets/footballHandler-C4V7eocy.js                           48.21 kB │ gzip:  14.63 kB
+2026-12-21T19:43:20.414Z	dist/assets/teamLogos-CnKJY0FZ.js                                 49.75 kB │ gzip:  11.06 kB
+2026-12-21T19:43:20.414Z	dist/assets/standingsData-B30dnxbk.js                             52.96 kB │ gzip:   7.64 kB
+2026-12-21T19:43:20.414Z	dist/assets/SEOSiteAuditSuite-C_6VjRJo.js                         53.95 kB │ gzip:  13.77 kB
+2026-12-21T19:43:20.414Z	dist/assets/TeamNewsInjuryUpdates-Ddd9OURT.js                     54.87 kB │ gzip:  15.59 kB
+2026-12-21T19:43:20.415Z	dist/assets/UnifiedSearchModal-DfLvtpSZ.js                        55.62 kB │ gzip:  16.40 kB
+2026-12-21T19:43:20.415Z	dist/assets/Preferences-DbJbzfxB.js                               56.60 kB │ gzip:  13.07 kB
+2026-12-21T19:43:20.415Z	dist/assets/SEOIndexingPage-Bnglj63E.js                           56.81 kB │ gzip:  12.67 kB
+2026-12-21T19:43:20.415Z	dist/assets/H2HComparisonPage-8_erCLt-.js                         58.19 kB │ gzip:  13.30 kB
+2026-12-21T19:43:20.415Z	dist/assets/seoKeywords-CyyykciG.js                               59.53 kB │ gzip:  16.69 kB
+2026-12-21T19:43:20.415Z	dist/assets/MatchPrediction-D10zkMGn.js                           61.34 kB │ gzip:  14.88 kB
+2026-12-21T19:43:20.415Z	dist/assets/SecondaryRoutes-Fj7iTCM4.js                           62.16 kB │ gzip:   9.92 kB
+2026-12-21T19:43:20.415Z	dist/assets/ahrefsOpportunitiesService-dZ9CwY8y.js                63.55 kB │ gzip:  18.21 kB
+2026-12-21T19:43:20.415Z	dist/assets/PersonalizedDashboard-DSJTK1Zj.js                     64.26 kB │ gzip:  12.69 kB
+2026-12-21T19:43:20.415Z	dist/assets/Standings-DU-EyodJ.js                                 64.34 kB │ gzip:  14.62 kB
+2026-12-21T19:43:20.415Z	dist/assets/elitePlayers-BUafPANI.js                              65.64 kB │ gzip:  12.04 kB
+2026-12-21T19:43:20.415Z	dist/assets/sitemapGenerator-CM3Ke7tv.js                          68.22 kB │ gzip:  18.54 kB
+2026-12-21T19:43:20.415Z	dist/assets/AhrefsCrawlAuditPanel-H8PMtGNZ.js                     69.12 kB │ gzip:  13.82 kB
+2026-12-21T19:43:20.415Z	dist/assets/TeamAnalyticsHub-CccovK0z.js                          81.72 kB │ gzip:  22.03 kB
+2026-12-21T19:43:20.415Z	dist/assets/LiveScores-nCl0FZI2.js                                83.21 kB │ gzip:  20.81 kB
+2026-12-21T19:43:20.416Z	dist/assets/MatchProAnalyticsWidget-CiOtIzXn.js                   83.21 kB │ gzip:  20.08 kB
+2026-12-21T19:43:20.416Z	dist/assets/LiveApiIntelligenceSuite-CLbb1bN9.js                  91.24 kB │ gzip:  16.60 kB
+2026-12-21T19:43:20.416Z	dist/assets/BlogPost-BsIHdfcg.js                                 109.48 kB │ gzip:  40.87 kB
+2026-12-21T19:43:20.416Z	dist/assets/SEORuntime-5rM99Gyv.js                               158.51 kB │ gzip:  46.31 kB
+2026-12-21T19:43:20.416Z	dist/assets/vendor-supabase-3_E_A33D.js                          218.80 kB │ gzip:  56.70 kB
+2026-12-21T19:43:20.416Z	dist/assets/vendor-radix-CFVsHBGa.js                             267.67 kB │ gzip:  86.56 kB
+2026-12-21T19:43:20.416Z	dist/assets/index-Dj6Ikz6V.js                                    308.29 kB │ gzip:  80.77 kB
+2026-12-21T19:43:20.416Z	dist/assets/vendor-charts-C9E5D14M.js                            445.76 kB │ gzip: 112.75 kB
+2026-12-21T19:43:20.416Z	
+2026-12-21T19:43:20.416Z	✓ built in 5.61s
+2026-12-21T19:43:22.326Z	📡 [IndexNow] Submitted 893 canonical URLs (3qcm1kxw…) to https://api.indexnow.org/indexnow -> HTTP 403
+2026-12-21T19:43:22.360Z	📡 [IndexNow] Submitted 893 canonical URLs (3qcm1kxw…) to https://www.bing.com/indexnow -> HTTP 403
+2026-12-21T19:43:22.414Z	📡 [IndexNow] Submitted 893 canonical URLs (3qcm1kxw…) to https://yandex.com/indexnow -> HTTP 403
+2026-12-21T19:43:22.509Z	📡 [IndexNow] Submitted 893 canonical URLs (3qcm1kxw…) to https://search.seznam.cz/indexnow -> HTTP 403
+2026-12-21T19:43:23.469Z	📡 [IndexNow] Submitted 893 canonical URLs (3qcm1kxw…) to https://indexnow.yep.com/indexnow -> HTTP 200
+2026-12-21T19:43:23.469Z	✅ [prerender-seo-routes] Generated 893 self-canonicalized static HTML routes (.html + /index.html) in dist/ and prepared IndexNow batch (893 URLs).
+2026-12-21T19:43:23.650Z	[AdSense Policy Audit] Status: COMPLIANT (8/8 checks passed, 647 files scanned, 725 editorial words, 38 main links)
+2026-12-21T19:43:23.745Z	
+2026-12-21T19:43:23.746Z	  dist-server/server.mjs  1000.6kb
+2026-12-21T19:43:23.746Z	
+2026-12-21T19:43:23.746Z	⚡ Done in 49ms
+2026-12-21T19:43:23.767Z	Success: Build command completed
+2026-12-21T19:43:24.190Z	Executing user deploy command: npx wrangler deploy
+2026-12-21T19:43:25.310Z	npm warn exec The following package was not found and will be installed: wrangler@4.176.2
+2026-12-21T19:43:30.764Z	npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+2026-12-21T19:43:35.993Z	
+2026-12-21T19:43:35.993Z	 ⛅️ wrangler 4.176.2
+2026-12-21T19:43:35.993Z	────────────────────
+2026-12-21T19:43:38.443Z	🌀 Building list of assets...
+2026-12-21T19:43:38.550Z	✨ Read 3175 files from the assets directory /opt/buildhome/repo/dist
+2026-12-21T19:43:39.594Z	🌀 Starting asset upload...
+2026-12-21T19:43:41.416Z	🌀 Found 5 new or modified static assets to upload. Proceeding with upload...
+2026-12-21T19:43:41.417Z	+ /adsense-policy-audit.json
+2026-12-21T19:43:41.418Z	+ /feed-predictions.xml
+2026-12-21T19:43:41.418Z	+ /feed.xml
+2026-12-21T19:43:41.418Z	+ /indexnow-submission-manifest.json
+2026-12-21T19:43:41.418Z	+ /rss.xml
+2026-12-21T19:43:42.254Z	Uploaded 1 of 5 assets
+2026-12-21T19:43:42.314Z	Uploaded 3 of 5 assets
+2026-12-21T19:43:42.606Z	Uploaded 5 of 5 assets
+2026-12-21T19:43:42.606Z	✨ Success! Uploaded 5 files (2266 already uploaded) (1.19 sec)
+2026-12-21T19:43:42.606Z	
+2026-12-21T19:43:42.705Z	Total Upload: 2731.92 KiB / gzip: 480.87 KiB
+2026-12-21T19:43:44.874Z	Your Worker has access to the following bindings:
+2026-12-21T19:43:44.874Z	Binding            Resource      
+2026-12-21T19:43:44.874Z	env.ASSETS         Assets        
+2026-12-21T19:43:44.874Z	
+2026-12-21T19:43:44.876Z	
+2026-12-21T19:43:44.876Z	Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+2026-12-21T19:43:44.877Z	
+2026-12-21T19:43:44.933Z	✘ [ERROR] A request to the Cloudflare API (/accounts/c142314a8f611b795b75e2bdd262676c/workers/scripts/predictpro/versions) failed.
+2026-12-21T19:43:44.933Z	
+2026-12-21T19:43:44.933Z	  Invalid _redirects configuration:
+2026-12-21T19:43:44.933Z	  Line 103: Maximum number of dynamic _redirects rules limit of 100 exceeded [code: 100324]
+2026-12-21T19:43:44.933Z	
+2026-12-21T19:43:44.934Z	  
+2026-12-21T19:43:44.934Z	  If you think this is a bug, please open an issue at: https://github.com/cloudflare/workers-sdk/issues/new/choose
+2026-12-21T19:43:44.934Z	
+2026-12-21T19:43:44.934Z	
+2026-12-21T19:43:44.950Z	🪵  Logs were written to "/opt/buildhome/.config/.wrangler/logs/wrangler-2026-12-21_19-43-35_884.log"
+2026-12-21T19:43:45.075Z	Failed: error occurred while running deploy command
