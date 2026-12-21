@@ -2,7 +2,10 @@
  * Cloudflare Worker Entrypoint (Static Assets + /api/* & /mcp Serverless Router)
  * Supports `npx wrangler deploy` for project `visionary-sport`.
  */
-import { onRequest as handleApiRequest } from '../functions/api/[[path]]';
+import {
+  onRequest as handleApiRequest,
+  syncCloudflareEnvToProcess,
+} from '../functions/api/[[path]]';
 import mcpHandler from './api/mcp';
 
 export interface Env {
@@ -12,9 +15,19 @@ export interface Env {
   [key: string]: unknown;
 }
 
+const ADSTERRA_FRAME_CSP =
+  "default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'unsafe-inline' https:; img-src https: data: blob:; font-src https: data:; media-src https: data: blob:; connect-src https:; frame-src https:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'self';";
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    syncCloudflareEnvToProcess(env);
     const url = new URL(request.url);
+
+    // 0. Canonicalize apex domain (predictpro.guru -> www.predictpro.guru)
+    if (url.hostname === 'predictpro.guru') {
+      url.hostname = 'www.predictpro.guru';
+      return Response.redirect(url.toString(), 301);
+    }
 
     // 1. Handle /mcp agentic protocol discovery
     if (url.pathname === '/mcp' || url.pathname === '/api/a2a') {
@@ -26,7 +39,21 @@ export default {
       return handleApiRequest({ request, env });
     }
 
-    // 3. Delegate static assets & SPA routes to Cloudflare Assets binding
+    // 3. Enforce single isolated CSP header strictly on the sandboxed Adsterra banner frame
+    if (url.pathname === '/adsterra-frame.html' && env.ASSETS) {
+      const assetRes = await env.ASSETS.fetch(request);
+      const headers = new Headers(assetRes.headers);
+      headers.set('Content-Security-Policy', ADSTERRA_FRAME_CSP);
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      headers.set('Cache-Control', 'public, max-age=3600');
+      return new Response(assetRes.body, {
+        status: assetRes.status,
+        statusText: assetRes.statusText,
+        headers,
+      });
+    }
+
+    // 4. Delegate static assets & SPA routes to Cloudflare Assets binding
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
