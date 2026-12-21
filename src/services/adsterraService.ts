@@ -107,8 +107,30 @@ export function isValidAdsterraKey(key?: string): boolean {
   return /^[a-f0-9]{32}$/i.test(key.trim());
 }
 
-const BANNER_LOAD_TIMEOUT_MS = 8000;
+export const ADSTERRA_FRAME_PATH = '/adsterra-frame.html';
+export const ADSTERRA_BANNER_TIMEOUT_MS = 12000;
+const BANNER_LOAD_TIMEOUT_MS = ADSTERRA_BANNER_TIMEOUT_MS;
 let bannerLoadQueue: Promise<unknown> = Promise.resolve();
+let activeNativeOwnerId: string | null = null;
+
+export function buildAdsterraFrameUrl(unitKey: AdsterraBannerKey): string {
+  return `${ADSTERRA_FRAME_PATH}?unit=${encodeURIComponent(unitKey)}`;
+}
+
+export function acquireNativeBannerOwnership(ownerId: string): boolean {
+  if (!ownerId) return false;
+  if (activeNativeOwnerId === null || activeNativeOwnerId === ownerId) {
+    activeNativeOwnerId = ownerId;
+    return true;
+  }
+  return false;
+}
+
+export function releaseNativeBannerOwnership(ownerId: string): void {
+  if (activeNativeOwnerId === ownerId) {
+    activeNativeOwnerId = null;
+  }
+}
 
 export function isAutomatedAuditBrowser(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -473,6 +495,96 @@ export function unmountAdsterraSocialBar(): void {
   }
 }
 
+/**
+ * Mounts an Adsterra `atOptions` display banner inside an isolated, tightly sandboxed
+ * iframe (`/adsterra-frame.html?unit=<key>`). Benefits:
+ * - Synchronous parser-time `document.write()` support (unlike `async` scripts)
+ * - Zero `window.atOptions` global race conditions across concurrent banners
+ * - Strict opaque-origin sandbox (no `allow-same-origin`, no `allow-top-navigation`)
+ * - Frame-specific CSP without relaxing main-app `script-src`
+ */
+export function mountAdsterraBannerFrame(
+  hostElement: HTMLElement,
+  unitKey: AdsterraBannerKey,
+  signal?: AbortSignal,
+  eager?: boolean
+): Promise<'filled' | 'unfilled'> {
+  return new Promise<'filled' | 'unfilled'>((resolve) => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      resolve('unfilled');
+      return;
+    }
+    if (signal?.aborted || !hostElement.isConnected) {
+      resolve('unfilled');
+      return;
+    }
+
+    const unit = ADSTERRA_UNITS[unitKey];
+    hostElement.replaceChildren();
+
+    const iframe = document.createElement('iframe');
+    iframe.src = buildAdsterraFrameUrl(unitKey);
+    iframe.title = 'Sponsored advertisement';
+    iframe.width = String(unit.width);
+    iframe.height = String(unit.height);
+    iframe.setAttribute('frameborder', '0');
+    iframe.setAttribute('scrolling', 'no');
+    iframe.setAttribute('loading', eager ? 'eager' : 'lazy');
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    iframe.setAttribute(
+      'sandbox',
+      'allow-scripts allow-popups allow-popups-to-escape-sandbox'
+    );
+    iframe.style.width = `${unit.width}px`;
+    iframe.style.maxWidth = '100%';
+    iframe.style.height = `${unit.height}px`;
+    iframe.style.border = '0';
+    iframe.style.display = 'block';
+    iframe.style.background = 'transparent';
+    iframe.dataset.adsterraUnit = unitKey;
+
+    let settled = false;
+
+    const finish = (status: 'filled' | 'unfilled') => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
+      window.removeEventListener('message', onMessage);
+      signal?.removeEventListener('abort', onAbort);
+      resolve(status);
+    };
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== iframe.contentWindow) return;
+      const data = event.data as
+        | { type?: unknown; unit?: unknown; status?: unknown }
+        | null
+        | undefined;
+      if (!data || data.type !== 'predictpro:ad-frame-status' || data.unit !== unitKey) {
+        return;
+      }
+      if (data.status === 'filled' || data.status === 'unfilled') {
+        finish(data.status);
+      }
+    };
+
+    const onAbort = () => {
+      iframe.remove();
+      finish('unfilled');
+    };
+
+    const timeoutId = window.setTimeout(() => {
+      finish('unfilled');
+    }, ADSTERRA_BANNER_TIMEOUT_MS);
+
+    window.addEventListener('message', onMessage);
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    hostElement.appendChild(iframe);
+  });
+}
+
 export function resetAdsterraQueueForTests(): void {
   bannerLoadQueue = Promise.resolve();
+  activeNativeOwnerId = null;
 }

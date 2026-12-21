@@ -1819,6 +1819,23 @@
           "value": "default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-9zW6YM2bLXE8KEPEoAVOSCsRWjqgHTBmHwzMy3Xu4xY=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https://phoroglopsu.com https://*.phoroglopsu.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'self'; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;"
         }
       ]
+    },
+    {
+      "source": "/adsterra-frame.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'unsafe-inline' https:; img-src https: data: blob:; font-src https: data:; media-src https: data: blob:; connect-src https:; frame-src https:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'self';"
+        }
+      ]
     }
   ],
   "crons": [

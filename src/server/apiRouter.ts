@@ -44,6 +44,21 @@ export const PRODUCTION_CSP = [
   "upgrade-insecure-requests",
 ].join('; ') + ';';
 
+export const ADSTERRA_FRAME_CSP = [
+  "default-src 'none'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https:",
+  "style-src 'unsafe-inline' https:",
+  "img-src https: data: blob:",
+  "font-src https: data:",
+  "media-src https: data: blob:",
+  "connect-src https:",
+  "frame-src https:",
+  "base-uri 'none'",
+  "object-src 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'self'",
+].join('; ') + ';';
+
 export function applySecurityHeaders(res: ServerResponse): void {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -226,6 +241,10 @@ export async function handleNodeApiAndAgentRequest(
 
   const rawUrl = req.url || '/';
   const pathname = rawUrl.split('?')[0] || '/';
+  if (pathname === '/adsterra-frame.html') {
+    res.setHeader('Content-Security-Policy', ADSTERRA_FRAME_CSP);
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
   const parsedUrl = new URL(rawUrl, 'http://localhost');
   const method = (req.method || 'GET').toUpperCase();
 

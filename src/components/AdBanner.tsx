@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { useSubscription } from '@/hooks/useSubscription';
 import {
   getAdSenseConfig,
@@ -10,11 +10,13 @@ import {
   ADSTERRA_SITE_ID,
   ADSTERRA_UNITS,
   AdsterraBannerKey,
-  enqueueAdsterraBanner,
+  acquireNativeBannerOwnership,
   isAutomatedAuditBrowser,
   isEmbeddedPreviewHost,
   isValidAdsterraKey,
+  mountAdsterraBannerFrame,
   mountAdsterraNativeBanner,
+  releaseNativeBannerOwnership,
 } from '@/services/adsterraService';
 import { HILLTOPADS_DIRECT_LINK_URL } from '@/services/hilltopAdsService';
 
@@ -119,6 +121,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   const [adStatus, setAdStatus] = useState<'pending' | 'filled' | 'unfilled'>('pending');
   const [isInView, setIsInView] = useState<boolean>(() => shouldLoadEagerly);
 
+  const instanceId = useId();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const viewportTier = useBannerViewportTier();
@@ -130,7 +133,24 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     return unsub;
   }, []);
 
-  const isNative = format === 'fluid' || resolvedPlacement === 'in-feed';
+  const isNativeRequest = format === 'fluid' || resolvedPlacement === 'in-feed';
+  const [ownsNativeContainer, setOwnsNativeContainer] = useState<boolean>(() =>
+    isNativeRequest ? acquireNativeBannerOwnership(instanceId) : false
+  );
+
+  useEffect(() => {
+    if (!isNativeRequest) {
+      releaseNativeBannerOwnership(instanceId);
+      setOwnsNativeContainer(false);
+      return;
+    }
+    setOwnsNativeContainer(acquireNativeBannerOwnership(instanceId));
+    return () => {
+      releaseNativeBannerOwnership(instanceId);
+    };
+  }, [isNativeRequest, instanceId]);
+
+  const isNative = isNativeRequest && ownsNativeContainer;
   const selectedBannerKey: AdsterraBannerKey = (() => {
     if (format === 'mobile' || resolvedPlacement === 'mobile-strip') return 'banner320x50';
     if (format === 'tablet') return 'banner468x60';
@@ -199,7 +219,8 @@ export const AdBanner: React.FC<AdBannerProps> = ({
       adConfig.testMode ||
       !hasValidSlot ||
       !isInView ||
-      isAutomatedAuditBrowser()
+      isAutomatedAuditBrowser() ||
+      isEmbeddedPreviewHost()
     ) {
       return;
     }
@@ -212,7 +233,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
 
     const loadPromise = isNative
       ? mountAdsterraNativeBanner(hostEl, controller.signal)
-      : enqueueAdsterraBanner(hostEl, selectedBannerKey, controller.signal);
+      : mountAdsterraBannerFrame(hostEl, selectedBannerKey, controller.signal, shouldLoadEagerly);
 
     loadPromise.then((result) => {
       if (!controller.signal.aborted) {
@@ -234,6 +255,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     isInView,
     isNative,
     selectedBannerKey,
+    shouldLoadEagerly,
   ]);
 
   if (isAdFreeUser || !isAdsterraActive || !hasValidSlot) {
@@ -268,7 +290,44 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   }
 
   if (adStatus === 'unfilled') {
-    return null;
+    if (isAutomatedAuditBrowser() || isEmbeddedPreviewHost() || !adConfig.hilltopAdsEnabled) {
+      return null;
+    }
+    return (
+      <aside
+        aria-label="Sponsored partner recommendation"
+        data-ad-network="hilltopads-fallback"
+        data-ad-placement={resolvedPlacement}
+        data-ad-status="fallback"
+        className={`ad-container w-full rounded-xl border border-border/70 bg-card/80 px-4 py-3 flex ${
+          resolvedPlacement === 'skyscraper'
+            ? 'flex-col items-center text-center gap-2'
+            : 'items-center justify-between gap-3'
+        } ${className}`}
+        style={style}
+      >
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Sponsored Partner
+          </p>
+          <p
+            className={`text-xs font-medium text-foreground ${
+              resolvedPlacement === 'skyscraper' ? '' : 'truncate'
+            }`}
+          >
+            Support free football analytics — explore featured matchday partner offers
+          </p>
+        </div>
+        <a
+          href={HILLTOPADS_DIRECT_LINK_URL}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          className="shrink-0 inline-flex items-center rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15 transition-colors"
+        >
+          Visit Partner ↗
+        </a>
+      </aside>
+    );
   }
 
   if (resolvedPlacement === 'in-feed') {
@@ -311,9 +370,18 @@ export const AdBanner: React.FC<AdBannerProps> = ({
           )}
         </div>
 
-        <div className="w-full overflow-hidden rounded-lg min-h-[88px]">
-          <div id={ADSTERRA_UNITS.nativeBanner.containerId} className="w-full" />
-          <div ref={hostRef} aria-hidden="true" className="hidden" />
+        <div className="w-full overflow-hidden rounded-lg min-h-[88px] flex items-center justify-center">
+          {isNative ? (
+            <>
+              <div id={ADSTERRA_UNITS.nativeBanner.containerId} className="w-full" />
+              <div ref={hostRef} aria-hidden="true" className="hidden" />
+            </>
+          ) : (
+            <div
+              ref={hostRef}
+              className="flex items-center justify-center w-full max-w-full min-h-[60px] overflow-hidden"
+            />
+          )}
         </div>
       </aside>
     );

@@ -7,11 +7,15 @@ import {
   ADSTERRA_SITE_ID,
   ADSTERRA_SOCIAL_BAR_SCRIPT_ID,
   ADSTERRA_UNITS,
+  acquireNativeBannerOwnership,
+  buildAdsterraFrameUrl,
   enqueueAdsterraBanner,
   hardenAdContainerElement,
   isValidAdsterraKey,
+  mountAdsterraBannerFrame,
   mountAdsterraNativeBanner,
   mountAdsterraSocialBar,
+  releaseNativeBannerOwnership,
   resetAdsterraQueueForTests,
   unmountAdsterraSocialBar,
 } from '@/services/adsterraService';
@@ -336,9 +340,15 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
     try {
       const { container } = render(<AdBannerSidebar />);
       await waitFor(() => {
-        const script = container.querySelector('script');
-        expect(script).not.toBeNull();
-        expect(script?.src).toBe('https://czernik.org/22/7e4b11434949d7518642d25add10d0a0');
+        const frame = container.querySelector('iframe');
+        expect(frame).not.toBeNull();
+        expect(frame?.getAttribute('src')).toBe(buildAdsterraFrameUrl('banner300x250'));
+        expect(frame?.getAttribute('sandbox')).toBe(
+          'allow-scripts allow-popups allow-popups-to-escape-sandbox'
+        );
+        expect(frame?.getAttribute('sandbox')).not.toContain('allow-same-origin');
+        expect(frame?.getAttribute('sandbox')).not.toContain('allow-top-navigation');
+        expect(frame?.getAttribute('referrerpolicy')).toBe('strict-origin-when-cross-origin');
       });
       expect(observeMock).not.toHaveBeenCalled();
     } finally {
@@ -451,5 +461,72 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
     expect(barScript?.src).toBe('https://czernik.org/14/377dd588ca789fd97ea84577f2beb73f');
     unmountAdsterraSocialBar();
     expect(document.getElementById(ADSTERRA_SOCIAL_BAR_SCRIPT_ID)).toBeNull();
+  });
+
+  it('prevents duplicate Native Banner container IDs and falls back secondary in-feed slots to isolated iframes', async () => {
+    expect(acquireNativeBannerOwnership('slot-a')).toBe(true);
+    expect(acquireNativeBannerOwnership('slot-b')).toBe(false);
+    releaseNativeBannerOwnership('slot-a');
+    expect(acquireNativeBannerOwnership('slot-b')).toBe(true);
+    releaseNativeBannerOwnership('slot-b');
+
+    const { container } = render(
+      <div>
+        <AdBannerInFeed feedStyle="card" />
+        <AdBannerInFeed feedStyle="card" />
+      </div>
+    );
+
+    await waitFor(() => {
+      const nativeContainers = container.querySelectorAll(
+        `#${ADSTERRA_UNITS.nativeBanner.containerId}`
+      );
+      expect(nativeContainers.length).toBe(1);
+      const fallbackFrames = container.querySelectorAll('iframe[data-adsterra-unit]');
+      expect(fallbackFrames.length).toBe(1);
+    });
+  });
+
+  it('pins iframe postMessage fill detection to exact iframe.contentWindow and ships isolated /adsterra-frame.html CSP', async () => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    try {
+      const fillPromise = mountAdsterraBannerFrame(host, 'banner728x90');
+      const frame = host.querySelector('iframe')!;
+      expect(frame).not.toBeNull();
+
+      // Spoofed message from wrong source must be ignored
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          source: window,
+          data: { type: 'predictpro:ad-frame-status', unit: 'banner728x90', status: 'filled' },
+        })
+      );
+
+      // Valid message from exact iframe.contentWindow resolves filled
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          source: frame.contentWindow,
+          data: { type: 'predictpro:ad-frame-status', unit: 'banner728x90', status: 'filled' },
+        })
+      );
+
+      await expect(fillPromise).resolves.toBe('filled');
+    } finally {
+      host.remove();
+    }
+
+    const root = process.cwd();
+    const frameHtml = fs.readFileSync(path.join(root, 'public/adsterra-frame.html'), 'utf8');
+    const frameJs = fs.readFileSync(path.join(root, 'public/adsterra-frame.js'), 'utf8');
+    expect(frameHtml).toContain('/adsterra-frame.js');
+    expect(frameJs).toContain('document.write');
+    expect(frameJs).toContain('https://czernik.org/22/7e4b11434949d7518642d25add10d0a0');
+
+    for (const rel of ['public/_headers', 'vercel.json', 'src/server/apiRouter.ts']) {
+      const content = fs.readFileSync(path.join(root, rel), 'utf8');
+      expect(content).toContain('/adsterra-frame.html');
+      expect(content).toContain("base-uri 'none'");
+    }
   });
 });

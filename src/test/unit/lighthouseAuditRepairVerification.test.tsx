@@ -195,6 +195,9 @@ describe('Lighthouse Audit Repair, Accessibility Tree & Security Hardening Verif
 
     const catchAllRule = vercelConfig.headers?.find((h) => h.source === '/(.*)');
     const vercelCsp = catchAllRule?.headers.find((h) => h.key === 'Content-Security-Policy')?.value || '';
+    const prodCspMatch = apiRouterTs.match(/export const PRODUCTION_CSP = \[([\s\S]*?)\]\.join\('; '\)/);
+    expect(prodCspMatch).toBeTruthy();
+    const apiRouterProdCsp = prodCspMatch?.[1] || '';
 
     expect(metaCsp).not.toContain("'unsafe-eval'");
     expect(metaCsp).not.toContain('frame-ancestors');
@@ -202,7 +205,7 @@ describe('Lighthouse Audit Repair, Accessibility Tree & Security Hardening Verif
     expect(metaCsp).toContain("base-uri 'self'");
     expect(metaCsp).toContain("require-trusted-types-for 'script'");
 
-    for (const httpCsp of [publicHeadersCsp, vercelCsp, apiRouterTs]) {
+    for (const httpCsp of [publicHeadersCsp, vercelCsp, apiRouterProdCsp]) {
       expect(httpCsp).not.toContain("'unsafe-eval'");
       expect(httpCsp).toContain("object-src 'none'");
       expect(httpCsp).toContain("base-uri 'self'");
