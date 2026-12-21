@@ -1,6 +1,6 @@
 /**
  * Cloudflare Worker Entrypoint (Static Assets + /api/* & /mcp Serverless Router)
- * Supports `npx wrangler deploy` for project `visionary-sport`.
+ * Supports `npx wrangler deploy` for project `predictpro`.
  */
 import {
   onRequest as handleApiRequest,
