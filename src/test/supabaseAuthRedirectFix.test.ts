@@ -57,10 +57,10 @@ describe('Supabase Placeholder & OAuth Redirect Typo Safeguards', () => {
     expect(resolved.key).toBe(DEFAULT_SUPABASE_ANON_KEY);
   });
 
-  it('repairs predicpro.guru typo and normalizes predictpro.guru to https://www.predictpro.guru', () => {
-    expect(getCanonicalSiteOrigin('https://predicpro.guru')).toBe('https://www.predictpro.guru');
-    expect(getCanonicalSiteOrigin('https://www.predicpro.guru')).toBe('https://www.predictpro.guru');
-    expect(getCanonicalSiteOrigin('https://predictpro.guru')).toBe('https://www.predictpro.guru');
+  it('repairs predicpro.guru typo to https://predictpro.guru and preserves active predictpro.guru/www origin for PKCE', () => {
+    expect(getCanonicalSiteOrigin('https://predicpro.guru')).toBe('https://predictpro.guru');
+    expect(getCanonicalSiteOrigin('https://www.predicpro.guru')).toBe('https://predictpro.guru');
+    expect(getCanonicalSiteOrigin('https://predictpro.guru')).toBe('https://predictpro.guru');
     expect(getCanonicalSiteOrigin('https://www.predictpro.guru')).toBe('https://www.predictpro.guru');
     expect(
       getCanonicalSiteOrigin('https://ais-dev-utwwxl5ytt22cwj5s4o4rd-937574102702.europe-west2.run.app')

@@ -24,27 +24,30 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 /**
  * Resolves the canonical origin for Supabase OAuth and email redirects.
- * Repairs the "predicpro.guru" typo domain and normalizes naked "predictpro.guru"
- * to "https://www.predictpro.guru" so redirects match the primary canonical domain.
+ * Repairs the "predicpro.guru" typo domain to the active "https://predictpro.guru" host
+ * and preserves whichever valid PredictPro host ("predictpro.guru" or "www.predictpro.guru")
+ * started the flow so PKCE `code_verifier` stays on the same origin and never hits an
+ * unconfigured subdomain.
  */
 export function getCanonicalSiteOrigin(rawOrigin?: string): string {
   const origin =
     rawOrigin?.trim() ||
-    (typeof window !== 'undefined' ? window.location.origin : 'https://www.predictpro.guru');
+    (typeof window !== 'undefined' ? window.location.origin : 'https://predictpro.guru');
   try {
     const parsed = new URL(origin);
     const host = parsed.hostname.toLowerCase();
-    if (
-      host === 'predicpro.guru' ||
-      host === 'www.predicpro.guru' ||
-      host === 'predictpro.guru' ||
-      host === 'www.predictpro.guru'
-    ) {
+    if (host === 'predicpro.guru' || host === 'www.predicpro.guru') {
+      return 'https://predictpro.guru';
+    }
+    if (host === 'predictpro.guru') {
+      return 'https://predictpro.guru';
+    }
+    if (host === 'www.predictpro.guru') {
       return 'https://www.predictpro.guru';
     }
     return parsed.origin;
   } catch {
-    return 'https://www.predictpro.guru';
+    return 'https://predictpro.guru';
   }
 }
 

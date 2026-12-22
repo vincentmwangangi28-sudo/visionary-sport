@@ -22,7 +22,7 @@ try {
  *    and never impersonates offline cached pages as live match updates.
  */
 
-const CACHE_VERSION = 'predictpro-v14';
+const CACHE_VERSION = 'predictpro-v15';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const IMAGES_CACHE = `${CACHE_VERSION}-images`;
 const ACTIVE_CACHES = [STATIC_CACHE, IMAGES_CACHE];
@@ -307,7 +307,21 @@ self.addEventListener('fetch', (event) => {
     request.destination === 'document' ||
     (request.headers.get('accept') || '').includes('text/html');
 
-  // B. HTML Navigation -> Network-First; /live never falls back to stale HTML shell
+  // B. Never intercept OAuth / PKCE / auth callback navigations so the browser handles
+  //    Supabase/Google redirects natively without ERR_FAILED or redirected-response errors.
+  if (
+    isNavigation &&
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith('/auth') ||
+      url.searchParams.has('code') ||
+      url.searchParams.has('error') ||
+      url.searchParams.has('error_code') ||
+      url.searchParams.has('error_description'))
+  ) {
+    return;
+  }
+
+  // C. HTML Navigation -> Network-First; /live never falls back to stale HTML shell
   if (isNavigation && url.origin === self.location.origin) {
     event.respondWith(
       (async () => {
@@ -316,12 +330,17 @@ self.addEventListener('fetch', (event) => {
             request,
             url.pathname === '/live' ? { cache: 'no-store' } : undefined
           );
-          if (networkResponse && networkResponse.ok && url.pathname !== '/live') {
+          if (
+            networkResponse &&
+            networkResponse.ok &&
+            !networkResponse.redirected &&
+            url.pathname !== '/live'
+          ) {
             const clone = networkResponse.clone();
             caches
               .open(STATIC_CACHE)
               .then((cache) => {
-                if (url.pathname === '/') {
+                if (url.pathname === '/' && !url.search) {
                   cache.put('/', clone).catch(() => {});
                 }
               })

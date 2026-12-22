@@ -23,11 +23,8 @@ export default {
     syncCloudflareEnvToProcess(env);
     const url = new URL(request.url);
 
-    // 0. Canonicalize apex domain (predictpro.guru -> www.predictpro.guru)
-    if (url.hostname === 'predictpro.guru') {
-      url.hostname = 'www.predictpro.guru';
-      return Response.redirect(url.toString(), 301);
-    }
+    // 0. Serve requests directly on the active host (avoid redirecting apex predictpro.guru
+    //    to www.predictpro.guru while only one custom domain is active in Cloudflare).
 
     // 1. Handle /mcp agentic protocol discovery
     if (url.pathname === '/mcp' || url.pathname === '/api/a2a') {
