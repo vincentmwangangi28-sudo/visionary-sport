@@ -1898,7 +1898,7 @@ export default function JackpotPredictions() {
                 Explore our daily Best Bets dashboard for verified 1X2 and Over/Under locks across 40+ leagues.
               </p>
             </div>
-            <Link to="/best-bets">
+            <Link to="/match-centre">
               <Button className="font-bold gap-2 text-xs h-9 px-4">
                 View Today&apos;s Best Bets <ArrowRight className="h-3.5 w-3.5" />
               </Button>

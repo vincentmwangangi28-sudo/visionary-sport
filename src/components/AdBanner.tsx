@@ -16,6 +16,7 @@ import {
   isValidAdsterraKey,
   mountAdsterraBannerFrame,
   mountAdsterraNativeBanner,
+  recordAdSlotEvent,
   releaseNativeBannerOwnership,
 } from '@/services/adsterraService';
 import { HILLTOPADS_DIRECT_LINK_URL } from '@/services/hilltopAdsService';
@@ -124,6 +125,8 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   const instanceId = useId();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const recordedFallbackRef = useRef<boolean>(false);
+  const recordedViewableRef = useRef<boolean>(false);
   const viewportTier = useBannerViewportTier();
 
   useEffect(() => {
@@ -212,6 +215,10 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     return () => observer.disconnect();
   }, [isAdFreeUser, isAdsterraActive, adConfig.testMode, hasValidSlot, shouldLoadEagerly]);
 
+  const telemetrySlotKey = isNative
+    ? 'in_feed_native'
+    : `${resolvedPlacement.replace(/-/g, '_')}_${ADSTERRA_UNITS[selectedBannerKey].width}x${ADSTERRA_UNITS[selectedBannerKey].height}`;
+
   useEffect(() => {
     if (
       isAdFreeUser ||
@@ -229,7 +236,10 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     if (!hostEl) return;
 
     const controller = new AbortController();
+    recordedFallbackRef.current = false;
+    recordedViewableRef.current = false;
     setAdStatus('pending');
+    recordAdSlotEvent(telemetrySlotKey, 'requested');
 
     const loadPromise = isNative
       ? mountAdsterraNativeBanner(hostEl, controller.signal)
@@ -237,6 +247,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
 
     loadPromise.then((result) => {
       if (!controller.signal.aborted) {
+        recordAdSlotEvent(telemetrySlotKey, result);
         setAdStatus(result);
       }
     });
@@ -256,7 +267,88 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     isNative,
     selectedBannerKey,
     shouldLoadEagerly,
+    telemetrySlotKey,
   ]);
+
+  // Track HilltopAds fallback display once per unfilled slot
+  useEffect(() => {
+    if (
+      adStatus === 'unfilled' &&
+      !recordedFallbackRef.current &&
+      !isAdFreeUser &&
+      isAdsterraActive &&
+      !adConfig.testMode &&
+      adConfig.hilltopAdsEnabled &&
+      !isAutomatedAuditBrowser() &&
+      !isEmbeddedPreviewHost()
+    ) {
+      recordedFallbackRef.current = true;
+      recordAdSlotEvent(telemetrySlotKey, 'fallbackShown');
+    }
+  }, [
+    adStatus,
+    isAdFreeUser,
+    isAdsterraActive,
+    adConfig.testMode,
+    adConfig.hilltopAdsEnabled,
+    telemetrySlotKey,
+  ]);
+
+  // MRC viewability standard: >=50% of the filled slot continuously visible for >=1000ms
+  useEffect(() => {
+    if (
+      adStatus !== 'filled' ||
+      recordedViewableRef.current ||
+      isAdFreeUser ||
+      !isAdsterraActive ||
+      adConfig.testMode ||
+      isAutomatedAuditBrowser() ||
+      isEmbeddedPreviewHost()
+    ) {
+      return;
+    }
+
+    const target = wrapperRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    let timerId: number | null = null;
+    const clearTimer = () => {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const meetsThreshold = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+        if (meetsThreshold) {
+          if (timerId === null && !recordedViewableRef.current) {
+            timerId = window.setTimeout(() => {
+              if (!recordedViewableRef.current) {
+                recordedViewableRef.current = true;
+                recordAdSlotEvent(telemetrySlotKey, 'viewable');
+              }
+              observer.disconnect();
+            }, 1000);
+          }
+        } else {
+          clearTimer();
+        }
+      },
+      { threshold: [0, 0.5, 1] }
+    );
+
+    observer.observe(target);
+    return () => {
+      clearTimer();
+      observer.disconnect();
+    };
+  }, [adStatus, isAdFreeUser, isAdsterraActive, adConfig.testMode, telemetrySlotKey]);
 
   if (isAdFreeUser || !isAdsterraActive || !hasValidSlot) {
     return null;

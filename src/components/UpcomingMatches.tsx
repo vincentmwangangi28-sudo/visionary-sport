@@ -199,7 +199,7 @@ export const UpcomingMatches: React.FC = () => {
                 Acca Builder
               </Button>
             </Link>
-            <Link to="/best-bets">
+            <Link to="/match-centre">
               <Button size="sm" className="h-10 min-h-[42px] px-3 text-xs font-bold gap-1.5">
                 <Flame className="h-3.5 w-3.5" />
                 Best Bets

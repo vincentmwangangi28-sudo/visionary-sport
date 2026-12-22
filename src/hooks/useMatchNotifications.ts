@@ -48,9 +48,21 @@ export function useMatchNotifications() {
       checkUpcomingMatchAlerts();
     }, 120_000);
 
+    const onVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        checkUpcomingMatchAlerts();
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
+
     return () => {
       clearTimeout(initTimer);
       clearInterval(interval);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
       alertIntervalStarted = false;
     };
   }, []);

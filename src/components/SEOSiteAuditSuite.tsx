@@ -52,7 +52,7 @@ const LOW_HANGING_KEYWORDS: LowHangingKeywordItem[] = [
   },
   {
     keyword: 'free guru tips today football prediction',
-    targetPath: '/best-bets',
+    targetPath: '/match-centre',
     previousPosition: 6.8,
     targetPosition: 'Top 1–3',
     searchVolume: '27,100/mo',
@@ -322,43 +322,43 @@ const CANNIBALIZATION_MAP = [
     route: '/',
     primaryIntent: 'All-League Daily AI Football Predictions Hub & Live Match Feed',
     targetKeywordCluster: 'ai football predictions today, predictpro, soccer predictions today',
-    canonical: 'https://predictpro.guru/',
+    canonical: 'https://www.predictpro.guru/',
   },
   {
-    route: '/best-bets',
+    route: '/match-centre',
     primaryIntent: 'High-Confidence (75%–92%) 1X2 Banker & Sure Win Picks',
     targetKeywordCluster: 'best football bets today, banker bet of the day, free guru tips today',
-    canonical: 'https://predictpro.guru/best-bets',
+    canonical: 'https://www.predictpro.guru/match-centre',
   },
   {
     route: '/value-bets',
     primaryIntent: 'Positive Expected Value (+EV) Odds Discrepancy Scanner',
     targetKeywordCluster: 'daily value bets today, positive expected value football, beat bookmaker odds',
-    canonical: 'https://predictpro.guru/value-bets',
+    canonical: 'https://www.predictpro.guru/value-bets',
   },
   {
     route: '/btts',
     primaryIntent: 'Binary Goal Markets: Both Teams to Score (BTTS) & Over/Under 2.5',
     targetKeywordCluster: 'btts ai prediction today, both teams to score tips, over 2.5 goals predictions',
-    canonical: 'https://predictpro.guru/btts',
+    canonical: 'https://www.predictpro.guru/btts',
   },
   {
     route: '/correct-score',
     primaryIntent: 'Exact 90-Minute Scoreline Bivariate Poisson Matrix (e.g., 2-1, 1-0)',
     targetKeywordCluster: 'correct score predictions today, exact scoreline tips, poisson score matrix',
-    canonical: 'https://predictpro.guru/correct-score',
+    canonical: 'https://www.predictpro.guru/correct-score',
   },
   {
     route: '/dropping-odds',
     primaryIntent: 'Real-Time Syndicate Steam & Bookmaker Line Movement Tracker',
     targetKeywordCluster: 'dropping odds football, sharp money steam moves, closing line value tracker',
-    canonical: 'https://predictpro.guru/dropping-odds',
+    canonical: 'https://www.predictpro.guru/dropping-odds',
   },
 ];
 
 const RECLAIMED_REDIRECTS = [
   { legacyPath: '/predictions, /football-predictions, /soccer-predictions', destination: '/', code: '301 / SPA Replace', purpose: 'Reclaim root prediction backlinks' },
-  { legacyPath: '/tips, /sure-bets, /banker-bets, /free-tips', destination: '/best-bets', code: '301 / SPA Replace', purpose: 'Consolidate banker & guru tip authority' },
+  { legacyPath: '/tips, /sure-bets, /banker-bets, /free-tips', destination: '/match-centre', code: '301 / SPA Replace', purpose: 'Consolidate banker & guru tip authority' },
   { legacyPath: '/epl-predictions', destination: '/premier-league-predictions', code: '301 / SPA Replace', purpose: 'Unify English Premier League backlinks' },
   { legacyPath: '/ucl-predictions', destination: '/champions-league-predictions', code: '301 / SPA Replace', purpose: 'Unify UEFA Champions League backlinks' },
   { legacyPath: '/mls-predictions', destination: '/us-soccer-predictions', code: '301 / SPA Replace', purpose: 'Reclaim North American & MLS links' },
@@ -372,28 +372,28 @@ const LINK_INTERSECT_PROSPECTS = [
     domain: 'football-data.co.uk / Sports Quantitative Directories',
     competitorsLinked: 'Forebet, OddsPortal, FootyStats (8/10 competitors)',
     opportunityType: 'Link Intersect (Competitive Analysis)',
-    recommendedTarget: 'https://predictpro.guru/methodology',
+    recommendedTarget: 'https://www.predictpro.guru/methodology',
     suggestedAnchor: 'PredictPro Bivariate Poisson & Expected Goals (xG) Football Model',
     pitchSubject: 'Resource Addition: Live Bivariate Poisson & xG Football Prediction Dataset',
-    pitchBody: `Hi Editorial Team,\n\nI noticed your quantitative football modeling directory links to Forebet and FootyStats. We recently published an open, interactive Bivariate Poisson & Expected Goals (xG) Prediction Engine at PredictPro (https://predictpro.guru/methodology) that includes real-time Closing Line Value (CLV) verification and 40+ global leagues.\n\nWould you consider including our live xG methodology resource alongside your existing statistical links?\n\nBest regards,\nPredictPro Quantitative Research Team`,
+    pitchBody: `Hi Editorial Team,\n\nI noticed your quantitative football modeling directory links to Forebet and FootyStats. We recently published an open, interactive Bivariate Poisson & Expected Goals (xG) Prediction Engine at PredictPro (https://www.predictpro.guru/methodology) that includes real-time Closing Line Value (CLV) verification and 40+ global leagues.\n\nWould you consider including our live xG methodology resource alongside your existing statistical links?\n\nBest regards,\nPredictPro Quantitative Research Team`,
   },
   {
     domain: 'Kenyan & East African Sports Portals (PulseSports / Goal KE)',
     competitorsLinked: 'Betensured, Statarea, Forebet (6/10 competitors)',
     opportunityType: 'Link Intersect + Local Authority',
-    recommendedTarget: 'https://predictpro.guru/kpl-predictions',
+    recommendedTarget: 'https://www.predictpro.guru/kpl-predictions',
     suggestedAnchor: 'FKF Kenyan Premier League AI Predictions & 17-Game Mega Jackpot Analysis',
     pitchSubject: 'Data Citation: FKF Premier League xG & 17-Game Mega Jackpot Mathematical Breakdown',
-    pitchBody: `Hello Sports Desk,\n\nWe saw your weekly roundup covering FKF Premier League fixtures and the 17-game Mega Jackpot. Our data science team maintains a live Kenyan Premier League xG & Mashemeji Derby probability hub (https://predictpro.guru/kpl-predictions) as well as a 17-game Mega Jackpot Banker matrix (https://predictpro.guru/jackpot-predictions).\n\nFeel free to cite our live match probabilities or embed our free prediction widget in your weekend previews!`,
+    pitchBody: `Hello Sports Desk,\n\nWe saw your weekly roundup covering FKF Premier League fixtures and the 17-game Mega Jackpot. Our data science team maintains a live Kenyan Premier League xG & Mashemeji Derby probability hub (https://www.predictpro.guru/kpl-predictions) as well as a 17-game Mega Jackpot Banker matrix (https://www.predictpro.guru/jackpot-predictions).\n\nFeel free to cite our live match probabilities or embed our free prediction widget in your weekend previews!`,
   },
   {
     domain: 'Reddit r/SoccerBetting & GitHub Awesome-Football-Analytics',
     competitorsLinked: 'Understat, FBref, Oddspedia (7/10 competitors)',
     opportunityType: 'Unlinked Brand Mention Reclamation (Content Explorer)',
-    recommendedTarget: 'https://predictpro.guru/value-bets',
+    recommendedTarget: 'https://www.predictpro.guru/value-bets',
     suggestedAnchor: 'PredictPro Daily Positive Expected Value (+EV) Football Scanner',
     pitchSubject: 'Thanks for mentioning PredictPro — Direct Link to Live +EV Scanner',
-    pitchBody: `Hi Maintainers,\n\nThank you for mentioning PredictPro's Poisson simulator in your football analytics thread! To help readers jump straight to the live no-vig Expected Value calculator without searching, could you link the mention directly to https://predictpro.guru/value-bets?\n\nThanks again for supporting independent sports analytics!`,
+    pitchBody: `Hi Maintainers,\n\nThank you for mentioning PredictPro's Poisson simulator in your football analytics thread! To help readers jump straight to the live no-vig Expected Value calculator without searching, could you link the mention directly to https://www.predictpro.guru/value-bets?\n\nThanks again for supporting independent sports analytics!`,
   },
 ];
 
@@ -421,7 +421,7 @@ export const SEOSiteAuditSuite: React.FC<{ onTriggerIndexNow?: () => void }> = (
   <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#10b981;font-weight:700;margin-bottom:6px;">
     Verified Poisson &amp; xG Football Intelligence
   </div>
-  <a href="https://www.predictpro.guru/best-bets" target="_blank" rel="noopener" style="color:#ffffff;font-size:16px;font-weight:800;text-decoration:none;display:block;margin-bottom:6px;">
+  <a href="https://www.predictpro.guru/match-centre" target="_blank" rel="noopener" style="color:#ffffff;font-size:16px;font-weight:800;text-decoration:none;display:block;margin-bottom:6px;">
     Today's AI Banker Football Predictions &amp; +EV Value Bets →
   </a>
   <p style="font-size:12px;color:#94a3b8;margin:0 0 10px 0;line-height:1.5;">
@@ -1141,7 +1141,7 @@ export const SEOSiteAuditSuite: React.FC<{ onTriggerIndexNow?: () => void }> = (
                     size="sm"
                     variant="outline"
                     className="h-7 text-xs gap-1.5 font-semibold"
-                    onClick={() => copyText('https://predictpro.guru/sitemap.xml', 'Canonical Sitemap URL')}
+                    onClick={() => copyText('https://www.predictpro.guru/sitemap.xml', 'Canonical Sitemap URL')}
                   >
                     <Copy className="w-3 h-3" /> Copy Sitemap URL
                   </Button>
@@ -1149,7 +1149,7 @@ export const SEOSiteAuditSuite: React.FC<{ onTriggerIndexNow?: () => void }> = (
                     size="sm"
                     variant="outline"
                     className="h-7 text-xs gap-1.5 font-semibold"
-                    onClick={() => copyText('https://predictpro.guru/favicon.ico', 'Favicon URL')}
+                    onClick={() => copyText('https://www.predictpro.guru/favicon.ico', 'Favicon URL')}
                   >
                     <Copy className="w-3 h-3" /> Copy Favicon URL
                   </Button>
@@ -1169,7 +1169,7 @@ export const SEOSiteAuditSuite: React.FC<{ onTriggerIndexNow?: () => void }> = (
                   <Badge variant="outline" className="text-emerald-600 border-emerald-500/30 text-[10px]">Active</Badge>
                 </div>
                 <p className="text-muted-foreground">
-                  301 HTTP→HTTPS &amp; www→non-www redirect in Edge Middleware, <code className="text-primary">Strict-Transport-Security: max-age=63072000; preload</code>, and <code className="text-primary">Host: https://predictpro.guru</code> in robots.txt.
+                  301 HTTP→HTTPS &amp; canonical www host enforcement in Edge Middleware, <code className="text-primary">Strict-Transport-Security: max-age=63072000; preload</code>, and <code className="text-primary">Host: https://www.predictpro.guru</code> in robots.txt.
                 </p>
               </div>
               <div className="p-3 rounded-lg bg-background border border-border/60 space-y-1">
@@ -1226,7 +1226,7 @@ export const SEOSiteAuditSuite: React.FC<{ onTriggerIndexNow?: () => void }> = (
               title: '3XX & HTTP-to-HTTPS Internal Redirects (5 → 0)',
               status: 'Resolved (Direct 200 OK)',
               detail:
-                'Standardized all internal links and canonical URLs to https://predictpro.guru (non-www HTTPS) with cleanUrls: true and trailingSlash: false.',
+                'Standardized all internal links and canonical URLs to https://www.predictpro.guru (canonical www HTTPS) with cleanUrls: true and trailingSlash: false.',
             },
             {
               title: 'Zero Broken Images & Club Crests (0× 404s)',

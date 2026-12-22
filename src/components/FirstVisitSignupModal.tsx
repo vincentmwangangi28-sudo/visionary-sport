@@ -32,11 +32,16 @@ const getSupabase = () => import('@/integrations/supabase/client').then((m) => m
 const invokeEdgeFn = (fnName: string, body: Record<string, unknown>) =>
   import('@/lib/callEdgeFunction').then((m) => m.callEdgeFn(fnName, body));
 
-export const GUEST_PREVIEW_LIMIT_SECONDS = 60; // Strict 1-minute guest access limit before account is required
+export const GUEST_PREVIEW_LIMIT_SECONDS = 60; // Legacy export retained for compatibility
+export const SOFT_PROMPT_VIEW_THRESHOLD = 3;
+export const SOFT_PROMPT_DISMISS_HOURS = 72;
 export const STORAGE_ENGAGED_SECONDS_KEY = 'predictpro_guest_preview_seconds_v4';
 export const STORAGE_GATE_LOCKED_KEY = 'predictpro_guest_gate_locked_v4';
 export const STORAGE_GUEST_START_AT_KEY = 'predictpro_guest_preview_started_at_v4';
 export const STORAGE_COMPLETED_KEY = 'predictpro_signup_popup_completed_v1';
+export const STORAGE_SOFT_PROMPT_VIEWS_KEY = 'predictpro_soft_signup_views_v1';
+export const STORAGE_SOFT_PROMPT_LAST_PATH_KEY = 'predictpro_soft_signup_last_path_v1';
+export const STORAGE_SOFT_PROMPT_DISMISSED_AT_KEY = 'predictpro_soft_signup_dismissed_at_v1';
 
 function isAutomatedCrawlerOrTest(): boolean {
   if (typeof process !== 'undefined' && process.env?.VITEST) return true;
@@ -103,20 +108,72 @@ export function readStoredPreviewSeconds(): number {
   }
 }
 
+/**
+ * Hard guest lock has been removed in favor of a soft, dismissible 3-view prompt.
+ * Clears any stale legacy lock flag so returning visitors are never blocked.
+ */
 export function isStoredGateLocked(): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    if (window.localStorage.getItem(STORAGE_GATE_LOCKED_KEY) === 'true') {
-      return true;
-    }
-    if (readStoredPreviewSeconds() >= GUEST_PREVIEW_LIMIT_SECONDS) {
-      window.localStorage.setItem(STORAGE_GATE_LOCKED_KEY, 'true');
-      return true;
-    }
+    window.localStorage.removeItem(STORAGE_GATE_LOCKED_KEY);
   } catch {
     // Ignore storage errors
   }
   return false;
+}
+
+export function isSoftPromptDismissed(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_SOFT_PROMPT_DISMISSED_AT_KEY);
+    if (!raw) return false;
+    const until = Number(raw);
+    if (!Number.isFinite(until)) return false;
+    if (Date.now() < until) return true;
+    window.localStorage.removeItem(STORAGE_SOFT_PROMPT_DISMISSED_AT_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+  return false;
+}
+
+export function dismissSoftPrompt(hours: number = SOFT_PROMPT_DISMISS_HOURS): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const until = Date.now() + Math.max(1, hours) * 3_600_000;
+    window.localStorage.setItem(STORAGE_SOFT_PROMPT_DISMISSED_AT_KEY, String(until));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function readSoftPromptViews(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_SOFT_PROMPT_VIEWS_KEY);
+    const parsed = raw ? parseInt(raw, 10) : 0;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function recordSoftPromptView(pathname: string): number {
+  if (typeof window === 'undefined') return 0;
+  const normalized = (pathname || '/').split('?')[0] || '/';
+  try {
+    const current = readSoftPromptViews();
+    const lastPath = window.sessionStorage.getItem(STORAGE_SOFT_PROMPT_LAST_PATH_KEY);
+    if (lastPath === normalized) {
+      return current;
+    }
+    const next = current + 1;
+    window.sessionStorage.setItem(STORAGE_SOFT_PROMPT_LAST_PATH_KEY, normalized);
+    window.localStorage.setItem(STORAGE_SOFT_PROMPT_VIEWS_KEY, String(next));
+    return next;
+  } catch {
+    return readSoftPromptViews();
+  }
 }
 
 export const FirstVisitSignupModal: React.FC = () => {
@@ -126,15 +183,7 @@ export const FirstVisitSignupModal: React.FC = () => {
   const isExempt = isExemptPublicRoute(location.pathname);
   const isCrawlerOrTest = isAutomatedCrawlerOrTest();
 
-  const [secondsElapsed, setSecondsElapsed] = useState<number>(() =>
-    isCrawlerOrTest ? 0 : readStoredPreviewSeconds()
-  );
-  const [isGateLocked, setIsGateLocked] = useState<boolean>(() =>
-    !user && !isExempt && !isCrawlerOrTest && isStoredGateLocked()
-  );
-  const [open, setOpen] = useState<boolean>(() =>
-    !user && !isExempt && !isCrawlerOrTest && isStoredGateLocked()
-  );
+  const [open, setOpen] = useState<boolean>(false);
 
   const [mode, setMode] = useState<'register' | 'login' | 'forgot'>(() =>
     hasKnownAccountOnDevice() ? 'login' : 'register'
@@ -148,27 +197,34 @@ export const FirstVisitSignupModal: React.FC = () => {
   const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
   const [resendingEmail, setResendingEmail] = useState(false);
 
-  // Sync authenticated state and clear guest timer lock only once user is authenticated
+  // Sync authenticated state and clear any legacy guest timer/soft-prompt flags
   useEffect(() => {
     if (user) {
-      setIsGateLocked(false);
       setOpen(false);
-      setSecondsElapsed(0);
       try {
         window.localStorage.setItem(STORAGE_COMPLETED_KEY, 'true');
         window.localStorage.removeItem(STORAGE_GATE_LOCKED_KEY);
         window.localStorage.removeItem(STORAGE_ENGAGED_SECONDS_KEY);
         window.localStorage.removeItem(STORAGE_GUEST_START_AT_KEY);
+        window.localStorage.removeItem(STORAGE_SOFT_PROMPT_VIEWS_KEY);
+        window.localStorage.removeItem(STORAGE_SOFT_PROMPT_DISMISSED_AT_KEY);
       } catch {
         // Ignore storage errors
       }
     }
   }, [user]);
 
-  // Enforce strict 1-minute (60s) unauthenticated preview limit on non-exempt routes
+  // Soft, dismissible invite after 3 unique page/match views (never hard-locks content)
   useEffect(() => {
     if (authLoading || user || isCrawlerOrTest) {
       return;
+    }
+
+    // Clear any legacy hard-lock key immediately
+    try {
+      window.localStorage.removeItem(STORAGE_GATE_LOCKED_KEY);
+    } catch {
+      // Ignore storage errors
     }
 
     if (isExempt) {
@@ -176,47 +232,45 @@ export const FirstVisitSignupModal: React.FC = () => {
       return;
     }
 
-    ensureGuestPreviewStartTimestamp();
+    const views = recordSoftPromptView(location.pathname);
+    if (views < SOFT_PROMPT_VIEW_THRESHOLD || isSoftPromptDismissed()) {
+      return;
+    }
 
-    const syncTimerState = () => {
-      const elapsed = readStoredPreviewSeconds();
-      setSecondsElapsed(elapsed);
-      try {
-        window.localStorage.setItem(STORAGE_ENGAGED_SECONDS_KEY, String(elapsed));
-      } catch {
-        // Ignore storage errors
+    // Avoid stacking on top of Cookie Consent notification
+    if (
+      typeof document !== 'undefined' &&
+      document.querySelector('[aria-label="Cookie and Privacy Consent Notification"]')
+    ) {
+      return;
+    }
+
+    const delayId = window.setTimeout(() => {
+      if (isSoftPromptDismissed()) return;
+      if (
+        typeof document !== 'undefined' &&
+        document.querySelector('[aria-label="Cookie and Privacy Consent Notification"]')
+      ) {
+        return;
       }
-
-      if (elapsed >= GUEST_PREVIEW_LIMIT_SECONDS || isStoredGateLocked()) {
-        try {
-          window.localStorage.setItem(STORAGE_GATE_LOCKED_KEY, 'true');
-        } catch {
-          // Ignore storage errors
-        }
-        const savedEmail = getKnownAccountEmail();
-        if (savedEmail) {
-          setEmail((prev) => prev || savedEmail);
-          setMode((prev) => (prev === 'forgot' ? prev : 'login'));
-        }
-        setIsGateLocked(true);
-        setOpen(true);
+      const savedEmail = getKnownAccountEmail();
+      if (savedEmail) {
+        setEmail((prev) => prev || savedEmail);
+        setMode((prev) => (prev === 'forgot' ? prev : 'login'));
       }
-    };
+      setOpen(true);
+    }, 600);
 
-    syncTimerState();
-    const intervalId = window.setInterval(syncTimerState, 1000);
     return () => {
-      window.clearInterval(intervalId);
+      window.clearTimeout(delayId);
     };
-  }, [authLoading, user, isExempt, isCrawlerOrTest]);
+  }, [authLoading, user, isExempt, isCrawlerOrTest, location.pathname]);
 
   // Listen for explicit user action triggers (e.g. header/button sign-in invite)
   useEffect(() => {
     const handleCustomOpen = () => {
       if (user) return;
-      // Single-overlay mutex: avoid stacking on top of Cookie Consent notification before lock
       if (
-        !isGateLocked &&
         typeof document !== 'undefined' &&
         document.querySelector('[aria-label="Cookie and Privacy Consent Notification"]')
       ) {
@@ -237,15 +291,24 @@ export const FirstVisitSignupModal: React.FC = () => {
       window.removeEventListener('open-first-visit-signup', handleCustomOpen);
       window.removeEventListener('predictpro:open-account-invite', handleCustomOpen);
     };
-  }, [user, isGateLocked]);
+  }, [user]);
 
   const handleCloseModal = useCallback(() => {
-    // Once the 1-minute guest preview has expired, keep the gate locked until authentication
-    if (isGateLocked && !isExempt) {
-      return;
-    }
+    dismissSoftPrompt(SOFT_PROMPT_DISMISS_HOURS);
     setOpen(false);
-  }, [isGateLocked, isExempt]);
+  }, []);
+
+  // Allow Escape key to dismiss cleanly
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        handleCloseModal();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, handleCloseModal]);
 
   const handleGoogleSignIn = async () => {
     setGoogleSubmitting(true);
@@ -287,12 +350,12 @@ export const FirstVisitSignupModal: React.FC = () => {
         window.localStorage.removeItem(STORAGE_GATE_LOCKED_KEY);
         window.localStorage.removeItem(STORAGE_ENGAGED_SECONDS_KEY);
         window.localStorage.removeItem(STORAGE_GUEST_START_AT_KEY);
+        window.localStorage.removeItem(STORAGE_SOFT_PROMPT_VIEWS_KEY);
+        window.localStorage.removeItem(STORAGE_SOFT_PROMPT_DISMISSED_AT_KEY);
       } catch {
         // Ignore storage errors
       }
       setPendingVerificationEmail(null);
-      setIsGateLocked(false);
-      setSecondsElapsed(0);
       setOpen(false);
       toast.success(welcomeMessage);
     },
@@ -464,42 +527,35 @@ export const FirstVisitSignupModal: React.FC = () => {
 
   if (authLoading || user || isExempt || isCrawlerOrTest || !open) return null;
 
-  const remainingSeconds = Math.max(0, GUEST_PREVIEW_LIMIT_SECONDS - secondsElapsed);
-
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="optional-account-modal-title"
       data-testid="optional-account-modal"
-      className="fixed inset-0 z-[9995] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          handleCloseModal();
+        }
+      }}
+      className="fixed inset-0 z-[9995] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
     >
       <div className="w-full max-w-[460px] rounded-2xl border border-border/80 bg-background shadow-2xl overflow-hidden my-auto relative">
-        {!isGateLocked && (
-          <button
-            type="button"
-            data-adsense-dismissible="true"
-            onClick={handleCloseModal}
-            aria-label="Close sign in modal"
-            className="absolute top-4 right-4 h-8 w-8 rounded-lg inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        )}
+        <button
+          type="button"
+          data-adsense-dismissible="true"
+          onClick={handleCloseModal}
+          aria-label="Close sign in modal"
+          className="absolute top-4 right-4 h-8 w-8 rounded-lg inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
 
         {/* Top Accent Header */}
         <div className="bg-card border-b border-border/60 px-6 pt-6 pb-5 pr-12">
           <div className="flex items-center gap-1.5 text-xs font-bold text-primary mb-2">
-            {isGateLocked ? (
-              <Lock className="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
-            ) : (
-              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-            )}
-            <span>
-              {isGateLocked
-                ? '1-Minute Guest Preview Ended · Account Required'
-                : `PredictPro Intelligence · ${remainingSeconds}s Guest Preview Remaining`}
-            </span>
+            <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>PredictPro Intelligence · Free Member Workspace</span>
           </div>
 
           <div className="space-y-1.5 text-left">
@@ -507,26 +563,18 @@ export const FirstVisitSignupModal: React.FC = () => {
               id="optional-account-modal-title"
               className="text-xl sm:text-2xl font-black tracking-tight text-foreground"
             >
-              {isGateLocked
-                ? mode === 'login'
-                  ? 'Sign In to Continue Exploring'
-                  : mode === 'forgot'
-                    ? 'Reset Your Account Password'
-                    : 'Create a Free Account to Continue'
-                : mode === 'register'
-                  ? 'Save Your Football Research Workspace'
-                  : mode === 'login'
-                    ? 'Sign In to PredictPro Intelligence'
-                    : 'Reset Your Account Password'}
+              {mode === 'register'
+                ? 'Save Your Picks, Clubs & Match Alerts'
+                : mode === 'login'
+                  ? 'Sign In to PredictPro Intelligence'
+                  : 'Reset Your Account Password'}
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              {isGateLocked
-                ? 'Unauthenticated access is limited to 1 minute. Sign in or create a free PredictPro account to continue viewing live matches, team profiles, and statistical insights.'
-                : mode === 'register'
-                  ? 'Create a free member profile to follow clubs and competitions, save custom match comparisons, and sync preferences across devices.'
-                  : mode === 'login'
-                    ? 'Sign in with your email or Google account to access your saved clubs, match watchlists, and personal settings.'
-                    : 'Enter your registered email address and we will send you a password reset link.'}
+              {mode === 'register'
+                ? 'Create a free profile to pin favourite leagues and clubs, keep match watchlists, and sync kickoff alerts across devices — or keep browsing freely anytime.'
+                : mode === 'login'
+                  ? 'Sign in with your email or Google account to access your saved clubs, match watchlists, and personal settings.'
+                  : 'Enter your registered email address and we will send you a password reset link.'}
             </p>
           </div>
 
@@ -741,20 +789,14 @@ export const FirstVisitSignupModal: React.FC = () => {
               </button>
             </span>
 
-            {!isGateLocked ? (
-              <button
-                type="button"
-                data-adsense-dismissible="true"
-                onClick={handleCloseModal}
-                className="text-muted-foreground hover:text-foreground underline-offset-2 hover:underline cursor-pointer"
-              >
-                Continue browsing
-              </button>
-            ) : (
-              <span className="text-[11px] font-medium text-amber-500">
-                Account required
-              </span>
-            )}
+            <button
+              type="button"
+              data-adsense-dismissible="true"
+              onClick={handleCloseModal}
+              className="text-muted-foreground hover:text-foreground underline-offset-2 hover:underline cursor-pointer"
+            >
+              Continue browsing
+            </button>
           </div>
 
           <p className="text-center text-[11px] text-muted-foreground pt-1">

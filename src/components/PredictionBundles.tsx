@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 
 const FREE_BUNDLES = [
   { id: 'daily', name: 'Today Match Digest', count: 'All Daily Fixtures', link: '/today-predictions' },
-  { id: 'consensus', name: '80%+ High Consensus', count: 'Top Statistical Picks', link: '/best-bets' },
+  { id: 'consensus', name: '80%+ High Consensus', count: 'Top Statistical Picks', link: '/match-centre' },
   { id: 'scores', name: 'Correct Score Matrices', count: '6×6 Poisson Heatmaps', link: '/correct-score' },
   { id: 'clubs', name: 'Club xG & FDR Hub', count: 'Rolling xG & Schedules', link: '/teams' },
 ];

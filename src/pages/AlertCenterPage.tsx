@@ -72,7 +72,14 @@ const DEFAULT_TRIGGERS: AlertTriggerConfig[] = [
 export const AlertCenterPage: React.FC = () => {
   const { data: predictions = [] } = usePredictions(7);
   const { addSelection } = useBetSlip();
-  const { pinnedLeagues, pinnedTeams } = usePinnedFavorites();
+  const {
+    isAuthenticated,
+    syncStatus,
+    pinnedLeagues,
+    pinnedTeams,
+    notificationPreferences,
+    updateNotificationPreferences,
+  } = usePinnedFavorites();
   const [onlyPinned, setOnlyPinned] = useState(false);
   const [minConfidence, setMinConfidence] = useState<number>(() => {
     try {
@@ -119,6 +126,55 @@ export const AlertCenterPage: React.FC = () => {
     sharpSteamAlerts: SharpAlertTriggerItem[];
   }>({ bankerAlerts: [], sharpSteamAlerts: [] });
   const [alertsLoading, setAlertsLoading] = useState<boolean>(true);
+
+  // Hydrate Alert Center rules from synced cloud user_preferences when signed in
+  useEffect(() => {
+    if (!isAuthenticated || !notificationPreferences.alertCenter) return;
+    const synced = notificationPreferences.alertCenter;
+    if ([70, 75, 80, 85].includes(synced.minConfidence)) {
+      setMinConfidence(synced.minConfidence);
+      try {
+        localStorage.setItem(MIN_CONF_STORAGE_KEY, String(synced.minConfidence));
+      } catch {
+        // ignore
+      }
+    }
+    if (synced.customChatId) {
+      setCustomChatId(synced.customChatId);
+      try {
+        localStorage.setItem(CUSTOM_CHAT_ID_KEY, synced.customChatId);
+      } catch {
+        // ignore
+      }
+    }
+    if (Array.isArray(synced.enabledTriggerIds)) {
+      const enabledSet = new Set(synced.enabledTriggerIds);
+      setTriggers((prev) => {
+        const next = prev.map((t) => ({ ...t, enabled: enabledSet.has(t.id) }));
+        try {
+          localStorage.setItem(TRIGGERS_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    }
+  }, [isAuthenticated, notificationPreferences.alertCenter]);
+
+  const persistAlertCenterSync = (
+    nextMinConf: number,
+    nextTriggers: AlertTriggerConfig[],
+    nextChatId: string
+  ) => {
+    if (!isAuthenticated) return;
+    updateNotificationPreferences({
+      alertCenter: {
+        minConfidence: nextMinConf,
+        enabledTriggerIds: nextTriggers.filter((t) => t.enabled).map((t) => t.id),
+        customChatId: nextChatId.trim() || '@predictproAi',
+      },
+    });
+  };
 
   useEffect(() => {
     let active = true;
@@ -197,6 +253,7 @@ export const AlertCenterPage: React.FC = () => {
     } catch {
       // ignore
     }
+    persistAlertCenterSync(val, triggers, customChatId);
   };
 
   const handleAddAlertToSlip = (alert: SharpAlertTriggerItem) => {
@@ -223,6 +280,7 @@ export const AlertCenterPage: React.FC = () => {
     } catch {
       // ignore
     }
+    persistAlertCenterSync(minConfidence, updated, customChatId);
     const target = updated.find((t) => t.id === id);
     if (target) {
       toast.success(`${target.title}: ${target.enabled ? 'Enabled' : 'Paused'}`);
@@ -252,11 +310,13 @@ export const AlertCenterPage: React.FC = () => {
   };
 
   const handleSendTestTelegramAlert = async () => {
+    const normalizedChatId = customChatId.trim() || '@predictproAi';
     try {
-      localStorage.setItem(CUSTOM_CHAT_ID_KEY, customChatId.trim() || '@predictproAi');
+      localStorage.setItem(CUSTOM_CHAT_ID_KEY, normalizedChatId);
     } catch {
       // ignore
     }
+    persistAlertCenterSync(minConfidence, triggers, normalizedChatId);
 
     const topMatch = topRealFixtures[0];
     if (!topMatch) {
@@ -336,6 +396,22 @@ export const AlertCenterPage: React.FC = () => {
                 <span className="text-xs font-mono tabular-nums text-muted-foreground">
                   Web-Push • Telegram Bot API • WhatsApp Digest
                 </span>
+                {isAuthenticated ? (
+                  <span className="text-xs font-medium text-emerald-400">
+                    {syncStatus === 'cloud_synced'
+                      ? '• Alerts synced across devices'
+                      : syncStatus === 'sync_error'
+                        ? '• Saved locally (sync paused)'
+                        : '• Private local rules'}
+                  </span>
+                ) : (
+                  <Link
+                    to="/auth"
+                    className="text-xs font-semibold text-primary hover:underline"
+                  >
+                    Sign in to sync alerts →
+                  </Link>
+                )}
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
                 Automated Matchday &amp; Value Bet Notifications

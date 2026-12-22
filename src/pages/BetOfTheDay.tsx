@@ -235,7 +235,7 @@ export default function BetOfTheDay() {
             <h3 className="text-xl font-bold flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-500" /> Secondary High-Consensus Selections (Silver &amp; Bronze)
             </h3>
-            <Link to="/best-bets" className="text-xs text-primary hover:underline font-semibold flex items-center gap-1">
+            <Link to="/match-centre" className="text-xs text-primary hover:underline font-semibold flex items-center gap-1">
               View All 15+ Consensus Picks <ArrowRight className="w-3 h-3" />
             </Link>
           </div>

@@ -112,8 +112,20 @@ export const useLiveMatches = () => {
         setIsRealTimeConnected(true);
       });
 
+    const onVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        refresh();
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
+
     return () => {
       clearInterval(iv);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
       supabase.removeChannel(channel);
     };
   }, [refresh]);

@@ -195,7 +195,7 @@ export default function CorrectScore() {
             <p className="text-sm text-muted-foreground mt-1 mb-4">
               Check back after 6AM EAT when daily predictions are generated
             </p>
-            <Link to="/best-bets">
+            <Link to="/match-centre">
               <Button>View Best Bets Instead</Button>
             </Link>
           </div>

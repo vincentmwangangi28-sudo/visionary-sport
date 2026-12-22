@@ -584,6 +584,147 @@ export function mountAdsterraBannerFrame(
   });
 }
 
+export const AD_TELEMETRY_STORAGE_KEY = 'predictpro_ad_telemetry_v1';
+
+export type AdTelemetryEvent =
+  | 'requested'
+  | 'filled'
+  | 'unfilled'
+  | 'fallbackShown'
+  | 'viewable';
+
+export interface AdSlotTelemetry {
+  slotKey: string;
+  requested: number;
+  filled: number;
+  unfilled: number;
+  fallbackShown: number;
+  viewable: number;
+  lastUpdated: string;
+}
+
+export interface AdTelemetrySnapshot {
+  slots: AdSlotTelemetry[];
+  totals: {
+    requested: number;
+    filled: number;
+    unfilled: number;
+    fallbackShown: number;
+    viewable: number;
+    fillRatePct: number;
+    viewabilityPct: number;
+  };
+  updatedAt: string;
+}
+
+function readRawTelemetryMap(): Record<string, AdSlotTelemetry> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(AD_TELEMETRY_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return parsed as Record<string, AdSlotTelemetry>;
+  } catch {
+    return {};
+  }
+}
+
+export function recordAdSlotEvent(slotKey: string, event: AdTelemetryEvent): void {
+  if (
+    !slotKey ||
+    typeof window === 'undefined' ||
+    isAutomatedAuditBrowser() ||
+    isEmbeddedPreviewHost()
+  ) {
+    return;
+  }
+  try {
+    const map = readRawTelemetryMap();
+    const now = new Date().toISOString();
+    const existing = map[slotKey] ?? {
+      slotKey,
+      requested: 0,
+      filled: 0,
+      unfilled: 0,
+      fallbackShown: 0,
+      viewable: 0,
+      lastUpdated: now,
+    };
+    const next: AdSlotTelemetry = {
+      slotKey,
+      requested: Math.max(0, Number(existing.requested) || 0),
+      filled: Math.max(0, Number(existing.filled) || 0),
+      unfilled: Math.max(0, Number(existing.unfilled) || 0),
+      fallbackShown: Math.max(0, Number(existing.fallbackShown) || 0),
+      viewable: Math.max(0, Number(existing.viewable) || 0),
+      lastUpdated: now,
+    };
+    next[event] += 1;
+    map[slotKey] = next;
+    window.localStorage.setItem(AD_TELEMETRY_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage errors (private browsing / quota)
+  }
+}
+
+export function getAdTelemetrySnapshot(): AdTelemetrySnapshot {
+  const map = readRawTelemetryMap();
+  const slots = Object.values(map)
+    .filter((item): item is AdSlotTelemetry => Boolean(item && typeof item.slotKey === 'string'))
+    .map((item) => ({
+      slotKey: item.slotKey,
+      requested: Math.max(0, Number(item.requested) || 0),
+      filled: Math.max(0, Number(item.filled) || 0),
+      unfilled: Math.max(0, Number(item.unfilled) || 0),
+      fallbackShown: Math.max(0, Number(item.fallbackShown) || 0),
+      viewable: Math.max(0, Number(item.viewable) || 0),
+      lastUpdated: typeof item.lastUpdated === 'string' ? item.lastUpdated : '',
+    }))
+    .sort((a, b) => b.requested - a.requested || a.slotKey.localeCompare(b.slotKey));
+
+  const totals = slots.reduce(
+    (acc, slot) => {
+      acc.requested += slot.requested;
+      acc.filled += slot.filled;
+      acc.unfilled += slot.unfilled;
+      acc.fallbackShown += slot.fallbackShown;
+      acc.viewable += slot.viewable;
+      return acc;
+    },
+    { requested: 0, filled: 0, unfilled: 0, fallbackShown: 0, viewable: 0 }
+  );
+
+  const fillRatePct =
+    totals.requested > 0 ? Math.round((totals.filled / totals.requested) * 1000) / 10 : 0;
+  const viewabilityPct =
+    totals.filled > 0 ? Math.round((totals.viewable / totals.filled) * 1000) / 10 : 0;
+
+  const updatedAt = slots.reduce(
+    (latest, slot) => (slot.lastUpdated > latest ? slot.lastUpdated : latest),
+    ''
+  );
+
+  return {
+    slots,
+    totals: {
+      ...totals,
+      fillRatePct,
+      viewabilityPct,
+    },
+    updatedAt,
+  };
+}
+
+export function resetAdTelemetry(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(AD_TELEMETRY_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function resetAdsterraQueueForTests(): void {
   bannerLoadQueue = Promise.resolve();
   activeNativeOwnerId = null;

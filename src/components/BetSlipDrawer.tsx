@@ -168,9 +168,20 @@ export const BetSlipDrawer = () => {
     syncFeed();
     if (!isOpen) return () => { mounted = false; };
     const timer = setInterval(syncFeed, 60000);
+    const onVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        syncFeed();
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
     return () => {
       mounted = false;
       clearInterval(timer);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
     };
   }, [isOpen, selections.length]);
 

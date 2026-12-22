@@ -254,7 +254,7 @@ export default function MatchPredictor() {
             <a href="/value-bets" className="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 hover:border-emerald-500 hover:text-white transition-colors font-medium">
               Value Bets (+EV)
             </a>
-            <a href="/best-bets" className="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 hover:border-emerald-500 hover:text-white transition-colors font-medium">
+            <a href="/match-centre" className="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 hover:border-emerald-500 hover:text-white transition-colors font-medium">
               Daily Bankers
             </a>
             <a href="/jackpot-predictions" className="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 hover:border-emerald-500 hover:text-white transition-colors font-medium">

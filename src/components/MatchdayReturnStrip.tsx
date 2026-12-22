@@ -69,6 +69,11 @@ export const MatchdayReturnStrip = () => {
               (best {streak.bestStreak}d)
             </span>
           )}
+          {streak.totalVisitsDays > 1 && (
+            <span className="font-normal text-muted-foreground">
+              · {streak.totalVisitsDays} check-ins
+            </span>
+          )}
         </span>
 
         {lastMatch && (

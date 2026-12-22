@@ -792,10 +792,17 @@ export interface RecentlyViewedRecord {
   viewedAt: string;
 }
 
+export interface AlertCenterSyncPrefs {
+  minConfidence: number;
+  enabledTriggerIds: string[];
+  customChatId: string;
+}
+
 export interface UserNotificationPreferences {
   matchKickoff: boolean;
   goalAlerts: boolean;
   weeklyResearchDigest: boolean;
+  alertCenter?: AlertCenterSyncPrefs;
 }
 
 export interface SavedArticleRecord {

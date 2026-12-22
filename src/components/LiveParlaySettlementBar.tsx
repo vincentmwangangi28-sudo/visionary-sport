@@ -70,9 +70,20 @@ export const LiveParlaySettlementBar: React.FC<LiveParlaySettlementBarProps> = (
     };
     loadFeed();
     const timer = setInterval(loadFeed, 90000);
+    const onVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        loadFeed();
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
     return () => {
       active = false;
       clearInterval(timer);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
     };
   }, [matches, selections.length]);
 

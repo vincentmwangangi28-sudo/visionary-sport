@@ -78,6 +78,30 @@ function normalizeStoredPrefs(parsed: any): StoredPrefs {
         typeof parsed?.notificationPreferences?.weeklyResearchDigest === 'boolean'
           ? parsed.notificationPreferences.weeklyResearchDigest
           : DEFAULT_NOTIFICATION_PREFS.weeklyResearchDigest,
+      ...(parsed?.notificationPreferences?.alertCenter &&
+      typeof parsed.notificationPreferences.alertCenter === 'object'
+        ? {
+            alertCenter: {
+              minConfidence: [70, 75, 80, 85].includes(
+                Number(parsed.notificationPreferences.alertCenter.minConfidence)
+              )
+                ? Number(parsed.notificationPreferences.alertCenter.minConfidence)
+                : 75,
+              enabledTriggerIds: Array.isArray(
+                parsed.notificationPreferences.alertCenter.enabledTriggerIds
+              )
+                ? parsed.notificationPreferences.alertCenter.enabledTriggerIds.filter(
+                    (id: unknown): id is string => typeof id === 'string'
+                  )
+                : ['banker-drops', 'late-goal-spikes', 'clv-steam-moves', 'slip-settlement'],
+              customChatId:
+                typeof parsed.notificationPreferences.alertCenter.customChatId === 'string' &&
+                parsed.notificationPreferences.alertCenter.customChatId.trim()
+                  ? parsed.notificationPreferences.alertCenter.customChatId.trim()
+                  : '@predictproAi',
+            },
+          }
+        : {}),
     },
   };
 }
@@ -494,9 +518,18 @@ export function usePinnedFavorites() {
     commitPrefs((prev) => ({
       ...prev,
       notificationPreferences: {
+        ...prev.notificationPreferences,
         matchKickoff: false,
         goalAlerts: false,
         weeklyResearchDigest: false,
+        ...(prev.notificationPreferences.alertCenter
+          ? {
+              alertCenter: {
+                ...prev.notificationPreferences.alertCenter,
+                enabledTriggerIds: [],
+              },
+            }
+          : {}),
       },
     }));
     toast.success('Unsubscribed from all notifications and email digests');

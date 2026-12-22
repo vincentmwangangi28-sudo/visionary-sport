@@ -600,10 +600,10 @@ export default function SecondaryRoutes() {
       <Route path="/footystats-xg" element={<Navigate to="/statistics" replace />} />
       <Route path="/understat-xg" element={<Navigate to="/xpts-standings" replace />} />
       <Route path="/math-predictions" element={<Navigate to="/poisson-calculator" replace />} />
-      <Route path="/1x2-predictions" element={<Navigate to="/best-bets" replace />} />
+      <Route path="/1x2-predictions" element={<Navigate to="/match-centre" replace />} />
       <Route path="/correct-score-today" element={<Navigate to="/correct-score" replace />} />
       <Route path="/banker-of-the-day" element={<Navigate to="/bet-of-the-day" replace />} />
-      <Route path="/free-vip-tips" element={<Navigate to="/best-bets" replace />} />
+      <Route path="/free-vip-tips" element={<Navigate to="/match-centre" replace />} />
       <Route path="/referee-card-stats" element={<Navigate to="/referee-stats-predictions" replace />} />
       <Route path="/convert-bet-code" element={<Navigate to="/booking-code-converter" replace />} />
       <Route path="/ligi-kuu-bara-predictions" element={<Navigate to="/tanzania-premier-league-predictions" replace />} />
@@ -736,12 +736,12 @@ export default function SecondaryRoutes() {
       <Route path="/predictions" element={<Navigate to="/predict" replace />} />
       <Route path="/football-predictions" element={<Navigate to="/" replace />} />
       <Route path="/soccer-predictions" element={<Navigate to="/" replace />} />
-      <Route path="/tips" element={<Navigate to="/best-bets" replace />} />
-      <Route path="/free-tips" element={<Navigate to="/best-bets" replace />} />
-      <Route path="/sure-bets" element={<Navigate to="/best-bets" replace />} />
-      <Route path="/banker-bets" element={<Navigate to="/best-bets" replace />} />
-      <Route path="/betting-tips" element={<Navigate to="/best-bets" replace />} />
-      <Route path="/today" element={<Navigate to="/best-bets" replace />} />
+      <Route path="/tips" element={<Navigate to="/match-centre" replace />} />
+      <Route path="/free-tips" element={<Navigate to="/match-centre" replace />} />
+      <Route path="/sure-bets" element={<Navigate to="/match-centre" replace />} />
+      <Route path="/banker-bets" element={<Navigate to="/match-centre" replace />} />
+      <Route path="/betting-tips" element={<Navigate to="/match-centre" replace />} />
+      <Route path="/today" element={<Navigate to="/match-centre" replace />} />
       <Route path="/fixtures" element={<Navigate to="/upcoming" replace />} />
       <Route path="/vip" element={<Navigate to="/shop" replace />} />
       <Route path="/premium" element={<Navigate to="/shop" replace />} />

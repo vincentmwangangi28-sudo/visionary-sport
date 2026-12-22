@@ -224,7 +224,7 @@ export default function AFCONPredictions() {
             {[
               { to: "/kpl-predictions", l: "🇰🇪 East Africa & KPL Hub" },
               { to: "/jackpot-predictions", l: "🏆 17-Game Mega & Midweek Jackpots" },
-              { to: "/best-bets", l: "🔒 Today's Banker Bets (75%+ AI)" },
+              { to: "/match-centre", l: "🔒 Today's Banker Bets (75%+ AI)" },
               { to: "/value-bets", l: "📈 Daily +EV Value Bets" },
               { to: "/correct-score", l: "🎯 Exact Correct Score Matrix" },
               { to: "/btts", l: "⚽ BTTS & Over 2.5 Goals" },

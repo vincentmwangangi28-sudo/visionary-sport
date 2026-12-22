@@ -24,12 +24,15 @@ import {
   dismissPWAInstallPrompt,
 } from '@/hooks/usePWAInstall';
 import {
-  GUEST_PREVIEW_LIMIT_SECONDS,
-  STORAGE_ENGAGED_SECONDS_KEY,
+  SOFT_PROMPT_VIEW_THRESHOLD,
+  SOFT_PROMPT_DISMISS_HOURS,
   STORAGE_GATE_LOCKED_KEY,
-  STORAGE_GUEST_START_AT_KEY,
-  readStoredPreviewSeconds,
+  STORAGE_SOFT_PROMPT_DISMISSED_AT_KEY,
   isStoredGateLocked,
+  isSoftPromptDismissed,
+  dismissSoftPrompt,
+  readSoftPromptViews,
+  recordSoftPromptView,
 } from '@/components/FirstVisitSignupModal';
 import type { User } from '@supabase/supabase-js';
 
@@ -125,41 +128,37 @@ describe('Supabase Placeholder & OAuth Redirect Typo Safeguards', () => {
     expect(getKnownAccountEmail()).toBe('returning@predictpro.guru');
   });
 
-  it('enforces a strict 1-minute (60s) unauthenticated guest usage limit and clears lock on sign-in', () => {
+  it('never hard-locks guests and uses a dismissible 3-view prompt with 72-hour cooldown', () => {
     localStorage.clear();
+    sessionStorage.clear();
     document.cookie = 'predictpro_has_account=; path=/; max-age=0';
     document.cookie = 'predictpro_member_v1=; path=/; max-age=0';
-    expect(GUEST_PREVIEW_LIMIT_SECONDS).toBe(60);
-    expect(readStoredPreviewSeconds()).toBe(0);
+
+    expect(SOFT_PROMPT_VIEW_THRESHOLD).toBe(3);
+    expect(SOFT_PROMPT_DISMISS_HOURS).toBe(72);
+
+    // Legacy stale lock flags are cleared and never lock the visitor
+    localStorage.setItem(STORAGE_GATE_LOCKED_KEY, 'true');
     expect(isStoredGateLocked()).toBe(false);
-    expect(hasKnownAccountOnDevice()).toBe(false);
+    expect(localStorage.getItem(STORAGE_GATE_LOCKED_KEY)).toBeNull();
 
-    // Simulate 30s elapsed: still unlocked
-    localStorage.setItem(STORAGE_ENGAGED_SECONDS_KEY, '30');
-    expect(readStoredPreviewSeconds()).toBe(30);
-    expect(isStoredGateLocked()).toBe(false);
+    // Unique route views increment without double-counting re-mounts
+    expect(readSoftPromptViews()).toBe(0);
+    expect(recordSoftPromptView('/')).toBe(1);
+    expect(recordSoftPromptView('/')).toBe(1);
+    expect(recordSoftPromptView('/live')).toBe(2);
+    expect(recordSoftPromptView('/predict/arsenal-vs-chelsea')).toBe(3);
+    expect(readSoftPromptViews()).toBeGreaterThanOrEqual(SOFT_PROMPT_VIEW_THRESHOLD);
 
-    // Simulate 60s elapsed: site locks behind authentication
-    localStorage.setItem(STORAGE_ENGAGED_SECONDS_KEY, '60');
-    expect(isStoredGateLocked()).toBe(true);
-    expect(localStorage.getItem(STORAGE_GATE_LOCKED_KEY)).toBe('true');
+    // Dismissal sets a 72-hour cooldown
+    expect(isSoftPromptDismissed()).toBe(false);
+    dismissSoftPrompt(72);
+    expect(isSoftPromptDismissed()).toBe(true);
 
-    // Also verifies start-timestamp fallback across reloads
-    localStorage.removeItem(STORAGE_ENGAGED_SECONDS_KEY);
-    localStorage.removeItem(STORAGE_GATE_LOCKED_KEY);
-    localStorage.setItem(STORAGE_GUEST_START_AT_KEY, String(Date.now() - 65_000));
-    expect(readStoredPreviewSeconds()).toBeGreaterThanOrEqual(60);
-    expect(isStoredGateLocked()).toBe(true);
-
-    // Signing in unlocks the 1-minute guest gate
-    savePersistedMemberUser({
-      id: 'member-unlock-01',
-      email: 'member@predictpro.guru',
-      aud: 'authenticated',
-      role: 'authenticated',
-      created_at: new Date().toISOString(),
-    } as User);
-    expect(isStoredGateLocked()).toBe(false);
+    // Expired dismissal timestamp clears automatically
+    localStorage.setItem(STORAGE_SOFT_PROMPT_DISMISSED_AT_KEY, String(Date.now() - 1000));
+    expect(isSoftPromptDismissed()).toBe(false);
+    expect(localStorage.getItem(STORAGE_SOFT_PROMPT_DISMISSED_AT_KEY)).toBeNull();
   });
 
   it('never restores the reserved sole-admin account from unverified localStorage fallback keys', () => {

@@ -47,7 +47,7 @@ export const LiveMarketSteamTicker: React.FC = () => {
           badge: `${conf}% AI LOCK`,
           badgeColor: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 font-bold',
           text: `${highestConf.home_team} vs ${highestConf.away_team}: ${getPrediction(highestConf)} model probability at ${conf}% (${highestConf.league})`,
-          link: '/best-bets',
+          link: '/match-centre',
         });
       }
 
@@ -95,6 +95,7 @@ export const LiveMarketSteamTicker: React.FC = () => {
   useEffect(() => {
     if (isPaused || alerts.length <= 1) return;
     const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       setCurrentIndex((prev) => (prev + 1) % alerts.length);
     }, 4500);
     return () => clearInterval(timer);

@@ -81,6 +81,7 @@ import { isPlayedOrPastMatch } from '@/lib/dateFilterUtils';
 import { recordLastViewedMatch } from '@/hooks/useDailyVisitStreak';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { Bookmark, BookmarkCheck } from 'lucide-react';
+import { slugifyEntity } from '@/lib/footballEngineTypes';
 
 // Slug format: home-team-vs-away-team-2026-08-22
 function parseSlug(slug: string) {
@@ -305,7 +306,7 @@ export default function MatchPrediction() {
                 <RefreshCw className={`h-4 w-4 ${retrying ? 'animate-spin' : ''}`} />
                 Retry Connection
               </Button>
-              <Link to="/best-bets">
+              <Link to="/match-centre">
                 <Button size="sm" className="gap-1.5 w-full sm:w-auto">
                   <Zap className="h-4 w-4" />
                   Explore Today's Predictions
@@ -1156,6 +1157,49 @@ export default function MatchPrediction() {
                   })}
                 </div>
               )}
+
+              {/* Direct Club Hubs & Market Discovery Links (SEO Internal Linking) */}
+              <div className="rounded-xl border border-border/70 bg-card/60 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Explore Club Profiles &amp; Related Markets
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                    <Link
+                      to={`/teams/${slugifyEntity(prediction.home_team)}`}
+                      className="text-primary hover:underline"
+                    >
+                      {prediction.home_team} Analytics
+                    </Link>
+                    <Link
+                      to={`/teams/${slugifyEntity(prediction.away_team)}`}
+                      className="text-primary hover:underline"
+                    >
+                      {prediction.away_team} Analytics
+                    </Link>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                  {[
+                    { label: 'Upcoming Fixtures', to: '/upcoming' },
+                    { label: 'BTTS Predictions', to: '/btts' },
+                    { label: 'Over / Under Goals', to: '/over-under-predictions' },
+                    { label: 'Correct Score', to: '/correct-score' },
+                    { label: 'Draw Predictions', to: '/draw-predictions' },
+                    { label: 'Double Chance', to: '/double-chance-predictions' },
+                    { label: 'H2H Comparison', to: '/h2h' },
+                    { label: 'Poisson Calculator', to: '/poisson-calculator' },
+                  ].map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className="rounded-lg border border-border/60 bg-background/70 px-2.5 py-1.5 font-medium text-foreground/90 hover:border-primary/50 hover:text-primary transition-colors truncate"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
 
               {/* Card Footer Navigation & Sponsored Footer */}
               <div className="rounded-xl border border-border bg-card overflow-hidden">

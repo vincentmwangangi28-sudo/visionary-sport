@@ -38,8 +38,11 @@ import {
   CheckCircle2,
   BookOpen,
   BellOff,
+  Flame,
+  Eye,
 } from 'lucide-react';
 import { ForecastCalibrationPortfolio } from '@/components/ForecastCalibrationPortfolio';
+import { useDailyVisitStreak } from '@/hooks/useDailyVisitStreak';
 
 export default function PersonalizedDashboard() {
   const {
@@ -68,9 +71,10 @@ export default function PersonalizedDashboard() {
   } = usePersonalizedDashboard();
 
   const { formatKickoff } = useUserPreferences();
+  const { streak, lastMatch } = useDailyVisitStreak();
   const [modalOpen, setModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'teams' | 'players' | 'leagues' | 'saved' | 'articles' | 'history'
+    'overview' | 'watchlist' | 'teams' | 'players' | 'leagues' | 'saved' | 'articles' | 'history'
   >('overview');
 
   const displayName =
@@ -331,6 +335,10 @@ export default function PersonalizedDashboard() {
                 <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                 Overview
               </TabsTrigger>
+              <TabsTrigger value="watchlist" className="text-xs font-semibold gap-1.5 px-3 py-2 min-h-[44px]">
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                Watchlist ({savedMatches.length + personalizedMatches.length})
+              </TabsTrigger>
               <TabsTrigger value="teams" className="text-xs font-semibold gap-1.5 px-3 py-2 min-h-[44px]">
                 <Shield className="h-3.5 w-3.5" aria-hidden="true" />
                 Clubs ({pinnedTeams.length})
@@ -367,6 +375,159 @@ export default function PersonalizedDashboard() {
               Add Clubs, Players or Leagues
             </Button>
           </div>
+
+          {/* TAB: PERSONAL WATCHLIST */}
+          <TabsContent value="watchlist" className="space-y-6 mt-0">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1E2B38] bg-[#101820] p-4">
+              <div className="flex flex-wrap items-center gap-4 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#F1F5F9]">
+                  <Flame className="h-4 w-4 text-[#F5B942]" aria-hidden="true" />
+                  {streak.currentStreak > 1
+                    ? `${streak.currentStreak}-day matchday streak`
+                    : 'Day 1 check-in active'}
+                  {streak.totalVisitsDays > 1 && (
+                    <span className="font-normal text-[#94A3B8]">
+                      · {streak.totalVisitsDays} total check-ins
+                    </span>
+                  )}
+                </span>
+                {lastMatch && (
+                  <Link
+                    to={`/predict/${lastMatch.slug}`}
+                    className="inline-flex items-center gap-1 text-[#16C784] hover:underline font-medium"
+                  >
+                    <History className="h-3.5 w-3.5" aria-hidden="true" />
+                    Resume {lastMatch.label}
+                  </Link>
+                )}
+              </div>
+              <Link to="/alert-center">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-8 gap-1.5 text-xs border-[#1E2B38] bg-[#141E27] text-[#F1F5F9] hover:border-[#16C784]"
+                >
+                  <BellRing className="h-3.5 w-3.5 text-[#16C784]" aria-hidden="true" />
+                  {notificationPreferences.alertCenter
+                    ? `Alert Center (${notificationPreferences.alertCenter.enabledTriggerIds.length} active)`
+                    : 'Configure Alert Rules'}
+                </Button>
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <Card className="border-[#1E2B38] bg-[#101820] text-[#F1F5F9]">
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-bold flex items-center gap-2">
+                      <BookmarkCheck className="h-4 w-4 text-[#16C784]" aria-hidden="true" />
+                      Bookmarked Fixtures ({savedMatches.length})
+                    </h2>
+                    <Link to="/upcoming" className="text-[11px] font-semibold text-[#16C784] hover:underline">
+                      Browse Fixtures
+                    </Link>
+                  </div>
+                  {savedMatches.length > 0 ? (
+                    <div className="space-y-2">
+                      {savedMatches.slice(0, 6).map((m) => {
+                        const slug = `${m.homeTeam}-vs-${m.awayTeam}`
+                          .toLowerCase()
+                          .replace(/[^a-z0-9]+/g, '-')
+                          .replace(/^-|-$/g, '');
+                        return (
+                          <div
+                            key={m.matchId}
+                            className="flex items-center justify-between gap-2 rounded-lg border border-[#1E2B38] bg-[#0B1219] px-3 py-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-semibold truncate">
+                                {m.homeTeam} vs {m.awayTeam}
+                              </p>
+                              <p className="text-[11px] text-[#94A3B8] truncate">
+                                {m.league} ·{' '}
+                                {m.kickoffAt
+                                  ? formatKickoff(m.kickoffAt, { includeDate: true, includeWeekday: false })
+                                  : 'TBD'}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <Link
+                                to={`/predict/${slug}`}
+                                className="text-[#16C784] hover:underline font-medium"
+                              >
+                                Open
+                              </Link>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                aria-label={`Remove ${m.homeTeam} vs ${m.awayTeam} from watchlist`}
+                                onClick={() => toggleSaveMatch(m)}
+                                className="h-7 w-7 text-[#94A3B8] hover:text-rose-400"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[#94A3B8] py-4 text-center">
+                      No bookmarked fixtures yet. Save any match from the Match Centre to watch it here.
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card className="border-[#1E2B38] bg-[#101820] text-[#F1F5F9]">
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-bold flex items-center gap-2">
+                      <Calendar className="h-4 w-4 text-sky-400" aria-hidden="true" />
+                      Upcoming for Your Clubs ({personalizedMatches.length})
+                    </h2>
+                    <Link to="/match-centre" className="text-[11px] font-semibold text-[#16C784] hover:underline">
+                      Match Centre
+                    </Link>
+                  </div>
+                  {personalizedMatches.length > 0 ? (
+                    <div className="space-y-2">
+                      {personalizedMatches.slice(0, 6).map((m) => {
+                        const slug = `${m.home_team}-vs-${m.away_team}`
+                          .toLowerCase()
+                          .replace(/[^a-z0-9]+/g, '-')
+                          .replace(/^-|-$/g, '');
+                        return (
+                          <Link
+                            key={m.id}
+                            to={`/predict/${slug}`}
+                            className="flex items-center justify-between gap-2 rounded-lg border border-[#1E2B38] bg-[#0B1219] px-3 py-2 text-xs hover:border-[#16C784]/50 transition-colors"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-semibold truncate">
+                                {m.home_team} vs {m.away_team}
+                              </p>
+                              <p className="text-[11px] text-[#94A3B8] truncate">
+                                {m.league} ·{' '}
+                                {m.match_date
+                                  ? formatKickoff(m.match_date, { includeDate: true, includeWeekday: false })
+                                  : 'TBD'}
+                              </p>
+                            </div>
+                            <ChevronRight className="h-4 w-4 text-[#94A3B8] shrink-0" aria-hidden="true" />
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[#94A3B8] py-4 text-center">
+                      Pin favourite clubs or competitions to populate your upcoming fixture watchlist automatically.
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
 
           {/* TAB 1: OVERVIEW */}
           <TabsContent value="overview" className="space-y-8 mt-0">

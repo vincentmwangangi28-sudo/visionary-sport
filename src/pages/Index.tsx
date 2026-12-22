@@ -6,6 +6,7 @@ import { Hero } from '@/components/Hero';
 import { HomeViewTabs, HomeViewMode } from '@/components/HomeViewTabs';
 import { SavedFavoritesBar } from '@/components/SavedFavoritesBar';
 import { MatchdayReturnStrip } from '@/components/MatchdayReturnStrip';
+import { WeeklyAccuracyRecapCard } from '@/components/WeeklyAccuracyRecapCard';
 import { PredictionsDashboard } from '@/components/PredictionsDashboard';
 import { AdBannerMobile } from '@/components/AdBanner';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -215,6 +216,9 @@ const Index = () => {
           <ErrorBoundary compact>
             <MatchdayReturnStrip />
           </ErrorBoundary>
+          <ErrorBoundary compact>
+            <WeeklyAccuracyRecapCard />
+          </ErrorBoundary>
           <div className="flex md:hidden items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground px-0.5">
             <span>Quick Tools:</span>
             <div className="flex items-center gap-3 overflow-x-auto scrollbar-none">
@@ -336,10 +340,10 @@ const Index = () => {
                 { label: 'Upcoming Fixtures', to: '/upcoming' },
                 { label: 'Match Centre', to: '/match-centre' },
                 { label: 'BTTS Predictions', to: '/btts' },
-                { label: 'Over / Under Goals', to: '/over-under' },
+                { label: 'Over / Under Goals', to: '/over-under-predictions' },
                 { label: 'Draw Predictions', to: '/draw-predictions' },
-                { label: 'Double Chance', to: '/double-chance' },
-                { label: 'High-Consensus Picks', to: '/sure-win' },
+                { label: 'Double Chance', to: '/double-chance-predictions' },
+                { label: 'Correct Score', to: '/correct-score' },
                 { label: 'Poisson Calculator', to: '/poisson-calculator' },
                 { label: 'H2H Comparison', to: '/h2h' },
                 { label: 'Match Alerts', to: '/alert-center' },

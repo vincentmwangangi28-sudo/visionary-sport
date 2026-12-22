@@ -212,7 +212,7 @@ export default function ValueBets() {
           <span className="text-muted-foreground">
             Compare models: Run custom simulations in our <Link to="/predict" className="font-bold text-primary underline">Match Simulator</Link>, check <Link to="/btts" className="font-bold text-primary underline">BTTS &amp; Over 2.5 Tips</Link>, or read our <Link to="/blog/closing-line-value-clv-dropping-odds" className="font-bold text-primary underline">Closing Line Value (CLV) Guide</Link>.
           </span>
-          <Link to="/best-bets" className="text-primary font-bold hover:underline flex items-center gap-1">
+          <Link to="/match-centre" className="text-primary font-bold hover:underline flex items-center gap-1">
             View Today's 75%+ Banker Picks &rarr;
           </Link>
         </div>

@@ -27,7 +27,7 @@ export default function HomeWinPredictions() {
       relatedLinks={[
         { to: '/away-win-predictions', label: 'Away Win (2) Value' },
         { to: '/win-and-over-1-5-predictions', label: 'Win & Over 1.5 Combo' },
-        { to: '/best-bets', label: 'Top Consensus Picks' },
+        { to: '/match-centre', label: 'Top Consensus Picks' },
         { to: '/double-chance-predictions', label: 'Double Chance (1X/X2)' },
         { to: '/draw-no-bet-predictions', label: 'Draw No Bet (DNB)' },
       ]}
