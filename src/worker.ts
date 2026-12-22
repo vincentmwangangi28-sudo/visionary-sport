@@ -36,9 +36,17 @@ export default {
       return handleApiRequest({ request, env });
     }
 
-    // 3. Enforce single isolated CSP header strictly on the sandboxed Adsterra banner frame
-    if (url.pathname === '/adsterra-frame.html' && env.ASSETS) {
-      const assetRes = await env.ASSETS.fetch(request);
+    // 3. Enforce single isolated CSP header strictly on the sandboxed Adsterra banner frame.
+    //    Handle both /adsterra-frame.html and /adsterra-frame (Cloudflare's html_handling strips .html).
+    if (
+      (url.pathname === '/adsterra-frame.html' || url.pathname === '/adsterra-frame') &&
+      env.ASSETS
+    ) {
+      const targetUrl = new URL('/adsterra-frame', request.url);
+      let assetRes = await env.ASSETS.fetch(targetUrl.toString());
+      if (assetRes.status === 307 || assetRes.status === 308 || assetRes.status === 404) {
+        assetRes = await env.ASSETS.fetch(request);
+      }
       const headers = new Headers(assetRes.headers);
       headers.set('Content-Security-Policy', ADSTERRA_FRAME_CSP);
       headers.set('X-Robots-Tag', 'noindex, nofollow');

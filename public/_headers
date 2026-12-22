@@ -313,3 +313,10 @@
   Cache-Control: public, max-age=3600
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'unsafe-inline' https:; img-src https: data: blob:; font-src https: data:; media-src https: data: blob:; connect-src https:; frame-src https:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'self';
 
+/adsterra-frame
+  ! X-Robots-Tag
+  ! Content-Security-Policy
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=3600
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'unsafe-inline' https:; img-src https: data: blob:; font-src https: data:; media-src https: data: blob:; connect-src https:; frame-src https:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'self';
+
