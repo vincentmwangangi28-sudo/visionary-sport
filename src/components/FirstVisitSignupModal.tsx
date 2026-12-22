@@ -32,7 +32,7 @@ const getSupabase = () => import('@/integrations/supabase/client').then((m) => m
 const invokeEdgeFn = (fnName: string, body: Record<string, unknown>) =>
   import('@/lib/callEdgeFunction').then((m) => m.callEdgeFn(fnName, body));
 
-export const GUEST_PREVIEW_LIMIT_SECONDS = 60; // Legacy export retained for compatibility
+export const GUEST_PREVIEW_LIMIT_SECONDS = 0; // Removed: browsing is 100% free with no time limit
 export const SOFT_PROMPT_VIEW_THRESHOLD = 3;
 export const SOFT_PROMPT_DISMISS_HOURS = 72;
 export const STORAGE_ENGAGED_SECONDS_KEY = 'predictpro_guest_preview_seconds_v4';
@@ -109,7 +109,8 @@ export function readStoredPreviewSeconds(): number {
 }
 
 /**
- * Hard guest lock has been removed in favor of a soft, dismissible 3-view prompt.
+ * Hard guest lock and automatic signup popups have been completely removed.
+ * Browsing is 100% free with no time limit.
  * Clears any stale legacy lock flag so returning visitors are never blocked.
  */
 export function isStoredGateLocked(): boolean {
@@ -176,14 +177,18 @@ export function recordSoftPromptView(pathname: string): number {
   }
 }
 
-export const FirstVisitSignupModal: React.FC = () => {
+export interface FirstVisitSignupModalProps {
+  initialOpen?: boolean;
+}
+
+export const FirstVisitSignupModal: React.FC<FirstVisitSignupModalProps> = ({ initialOpen = false }) => {
   const { user, loading: authLoading, signInWithGoogle, activateImmediateMemberSession } = useAuth();
   const location = useLocation();
 
   const isExempt = isExemptPublicRoute(location.pathname);
   const isCrawlerOrTest = isAutomatedCrawlerOrTest();
 
-  const [open, setOpen] = useState<boolean>(false);
+  const [open, setOpen] = useState<boolean>(initialOpen);
 
   const [mode, setMode] = useState<'register' | 'login' | 'forgot'>(() =>
     hasKnownAccountOnDevice() ? 'login' : 'register'
@@ -197,83 +202,38 @@ export const FirstVisitSignupModal: React.FC = () => {
   const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
   const [resendingEmail, setResendingEmail] = useState(false);
 
-  // Sync authenticated state and clear any legacy guest timer/soft-prompt flags
+  // Sync authenticated state and clear any legacy guest timer/lock/soft-prompt flags
   useEffect(() => {
+    try {
+      window.localStorage.removeItem(STORAGE_GATE_LOCKED_KEY);
+      window.localStorage.removeItem(STORAGE_ENGAGED_SECONDS_KEY);
+      window.localStorage.removeItem(STORAGE_GUEST_START_AT_KEY);
+      window.localStorage.removeItem(STORAGE_SOFT_PROMPT_VIEWS_KEY);
+      window.localStorage.removeItem(STORAGE_SOFT_PROMPT_DISMISSED_AT_KEY);
+      window.sessionStorage.removeItem(STORAGE_SOFT_PROMPT_LAST_PATH_KEY);
+    } catch {
+      // Ignore storage errors
+    }
     if (user) {
       setOpen(false);
       try {
         window.localStorage.setItem(STORAGE_COMPLETED_KEY, 'true');
-        window.localStorage.removeItem(STORAGE_GATE_LOCKED_KEY);
-        window.localStorage.removeItem(STORAGE_ENGAGED_SECONDS_KEY);
-        window.localStorage.removeItem(STORAGE_GUEST_START_AT_KEY);
-        window.localStorage.removeItem(STORAGE_SOFT_PROMPT_VIEWS_KEY);
-        window.localStorage.removeItem(STORAGE_SOFT_PROMPT_DISMISSED_AT_KEY);
       } catch {
         // Ignore storage errors
       }
     }
   }, [user]);
 
-  // Soft, dismissible invite after 3 unique page/match views (never hard-locks content)
-  useEffect(() => {
-    if (authLoading || user || isCrawlerOrTest) {
-      return;
-    }
-
-    // Clear any legacy hard-lock key immediately
-    try {
-      window.localStorage.removeItem(STORAGE_GATE_LOCKED_KEY);
-    } catch {
-      // Ignore storage errors
-    }
-
-    if (isExempt) {
-      setOpen(false);
-      return;
-    }
-
-    const views = recordSoftPromptView(location.pathname);
-    if (views < SOFT_PROMPT_VIEW_THRESHOLD || isSoftPromptDismissed()) {
-      return;
-    }
-
-    // Avoid stacking on top of Cookie Consent notification
-    if (
-      typeof document !== 'undefined' &&
-      document.querySelector('[aria-label="Cookie and Privacy Consent Notification"]')
-    ) {
-      return;
-    }
-
-    const delayId = window.setTimeout(() => {
-      if (isSoftPromptDismissed()) return;
-      if (
-        typeof document !== 'undefined' &&
-        document.querySelector('[aria-label="Cookie and Privacy Consent Notification"]')
-      ) {
-        return;
-      }
-      const savedEmail = getKnownAccountEmail();
-      if (savedEmail) {
-        setEmail((prev) => prev || savedEmail);
-        setMode((prev) => (prev === 'forgot' ? prev : 'login'));
-      }
-      setOpen(true);
-    }, 600);
-
-    return () => {
-      window.clearTimeout(delayId);
-    };
-  }, [authLoading, user, isExempt, isCrawlerOrTest, location.pathname]);
-
-  // Listen for explicit user action triggers (e.g. header/button sign-in invite)
+  // Listen strictly for explicit user action triggers (e.g. clicking Sign In / Save to Account)
   useEffect(() => {
     const handleCustomOpen = () => {
       if (user) return;
+      // Single-Overlay Mutex: avoid stacking on top of Cookie Consent notification
       if (
         typeof document !== 'undefined' &&
         document.querySelector('[aria-label="Cookie and Privacy Consent Notification"]')
       ) {
+        toast.info('Please accept or close the cookie notice first, then tap Sign In.');
         return;
       }
       const savedEmail = getKnownAccountEmail();
@@ -294,7 +254,6 @@ export const FirstVisitSignupModal: React.FC = () => {
   }, [user]);
 
   const handleCloseModal = useCallback(() => {
-    dismissSoftPrompt(SOFT_PROMPT_DISMISS_HOURS);
     setOpen(false);
   }, []);
 

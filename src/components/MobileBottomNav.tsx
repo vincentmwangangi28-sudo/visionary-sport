@@ -113,6 +113,7 @@ export const MobileBottomNav = () => {
                   <p className="text-xs font-semibold text-muted-foreground mb-2">Football Intelligence</p>
                   <div className="grid grid-cols-2 gap-1.5 text-xs">
                     {[
+                      { to: '/dashboard?tab=watchlist', label: 'My Watchlist' },
                       { to: '/upcoming', label: 'Upcoming Fixtures' },
                       { to: '/alert-center', label: 'Matchday Alerts' },
                       { to: '/match-centre', label: 'Match Centre' },

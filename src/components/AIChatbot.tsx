@@ -56,7 +56,7 @@ export const AIChatbot = () => {
       } else if (isRecommendationQuery) {
         setMsgs(m => [...m, {
           role: 'assistant',
-          content: "🎯 Live slate recommendations update dynamically as official ESPN & bookmaker feeds refresh. Open our **AI Recommendations Hub** (`/recommendations`) or **Top Picks** (`/best-bets`) to view today's live high-consensus and +EV fixtures."
+          content: "🎯 Live slate recommendations update dynamically as official ESPN & bookmaker feeds refresh. Open our **AI Recommendations Hub** (`/recommendations`) or **Top Picks** (`/match-centre`) to view today's live high-consensus and +EV fixtures."
         }]);
       } else {
         setMsgs(m => [...m, { role: 'assistant', content: 'Sorry, I had trouble responding. Try asking about today\'s recommendations or high-consensus forecasts!' }]);

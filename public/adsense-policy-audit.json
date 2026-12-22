@@ -1,10 +1,10 @@
 {
-  "auditedAt": "2026-12-22T07:20:38.191Z",
+  "auditedAt": "2026-12-22T15:14:17.645Z",
   "publisherId": "adsterra-6285777-monetag-12512790",
   "domain": "https://www.predictpro.guru",
-  "overallStatus": "COMPLIANT",
-  "scorePercent": 100,
-  "passedChecks": 8,
+  "overallStatus": "VIOLATIONS_FOUND",
+  "scorePercent": 88,
+  "passedChecks": 7,
   "totalChecks": 8,
   "editorialWordCount": 725,
   "mainLinkCount": 38,
@@ -186,7 +186,7 @@
   "popupAndInterstitialScan": {
     "uiFilesScanned": 529,
     "windowOpenOrAlertCount": 0,
-    "singleOverlayMutexActive": true,
+    "singleOverlayMutexActive": false,
     "mediapartnersExempted": true,
     "modalsDismissible": true,
     "deferredUntilInteraction": true
@@ -245,9 +245,11 @@
       "id": "excessive-popups-and-interstitials",
       "title": "Excessive Pop-Ups, window.open & Intrusive Interstitial Scanner",
       "category": "Pop-Up & Interstitial Policy",
-      "status": "PASS",
-      "detail": "Scanned 529 UI files: 0 window.open/alert pop-ups, single-overlay mutex enforced, Mediapartners-Google exempted, all modals dismissible."
+      "status": "FAIL",
+      "detail": "Pop-up policy violation(s): Pop-up components are missing the Single-Overlay Mutex check against CookieConsentBanner."
     }
   ],
-  "violations": []
+  "violations": [
+    "Pop-up components are missing the Single-Overlay Mutex check against CookieConsentBanner."
+  ]
 }

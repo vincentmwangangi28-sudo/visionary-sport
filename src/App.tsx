@@ -412,9 +412,20 @@ const OfflineBannerGate: React.FC = () => {
 
 const DeferredGlobalOverlays = () => {
   const [ready, setReady] = useState(false);
+  const [signupRequested, setSignupRequested] = useState(false);
   const { isOpen: searchOpen } = useUnifiedSearch();
 
   useEffect(() => {
+    try {
+      window.localStorage.removeItem("predictpro_guest_preview_started_at_v4");
+      window.localStorage.removeItem("predictpro_guest_preview_seconds_v4");
+      window.localStorage.removeItem("predictpro_guest_gate_locked_v4");
+      window.localStorage.removeItem("predictpro_soft_signup_views_v1");
+      window.localStorage.removeItem("predictpro_soft_signup_dismissed_at_v1");
+    } catch {
+      // Ignore storage errors
+    }
+
     if (
       typeof window !== "undefined" &&
       (navigator.webdriver ||
@@ -426,45 +437,32 @@ const DeferredGlobalOverlays = () => {
     }
 
     let mounted = false;
-    let remainingTimerMs = 60_000;
     const enable = () => {
       if (mounted) return;
       mounted = true;
       startTransition(() => setReady(true));
     };
 
-    try {
-      const startKey = "predictpro_guest_preview_started_at_v4";
-      const lockKey = "predictpro_guest_gate_locked_v4";
-      const existingStart = Number(window.localStorage.getItem(startKey) || "");
-      const now = Date.now();
-      const startedAt =
-        Number.isFinite(existingStart) && existingStart > 0 && existingStart <= now
-          ? existingStart
-          : now;
-      if (!Number.isFinite(existingStart) || existingStart <= 0 || existingStart > now) {
-        window.localStorage.setItem(startKey, String(startedAt));
-      }
-      const elapsedMs = Math.max(0, now - startedAt);
-      remainingTimerMs = Math.max(0, 60_000 - elapsedMs);
-      if (window.localStorage.getItem(lockKey) === "true" || elapsedMs >= 60_000) {
-        enable();
-      }
-    } catch {
-      // Ignore storage errors
-    }
+    const onExplicitSignup = () => {
+      setSignupRequested(true);
+      enable();
+    };
 
-    const fallbackTimerId = window.setTimeout(enable, remainingTimerMs);
+    const fallbackTimerId = window.setTimeout(enable, 3_000);
     window.addEventListener("scroll", enable, { passive: true, once: true });
     window.addEventListener("pointerdown", enable, { passive: true, once: true });
     window.addEventListener("touchstart", enable, { passive: true, once: true });
     window.addEventListener("keydown", enable, { passive: true, once: true });
+    window.addEventListener("open-first-visit-signup", onExplicitSignup);
+    window.addEventListener("predictpro:open-account-invite", onExplicitSignup);
     return () => {
       window.clearTimeout(fallbackTimerId);
       window.removeEventListener("scroll", enable);
       window.removeEventListener("pointerdown", enable);
       window.removeEventListener("touchstart", enable);
       window.removeEventListener("keydown", enable);
+      window.removeEventListener("open-first-visit-signup", onExplicitSignup);
+      window.removeEventListener("predictpro:open-account-invite", onExplicitSignup);
     };
   }, []);
 
@@ -491,7 +489,7 @@ const DeferredGlobalOverlays = () => {
           </ErrorBoundary>
           <ErrorBoundary fallback={null}>
             <Suspense fallback={null}>
-              <FirstVisitSignupModal />
+              <FirstVisitSignupModal initialOpen={signupRequested} />
             </Suspense>
           </ErrorBoundary>
           <ErrorBoundary fallback={null}>

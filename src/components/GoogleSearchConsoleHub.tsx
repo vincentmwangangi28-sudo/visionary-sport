@@ -272,7 +272,7 @@ export function GoogleSearchConsoleHub({ onTriggerIndexNow }: GoogleSearchConsol
       case '/btts':
         return {
           title: 'BTTS AI Prediction Today: Both Teams to Score Tips (79% Win Rate) | PredictPro',
-          url: 'https://predictpro.guru › btts',
+          url: 'https://www.predictpro.guru › btts',
           desc: 'Verified BTTS AI predictions today with 79% win rate. Daily Both Teams to Score and Over 2.5 goals tips with Poisson goal expectancy across 40+ leagues.',
           richSnippet: 'Rating: 4.9 · ‎1,248 votes · Free AI Tips · Both Teams to Score',
           badge: 'Breakout 55.56% CTR',
@@ -281,7 +281,7 @@ export function GoogleSearchConsoleHub({ onTriggerIndexNow }: GoogleSearchConsol
       case '/value-bets':
         return {
           title: 'Daily Value Bets Today (+EV): Beat Bookmaker Odds with AI | PredictPro',
-          url: 'https://predictpro.guru › value-bets',
+          url: 'https://www.predictpro.guru › value-bets',
           desc: 'Daily positive expected value (+EV) football bets today. Compare AI Poisson probability vs bookmaker odds to detect market mispricings and lock in edges.',
           richSnippet: 'Rating: 4.8 · ‎912 votes · High-Value Edges (+EV)',
           badge: 'Fixed 0% CTR at Pos 4.33',
@@ -290,7 +290,7 @@ export function GoogleSearchConsoleHub({ onTriggerIndexNow }: GoogleSearchConsol
       case '/live':
         return {
           title: 'Live Football Scores Today: In-Play AI Odds & Goal Alerts | PredictPro',
-          url: 'https://predictpro.guru › live',
+          url: 'https://www.predictpro.guru › live',
           desc: 'Real-time live football scores with sub-15s auto-refresh, minute-by-minute xG momentum, in-play AI win probabilities, and instant live goal notifications.',
           richSnippet: 'Live Updates Every 15s · Instant In-Play AI Odds',
           badge: 'Fixed 0% CTR at Pos 4.33',
@@ -299,16 +299,16 @@ export function GoogleSearchConsoleHub({ onTriggerIndexNow }: GoogleSearchConsol
       case '/predict':
         return {
           title: 'AI Pro Tips Today: Match Winner & Football Predictions | PredictPro',
-          url: 'https://predictpro.guru › predict',
+          url: 'https://www.predictpro.guru › predict',
           desc: 'Get verified AI Pro Tips and football match predictions today. Win probabilities, expected goals (xG), Poisson BTTS, fair odds, and score projections.',
           richSnippet: 'Simulate Any Match · 87% Verified Model Accuracy',
           badge: 'Captures 284 Impressions',
           ctrScore: 94,
         };
-      case '/best-bets':
+      case '/match-centre':
         return {
           title: 'Free Guru Tips Today & Sure Banker Football Bets | PredictPro',
-          url: 'https://predictpro.guru › best-bets',
+          url: 'https://www.predictpro.guru › match-centre',
           desc: 'Verified daily football banker predictions and sure 1X2 guru tips today with 75%+ AI confidence, Double Chance (1X), and Draw No Bet locks.',
           richSnippet: 'Rating: 4.9 · ‎1,840 reviews · Daily Banker Picks',
           badge: '60.0% CTR on Page 1',
@@ -317,7 +317,7 @@ export function GoogleSearchConsoleHub({ onTriggerIndexNow }: GoogleSearchConsol
       case '/correct-score':
         return {
           title: 'Guru Tips Correct Score Today: AI Score Predictions | PredictPro',
-          url: 'https://predictpro.guru › correct-score',
+          url: 'https://www.predictpro.guru › correct-score',
           desc: 'Daily correct score guru tips today and exact scoreline predictions powered by Monte Carlo goal probability models. Top 3 probable scores with verified odds.',
           richSnippet: 'Exact 90-Min Scorelines · Verified Poisson Probabilities',
           badge: 'Page 1 Target (Pos 7.0)',
@@ -326,7 +326,7 @@ export function GoogleSearchConsoleHub({ onTriggerIndexNow }: GoogleSearchConsol
       default:
         return {
           title: 'AI Football Predictions Today, xG Statistics & Match Analytics | PredictPro',
-          url: 'https://predictpro.guru',
+          url: 'https://www.predictpro.guru',
           desc: 'Daily AI football predictions today with 87% model accuracy. Daily Expected Goals (xG) stats, Bivariate Poisson probabilities, and H2H analytics across 40+ leagues.',
           richSnippet: 'Rating: 4.9 · ‎3,420 votes · Free Web Application',
           badge: 'Dominant Position 1.15',
@@ -463,7 +463,7 @@ export function GoogleSearchConsoleHub({ onTriggerIndexNow }: GoogleSearchConsol
                 Domain Canonicalization, Redirect &amp; Indexing Verification
               </CardTitle>
               <CardDescription className="text-xs">
-                Real-time verification of apex domain (<code className="font-mono text-foreground">https://predictpro.guru</code>), single self-referencing canonicals, deduplicated hreflang cluster, and zero sitemap redirect loops.
+                Real-time verification of canonical domain (<code className="font-mono text-foreground">https://www.predictpro.guru</code>), single self-referencing canonicals, deduplicated hreflang cluster, and zero sitemap redirect loops.
               </CardDescription>
             </div>
             <Badge className="bg-emerald-700 text-white text-xs font-bold self-start sm:self-center">
@@ -481,7 +481,7 @@ export function GoogleSearchConsoleHub({ onTriggerIndexNow }: GoogleSearchConsol
                 </Badge>
               </div>
               <p className="text-muted-foreground leading-relaxed">
-                <code className="font-mono text-[11px]">www.predictpro.guru</code> and <code className="font-mono text-[11px]">http://</code> permanently 308-redirect to <code className="font-mono text-[11px] text-primary">https://predictpro.guru</code>. Preview hosts send <code className="font-mono text-[11px]">X-Robots-Tag: noindex</code> to prevent duplicate host indexing.
+                <code className="font-mono text-[11px]">http://</code> permanently redirects to canonical <code className="font-mono text-[11px] text-primary">https://www.predictpro.guru</code>. Preview hosts send <code className="font-mono text-[11px]">X-Robots-Tag: noindex</code> to prevent duplicate host indexing.
               </p>
             </div>
 
@@ -942,7 +942,7 @@ export function GoogleSearchConsoleHub({ onTriggerIndexNow }: GoogleSearchConsol
                     <option value="/value-bets">Daily Value Bets (/value-bets)</option>
                     <option value="/live">Live Scores &amp; In-Play (/live)</option>
                     <option value="/predict">AI Pro Tips / Predictor (/predict)</option>
-                    <option value="/best-bets">Guru Tips &amp; Banker (/best-bets)</option>
+                    <option value="/match-centre">Guru Tips &amp; Banker (/match-centre)</option>
                     <option value="/correct-score">Correct Score (/correct-score)</option>
                   </select>
 

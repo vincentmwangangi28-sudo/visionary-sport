@@ -13,7 +13,7 @@ import { PinnedTeamCard } from '@/components/PinnedTeamCard';
 import { PinnedLeagueCard } from '@/components/PinnedLeagueCard';
 import { PinSelectionModal } from '@/components/PinSelectionModal';
 import { TeamLogo } from '@/components/TeamLogo';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Pin,
   Shield,
@@ -72,10 +72,16 @@ export default function PersonalizedDashboard() {
 
   const { formatKickoff } = useUserPreferences();
   const { streak, lastMatch } = useDailyVisitStreak();
+  const [searchParams] = useSearchParams();
   const [modalOpen, setModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<
-    'overview' | 'watchlist' | 'teams' | 'players' | 'leagues' | 'saved' | 'articles' | 'history'
-  >('overview');
+  const validTabs = ['overview', 'watchlist', 'teams', 'players', 'leagues', 'saved', 'articles', 'history'] as const;
+  type DashboardTab = (typeof validTabs)[number];
+  const initialTabParam = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<DashboardTab>(
+    initialTabParam && (validTabs as readonly string[]).includes(initialTabParam)
+      ? (initialTabParam as DashboardTab)
+      : 'overview'
+  );
 
   const displayName =
     user?.user_metadata?.full_name ||
@@ -141,7 +147,7 @@ export default function PersonalizedDashboard() {
                     variant="outline"
                     className="text-xs gap-1 text-[#F5B942] border-[#F5B942]/30 bg-[#F5B942]/10"
                   >
-                    Guest Preview Mode
+                    Free Browsing Mode
                   </Badge>
                 )}
               </div>

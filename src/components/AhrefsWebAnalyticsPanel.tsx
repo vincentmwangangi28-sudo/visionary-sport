@@ -88,7 +88,7 @@ const FALLBACK_TELEMETRY: AhrefsWebAnalyticsResponse = {
       avgDurationSec: 245,
     },
     {
-      path: '/best-bets',
+      path: '/match-centre',
       title: 'High-Consensus Football Match Forecasts | PredictPro',
       visitors: 3598,
       pageviews: 15232,

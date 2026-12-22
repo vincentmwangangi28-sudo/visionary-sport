@@ -213,7 +213,7 @@ export default function SEOIndexingPage() {
   const SEMRUSH_INDEXED_ROUTES_AUDIT = [
     {
       path: '/',
-      url: 'https://predictpro.guru/',
+      url: 'https://www.predictpro.guru/',
       title: 'PredictPro — AI Pro Tips Today: Football Predictions & xG',
       staticTargets: 'dist/index.html',
       aiCitationSchema: 'WebSite + SportsOrganization + FAQPage + Dataset',
@@ -221,7 +221,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/slip-generator',
-      url: 'https://predictpro.guru/slip-generator',
+      url: 'https://www.predictpro.guru/slip-generator',
       title: 'Smart Bet Slip Generator & Booking Code Converter | PredictPro',
       staticTargets: 'dist/slip-generator.html + dist/slip-generator/index.html',
       aiCitationSchema: 'SoftwareApplication + Universal Bookmaker Code Mapper',
@@ -229,7 +229,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/booking-codes',
-      url: 'https://predictpro.guru/booking-codes',
+      url: 'https://www.predictpro.guru/booking-codes',
       title: 'Daily Football Booking Codes: SportyBet, 1xBet, Bet9ja & Betway',
       staticTargets: 'dist/booking-codes.html + dist/booking-codes/index.html',
       aiCitationSchema: 'Dataset + Curated Daily Multi-Bookmaker Tickets',
@@ -237,7 +237,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/teams',
-      url: 'https://predictpro.guru/teams',
+      url: 'https://www.predictpro.guru/teams',
       title: 'Club Expected Goals (xG) Analytics & FDR Hub | PredictPro',
       staticTargets: 'dist/teams.html + dist/teams/index.html',
       aiCitationSchema: 'Dataset + 24 Club Poisson Attack/Defense & 5-Match FDR',
@@ -245,7 +245,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/about',
-      url: 'https://predictpro.guru/about',
+      url: 'https://www.predictpro.guru/about',
       title: 'About PredictPro Quantitative Sports Analytics',
       staticTargets: 'dist/about.html + dist/about/index.html',
       aiCitationSchema: 'Dataset + BreadcrumbList + E-E-A-T Citation Block',
@@ -253,7 +253,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/accumulator',
-      url: 'https://predictpro.guru/accumulator',
+      url: 'https://www.predictpro.guru/accumulator',
       title: 'Smart Football Accumulator & Multibet Builder | PredictPro',
       staticTargets: 'dist/accumulator.html + dist/accumulator/index.html',
       aiCitationSchema: 'Dataset + FAQPage + 3-Fold/5-Fold Acca Matrix',
@@ -261,7 +261,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/afcon-predictions',
-      url: 'https://predictpro.guru/afcon-predictions',
+      url: 'https://www.predictpro.guru/afcon-predictions',
       title: 'AFCON & CAF Champions League AI Football Predictions',
       staticTargets: 'dist/afcon-predictions.html + dist/afcon-predictions/index.html',
       aiCitationSchema: 'Dataset + 54-Nation CAF Sub-Region Matrix',
@@ -269,7 +269,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/archive',
-      url: 'https://predictpro.guru/archive',
+      url: 'https://www.predictpro.guru/archive',
       title: 'Settled Football Prediction Archive & Verified Results',
       staticTargets: 'dist/archive.html + dist/archive/index.html',
       aiCitationSchema: 'Dataset + Audited 90-Minute ROI Ledger',
@@ -277,7 +277,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/live',
-      url: 'https://predictpro.guru/live',
+      url: 'https://www.predictpro.guru/live',
       title: 'Live Football Scores Today: In-Play AI Odds | PredictPro',
       staticTargets: 'dist/live.html + dist/live/index.html',
       aiCitationSchema: 'Dataset + 2D Tactical Pitch + Broadcast Guide',
@@ -285,7 +285,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/standings',
-      url: 'https://predictpro.guru/standings',
+      url: 'https://www.predictpro.guru/standings',
       title: 'Football League Standings, Form & xG Tables | PredictPro',
       staticTargets: 'dist/standings.html + dist/standings/index.html',
       aiCitationSchema: 'Dataset + xPTS Justice Table + Venue Splits',
@@ -293,7 +293,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/players',
-      url: 'https://predictpro.guru/players',
+      url: 'https://www.predictpro.guru/players',
       title: 'Football Player xG, Shots & Assists Analytics | PredictPro',
       staticTargets: 'dist/players.html + dist/players/index.html',
       aiCitationSchema: 'Dataset + 0.0-10.0 Ratings + 5-Axis Radar',
@@ -301,7 +301,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/jackpot-generator',
-      url: 'https://predictpro.guru/jackpot-generator',
+      url: 'https://www.predictpro.guru/jackpot-generator',
       title: '17-Game Mega & Midweek Jackpot Combination Generator | PredictPro',
       staticTargets: 'dist/jackpot-generator.html + Server Prerender',
       aiCitationSchema: 'WebApplication + 3^D×2^T Combinatorics Matrix',
@@ -309,7 +309,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/set-piece-specialists',
-      url: 'https://predictpro.guru/set-piece-specialists',
+      url: 'https://www.predictpro.guru/set-piece-specialists',
       title: 'Penalty Takers, Free-Kick & Corner Threat Hub | PredictPro',
       staticTargets: 'dist/set-piece-specialists.html + Server Prerender',
       aiCitationSchema: 'Dataset + Penalty Hierarchy & Aerial Threat Index',
@@ -317,7 +317,7 @@ export default function SEOIndexingPage() {
     },
     {
       path: '/today-predictions',
-      url: 'https://predictpro.guru/today-predictions',
+      url: 'https://www.predictpro.guru/today-predictions',
       title: 'Today Football Predictions, xG & Live Odds | PredictPro',
       staticTargets: 'Dynamic Server Prerender + /api/og Card',
       aiCitationSchema: 'SportsEvent + BreadcrumbList + 6×6 Poisson Matrix',
@@ -1025,7 +1025,7 @@ export default function SEOIndexingPage() {
                     </Badge>
                     <Sparkles className="w-4 h-4 text-amber-500" />
                   </div>
-                  <CardTitle className="text-base font-bold mt-1">/best-bets (Top Banker Picks)</CardTitle>
+                  <CardTitle className="text-base font-bold mt-1">/match-centre (Match Centre & Top Picks)</CardTitle>
                   <CardDescription className="text-xs">
                     Query: <code>free guru tips today football prediction</code>
                   </CardDescription>
@@ -1586,10 +1586,10 @@ export default function SEOIndexingPage() {
     {
       "@type": "WebSite",
       "name": "PredictPro",
-      "url": "https://predictpro.guru",
+      "url": "https://www.predictpro.guru",
       "potentialAction": {
         "@type": "SearchAction",
-        "target": "https://predictpro.guru/predict?q={search_term_string}"
+        "target": "https://www.predictpro.guru/predict?q={search_term_string}"
       }
     },
     {

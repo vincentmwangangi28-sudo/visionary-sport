@@ -196,7 +196,7 @@ export function AdminBroadcastBannerManager() {
                   message: 'Premier League & Champions League algorithmic picks with 87% accuracy live now.',
                   theme: 'promo',
                   ctaText: 'View Banker Picks',
-                  ctaUrl: '/best-bets',
+                  ctaUrl: '/match-centre',
                 })}
                 className="text-xs justify-start h-auto py-2 flex-col items-start gap-0.5"
               >
@@ -336,7 +336,7 @@ export function AdminBroadcastBannerManager() {
               <Input
                 value={form.ctaUrl || ''}
                 onChange={(e) => handleChange('ctaUrl', e.target.value)}
-                placeholder="e.g. /best-bets or /shop"
+                placeholder="e.g. /match-centre or /upcoming"
                 className="text-xs"
               />
             </div>

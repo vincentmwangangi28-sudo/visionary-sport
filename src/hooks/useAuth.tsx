@@ -187,6 +187,8 @@ function unlockGuestPreviewGate(): void {
     window.localStorage.removeItem(GUEST_GATE_LOCKED_KEY);
     window.localStorage.removeItem(GUEST_PREVIEW_SECONDS_KEY);
     window.localStorage.removeItem(GUEST_PREVIEW_START_AT_KEY);
+    window.localStorage.removeItem('predictpro_soft_signup_views_v1');
+    window.localStorage.removeItem('predictpro_soft_signup_dismissed_at_v1');
     setCrossSubdomainCookie(KNOWN_ACCOUNT_COOKIE_NAME, '1');
   } catch {
     // ignore storage errors
@@ -830,7 +832,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         window.localStorage.removeItem(SIGNUP_POPUP_COMPLETED_KEY);
         window.localStorage.removeItem(GUEST_GATE_LOCKED_KEY);
         window.localStorage.removeItem(GUEST_PREVIEW_SECONDS_KEY);
-        window.localStorage.setItem(GUEST_PREVIEW_START_AT_KEY, String(Date.now()));
+        window.localStorage.removeItem(GUEST_PREVIEW_START_AT_KEY);
+        window.localStorage.removeItem('predictpro_soft_signup_views_v1');
+        window.localStorage.removeItem('predictpro_soft_signup_dismissed_at_v1');
       } catch {
         // ignore
       }
