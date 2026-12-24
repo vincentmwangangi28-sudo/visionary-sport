@@ -23,8 +23,26 @@ export default {
     syncCloudflareEnvToProcess(env);
     const url = new URL(request.url);
 
-    // 0. Serve requests directly on the active host (avoid redirecting apex predictpro.guru
-    //    to www.predictpro.guru while only one custom domain is active in Cloudflare).
+    // 0. Canonicalize apex predictpro.guru -> https://www.predictpro.guru (301) now that both
+    //    domains are active in Cloudflare. Preserve API, MCP, Adsterra frame, SW, and OAuth callbacks.
+    const isApexHost = url.hostname.toLowerCase() === 'predictpro.guru';
+    const isReadMethod = request.method === 'GET' || request.method === 'HEAD';
+    const isOAuthCallback =
+      url.searchParams.has('code') ||
+      url.searchParams.has('access_token') ||
+      url.searchParams.has('error_description');
+    const isExcludedPath =
+      url.pathname.startsWith('/api/') ||
+      url.pathname === '/mcp' ||
+      url.pathname === '/sw.js' ||
+      url.pathname === '/adsterra-frame' ||
+      url.pathname === '/adsterra-frame.html';
+    if (isApexHost && isReadMethod && !isOAuthCallback && !isExcludedPath) {
+      return Response.redirect(
+        `https://www.predictpro.guru${url.pathname}${url.search}`,
+        301
+      );
+    }
 
     // 1. Handle /mcp agentic protocol discovery
     if (url.pathname === '/mcp' || url.pathname === '/api/a2a') {

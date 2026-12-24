@@ -39,7 +39,7 @@ export default async function handler(request: Request) {
   ]);
 
   // Notify search engines via IndexNow & Yandex IndexNow
-  const indexNowKey = process.env.INDEXNOW_KEY || '3qcm1kxwka5aghtkzahsphxgca1cyc6s';
+  const indexNowKey = process.env.INDEXNOW_KEY || 'f7qprb5m24wrvjdmkspy56hhvjmhkcn5';
   let indexNowPing = 'skipped';
   let yandexPing = 'skipped';
 

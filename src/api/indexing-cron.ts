@@ -4,11 +4,11 @@
 import { verifyCronOrAdminHeaders, buildUnauthorizedResponse } from '../server/cronAuthGuard';
 
 const BASE_URL = 'https://www.predictpro.guru';
-const INDEXNOW_KEY = '3qcm1kxwka5aghtkzahsphxgca1cyc6s';
+const INDEXNOW_KEY = 'f7qprb5m24wrvjdmkspy56hhvjmhkcn5';
 
 const PRIORITY_URLS = [
   `${BASE_URL}/`,
-  `${BASE_URL}/best-bets`,
+  `${BASE_URL}/match-centre`,
   `${BASE_URL}/sure-win-predictions`,
   `${BASE_URL}/bet-of-the-day`,
   `${BASE_URL}/today-predictions`,
@@ -326,7 +326,7 @@ export default async function handler(request: Request) {
   let yandexStatus = 'skipped';
   let supabaseStatus = 'skipped';
 
-  const indexNowKey = '3qcm1kxwka5aghtkzahsphxgca1cyc6s';
+  const indexNowKey = 'f7qprb5m24wrvjdmkspy56hhvjmhkcn5';
   const indexNowPayload = JSON.stringify({
     host: 'www.predictpro.guru',
     key: indexNowKey,

@@ -1470,18 +1470,18 @@ export default function SEOIndexingPage() {
                       <div className="flex items-center justify-between">
                         <span className="text-muted-foreground font-medium">Root UTF-8 Key File:</span>
                         <a
-                          href="/3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt"
+                          href="/f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt"
                           target="_blank"
                           rel="noreferrer"
                           className="text-emerald-700 dark:text-emerald-300 font-mono font-bold underline flex items-center gap-1"
                         >
-                          /3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt <ExternalLink className="w-2.5 h-2.5" />
+                          /f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt <ExternalLink className="w-2.5 h-2.5" />
                         </a>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-muted-foreground font-medium">Canonical Key URL:</span>
                         <span className="font-mono text-[10px] text-foreground">
-                          https://www.predictpro.guru/3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt
+                          https://www.predictpro.guru/f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
@@ -1552,8 +1552,8 @@ export default function SEOIndexingPage() {
                       </div>
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="text-muted-foreground">IndexNow Key Endpoint:</span>
-                        <a href="/3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt" target="_blank" rel="noreferrer" className="text-emerald-600 dark:text-emerald-400 underline font-sans font-semibold">
-                          /3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt
+                        <a href="/f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt" target="_blank" rel="noreferrer" className="text-emerald-600 dark:text-emerald-400 underline font-sans font-semibold">
+                          /f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt
                         </a>
                       </div>
                       <div className="flex items-center justify-between text-[11px]">

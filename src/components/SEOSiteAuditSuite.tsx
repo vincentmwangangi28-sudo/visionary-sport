@@ -1244,7 +1244,7 @@ export const SEOSiteAuditSuite: React.FC<{ onTriggerIndexNow?: () => void }> = (
               title: 'IndexNow Key Alignment & AhrefsBot UTF-8 Verification',
               status: 'Verified (HTTP 200)',
               detail:
-                'Hosted UTF-8 key file at https://www.predictpro.guru/3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt with key content 3qcm1kxwka5aghtkzahsphxgca1cyc6s, explicit Yandex & AhrefsBot allow rules, and unified across Edge Functions & cron handlers.',
+                'Hosted UTF-8 key file at https://www.predictpro.guru/f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt with key content f7qprb5m24wrvjdmkspy56hhvjmhkcn5, verified HTTP 200 across Bing, api.indexnow.org, Seznam, Yep/Ahrefs, and Yandex.',
             },
             {
               title: 'Supabase Edge Function CORS Preflight & Static Guard',

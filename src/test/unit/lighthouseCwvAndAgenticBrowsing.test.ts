@@ -113,14 +113,14 @@ describe('Lighthouse 13.6 CWV, Accessibility Contrast, Form Attributes & Agentic
     expect(prerenderMjs).toContain('compactSubpageHubDirectoryHtml');
     expect(prerenderMjs).toContain('submitPrerenderedUrlsToIndexNow');
     expect(prerenderMjs).toContain('indexnow-submission-manifest.json');
-    expect(prerenderMjs).toContain('3qcm1kxwka5aghtkzahsphxgca1cyc6s');
+    expect(prerenderMjs).toContain('f7qprb5m24wrvjdmkspy56hhvjmhkcn5');
 
-    // 4. Root UTF-8 IndexNow key file 3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt verified
+    // 4. Root UTF-8 IndexNow key file f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt verified
     const keyFileContent = fs
-      .readFileSync(path.resolve(process.cwd(), 'public/3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt'), 'utf-8')
+      .readFileSync(path.resolve(process.cwd(), 'public/f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt'), 'utf-8')
       .trim();
-    expect(keyFileContent).toBe('3qcm1kxwka5aghtkzahsphxgca1cyc6s');
-    expect(indexHtml).toContain('<meta name="indexnow-key" content="3qcm1kxwka5aghtkzahsphxgca1cyc6s" />');
+    expect(keyFileContent).toBe('f7qprb5m24wrvjdmkspy56hhvjmhkcn5');
+    expect(indexHtml).toContain('<meta name="indexnow-key" content="f7qprb5m24wrvjdmkspy56hhvjmhkcn5" />');
   });
 
   it('enforces accessible ARIA roles, focus-visible rings, and portal rendering across primary and secondary buttons', () => {

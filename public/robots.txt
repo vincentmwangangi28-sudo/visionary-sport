@@ -1,6 +1,6 @@
 # PredictPro Intelligence Robots.txt
 # Canonical Domain: https://www.predictpro.guru
-# IndexNow Key File: https://www.predictpro.guru/3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt
+# IndexNow Key File: https://www.predictpro.guru/f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt
 
 User-agent: *
 Allow: /

@@ -170,6 +170,12 @@
   Access-Control-Allow-Origin: *
   Content-Type: text/html; charset=UTF-8
 
+/f7qprb5m24wrvjdmkspy56hhvjmhkcn5.txt
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
+  Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: all
+
 /3qcm1kxwka5aghtkzahsphxgca1cyc6s.txt
   Cache-Control: public, max-age=3600
   Access-Control-Allow-Origin: *

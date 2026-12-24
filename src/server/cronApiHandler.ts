@@ -137,8 +137,8 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
 
       case 'google-crawl':
       case 'indexing': {
-        const baseUrl = process.env.SITE_URL || 'https://predictpro.guru';
-        const indexNowKey = process.env.INDEXNOW_KEY || '3qcm1kxwka5aghtkzahsphxgca1cyc6s';
+        const baseUrl = process.env.SITE_URL || 'https://www.predictpro.guru';
+        const indexNowKey = process.env.INDEXNOW_KEY || 'f7qprb5m24wrvjdmkspy56hhvjmhkcn5';
         const { resolveLiveMatchSlugs } = await import('./seoPrerenderService.ts');
         const liveMatches = await resolveLiveMatchSlugs(baseUrl);
 
@@ -149,7 +149,7 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
           baseUrl + '/jackpot-generator',
           baseUrl + '/jackpot-predictions',
           baseUrl + '/midweek-jackpot-predictions',
-          baseUrl + '/best-bets',
+          baseUrl + '/match-centre',
           baseUrl + '/value-bets',
           baseUrl + '/standings',
           baseUrl + '/slip-generator',

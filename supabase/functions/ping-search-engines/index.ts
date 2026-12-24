@@ -38,7 +38,7 @@ serve(async (req) => {
     // default
   }
 
-  const defaultKey = '3qcm1kxwka5aghtkzahsphxgca1cyc6s';
+  const defaultKey = 'f7qprb5m24wrvjdmkspy56hhvjmhkcn5';
   const indexNowKey = Deno.env.get('INDEXNOW_KEY') || defaultKey;
 
   const defaultUrls = [
