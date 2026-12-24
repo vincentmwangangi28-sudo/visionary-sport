@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
-import { useEffect, useState, useCallback } from 'react';
+import { Suspense, useEffect, useState, useCallback } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -55,12 +56,8 @@ import { TeamLogo, TeamJerseyBadge } from '@/components/TeamLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { fetchAndCacheTeamLogoByLeague, preloadLeagueTeamLogos, resolveTeamIdentity } from '@/services/teamLogos';
 import { NotifyMeButton } from '@/components/NotifyMeButton';
-import { PitchLineupVisualizer } from '@/components/PitchLineupVisualizer';
-import { TeamNewsInjuryUpdates } from '@/components/TeamNewsInjuryUpdates';
+import { MatchVerdictCard } from '@/components/MatchVerdictCard';
 import { PredictionDetailSkeleton } from '@/components/PredictionCardSkeleton';
-import { TacticalAnalyticsTab } from '@/components/TacticalAnalyticsTab';
-import { MatchHeadToHeadTimeline } from '@/components/MatchHeadToHeadTimeline';
-import { RefereeSetPieceMatrix } from '@/components/RefereeSetPieceMatrix';
 import { ConfidenceMeter } from '@/components/ConfidenceMeter';
 import { QuickInsightCard } from '@/components/QuickInsightCard';
 import { LiveStreamHubModal } from '@/components/LiveStreamHubModal';
@@ -70,8 +67,26 @@ import {
   isConcludedMatchStatus,
 } from '@/components/PostMatchGeminiSummary';
 import { PreMatchGeminiPreview } from '@/components/PreMatchGeminiPreview';
-import { MatchProAnalyticsWidget } from '@/components/MatchProAnalyticsWidget';
 import { evaluateMarketOutcome } from '@/services/autoSettlementService';
+
+const PitchLineupVisualizer = lazyWithRetry(() =>
+  import('@/components/PitchLineupVisualizer').then((m) => ({ default: m.PitchLineupVisualizer }))
+);
+const TeamNewsInjuryUpdates = lazyWithRetry(() =>
+  import('@/components/TeamNewsInjuryUpdates').then((m) => ({ default: m.TeamNewsInjuryUpdates }))
+);
+const TacticalAnalyticsTab = lazyWithRetry(() =>
+  import('@/components/TacticalAnalyticsTab').then((m) => ({ default: m.TacticalAnalyticsTab }))
+);
+const MatchHeadToHeadTimeline = lazyWithRetry(() =>
+  import('@/components/MatchHeadToHeadTimeline').then((m) => ({ default: m.MatchHeadToHeadTimeline }))
+);
+const RefereeSetPieceMatrix = lazyWithRetry(() =>
+  import('@/components/RefereeSetPieceMatrix').then((m) => ({ default: m.RefereeSetPieceMatrix }))
+);
+const MatchProAnalyticsWidget = lazyWithRetry(() =>
+  import('@/components/MatchProAnalyticsWidget').then((m) => ({ default: m.MatchProAnalyticsWidget }))
+);
 import { getMatchBroadcastInfo } from '@/services/liveBroadcastService';
 import { Tv, Play, Radio, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 import { SharePrediction } from '@/components/SharePrediction';
@@ -140,6 +155,7 @@ export default function MatchPrediction() {
   const [isFallback, setIsFallback] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
+  const [activeTab, setActiveTab] = useState<'overview' | 'odds' | 'h2h' | 'lineups' | 'tactics'>('overview');
   const { formatKickoff, formatOdds } = useUserPreferences();
   const { region } = useGeoRegion();
   const { addSelection, setIsOpen } = useBetSlip();
@@ -648,6 +664,32 @@ export default function MatchPrediction() {
           </div>
         </div>
 
+        {/* Compact Above-the-Fold Match Verdict & Kickoff Freshness Card */}
+        <MatchVerdictCard
+          homeTeam={prediction.home_team}
+          awayTeam={prediction.away_team}
+          outcome={outcome}
+          confidence={confidence}
+          homeXg={homeXg}
+          awayXg={awayXg}
+          over25Pct={over25Prob}
+          bttsPct={bttsProb}
+          homeOdds={prediction.home_odds}
+          drawOdds={prediction.draw_odds}
+          awayOdds={prediction.away_odds}
+          matchDate={prediction.match_date}
+          status={prediction.status}
+          aiModel={prediction.ai_model}
+          formatOdds={formatOdds}
+          onJumpToTab={(tab) => {
+            setActiveTab(tab);
+            const el = document.getElementById('match-detail-tabs');
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }}
+        />
+
         {/* Automated Gemini 3-Paragraph Post-Match Summary after match concludes */}
         {isConcludedMatchStatus(prediction.status) &&
           typeof prediction.home_score === 'number' &&
@@ -712,7 +754,14 @@ export default function MatchPrediction() {
         )}
 
         {/* Feature Tabs: Overview, H2H, Lineups, Tactics & Odds */}
-        <Tabs defaultValue="overview" className="space-y-6">
+        <Tabs
+          id="match-detail-tabs"
+          value={activeTab}
+          onValueChange={(v) =>
+            setActiveTab(v as 'overview' | 'odds' | 'h2h' | 'lineups' | 'tactics')
+          }
+          className="space-y-6 scroll-mt-20"
+        >
           <TabsList className="grid grid-cols-2 sm:grid-cols-5 w-full h-auto p-1 bg-muted/60">
             <TabsTrigger value="overview" className="text-xs py-2.5 font-bold gap-1.5">
               <Target className="h-3.5 w-3.5" /> Match Overview
@@ -855,7 +904,9 @@ export default function MatchPrediction() {
             </Card>
 
             {/* Opta 10k Simulation, SofaScore 90' Goal Timing, Understat xG Radar & FotMob Crowd Poll */}
-            <MatchProAnalyticsWidget prediction={prediction} />
+            <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+              <MatchProAnalyticsWidget prediction={prediction} />
+            </Suspense>
 
             {/* Secondary Statistical Goal Expectancy Matrix */}
             <Card className="border-border overflow-hidden">
@@ -1043,43 +1094,49 @@ export default function MatchPrediction() {
 
           {/* TAB 3: Historical Head-to-Head & Game Flow Momentum */}
           <TabsContent value="h2h" className="space-y-6">
-            <MatchHeadToHeadTimeline
-              homeTeam={prediction.home_team}
-              awayTeam={prediction.away_team}
-              league={prediction.league}
-            />
+            <Suspense fallback={<Skeleton className="h-56 w-full rounded-xl" />}>
+              <MatchHeadToHeadTimeline
+                homeTeam={prediction.home_team}
+                awayTeam={prediction.away_team}
+                league={prediction.league}
+              />
+            </Suspense>
           </TabsContent>
 
           {/* TAB 4: Pitch Lineups & Team News */}
           <TabsContent value="lineups" className="space-y-6">
-            <TeamNewsInjuryUpdates singleMatch={prediction} />
-            <PitchLineupVisualizer
-              homeTeam={prediction.home_team}
-              awayTeam={prediction.away_team}
-              league={prediction.league}
-            />
+            <Suspense fallback={<Skeleton className="h-48 w-full rounded-xl" />}>
+              <TeamNewsInjuryUpdates singleMatch={prediction} />
+              <PitchLineupVisualizer
+                homeTeam={prediction.home_team}
+                awayTeam={prediction.away_team}
+                league={prediction.league}
+              />
+            </Suspense>
           </TabsContent>
 
           {/* TAB 5: Tactical & Set-Piece Breakdown */}
           <TabsContent value="tactics" className="space-y-6">
-            <TacticalAnalyticsTab
-              homeTeam={prediction.home_team}
-              awayTeam={prediction.away_team}
-              league={prediction.league}
-              homeXg={prediction.expected_home_goals}
-              awayXg={prediction.expected_away_goals}
-              homeWinProb={prediction.home_win_probability}
-              drawProb={prediction.draw_probability}
-              awayWinProb={prediction.away_win_probability}
-              homeOdds={prediction.home_odds}
-              drawOdds={prediction.draw_odds}
-              awayOdds={prediction.away_odds}
-            />
-            <RefereeSetPieceMatrix
-              homeTeam={prediction.home_team}
-              awayTeam={prediction.away_team}
-              league={prediction.league}
-            />
+            <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+              <TacticalAnalyticsTab
+                homeTeam={prediction.home_team}
+                awayTeam={prediction.away_team}
+                league={prediction.league}
+                homeXg={prediction.expected_home_goals}
+                awayXg={prediction.expected_away_goals}
+                homeWinProb={prediction.home_win_probability}
+                drawProb={prediction.draw_probability}
+                awayWinProb={prediction.away_win_probability}
+                homeOdds={prediction.home_odds}
+                drawOdds={prediction.draw_odds}
+                awayOdds={prediction.away_odds}
+              />
+              <RefereeSetPieceMatrix
+                homeTeam={prediction.home_team}
+                awayTeam={prediction.away_team}
+                league={prediction.league}
+              />
+            </Suspense>
           </TabsContent>
         </Tabs>
 

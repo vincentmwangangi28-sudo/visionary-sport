@@ -23,6 +23,9 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  Search,
+  Pin,
+  X,
 } from 'lucide-react';
 import { LEAGUES, FALLBACK_STANDINGS, LeagueConfig, StandingRow } from '@/data/standingsData';
 import { useStandings } from '@/hooks/useFootballData';
@@ -35,6 +38,7 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { CompetitionLogo } from '@/components/CompetitionLogo';
 import { AdBannerCardFooter } from '@/components/AdBanner';
 import { SavedFavoritesBar } from '@/components/SavedFavoritesBar';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { toast } from 'sonner';
 
 const FormBit = ({ r }: { r: string }) => (
@@ -226,6 +230,8 @@ export default function Standings() {
   const [liveMatches, setLiveMatches] = useState<NormalizedMatch[]>([]);
   const [sortField, setSortField] = useState<AdvancedSortField>('points');
   const [sortAsc, setSortAsc] = useState<boolean>(false);
+  const [teamSearch, setTeamSearch] = useState('');
+  const { isTeamPinned } = usePinnedFavorites();
 
   useEffect(() => {
     let active = true;
@@ -610,9 +616,33 @@ export default function Standings() {
                     : league.matchdayLabel || 'Season Table'}
                 </span>
               </CardTitle>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground w-full sm:w-auto">
+                <div className="relative flex-1 sm:w-44 sm:flex-initial">
+                  <Search
+                    className="h-3.5 w-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={teamSearch}
+                    onChange={(e) => setTeamSearch(e.target.value)}
+                    placeholder="Find club..."
+                    aria-label="Filter standings by club name"
+                    className="w-full h-8 rounded-md border border-border bg-background pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                  {teamSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setTeamSearch('')}
+                      aria-label="Clear club search"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
                 {isFetching && (
-                  <span className="text-[11px] text-primary flex items-center gap-1">
+                  <span className="text-[11px] text-primary flex items-center gap-1 shrink-0">
                     <Activity className="h-3 w-3 animate-spin" />
                     Updating...
                   </span>
@@ -752,7 +782,13 @@ export default function Standings() {
                     </tr>
                   </thead>
                   <tbody className="font-mono tabular-nums divide-y divide-border/60">
-                    {standings.map((row, i) => {
+                    {standings
+                      .map((row, idx) => ({ row, trueRank: idx + 1, rawIndex: idx }))
+                      .filter(({ row }) => {
+                        const q = teamSearch.trim().toLowerCase();
+                        return !q || row.team.toLowerCase().includes(q);
+                      })
+                      .map(({ row, trueRank, rawIndex: i }) => {
                       const isTopTier = league.id === 276 ? i === 0 : i < 4;
                       const isContinental = league.id === 276 ? i === 1 : i === 4 || i === 5;
                       const isRelegation =
@@ -770,18 +806,31 @@ export default function Standings() {
                         ? 'bg-rose-600 text-white'
                         : 'bg-muted text-muted-foreground';
 
+                      const pinnedClub = isTeamPinned(row.team);
+
                       return (
                         <tr
                           key={`${row.team}-${i}`}
-                          className="hover:bg-muted/25 transition-colors"
+                          data-pinned-club={pinnedClub ? 'true' : undefined}
+                          className={
+                            pinnedClub
+                              ? 'bg-emerald-500/10 hover:bg-emerald-500/15 transition-colors'
+                              : 'hover:bg-muted/25 transition-colors'
+                          }
                         >
                           <td className="py-2.5 px-3">
                             <div className="flex items-center gap-1">
                               <span
                                 className={`inline-flex w-6 h-6 rounded-md text-xs font-bold items-center justify-center ${rankBadgeClass}`}
                               >
-                                {i + 1}
+                                {trueRank}
                               </span>
+                              {pinnedClub && (
+                                <Pin
+                                  className="h-3 w-3 text-emerald-600 dark:text-emerald-400 fill-emerald-500/30 shrink-0"
+                                  aria-label="Pinned club"
+                                />
+                              )}
                               {tableMode === 'live_inplay' && (
                                 <span className="text-[10px] font-bold">
                                   {row.liveRankDelta > 0 ? (

@@ -573,6 +573,7 @@ export default function LiveScores() {
     const activeIds = Object.keys(recentGoalIds);
     if (activeIds.length === 0) return;
     const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       const cutoff = Date.now() - GOAL_PULSE_TTL_MS;
       setRecentGoalIds((prev) => {
         let changed = false;

@@ -5,6 +5,7 @@ import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { AuditedTrackRecord } from '@/components/AuditedTrackRecord';
 import { ForecastCalibrationPortfolio } from '@/components/ForecastCalibrationPortfolio';
+import { VerifiedAccuracyBreakdown } from '@/components/VerifiedAccuracyBreakdown';
 import { ShieldCheck } from 'lucide-react';
 import { AdBannerCardFooter } from '@/components/AdBanner';
 
@@ -43,6 +44,8 @@ export default function TrackRecordPage() {
             Open CLV Calibration Auditor
           </Link>
         </div>
+
+        <VerifiedAccuracyBreakdown />
 
         <AuditedTrackRecord />
 

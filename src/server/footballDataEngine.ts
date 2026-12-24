@@ -389,7 +389,7 @@ function getServerEnv(key: string): string {
 export async function verifyEngineAdminRequest(
   headers: Record<string, string | string[] | undefined>
 ): Promise<{ authorized: boolean; actor: string; status: number; reason?: string }> {
-  const { verifyCronOrAdminHeaders } = await import('./cronAuthGuard');
+  const { verifyCronOrAdminHeaders } = await import('./cronAuthGuard.ts');
   return verifyCronOrAdminHeaders(headers);
 }
 

@@ -435,8 +435,8 @@ export const AdBanner: React.FC<AdBannerProps> = ({
         data-ad-status={adStatus}
         className={
           isCardFeed
-            ? `ad-container w-full rounded-xl border border-border/70 bg-card px-4 py-3 shadow-2xs transition-colors hover:border-border overflow-hidden ${className}`
-            : `ad-container w-full bg-card px-4 py-3 hover:bg-muted/20 transition-colors overflow-hidden ${className}`
+            ? `ad-container my-4 w-full rounded-xl border border-border/70 bg-card px-4 py-3.5 shadow-2xs transition-colors hover:border-border overflow-hidden ${className}`
+            : `ad-container my-2 w-full bg-card px-4 py-3.5 hover:bg-muted/20 transition-colors overflow-hidden ${className}`
         }
         style={style}
       >
@@ -488,7 +488,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
         data-ad-unit-id={activeUnitId}
         data-ad-placement="sidebar"
         data-ad-status={adStatus}
-        className={`ad-container rounded-xl border border-border bg-card overflow-hidden shadow-sm ${className}`}
+        className={`ad-container my-4 min-h-[250px] rounded-xl border border-border bg-card overflow-hidden shadow-sm ${className}`}
         style={style}
       >
         <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between gap-2">
@@ -528,7 +528,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
         data-ad-unit-id={activeUnitId}
         data-ad-placement="mobile-strip"
         data-ad-status={adStatus}
-        className={`ad-container w-full rounded-xl border border-border/60 bg-muted/15 px-2 py-2 overflow-hidden flex flex-col items-center justify-center ${className}`}
+        className={`ad-container my-4 w-full rounded-xl border border-border/60 bg-muted/15 px-3 py-2.5 overflow-hidden flex flex-col items-center justify-center ${className}`}
         style={style}
       >
         {adStatus === 'filled' && (
@@ -585,7 +585,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
       data-ad-unit-id={activeUnitId}
       data-ad-placement="card-footer"
       data-ad-status={adStatus}
-      className={`ad-container w-full border-t border-border/60 bg-muted/15 px-4 py-3 overflow-hidden flex flex-col items-center justify-center ${className}`}
+      className={`ad-container my-5 w-full border-t border-border/60 bg-muted/15 px-4 py-4 overflow-hidden flex flex-col items-center justify-center ${className}`}
       style={style}
     >
       {adStatus === 'filled' && (

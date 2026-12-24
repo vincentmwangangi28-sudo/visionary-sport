@@ -9,13 +9,14 @@ import {
   PredictionCompactSkeleton,
   PredictionCondensedSkeleton,
 } from '@/components/PredictionCardSkeleton';
-import { Pin, ArrowRight, BarChart3 } from 'lucide-react';
+import { Pin, ArrowRight, BarChart3, Bookmark, BookmarkCheck, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useMemo, memo, Suspense } from 'react';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { hapticService } from '@/services/hapticService';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { getKickoffFreshness } from '@/utils/kickoffFreshness';
 
 const MatchAnalyticsModal = lazyWithRetry(() =>
   import('./MatchAnalyticsModal').then((m) => ({ default: m.MatchAnalyticsModal }))
@@ -49,13 +50,18 @@ interface Props {
 
 export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoading = false }: Props) => {
   const { formatKickoff, getKickoffRelative, t } = useUserPreferences();
-  const { isLeaguePinned, togglePinLeague, isTeamPinned, togglePinTeam } = usePinnedFavorites();
+  const { isLeaguePinned, togglePinLeague, isTeamPinned, togglePinTeam, isMatchSaved, toggleSaveMatch } = usePinnedFavorites();
   const [showAnalytics, setShowAnalytics] = useState(false);
 
   const outcome = getPrediction(p);
   const confidence = getConfidence(p);
   const analysis = getAnalysis(p);
   const relativeKickoff = getKickoffRelative(p.match_date);
+  const freshness = useMemo(
+    () => getKickoffFreshness(p.match_date, p.status, p.ai_model),
+    [p.match_date, p.status, p.ai_model]
+  );
+  const matchIsSaved = isMatchSaved(p.id);
   const matchSlug = formatMatchSlug(p.home_team, p.away_team, p.match_date);
   const matchUrl = `/predict/${matchSlug}`;
 
@@ -378,9 +384,45 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
               <span className="font-mono tabular-nums text-[11px] shrink-0">
                 {formattedShortDate}, {formattedTime}
               </span>
+              <span
+                className={`hidden sm:inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-mono font-semibold shrink-0 ${
+                  freshness.tone === 'live'
+                    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                    : freshness.tone === 'soon'
+                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    : 'bg-muted text-muted-foreground'
+                }`}
+                title={`Kickoff timing (${freshness.timezoneLabel})`}
+              >
+                <Clock className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                {freshness.label}
+              </span>
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                aria-pressed={matchIsSaved}
+                onClick={() => {
+                  hapticService.selection();
+                  toggleSaveMatch({
+                    matchId: p.id,
+                    homeTeam: p.home_team,
+                    awayTeam: p.away_team,
+                    league: p.league,
+                    kickoffAt: p.match_date,
+                  });
+                }}
+                className="h-7 w-7 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-all inline-flex items-center justify-center select-none cursor-pointer active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={matchIsSaved ? `Remove ${p.home_team} vs ${p.away_team} from Watchlist` : `Save ${p.home_team} vs ${p.away_team} to Watchlist`}
+                title={matchIsSaved ? 'Saved to Watchlist' : 'Save to Watchlist'}
+              >
+                {matchIsSaved ? (
+                  <BookmarkCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                ) : (
+                  <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
               <button
                 type="button"
                 aria-pressed={isLeaguePinned(p.league)}

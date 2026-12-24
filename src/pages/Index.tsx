@@ -263,9 +263,11 @@ const Index = () => {
         {/* Featured Football Intelligence & Beyond the Scoreline Series */}
         {(activeMode === 'predictions' || activeMode === 'all') && (
           <ErrorBoundary compact>
-            <Suspense fallback={<SectionSuspenseFallback label="Loading Featured Football Intelligence" minHeightClass="min-h-[200px]" />}>
-              <FeaturedIntelligenceSection />
-            </Suspense>
+            <DeferredSection minHeightClass="min-h-[220px]">
+              <Suspense fallback={<SectionSuspenseFallback label="Loading Featured Football Intelligence" minHeightClass="min-h-[200px]" />}>
+                <FeaturedIntelligenceSection />
+              </Suspense>
+            </DeferredSection>
           </ErrorBoundary>
         )}
 
@@ -290,9 +292,11 @@ const Index = () => {
         {(activeMode === 'news' || activeMode === 'all') && (
           <section className="container mx-auto max-w-7xl px-4 sm:px-6 py-6">
             <ErrorBoundary compact>
-              <Suspense fallback={<SectionSuspenseFallback label="Loading Team Availability Updates" minHeightClass="min-h-[180px]" />}>
-                <TeamNewsInjuryUpdates />
-              </Suspense>
+              <DeferredSection minHeightClass="min-h-[180px]">
+                <Suspense fallback={<SectionSuspenseFallback label="Loading Team Availability Updates" minHeightClass="min-h-[180px]" />}>
+                  <TeamNewsInjuryUpdates />
+                </Suspense>
+              </DeferredSection>
             </ErrorBoundary>
           </section>
         )}
@@ -301,9 +305,11 @@ const Index = () => {
         {(activeMode === 'archive' || activeMode === 'all') && (
           <section className="container mx-auto max-w-7xl px-4 sm:px-6 py-6">
             <ErrorBoundary compact>
-              <Suspense fallback={<SectionSuspenseFallback label="Loading Completed Match Archive" minHeightClass="min-h-[180px]" />}>
-                <PastResultsArchive />
-              </Suspense>
+              <DeferredSection minHeightClass="min-h-[180px]">
+                <Suspense fallback={<SectionSuspenseFallback label="Loading Completed Match Archive" minHeightClass="min-h-[180px]" />}>
+                  <PastResultsArchive />
+                </Suspense>
+              </DeferredSection>
             </ErrorBoundary>
           </section>
         )}

@@ -11,12 +11,15 @@ import {
   Download,
 } from 'lucide-react';
 import { useAdmin } from '@/hooks/useAdmin';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { UnifiedSearchTrigger } from '@/components/UnifiedSearchTrigger';
 import { triggerPWAInstallFlow } from '@/hooks/usePWAInstall';
 
 export const MobileBottomNav = () => {
   const { pathname } = useLocation();
   const { isAdmin } = useAdmin();
+  const { savedMatches } = usePinnedFavorites();
+  const savedCount = savedMatches.length;
   const [sheetOpen, setSheetOpen] = useState(false);
 
   useEffect(() => {
@@ -129,9 +132,14 @@ export const MobileBottomNav = () => {
                         key={item.to}
                         to={item.to}
                         onClick={() => setSheetOpen(false)}
-                        className="min-h-[44px] flex items-center px-3 py-2 rounded-md border border-border bg-muted/30 hover:bg-muted font-medium text-foreground transition-colors"
+                        className="min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-border bg-muted/30 hover:bg-muted font-medium text-foreground transition-colors"
                       >
-                        {item.label}
+                        <span className="truncate">{item.label}</span>
+                        {item.to === '/dashboard?tab=watchlist' && savedCount > 0 && (
+                          <span className="inline-flex items-center justify-center rounded-full bg-emerald-600 text-white text-[10px] font-mono font-bold min-w-[18px] h-[18px] px-1 shrink-0">
+                            {savedCount}
+                          </span>
+                        )}
                       </Link>
                     ))}
                   </div>
@@ -223,7 +231,15 @@ export const MobileBottomNav = () => {
             aria-label="Open more football intelligence navigation"
             className="flex flex-col items-center justify-center gap-1 text-muted-foreground hover:text-foreground transition-all min-h-[48px] select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
-            <Menu className="h-4 w-4" aria-hidden="true" />
+            <div className="relative">
+              <Menu className="h-4 w-4" aria-hidden="true" />
+              {savedCount > 0 && (
+                <span
+                  className="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full bg-emerald-500"
+                  aria-label={`${savedCount} saved matches in watchlist`}
+                />
+              )}
+            </div>
             <span className="text-[10px] leading-none">More</span>
           </button>
         </div>
