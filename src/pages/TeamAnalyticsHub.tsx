@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, Suspense } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   AlertCircle,
   ArrowLeftRight,
@@ -50,16 +51,19 @@ import {
   CURRENT_SEASON_STANDINGS,
   type StandingRow,
 } from '@/data/standingsData';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
+
+const TeamComparisonBarChart = lazyWithRetry(() =>
+  import('@/components/TeamAnalyticsCharts').then((m) => ({
+    default: m.TeamComparisonBarChart,
+  }))
+);
+
+const TeamScoringTrendBarChart = lazyWithRetry(() =>
+  import('@/components/TeamAnalyticsCharts').then((m) => ({
+    default: m.TeamScoringTrendBarChart,
+  }))
+);
 
 function normalizeClubName(name: string): string {
   return (name || '')
@@ -3096,28 +3100,13 @@ export default function TeamAnalyticsHub() {
                     aria-label={`Head-to-head statistical bar chart comparing ${resolvedTeamName} and ${compareEngineProfile?.name || compareCatalogClub.name}`}
                     className="h-48 w-full"
                   >
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={comparisonChartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                        <XAxis dataKey="metric" tick={{ fontSize: 10, fill: '#A7B2BE' }} />
-                        <YAxis tick={{ fontSize: 10, fill: '#A7B2BE' }} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: '#101820',
-                            borderColor: 'rgba(255,255,255,0.15)',
-                            color: '#FFFFFF',
-                            fontSize: '11px',
-                          }}
-                        />
-                        <Legend wrapperStyle={{ fontSize: '11px', color: '#FFFFFF' }} />
-                        <Bar dataKey={resolvedTeamName} fill="#16C784" radius={[3, 3, 0, 0]} />
-                        <Bar
-                          dataKey={compareEngineProfile?.name || compareCatalogClub.name}
-                          fill="#F5B942"
-                          radius={[3, 3, 0, 0]}
-                        />
-                      </BarChart>
-                    </ResponsiveContainer>
+                    <Suspense fallback={<Skeleton className="h-48 w-full rounded-lg bg-white/5" />}>
+                      <TeamComparisonBarChart
+                        data={comparisonChartData}
+                        primaryName={resolvedTeamName}
+                        compareName={compareEngineProfile?.name || compareCatalogClub.name}
+                      />
+                    </Suspense>
                   </div>
                 </CardContent>
               </Card>
@@ -3293,24 +3282,9 @@ export default function TeamAnalyticsHub() {
                         className="space-y-2"
                       >
                         <div className="h-52 w-full">
-                          <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={scoringTrendChartData}>
-                              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                              <XAxis dataKey="fixture" tick={{ fontSize: 10, fill: '#A7B2BE' }} />
-                              <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#A7B2BE' }} />
-                              <Tooltip
-                                contentStyle={{
-                                  backgroundColor: '#101820',
-                                  borderColor: 'rgba(255,255,255,0.15)',
-                                  color: '#FFFFFF',
-                                  fontSize: '11px',
-                                }}
-                              />
-                              <Legend wrapperStyle={{ fontSize: '11px' }} />
-                              <Bar dataKey="goalsScored" name="Goals Scored" fill="#16C784" radius={[3, 3, 0, 0]} />
-                              <Bar dataKey="goalsConceded" name="Goals Conceded" fill="#F5B942" radius={[3, 3, 0, 0]} />
-                            </BarChart>
-                          </ResponsiveContainer>
+                          <Suspense fallback={<Skeleton className="h-52 w-full rounded-lg bg-white/5" />}>
+                            <TeamScoringTrendBarChart data={scoringTrendChartData} />
+                          </Suspense>
                         </div>
                         <p className="text-[11px] font-mono text-[#A7B2BE]">
                           Window total: {activeSplitSummary.gf} scored vs {activeSplitSummary.ga} conceded ({activeSplitSummary.played} matches)

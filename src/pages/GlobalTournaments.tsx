@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { TeamLogo } from '@/components/TeamLogo';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { usePredictions } from '@/hooks/usePredictions';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { Link } from 'react-router-dom';
 import {
   ChevronRight,
@@ -231,7 +232,7 @@ export default function GlobalTournaments() {
           date: p.match_time || p.match_date?.slice(0, 10) || 'Scheduled',
           stage: p.competition || t.shortName,
           tip: p.predicted_outcome || p.prediction || 'Home Win',
-          odds: Number((p.home_odds || p.odds?.home || 1.85).toFixed(2)),
+          odds: Number(resolvePickOdds(p, 1.85).toFixed(2)),
         }));
       return {
         ...t,

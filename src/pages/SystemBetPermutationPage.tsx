@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { usePredictions } from '@/hooks/usePredictions';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { toast } from 'sonner';
 import {
   Layers,
@@ -51,10 +52,11 @@ export const SystemBetPermutationPage: React.FC = () => {
       setLegs((prev) =>
         prev.map((leg, idx) => {
           const m = predictions[idx % predictions.length];
-          const odds = Number(Math.max(1.35, Number(m.home_odds || leg.odds)).toFixed(2));
+          const pickLabel = m.prediction || m.predicted_outcome || 'Home Win';
+          const odds = Number(Math.max(1.35, resolvePickOdds(m, leg.odds, pickLabel)).toFixed(2));
           return {
             ...leg,
-            label: `${m.home_team} vs ${m.away_team} — ${m.prediction || m.predicted_outcome || 'Home Win'}`,
+            label: `${m.home_team} vs ${m.away_team} — ${pickLabel}`,
             odds,
           };
         })

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, Suspense } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -42,16 +42,14 @@ import {
   Target,
   Users,
 } from 'lucide-react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const MatchCentreComparisonChart = lazyWithRetry(() =>
+  import('@/components/MatchCentreComparisonChart').then((m) => ({
+    default: m.MatchCentreComparisonChart,
+  }))
+);
 
 function formatDataQualityLabel(q: CanonicalMatch['dataQuality']): string {
   if (q === 'verified_live') return 'Verified Live Feed';
@@ -814,26 +812,13 @@ export default function MatchCentre() {
                     aria-label={`Per-match statistical rate comparison between ${activeMatch.homeTeam} and ${activeMatch.awayTeam}`}
                     className="space-y-2.5"
                   >
-                    <div className="h-64 w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={analysis.chartData}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                          <XAxis dataKey="metric" tick={{ fontSize: 11, fill: '#A7B2BE' }} />
-                          <YAxis tick={{ fontSize: 11, fill: '#A7B2BE' }} />
-                          <Tooltip
-                            contentStyle={{
-                              backgroundColor: '#141E27',
-                              borderColor: '#334155',
-                              color: '#FFFFFF',
-                              fontSize: '12px',
-                            }}
-                          />
-                          <Legend wrapperStyle={{ fontSize: '12px', color: '#FFFFFF' }} />
-                          <Bar dataKey={activeMatch.homeTeam} fill="#16C784" radius={[4, 4, 0, 0]} />
-                          <Bar dataKey={activeMatch.awayTeam} fill="#F5B942" radius={[4, 4, 0, 0]} />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
+                    <Suspense fallback={<Skeleton className="h-64 w-full rounded-lg bg-[#141E27]" />}>
+                      <MatchCentreComparisonChart
+                        data={analysis.chartData}
+                        homeTeam={activeMatch.homeTeam}
+                        awayTeam={activeMatch.awayTeam}
+                      />
+                    </Suspense>
                     <p className="text-[11px] font-mono text-[#A7B2BE] leading-relaxed">
                       Model expected goals: {activeMatch.homeTeam} {analysis.probs.expectedHomeGoals.toFixed(2)} vs{' '}
                       {activeMatch.awayTeam} {analysis.probs.expectedAwayGoals.toFixed(2)}

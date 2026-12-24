@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import {
   ArrowLeftRight,
   CheckCircle2,
@@ -152,10 +153,7 @@ function buildDynamicPresetSlips(predictions: Prediction[]): PresetSlip[] {
   if (!predictions || predictions.length === 0) return [];
   const toLeg = (p: Prediction, idx: number, overrideMarket?: string, overrideOdds?: number): SlipLeg => {
     const pick = overrideMarket || p.predicted_outcome || p.prediction || 'Home Win';
-    const rawOdds =
-      overrideOdds ??
-      (pick === 'Away Win' ? p.away_odds : pick === 'Draw' ? p.draw_odds : p.home_odds);
-    const odds = Number(rawOdds) || 1.78;
+    const odds = overrideOdds ?? resolvePickOdds(p, 1.78, pick);
     const prob = Math.min(89, Math.max(58, Number(p.confidence_score ?? p.confidence ?? 75)));
     return {
       id: `leg-${p.id || idx}`,

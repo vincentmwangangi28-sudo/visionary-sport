@@ -65,6 +65,7 @@ export const MonetagMultitag: React.FC = () => {
       mountMonetagMultitag({
         pathname,
         isAdFree: isAdFreeUser,
+        includeVignettes: adConfig.monetagVignettesEnabled,
         includeMultiTag325033: adConfig.monetagMultitagEnabled,
       });
     }
@@ -97,6 +98,7 @@ export const MonetagMultitag: React.FC = () => {
     adConfig.testMode,
     adConfig.adsterraEnabled,
     adConfig.monetagEnabled,
+    adConfig.monetagVignettesEnabled,
     adConfig.monetagMultitagEnabled,
     adConfig.hilltopAdsEnabled,
     adConfig.hilltopPopEnabled,

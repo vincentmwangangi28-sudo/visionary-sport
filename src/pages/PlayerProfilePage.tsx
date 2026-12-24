@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { PlayerProfileHeader } from '@/components/PlayerProfileHeader';
 import { ELITE_PLAYER_DATABASE, PlayerProfile } from '@/pages/PlayerSearch';
@@ -27,15 +28,11 @@ import {
   Share2,
   TrendingUp,
 } from 'lucide-react';
-import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-} from 'recharts';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
+
+const PlayerFormRatingChart = lazyWithRetry(
+  () => import('@/components/PlayerFormRatingChart')
+);
 
 export function formatPlayerSlug(name: string): string {
   return name
@@ -695,30 +692,9 @@ export default function PlayerProfilePage() {
                       </h3>
                       <span className="text-[11px] font-mono text-[#A7B2BE]">0.0–10.0 Index</span>
                     </div>
-                    <div className="h-44 w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={formChartData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                          <XAxis dataKey="match" tick={{ fontSize: 11, fill: '#A7B2BE' }} />
-                          <YAxis domain={[5, 10]} tick={{ fontSize: 11, fill: '#A7B2BE' }} />
-                          <Tooltip
-                            contentStyle={{
-                              backgroundColor: '#101820',
-                              borderColor: 'rgba(255,255,255,0.15)',
-                              color: '#FFFFFF',
-                              fontSize: '11px',
-                            }}
-                          />
-                          <Line
-                            type="monotone"
-                            dataKey="rating"
-                            stroke="#16C784"
-                            strokeWidth={2.5}
-                            dot={{ r: 4, fill: '#16C784' }}
-                          />
-                        </LineChart>
-                      </ResponsiveContainer>
-                    </div>
+                    <Suspense fallback={<Skeleton className="h-44 w-full rounded-lg bg-white/5" />}>
+                      <PlayerFormRatingChart data={formChartData} />
+                    </Suspense>
                     <p className="text-[11px] text-[#A7B2BE]">
                       Spatial event coordinates (x/y shot maps) are omitted where granular optical tracking coordinates are not supplied in the feed.
                     </p>

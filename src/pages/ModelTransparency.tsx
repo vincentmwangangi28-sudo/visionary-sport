@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -21,17 +21,11 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
-import {
-  CartesianGrid,
-  Legend,
-  Line,
-  LineChart,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
+
+const CalibrationReliabilityChart = lazyWithRetry(
+  () => import('@/components/CalibrationReliabilityChart')
+);
 
 interface LegacyPredictionAuditSummary {
   sampleSize: number;
@@ -322,42 +316,9 @@ export default function ModelTransparency() {
                       aria-label={`Calibration reliability chart across ${report.calibrationBins.length} probability bins from ${report.sampleSize} settled matches`}
                       className="space-y-2.5"
                     >
-                      <div className="h-64 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <LineChart
-                            data={report.calibrationBins}
-                            margin={{ top: 10, right: 18, left: -10, bottom: 0 }}
-                          >
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                            <XAxis dataKey="binLabel" tick={{ fontSize: 11, fill: '#A7B2BE' }} />
-                            <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#A7B2BE' }} />
-                            <Tooltip
-                              contentStyle={{
-                                backgroundColor: '#101820',
-                                borderColor: 'rgba(255,255,255,0.15)',
-                                color: '#FFFFFF',
-                                fontSize: '12px',
-                              }}
-                            />
-                            <Legend wrapperStyle={{ fontSize: '12px' }} />
-                            <ReferenceLine y={50} stroke="rgba(255,255,255,0.2)" strokeDasharray="3 3" />
-                            <Line
-                              type="monotone"
-                              dataKey="expectedPct"
-                              name="Model Expected %"
-                              stroke="#F5B942"
-                              strokeWidth={2}
-                            />
-                            <Line
-                              type="monotone"
-                              dataKey="observedPct"
-                              name="Observed Outcome %"
-                              stroke="#16C784"
-                              strokeWidth={2.5}
-                            />
-                          </LineChart>
-                        </ResponsiveContainer>
-                      </div>
+                      <Suspense fallback={<Skeleton className="h-64 w-full rounded-lg bg-white/5" />}>
+                        <CalibrationReliabilityChart data={report.calibrationBins} />
+                      </Suspense>
                       <p className="text-[11px] font-mono text-[#A7B2BE] leading-relaxed">
                         Calibration summary ({report.sampleSize} settled matches):{' '}
                         {report.calibrationBins

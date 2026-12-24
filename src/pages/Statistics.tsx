@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -10,10 +10,26 @@ import { supabase } from '@/integrations/supabase/client';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { getConfidence, getPrediction } from '@/types/prediction';
 import { AdBannerCardFooter } from '@/components/AdBanner';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell } from 'recharts';
 import { TrendingUp, Target, Globe, BarChart3, RefreshCw, ShieldAlert } from 'lucide-react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 
-const COLORS = ['#6d28d9','#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#84cc16'];
+const CompetitionVolumeBarChart = lazyWithRetry(() =>
+  import('@/components/StatisticsCharts').then((m) => ({
+    default: m.CompetitionVolumeBarChart,
+  }))
+);
+
+const OutcomeDistributionPieChart = lazyWithRetry(() =>
+  import('@/components/StatisticsCharts').then((m) => ({
+    default: m.OutcomeDistributionPieChart,
+  }))
+);
+
+const ConfidenceDistributionBarChart = lazyWithRetry(() =>
+  import('@/components/StatisticsCharts').then((m) => ({
+    default: m.ConfidenceDistributionBarChart,
+  }))
+);
 
 export default function Statistics() {
   const [leagueStats, setLeagueStats] = useState<{league: string; count: number; avgConf: number}[]>([]);
@@ -224,28 +240,18 @@ export default function Statistics() {
               <Card>
                 <CardHeader><CardTitle className="text-base">Fixtures Analyzed by Competition</CardTitle></CardHeader>
                 <CardContent>
-                  <ResponsiveContainer width="100%" height={250}>
-                    <BarChart data={leagueStats} layout="vertical">
-                      <XAxis type="number" tick={{ fontSize: 10 }} />
-                      <YAxis type="category" dataKey="league" tick={{ fontSize: 10 }} width={90} />
-                      <Tooltip formatter={(v: number) => [v, 'Fixtures']} />
-                      <Bar dataKey="count" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
+                  <Suspense fallback={<Skeleton className="h-[250px] w-full rounded-lg" />}>
+                    <CompetitionVolumeBarChart data={leagueStats} />
+                  </Suspense>
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader><CardTitle className="text-base">Outcome Distribution</CardTitle></CardHeader>
                 <CardContent className="flex items-center justify-center">
-                  <ResponsiveContainer width="100%" height={250}>
-                    <PieChart>
-                      <Pie data={outcomeStats} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
-                        {outcomeStats.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                      </Pie>
-                      <Tooltip />
-                    </PieChart>
-                  </ResponsiveContainer>
+                  <Suspense fallback={<Skeleton className="h-[250px] w-full rounded-lg" />}>
+                    <OutcomeDistributionPieChart data={outcomeStats} />
+                  </Suspense>
                 </CardContent>
               </Card>
             </div>
@@ -253,15 +259,9 @@ export default function Statistics() {
             <Card className="overflow-hidden">
               <CardHeader><CardTitle className="text-base">Model Probability Distribution</CardTitle></CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={200}>
-                  <BarChart data={confDistribution}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="range" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip formatter={(v: number) => [v, 'Fixtures']} />
-                    <Bar dataKey="count" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<Skeleton className="h-[200px] w-full rounded-lg" />}>
+                  <ConfidenceDistributionBarChart data={confDistribution} />
+                </Suspense>
                 <div className="pt-4 mt-4 border-t border-border flex flex-wrap items-center gap-3 text-xs font-semibold text-primary">
                   <Link to="/standings" className="hover:underline">League Standings</Link>
                   <Link to="/xpts-standings" className="hover:underline">Expected Points (xPTS)</Link>

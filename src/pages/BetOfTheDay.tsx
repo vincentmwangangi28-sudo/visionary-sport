@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import {
   Trophy,
   Zap,
@@ -22,12 +24,15 @@ import {
   Sparkles,
   BarChart3,
   Percent,
+  Bookmark,
+  BookmarkCheck,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function BetOfTheDay() {
   const { predictions, loading } = usePredictions({ limit: 40 });
   const { addSelection, isSelected } = useBetSlip();
+  const { isMatchSaved, toggleSaveMatch } = usePinnedFavorites();
   const [bankroll, setBankroll] = useState<number>(1000);
 
   // Pick the highest confidence match as primary Banker of the Day
@@ -43,11 +48,16 @@ export default function BetOfTheDay() {
   const runnerUps = sorted.slice(1, 4);
 
   const confidence = banker?.confidence_score ?? banker?.confidence ?? 84;
-  const odds = banker?.home_odds && banker?.home_odds > 1 ? banker.home_odds : 1.75;
+  const odds = resolvePickOdds(banker, 1.75);
   const decimalProb = confidence / 100;
   const edge = Math.max(0, decimalProb * odds - 1);
-  const kellyPercent = Math.max(1, Math.min(8, Math.round(((decimalProb * odds - 1) / (odds - 1)) * 100 * 0.5)));
+  const kellyPercent = Math.max(
+    1,
+    Math.min(8, Math.round(((decimalProb * odds - 1) / Math.max(0.01, odds - 1)) * 100 * 0.5))
+  );
   const recommendedStake = Math.round((bankroll * kellyPercent) / 100);
+  const bankerId = banker ? String(banker.id || `${banker.home_team}-${banker.away_team}`) : '';
+  const bankerSaved = bankerId ? isMatchSaved(bankerId) : false;
 
   const faqItems = [
     {
@@ -163,7 +173,33 @@ export default function BetOfTheDay() {
                     {banker.predicted_outcome || banker.prediction || 'Home Win'}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-pressed={bankerSaved}
+                    aria-label={bankerSaved ? 'Remove pick from Watchlist' : 'Save pick to Watchlist'}
+                    className={`text-xs gap-1.5 font-bold ${bankerSaved ? 'border-emerald-500/40 text-emerald-500' : ''}`}
+                    onClick={() =>
+                      toggleSaveMatch({
+                        matchId: bankerId,
+                        homeTeam: banker.home_team,
+                        awayTeam: banker.away_team,
+                        league: banker.league,
+                        kickoffAt: banker.match_date || new Date().toISOString(),
+                        pick: banker.predicted_outcome || banker.prediction || 'Home Win',
+                        confidence,
+                      })
+                    }
+                  >
+                    {bankerSaved ? (
+                      <BookmarkCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                    {bankerSaved ? 'Saved' : 'Watchlist'}
+                  </Button>
                   <Link to={`/predict/${banker.home_team.toLowerCase().replace(/\s+/g, '-')}-vs-${banker.away_team.toLowerCase().replace(/\s+/g, '-')}`}>
                     <Button variant="outline" size="sm" className="text-xs gap-1.5 font-bold">
                       View xG Analytics <ArrowRight className="w-3.5 h-3.5" />
@@ -174,13 +210,13 @@ export default function BetOfTheDay() {
                     className="gap-1.5 font-bold text-xs"
                     onClick={() => {
                       addSelection({
-                        id: banker.id || `${banker.home_team}-${banker.away_team}`,
+                        id: bankerId,
                         homeTeam: banker.home_team,
                         awayTeam: banker.away_team,
                         league: banker.league,
                         matchDate: banker.match_date || new Date().toISOString(),
                         market: '1X2',
-                        selection: banker.predicted_outcome || 'Home Win',
+                        selection: banker.predicted_outcome || banker.prediction || 'Home Win',
                         odds,
                         confidence,
                       });
@@ -188,7 +224,7 @@ export default function BetOfTheDay() {
                     }}
                   >
                     <Zap className="w-3.5 h-3.5" />
-                    {isSelected(banker.id || `${banker.home_team}-${banker.away_team}`, '1X2') ? 'In Tracker' : 'Add to Tracker'}
+                    {isSelected(bankerId, '1X2') ? 'In Tracker' : 'Add to Tracker'}
                   </Button>
                 </div>
               </div>
@@ -242,7 +278,7 @@ export default function BetOfTheDay() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {runnerUps.map((match, idx) => {
-              const matchOdds = match.home_odds && match.home_odds > 1 ? match.home_odds : 1.65;
+              const matchOdds = resolvePickOdds(match, 1.65);
               const matchConf = match.confidence_score ?? match.confidence ?? 78;
               return (
                 <Card key={match.id || idx} className="border bg-card hover:border-primary/40 transition-all">

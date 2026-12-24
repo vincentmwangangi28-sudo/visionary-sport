@@ -1,13 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from 'recharts';
+import React, { Suspense, useState, useEffect, useMemo } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { TeamLogo } from '@/components/TeamLogo';
@@ -57,6 +50,24 @@ import {
   type GoalkeeperLabFilter,
   type ManagerClashFilter,
 } from '@/services/topSiteIntelEngine';
+
+const MomentumProbabilityAreaChart = lazyWithRetry(() =>
+  import('@/components/LiveApiIntelligenceCharts').then((m) => ({
+    default: m.MomentumProbabilityAreaChart,
+  }))
+);
+
+const CumulativeXgAreaChart = lazyWithRetry(() =>
+  import('@/components/LiveApiIntelligenceCharts').then((m) => ({
+    default: m.CumulativeXgAreaChart,
+  }))
+);
+
+const BacktestEquityCurveChart = lazyWithRetry(() =>
+  import('@/components/LiveApiIntelligenceCharts').then((m) => ({
+    default: m.BacktestEquityCurveChart,
+  }))
+);
 
 export type ApiSuiteTab =
   | 'leaders'
@@ -1226,41 +1237,13 @@ export const LiveApiIntelligenceSuite: React.FC<LiveApiIntelligenceSuiteProps> =
                 </div>
 
                 <div className="h-[240px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={momentumSeries} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                      <XAxis dataKey="minute" tick={{ fontSize: 11 }} />
-                      <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                      <Tooltip />
-                      <Area
-                        type="monotone"
-                        dataKey="homeWinPct"
-                        name={`${activeMomentumMatch.home_team} Win %`}
-                        stroke="#10b981"
-                        fill="#10b981"
-                        fillOpacity={0.2}
-                        strokeWidth={2}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="drawPct"
-                        name="Draw %"
-                        stroke="#f59e0b"
-                        fill="#f59e0b"
-                        fillOpacity={0.12}
-                        strokeWidth={1.5}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="awayWinPct"
-                        name={`${activeMomentumMatch.away_team} Win %`}
-                        stroke="#0ea5e9"
-                        fill="#0ea5e9"
-                        fillOpacity={0.18}
-                        strokeWidth={2}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
+                  <Suspense fallback={<Skeleton className="h-[240px] w-full rounded-lg" />}>
+                    <MomentumProbabilityAreaChart
+                      data={momentumSeries}
+                      homeTeam={activeMomentumMatch.home_team}
+                      awayTeam={activeMomentumMatch.away_team}
+                    />
+                  </Suspense>
                 </div>
               </div>
 
@@ -1864,32 +1847,13 @@ export const LiveApiIntelligenceSuite: React.FC<LiveApiIntelligenceSuiteProps> =
                 </div>
 
                 <div className="h-[240px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={activeRegressionMatch.timeline} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                      <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                      <YAxis tick={{ fontSize: 11 }} />
-                      <Tooltip />
-                      <Area
-                        type="stepAfter"
-                        dataKey="homeXg"
-                        name={`${activeRegressionMatch.homeTeam} Cumulative xG`}
-                        stroke="#10b981"
-                        fill="#10b981"
-                        fillOpacity={0.18}
-                        strokeWidth={2.25}
-                      />
-                      <Area
-                        type="stepAfter"
-                        dataKey="awayXg"
-                        name={`${activeRegressionMatch.awayTeam} Cumulative xG`}
-                        stroke="#0ea5e9"
-                        fill="#0ea5e9"
-                        fillOpacity={0.14}
-                        strokeWidth={2}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
+                  <Suspense fallback={<Skeleton className="h-[240px] w-full rounded-lg" />}>
+                    <CumulativeXgAreaChart
+                      data={activeRegressionMatch.timeline}
+                      homeTeam={activeRegressionMatch.homeTeam}
+                      awayTeam={activeRegressionMatch.awayTeam}
+                    />
+                  </Suspense>
                 </div>
               </div>
 
@@ -2589,23 +2553,9 @@ export const LiveApiIntelligenceSuite: React.FC<LiveApiIntelligenceSuiteProps> =
                 </span>
               </div>
               <div className="h-[220px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={backtestResult.equityCurve} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip />
-                    <Area
-                      type="monotone"
-                      dataKey="cumulativeUnits"
-                      name="Net Units"
-                      stroke="#10b981"
-                      fill="#10b981"
-                      fillOpacity={0.18}
-                      strokeWidth={2.25}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<Skeleton className="h-[220px] w-full rounded-lg" />}>
+                  <BacktestEquityCurveChart data={backtestResult.equityCurve} />
+                </Suspense>
               </div>
             </div>
           </div>

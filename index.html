@@ -152,7 +152,7 @@
     <meta name="author" content="PredictPro" />
 
     <!-- Enforce HTTPS & Strong Content Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-k6Y4Xc2fMknIcFXW0wYSTkVd8C+hVlSiRpYsuUaHjYI=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https://phoroglopsu.com https://*.phoroglopsu.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-HeQIGMXcruQgBoA84kc79Gv34DhwT+QIt72klX5kGvc=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https://phoroglopsu.com https://*.phoroglopsu.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <!-- Search Engine & Webmaster Ownership Verification -->
@@ -276,7 +276,7 @@
             if (rawPath === excluded[i] || rawPath.indexOf(excluded[i] + '/') === 0) return;
           }
 
-          var cfg = { enabled: true, testMode: false, adsterraEnabled: true, monetagEnabled: true, monetagMultitagEnabled: false, hilltopAdsEnabled: true, hilltopPopEnabled: true };
+          var cfg = { enabled: true, testMode: false, adsterraEnabled: true, monetagEnabled: true, monetagVignettesEnabled: true, monetagMultitagEnabled: false, hilltopAdsEnabled: true, hilltopPopEnabled: true };
           try {
             var rawCfg = window.localStorage && window.localStorage.getItem('predictpro_adsense_config_v1');
             if (rawCfg) {
@@ -286,6 +286,7 @@
                 if (typeof parsed.testMode === 'boolean') cfg.testMode = parsed.testMode;
                 if (typeof parsed.adsterraEnabled === 'boolean') cfg.adsterraEnabled = parsed.adsterraEnabled;
                 if (typeof parsed.monetagEnabled === 'boolean') cfg.monetagEnabled = parsed.monetagEnabled;
+                if (typeof parsed.monetagVignettesEnabled === 'boolean') cfg.monetagVignettesEnabled = parsed.monetagVignettesEnabled;
                 if (typeof parsed.monetagMultitagEnabled === 'boolean') cfg.monetagMultitagEnabled = parsed.monetagMultitagEnabled;
                 if (typeof parsed.hilltopAdsEnabled === 'boolean') cfg.hilltopAdsEnabled = parsed.hilltopAdsEnabled;
                 if (typeof parsed.hilltopPopEnabled === 'boolean') cfg.hilltopPopEnabled = parsed.hilltopPopEnabled;
@@ -372,8 +373,10 @@
             mountTag('predictpro-monetag-tag-12557959', '12557959', 'https://nap5k.com/tag.min.js');
             mountTag('predictpro-monetag-tag-12557967', null, 'https://5gvci.com/act/files/tag.min.js?z=12557967');
             mountedZones.push('12557967');
-            mountTag('predictpro-monetag-vignette-12557973', '12557973', 'https://n6wxm.com/vignette.min.js');
-            mountTag('predictpro-monetag-vignette-12557974', '12557974', 'https://n6wxm.com/vignette.min.js');
+            if (cfg.monetagVignettesEnabled) {
+              mountTag('predictpro-monetag-vignette-12557973', '12557973', 'https://n6wxm.com/vignette.min.js');
+              mountTag('predictpro-monetag-vignette-12557974', '12557974', 'https://n6wxm.com/vignette.min.js');
+            }
             if (cfg.monetagMultitagEnabled) {
               mountTag('predictpro-monetag-multitag', '325033', 'https://quge5.com/88/tag.min.js');
             }

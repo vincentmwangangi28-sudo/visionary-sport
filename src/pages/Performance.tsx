@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -6,14 +6,25 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/hooks/useAuth';
 import { Link } from 'react-router-dom';
 import { Target, TrendingUp, Zap, Trophy, Plus, BarChart2, CheckCircle, XCircle, Trash2, RefreshCw } from 'lucide-react';
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { toast } from 'sonner';
-import { AccuracyTrendChart } from '@/components/AccuracyTrendChart';
 import { fetchOfficialFinishedResults, evaluateMarketOutcome, gradeSelectionAgainstFeed } from '@/services/autoSettlementService';
+import { resolvePickOdds } from '@/utils/predictionOdds';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
+
+const AccuracyTrendChart = lazyWithRetry(() =>
+  import('@/components/AccuracyTrendChart').then((m) => ({
+    default: m.AccuracyTrendChart,
+  }))
+);
+
+const PerformancePnLChart = lazyWithRetry(
+  () => import('@/components/PerformancePnLChart')
+);
 
 interface BetRecord {
   id: string;
@@ -124,12 +135,11 @@ export default function Performance() {
         const pick = m.prediction || (hScore >= aScore ? 'Home Win' : 'Away Win');
         const evalRes = evaluateMarketOutcome(pick, hScore, aScore);
         const isWin = evalRes ? evalRes.toLowerCase() === 'won' : true;
-        const odds =
-          pick === 'Home Win'
-            ? m.odds?.home || m.home_odds || 1.85
-            : pick === 'Away Win'
-            ? m.odds?.away || m.away_odds || 2.15
-            : m.odds?.draw || m.draw_odds || 3.2;
+        const odds = resolvePickOdds(
+          m,
+          pick === 'Away Win' ? 2.15 : pick === 'Draw' ? 3.2 : 1.85,
+          pick
+        );
         const stake = 500;
         imported.push({
           id: `espn-ft-${m.id}`,
@@ -341,22 +351,18 @@ export default function Performance() {
         </div>
 
         {/* 30-Day Accuracy Trend Recharts Visualizer */}
-        <AccuracyTrendChart bets={bets} />
+        <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl mb-6" />}>
+          <AccuracyTrendChart bets={bets} />
+        </Suspense>
 
         {/* P&L Chart */}
         {chartData.length > 1 && (
           <Card className="mb-6">
             <CardHeader><CardTitle className="text-base">Running P&L Progression (KES)</CardTitle></CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={180}>
-                <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip formatter={(v: number) => [`KES ${v}`, 'P&L']} />
-                  <Line type="monotone" dataKey="pnl" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ fill: 'hsl(var(--primary))' }} />
-                </LineChart>
-              </ResponsiveContainer>
+              <Suspense fallback={<Skeleton className="h-[180px] w-full rounded-lg" />}>
+                <PerformancePnLChart data={chartData} />
+              </Suspense>
             </CardContent>
           </Card>
         )}

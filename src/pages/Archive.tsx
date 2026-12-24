@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { fetchRealtimeFinishedMatches } from '@/services/realtimeFootball';
 import { fetchOfficialFinishedResults, evaluateMarketOutcome } from '@/services/autoSettlementService';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { Link } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -93,12 +94,11 @@ export default function Archive() {
               const predicted = m.prediction || actualOutcome;
               const evalOutcome = evaluateMarketOutcome(predicted, hScore, aScore, m.home_team, m.away_team);
               const isWon = evalOutcome ? evalOutcome === 'won' : predicted === actualOutcome;
-              const oddsVal =
-                predicted === 'Home Win'
-                  ? m.home_odds ?? m.odds?.home ?? 1.85
-                  : predicted === 'Away Win'
-                  ? m.away_odds ?? m.odds?.away ?? 2.25
-                  : m.draw_odds ?? m.odds?.draw ?? 3.20;
+              const oddsVal = resolvePickOdds(
+                m,
+                predicted === 'Away Win' ? 2.25 : predicted === 'Draw' ? 3.20 : 1.85,
+                predicted
+              );
 
               collected.push({
                 id: String(m.id),

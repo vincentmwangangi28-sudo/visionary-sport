@@ -93,11 +93,39 @@ export function publishVerifiedWinProof(proof: Omit<VerifiedWinProof, 'id'>): Ve
   return next;
 }
 
+const UNIFIED_WATCHLIST_STORAGE_KEY = 'predictpro_pinned_dashboard_guest';
+const PINS_UPDATED_EVENT = 'predictpro_pins_updated';
+
+function readUnifiedDashboardPayload(): Record<string, unknown> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(UNIFIED_WATCHLIST_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
 export function getUserWatchlist(): WatchlistFixtureItem[] {
   if (typeof window === 'undefined') return DEFAULT_WATCHLIST_FIXTURES;
   try {
-    const raw = localStorage.getItem('predictpro_user_watchlist');
-    return raw ? JSON.parse(raw) : DEFAULT_WATCHLIST_FIXTURES;
+    const payload = readUnifiedDashboardPayload();
+    const saved = Array.isArray(payload.savedMatches) ? payload.savedMatches : [];
+    return saved
+      .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === 'object'))
+      .map((entry) => ({
+        matchId: String(entry.matchId || ''),
+        homeTeam: String(entry.homeTeam || ''),
+        awayTeam: String(entry.awayTeam || ''),
+        league: String(entry.league || 'Football'),
+        matchDate: String(entry.kickoffAt || entry.matchDate || new Date().toISOString()),
+        pick: String(entry.pick || '1X2'),
+        confidence: typeof entry.confidence === 'number' ? entry.confidence : 0,
+        addedAt: String(entry.savedAt || entry.addedAt || new Date().toISOString()),
+      }))
+      .filter((entry) => entry.matchId.length > 0);
   } catch {
     return DEFAULT_WATCHLIST_FIXTURES;
   }
@@ -107,18 +135,43 @@ export function toggleWatchlistFixture(item: WatchlistFixtureItem): {
   list: WatchlistFixtureItem[];
   added: boolean;
 } {
-  const current = getUserWatchlist();
-  const exists = current.some((x) => x.matchId === item.matchId);
-  const next = exists
-    ? current.filter((x) => x.matchId !== item.matchId)
-    : [item, ...current];
+  const payload = readUnifiedDashboardPayload();
+  const saved = Array.isArray(payload.savedMatches) ? [...payload.savedMatches] : [];
+  const exists = saved.some(
+    (x) => x && typeof x === 'object' && String((x as Record<string, unknown>).matchId) === item.matchId
+  );
+  const nextSaved = exists
+    ? saved.filter(
+        (x) => !(x && typeof x === 'object' && String((x as Record<string, unknown>).matchId) === item.matchId)
+      )
+    : [
+        {
+          matchId: item.matchId,
+          homeTeam: item.homeTeam,
+          awayTeam: item.awayTeam,
+          league: item.league,
+          kickoffAt: item.matchDate,
+          pick: item.pick,
+          confidence: item.confidence,
+          savedAt: item.addedAt || new Date().toISOString(),
+        },
+        ...saved,
+      ];
   try {
-    localStorage.setItem('predictpro_user_watchlist', JSON.stringify(next));
+    const nextPayload = {
+      ...payload,
+      savedMatches: nextSaved,
+      lastUpdated: new Date().toISOString(),
+    };
+    localStorage.setItem(UNIFIED_WATCHLIST_STORAGE_KEY, JSON.stringify(nextPayload));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(PINS_UPDATED_EVENT));
+    }
     broadcastAdminSync('watchlist');
   } catch {
     // ignore
   }
-  return { list: next, added: !exists };
+  return { list: getUserWatchlist(), added: !exists };
 }
 
 export function getBankrollSyncedSlips(): BankrollSyncedSlip[] {

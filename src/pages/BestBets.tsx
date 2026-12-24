@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -21,6 +21,7 @@ import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { mergeAndPreservePredictions } from '@/services/predictionStorage';
 import { isPlayedOrPastMatch, sortMatchesByDatePriority } from '@/lib/dateFilterUtils';
 import { buildCanonicalShareUrl } from '@/utils/referralLinks';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 
 function sanitizeAndDeduplicate(list: Prediction[]): Prediction[] {
   const sortedByDate = sortMatchesByDatePriority(list.filter(p => !isPlayedOrPastMatch(p)));
@@ -51,18 +52,33 @@ export default function BestBets() {
   const [bets, setBets] = useState<Prediction[]>([]);
   const [loading, setLoading] = useState(true);
   const [minConf, setMinConf] = useState(70);
+  const [leagueFilter, setLeagueFilter] = useState('all');
   const { addSelections } = useBetSlip();
 
+  const availableLeagues = useMemo(() => {
+    const unique = new Set<string>();
+    for (const b of bets) {
+      if (b.league?.trim()) unique.add(b.league.trim());
+    }
+    return Array.from(unique).sort((a, b) => a.localeCompare(b));
+  }, [bets]);
+
+  const filteredBets = useMemo(() => {
+    if (leagueFilter === 'all') return bets;
+    return bets.filter((b) => (b.league || '').toLowerCase() === leagueFilter.toLowerCase());
+  }, [bets, leagueFilter]);
+
   const handleLoadTopPicks = () => {
-    if (bets.length === 0) return;
-    const top3 = bets.slice(0, 3).map(b => ({
+    const source = filteredBets.length > 0 ? filteredBets : bets;
+    if (source.length === 0) return;
+    const top3 = source.slice(0, 3).map((b) => ({
       match: `${b.home_team} vs ${b.away_team}`,
       homeTeam: b.home_team,
       awayTeam: b.away_team,
       league: b.league,
       matchDate: b.match_date,
-      market: b.predicted_outcome || b.prediction || 'Home Win',
-      odds: b.home_odds || 1.90,
+      market: getPrediction(b) || 'Home Win',
+      odds: resolvePickOdds(b, 1.90),
       confidence: getConfidence(b) || 75,
     }));
     addSelections(top3);
@@ -233,15 +249,15 @@ export default function BestBets() {
 
         <DailyMatchdayBriefingCard defaultMode="morning" />
 
-        {!loading && bets.length >= 3 && (
+        {!loading && filteredBets.length >= 3 && (
           <ViralSlipShareCard
             title="Top 3 High-Consensus AI Banker Treble"
-            items={bets.slice(0, 3).map((b) => ({
+            items={filteredBets.slice(0, 3).map((b) => ({
               homeTeam: b.home_team,
               awayTeam: b.away_team,
               league: b.league,
               market: getPrediction(b),
-              odds: b.home_odds || 1.85,
+              odds: resolvePickOdds(b, 1.85),
               confidence: getConfidence(b) || 78,
             }))}
             canonicalPath="/best-bets"
@@ -258,44 +274,87 @@ export default function BestBets() {
           </Link>
         </div>
 
-        {/* Confidence filter */}
-        <div className="flex gap-2 mb-6 flex-wrap" role="group" aria-label="Confidence threshold filters">
-          {[60, 70, 75, 80].map(c => (
-            <Button 
-              key={c} 
-              size="sm" 
-              variant={minConf === c ? 'default' : 'outline'}
-              onClick={() => setMinConf(c)} 
-              className="gap-1.5"
-              aria-pressed={minConf === c}
-            >
-              <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{c}%+</span>
-            </Button>
-          ))}
-          <Badge variant="outline" className="ml-auto self-center px-3 py-1.5">
-            {bets.length} picks found
-          </Badge>
+        {/* Confidence & league filters */}
+        <div className="space-y-3 mb-6">
+          <div className="flex gap-2 flex-wrap" role="group" aria-label="Confidence threshold filters">
+            {[60, 70, 75, 80].map((c) => (
+              <Button
+                key={c}
+                size="sm"
+                variant={minConf === c ? 'default' : 'outline'}
+                onClick={() => setMinConf(c)}
+                className="gap-1.5"
+                aria-pressed={minConf === c}
+              >
+                <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{c}%+</span>
+              </Button>
+            ))}
+            <Badge variant="outline" className="ml-auto self-center px-3 py-1.5">
+              {filteredBets.length} picks found
+            </Badge>
+          </div>
+
+          {availableLeagues.length > 1 && (
+            <div className="flex gap-1.5 flex-wrap" role="group" aria-label="League filters">
+              <Button
+                size="sm"
+                variant={leagueFilter === 'all' ? 'default' : 'outline'}
+                onClick={() => setLeagueFilter('all')}
+                className="h-7 text-xs"
+                aria-pressed={leagueFilter === 'all'}
+              >
+                All Leagues
+              </Button>
+              {availableLeagues.map((lg) => (
+                <Button
+                  key={lg}
+                  size="sm"
+                  variant={leagueFilter === lg ? 'default' : 'outline'}
+                  onClick={() => setLeagueFilter(lg)}
+                  className="h-7 text-xs"
+                  aria-pressed={leagueFilter === lg}
+                >
+                  {lg}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
 
         {loading ? (
           <PredictionListSkeleton count={6} />
-        ) : bets.length === 0 ? (
+        ) : filteredBets.length === 0 ? (
           <div className="text-center py-20">
             <Zap className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <p className="font-semibold text-lg">No predictions at {minConf}%+ confidence</p>
-            <p className="text-muted-foreground mt-1 mb-4">Try a lower threshold to see more picks</p>
-            <Button onClick={() => setMinConf(60)} variant="outline">Show All (60%+)</Button>
+            <p className="font-semibold text-lg">
+              {leagueFilter !== 'all'
+                ? `No ${minConf}%+ picks in ${leagueFilter}`
+                : `No predictions at ${minConf}%+ confidence`}
+            </p>
+            <p className="text-muted-foreground mt-1 mb-4">
+              Try a lower threshold or switch back to all leagues to see more picks
+            </p>
+            <div className="flex gap-2 justify-center flex-wrap">
+              {leagueFilter !== 'all' && (
+                <Button onClick={() => setLeagueFilter('all')} variant="outline">
+                  Show All Leagues
+                </Button>
+              )}
+              <Button onClick={() => setMinConf(60)} variant="outline">
+                Show All (60%+)
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {bets.slice(0, 3).map((p) => (
+            {filteredBets.slice(0, 3).map((p) => (
               <PredictionCard key={p.id} prediction={p} />
             ))}
-            {bets.length > 3 && (
+            {filteredBets.length > 3 && (
               <AdBannerInFeed feedStyle="card" className="sm:col-span-2 lg:col-span-3" />
             )}
-            {bets.slice(3).map((p) => (
+            {filteredBets.slice(3).map((p) => (
               <PredictionCard key={p.id} prediction={p} />
             ))}
           </div>

@@ -10,6 +10,7 @@ export interface AdSenseConfig {
   testMode: boolean;
   adsterraEnabled: boolean;
   monetagEnabled: boolean;
+  monetagVignettesEnabled: boolean;
   monetagMultitagEnabled: boolean;
   hilltopAdsEnabled: boolean;
   hilltopPopEnabled: boolean;
@@ -38,6 +39,7 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   testMode: false,
   adsterraEnabled: true,
   monetagEnabled: true,
+  monetagVignettesEnabled: true,
   monetagMultitagEnabled: false,
   hilltopAdsEnabled: true,
   hilltopPopEnabled: true,
@@ -64,6 +66,8 @@ export function getAdSenseConfig(): AdSenseConfig {
       publisherId: '',
       adsterraEnabled: typeof parsed.adsterraEnabled === 'boolean' ? parsed.adsterraEnabled : true,
       monetagEnabled: typeof parsed.monetagEnabled === 'boolean' ? parsed.monetagEnabled : true,
+      monetagVignettesEnabled:
+        typeof parsed.monetagVignettesEnabled === 'boolean' ? parsed.monetagVignettesEnabled : true,
       monetagMultitagEnabled:
         typeof parsed.monetagMultitagEnabled === 'boolean' ? parsed.monetagMultitagEnabled : false,
       hilltopAdsEnabled:

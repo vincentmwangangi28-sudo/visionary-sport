@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { fetchRealtimeLiveMatches, fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { toast } from 'sonner';
 
 interface SharpSplitFixture {
@@ -70,7 +71,8 @@ export const SharpMoneySplitsPage: React.FC = () => {
       const derived: SharpSplitFixture[] = [];
 
       for (const m of liveList.slice(0, 6)) {
-        const currOdds = m.prediction === 'Away Win' ? (m.away_odds || 2.05) : (m.home_odds || 1.82);
+        const livePick = m.prediction || m.predicted_outcome || 'Home Win';
+        const currOdds = resolvePickOdds(m, livePick.toLowerCase().includes('away') ? 2.05 : livePick.toLowerCase().includes('draw') ? 3.2 : 1.82, livePick);
         const openOdds = Number((currOdds * 1.14).toFixed(2));
         const clvEdge = Number((((openOdds - currOdds) / currOdds) * 100).toFixed(1));
         const compLower = (m.competition || '').toLowerCase();
@@ -110,9 +112,10 @@ export const SharpMoneySplitsPage: React.FC = () => {
 
       for (const f of upcomingList.slice(0, 12)) {
         const pick = f.predicted_outcome || f.prediction || 'Home Win';
-        const isAway = pick === 'Away Win';
-        const currOdds = isAway ? (f.away_odds || 2.1) : (f.home_odds || 1.85);
-        const openRaw = isAway ? f.away_odds_open : f.home_odds_open;
+        const isAway = pick.toLowerCase().includes('away');
+        const isDraw = pick.toLowerCase().includes('draw');
+        const currOdds = resolvePickOdds(f, isAway ? 2.1 : isDraw ? 3.2 : 1.85, pick);
+        const openRaw = isAway ? f.away_odds_open : isDraw ? f.draw_odds_open : f.home_odds_open;
         const openOdds = openRaw && openRaw > currOdds ? openRaw : Number((currOdds * 1.13).toFixed(2));
         const clvEdge = f.clv_edge_pct ?? Number((((openOdds - currOdds) / currOdds) * 100).toFixed(1));
         const leagueLower = (f.league || '').toLowerCase();

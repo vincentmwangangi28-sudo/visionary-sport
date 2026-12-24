@@ -140,7 +140,7 @@ export const AdminSystemConfigTab: React.FC = () => {
         actorEmail: 'vincentmwangangi28@gmail.com',
         category: 'config',
         action: 'Updated Multi-Network Monetization (Adsterra + Monetag + HilltopAds)',
-        details: `Saved live config: VIP=${config.vipGateEnforced ? 'Strict' : 'Off'}, Model=${config.geminiModel}, Ads=${adConfig.enabled ? 'Enabled' : 'Disabled'}, Adsterra=${adConfig.adsterraEnabled}, Monetag=${adConfig.monetagEnabled}, HilltopAds=${adConfig.hilltopAdsEnabled}, HilltopPop=${adConfig.hilltopPopEnabled}`,
+        details: `Saved live config: VIP=${config.vipGateEnforced ? 'Strict' : 'Off'}, Model=${config.geminiModel}, Ads=${adConfig.enabled ? 'Enabled' : 'Disabled'}, Adsterra=${adConfig.adsterraEnabled}, Monetag=${adConfig.monetagEnabled}, MonetagVignettes=${adConfig.monetagVignettesEnabled}, HilltopAds=${adConfig.hilltopAdsEnabled}, HilltopPop=${adConfig.hilltopPopEnabled}`,
         severity: config.maintenanceMode ? 'warning' : 'info',
         ipAddress: '197.237.142.88 (Nairobi, KE)',
       });
@@ -598,7 +598,7 @@ export const AdminSystemConfigTab: React.FC = () => {
 
               <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/30">
                 <div className="space-y-0.5 pr-2">
-                  <Label className="text-xs font-medium cursor-pointer">Monetag Live Tag (Zone 12512790 + SW 12512698)</Label>
+                  <Label className="text-xs font-medium cursor-pointer">Monetag Live Tags (12512790, 12557959, 12557967 + SW 12512698)</Label>
                   <p className="text-[11px] text-muted-foreground">
                     Active across public routes with link/navigation hijack guard enabled.
                   </p>
@@ -634,6 +634,19 @@ export const AdminSystemConfigTab: React.FC = () => {
                   onCheckedChange={(checked) => handleAdConfigChange('hilltopPopEnabled', checked)}
                 />
               </div>
+            </div>
+
+            <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/20">
+              <div className="space-y-0.5 pr-2">
+                <Label className="text-xs font-medium cursor-pointer">Monetag Vignette Ads (Zones 12557973 &amp; 12557974 · n6wxm.com)</Label>
+                <p className="text-[11px] text-muted-foreground">
+                  Full-screen overlay vignette layer controlled independently so you can disable it without pausing your main Monetag tags.
+                </p>
+              </div>
+              <Switch
+                checked={adConfig.monetagVignettesEnabled}
+                onCheckedChange={(checked) => handleAdConfigChange('monetagVignettesEnabled', checked)}
+              />
             </div>
 
             <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/20">

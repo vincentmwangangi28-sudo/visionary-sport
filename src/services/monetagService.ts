@@ -72,6 +72,7 @@ let navigationGuardObserver: MutationObserver | null = null;
 export interface MountMonetagOptions {
   pathname?: string;
   isAdFree?: boolean;
+  includeVignettes?: boolean;
   includeMultiTag325033?: boolean;
 }
 
@@ -236,19 +237,26 @@ export function mountMonetagMultitag(options?: MountMonetagOptions): boolean {
     target
   );
 
-  injectMonetagTagScript(
-    MONETAG_VIGNETTE_12557973_SCRIPT_ID,
-    MONETAG_VIGNETTE_12557973_ZONE_ID,
-    MONETAG_VIGNETTE_12557973_SCRIPT_URL,
-    target
-  );
+  if (options?.includeVignettes !== false) {
+    injectMonetagTagScript(
+      MONETAG_VIGNETTE_12557973_SCRIPT_ID,
+      MONETAG_VIGNETTE_12557973_ZONE_ID,
+      MONETAG_VIGNETTE_12557973_SCRIPT_URL,
+      target
+    );
 
-  injectMonetagTagScript(
-    MONETAG_VIGNETTE_12557974_SCRIPT_ID,
-    MONETAG_VIGNETTE_12557974_ZONE_ID,
-    MONETAG_VIGNETTE_12557974_SCRIPT_URL,
-    target
-  );
+    injectMonetagTagScript(
+      MONETAG_VIGNETTE_12557974_SCRIPT_ID,
+      MONETAG_VIGNETTE_12557974_ZONE_ID,
+      MONETAG_VIGNETTE_12557974_SCRIPT_URL,
+      target
+    );
+  } else {
+    for (const id of [MONETAG_VIGNETTE_12557973_SCRIPT_ID, MONETAG_VIGNETTE_12557974_SCRIPT_ID]) {
+      const vig = document.getElementById(id);
+      if (vig) vig.remove();
+    }
+  }
 
   if (options?.includeMultiTag325033) {
     injectMonetagTagScript(

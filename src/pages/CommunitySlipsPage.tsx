@@ -5,6 +5,7 @@ import { SEO } from '@/components/SEO';
 import { useBetSlip, BetSelectionInput } from '@/hooks/useBetSlip';
 import { usePredictions } from '@/hooks/usePredictions';
 import type { Prediction } from '@/types/prediction';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -42,19 +43,13 @@ interface CommunitySlipItem {
 
 function predictionToLeg(p: Prediction, forceOver = false): BetSelectionInput {
   const pick = forceOver ? 'Over 1.5 Goals' : p.predicted_outcome || p.prediction || 'Home Win';
-  const oddsRaw = forceOver
-    ? 1.32
-    : pick === 'Away Win'
-    ? p.away_odds
-    : pick === 'Draw'
-    ? p.draw_odds
-    : p.home_odds;
+  const odds = forceOver ? 1.32 : resolvePickOdds(p, 1.75, pick);
   return {
     homeTeam: p.home_team,
     awayTeam: p.away_team,
     league: p.league || 'International',
     market: pick,
-    odds: Number(oddsRaw) || 1.75,
+    odds,
     confidence: Number(p.confidence_score ?? p.confidence ?? 78),
   };
 }

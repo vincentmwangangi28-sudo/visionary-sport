@@ -11,11 +11,13 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { useAuth } from '@/hooks/useAuth';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { AccaFixtureListSkeleton } from '@/components/PredictionCardSkeleton';
 import { LiveParlaySettlementBar } from '@/components/LiveParlaySettlementBar';
 import { fetchRealtimeLiveMatches } from '@/services/realtimeFootball';
 import { fetchOfficialFinishedResults, gradeSelectionAgainstFeed } from '@/services/autoSettlementService';
-import { Trash2, Plus, Share2, Copy, CheckCheck, Flame, Download, Sparkles, ArrowLeftRight } from 'lucide-react';
+import { Trash2, Plus, Share2, Copy, CheckCheck, Flame, Download, Sparkles, ArrowLeftRight, Bookmark, BookmarkCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { AccaOptimizerPanel } from '@/components/AccaOptimizerPanel';
 import { curateAccaWithGemini } from '@/services/geminiTasksService';
@@ -37,6 +39,7 @@ import {
 export default function AccumulatorBuilder() {
   const { user } = useAuth();
   const { predictions, isLoading } = usePredictions(1);
+  const { isMatchSaved, toggleSaveMatch } = usePinnedFavorites();
   const {
     selections,
     stake,
@@ -191,17 +194,56 @@ export default function AccumulatorBuilder() {
     setTimeout(() => setCopied(false), 2500);
   };
 
-  const shareAcca = async () => {
+  const copySlipText = async (preferNativeShare = false) => {
     hapticService.success();
-    const text = `${selections.length}-Fold Accumulator\n\n${selections
-      .map((s) => `• ${s.homeTeam} vs ${s.awayTeam} — ${s.market} @ ${s.odds.toFixed(2)}`)
-      .join('\n')}\n\nCombined Odds: ${totalOdds.toFixed(2)} (${combinedConfidence}%)\n${
-      generatedCode ? `Code (${selectedBookmaker}): ${generatedCode}\n` : ''
-    }predictpro.guru/accumulator`;
-    if (navigator.share) await navigator.share({ title: 'My Accumulator', text });
-    else {
-      navigator.clipboard.writeText(text);
-      toast.success('Copied slip to clipboard');
+    const effectiveReturn = bonusMultiplier > 0 ? boostedReturn : potentialReturn;
+    const text =
+      `${selections.length}-Fold Accumulator\n\n` +
+      selections
+        .map((s) => `• ${s.homeTeam} vs ${s.awayTeam} — ${s.market} @ ${s.odds.toFixed(2)}`)
+        .join('\n') +
+      `\n\nCombined Odds: ${totalOdds.toFixed(2)} (${combinedConfidence}%)\n` +
+      `Stake: ${currency} ${stake.toLocaleString('en-US', { maximumFractionDigits: 0 })} → Est. Return: ${currency} ${effectiveReturn.toLocaleString('en-US', { maximumFractionDigits: 0 })}\n` +
+      (generatedCode ? `Code (${selectedBookmaker}): ${generatedCode}\n` : '') +
+      `https://predictpro.guru/accumulator`;
+    if (preferNativeShare && navigator.share) {
+      await navigator.share({ title: 'My Accumulator', text });
+    } else {
+      await navigator.clipboard.writeText(text);
+      toast.success('Copied shareable slip summary to clipboard');
+    }
+  };
+
+  const allLegsSaved = useMemo(
+    () =>
+      selections.length > 0 &&
+      selections.every((s) => isMatchSaved(s.matchId || s.id)),
+    [selections, isMatchSaved]
+  );
+
+  const handleSaveLegsToWatchlist = () => {
+    if (selections.length === 0) return;
+    let added = 0;
+    selections.forEach((s) => {
+      const id = s.matchId || s.id;
+      if (!isMatchSaved(id)) {
+        toggleSaveMatch({
+          matchId: id,
+          homeTeam: s.homeTeam,
+          awayTeam: s.awayTeam,
+          league: s.league || 'Football',
+          kickoffAt: s.matchDate || new Date().toISOString(),
+          pick: s.market,
+          confidence: s.confidence,
+        });
+        added += 1;
+      }
+    });
+    if (added > 0) {
+      hapticService.success();
+      toast.success(`Saved ${added} accumulator leg${added === 1 ? '' : 's'} to your Watchlist`);
+    } else {
+      toast.info('All legs in this slip are already saved in your Watchlist');
     }
   };
 
@@ -219,23 +261,24 @@ export default function AccumulatorBuilder() {
       picks.sort((a, b) => (b.confidence_score ?? b.confidence ?? 0) - (a.confidence_score ?? a.confidence ?? 0));
       selected = picks.slice(0, 3);
     } else if (preset === 'value') {
-      selected = picks.filter((p) => (p.home_odds ?? 2) >= 1.7 || (p.away_odds ?? 2) >= 1.7).slice(0, 4);
+      selected = picks.filter((p) => resolvePickOdds(p, 1.95) >= 1.7).slice(0, 4);
       if (selected.length < 4) selected = picks.slice(0, 4);
     } else {
       selected = picks
-        .filter((p) => (p.home_odds ?? 2) >= 1.85 || (p.away_odds ?? 2) >= 1.85 || (p.draw_odds ?? 3) >= 3.0)
+        .filter((p) => resolvePickOdds(p, 1.95) >= 1.85)
         .slice(0, 5);
       if (selected.length < 5) selected = picks.slice(0, 5);
     }
 
     const bets = selected.map((p) => ({
+      matchId: String(p.id),
       match: `${p.home_team} vs ${p.away_team}`,
       homeTeam: p.home_team,
       awayTeam: p.away_team,
       league: p.league,
       matchDate: p.match_date,
       market: p.predicted_outcome || p.prediction || 'Home Win',
-      odds: p.home_odds || 1.95,
+      odds: resolvePickOdds(p, 1.95),
       confidence: p.confidence_score ?? p.confidence ?? 70,
     }));
 
@@ -839,10 +882,30 @@ export default function AccumulatorBuilder() {
                         >
                           <Download className="h-3.5 w-3.5" /> Save PNG
                         </Button>
-                        <Button variant="outline" size="sm" onClick={shareAcca} className="gap-1 text-xs font-medium">
-                          <Copy className="h-3.5 w-3.5" /> Copy
+                        <Button variant="outline" size="sm" onClick={() => copySlipText(false)} className="gap-1 text-xs font-medium">
+                          <Copy className="h-3.5 w-3.5" /> Copy Slip
                         </Button>
                       </div>
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleSaveLegsToWatchlist}
+                        disabled={allLegsSaved}
+                        className={`w-full gap-1.5 text-xs font-semibold ${
+                          allLegsSaved ? 'border-emerald-500/40 text-emerald-500' : ''
+                        }`}
+                      >
+                        {allLegsSaved ? (
+                          <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        {allLegsSaved
+                          ? 'All Legs Saved in Watchlist'
+                          : `Save ${selections.length} Leg${selections.length === 1 ? '' : 's'} to Watchlist`}
+                      </Button>
 
                       {!user && (
                         <button

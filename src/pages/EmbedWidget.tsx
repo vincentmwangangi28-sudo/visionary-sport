@@ -4,6 +4,7 @@ import { SEO } from '@/components/SEO';
 import { usePredictions } from '@/hooks/usePredictions';
 import { fetchRealtimeLiveMatches } from '@/services/realtimeFootball';
 import type { NormalizedMatch } from '@/lib/matchNormalizer';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { Zap, Radio, TrendingUp, Sparkles, BarChart3, ExternalLink, Crosshair, Trophy, Tv } from 'lucide-react';
 
 export default function EmbedWidget() {
@@ -61,7 +62,7 @@ export default function EmbedWidget() {
         match: top ? `${top.home_team} vs ${top.away_team}` : 'Syncing ESPN Matchday...',
         league: top?.competition || top?.league || 'Global Football Schedule',
         pick: top?.predicted_outcome || top?.prediction || 'Checking live markets',
-        odds: top ? (top.home_odds || 1.85).toFixed(2) : '--',
+        odds: top ? resolvePickOdds(top, 1.85).toFixed(2) : '--',
         confidence: top ? `${topConf}% AI Confidence` : 'Syncing',
         xg: top ? `${topXgH} vs ${topXgA}` : '--',
         score: top ? topScore : '--',
@@ -75,7 +76,7 @@ export default function EmbedWidget() {
         match: top ? `${top.home_team} vs ${top.away_team}` : 'Syncing Match of the Day...',
         league: top?.competition || 'Matchday Spotlight',
         pick: top?.predicted_outcome || 'Poisson Fair Value',
-        odds: top ? (top.home_odds || 1.88).toFixed(2) : '--',
+        odds: top ? resolvePickOdds(top, 1.88).toFixed(2) : '--',
         confidence: top ? `${topConf}% Model Lock` : 'Syncing',
         xg: top ? `${topXgH} vs ${topXgA} xG` : '--',
         score: top ? `${topScore} Projected` : '--',
@@ -93,7 +94,7 @@ export default function EmbedWidget() {
           activeUpcoming.length >= 2
             ? activeUpcoming
                 .slice(0, 3)
-                .reduce((acc, p) => acc * Math.max(1.2, p.home_odds || 1.65), 1)
+                .reduce((acc, p) => acc * Math.max(1.2, resolvePickOdds(p, 1.65)), 1)
                 .toFixed(2)
             : '--',
         confidence: `${activeUpcoming.length} Real Fixtures Loaded`,
@@ -109,7 +110,7 @@ export default function EmbedWidget() {
         match: topClubsSummary,
         league: 'Verified Live & Upcoming Slate',
         pick: top ? `${top.home_team} ${top.predicted_outcome || '1X2'}` : 'Syncing daily bankers...',
-        odds: top ? (top.home_odds || 1.85).toFixed(2) : '--',
+        odds: top ? resolvePickOdds(top, 1.85).toFixed(2) : '--',
         confidence: top ? `${topConf}% Consensus` : 'Syncing',
         xg: top ? `${topXgH} - ${topXgA} xG` : '--',
         score: `${activeUpcoming.length} Upcoming`,
@@ -127,7 +128,7 @@ export default function EmbedWidget() {
           : 'No Live Matches In Progress',
         league: live?.league || top?.competition || 'Live Matchday Feed',
         pick: live ? `Live Score: ${live.homeScore} - ${live.awayScore}` : top?.predicted_outcome || 'Pre-Match Standby',
-        odds: live ? (live.homeOdds || 1.95).toFixed(2) : top ? (top.home_odds || 1.95).toFixed(2) : '--',
+        odds: live ? (live.homeOdds || 1.95).toFixed(2) : top ? resolvePickOdds(top, 1.95).toFixed(2) : '--',
         confidence: live ? `${live.statusDetail || 'In Play'}` : 'Pre-Kickoff',
         xg: live ? `${live.homeTeam.slice(0, 3).toUpperCase()} ${live.homeScore}-${live.awayScore} ${live.awayTeam.slice(0, 3).toUpperCase()}` : top ? `${topXgH} vs ${topXgA}` : '--',
         score: live ? `${live.homeScore}-${live.awayScore}` : '0-0 (Pre)',
@@ -155,7 +156,7 @@ export default function EmbedWidget() {
         match: top ? `${top.home_team} vs ${top.away_team}` : 'Syncing Jackpot Pool...',
         league: top?.competition || 'Global Jackpot Pool',
         pick: top?.predicted_outcome || '1X (Double Chance)',
-        odds: top ? (top.home_odds || 1.72).toFixed(2) : '--',
+        odds: top ? resolvePickOdds(top, 1.72).toFixed(2) : '--',
         confidence: top ? `${topConf}% Hedged` : 'Syncing',
         xg: top ? `${topXgH} vs ${topXgA}` : '--',
         score: topScore,
@@ -169,7 +170,7 @@ export default function EmbedWidget() {
         match: top ? `${top.home_team} vs ${top.away_team}` : 'Scanning +EV Lines...',
         league: top?.competition || 'Global Markets',
         pick: top?.predicted_outcome || 'Home Draw No Bet',
-        odds: top ? (top.home_odds || 1.88).toFixed(2) : '--',
+        odds: top ? resolvePickOdds(top, 1.88).toFixed(2) : '--',
         confidence: top ? `${topConf}% Model Edge` : 'Syncing',
         xg: top ? `${topXgH} vs ${topXgA}` : '--',
         score: topScore,
@@ -197,7 +198,7 @@ export default function EmbedWidget() {
         match: top ? `${top.competition || 'League'} xPTS Pulse` : 'Syncing Standings...',
         league: 'Expected Points (xPTS) vs Actual',
         pick: top ? `${top.home_team} Home xG Advantage` : 'Syncing',
-        odds: top ? (top.home_odds || 1.85).toFixed(2) : '--',
+        odds: top ? resolvePickOdds(top, 1.85).toFixed(2) : '--',
         confidence: top ? `${topConf}% Justice Conf` : 'Syncing',
         xg: top ? `${topXgH} vs ${topXgA} xG` : '--',
         score: topScore,
@@ -211,7 +212,7 @@ export default function EmbedWidget() {
         match: live ? `${live.homeTeam} vs ${live.awayTeam}` : top ? `${top.home_team} vs ${top.away_team}` : 'Awaiting Kickoff...',
         league: live?.league || top?.competition || 'Matchday Telemetry',
         pick: live ? `${live.homeTeam} ${live.homeScore} - ${live.awayScore} ${live.awayTeam}` : top?.predicted_outcome || 'Pre-Match Preview',
-        odds: top ? (top.home_odds || 1.91).toFixed(2) : '--',
+        odds: top ? resolvePickOdds(top, 1.91).toFixed(2) : '--',
         confidence: top ? `${topConf}% Win Prob` : 'Syncing',
         xg: top ? `${topXgH} vs ${topXgA} xG` : '--',
         score: live ? `${live.homeScore}-${live.awayScore}` : topScore,

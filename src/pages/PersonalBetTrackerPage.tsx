@@ -13,6 +13,7 @@ import {
   type BetSettlementStatus,
 } from '@/services/phase11AnalyticsService';
 import { usePredictions } from '@/hooks/usePredictions';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { toast } from 'sonner';
 import {
   RefreshCw,
@@ -59,7 +60,8 @@ export const PersonalBetTrackerPage: React.FC = () => {
       setHomeTeam(first.home_team);
       setAwayTeam(first.away_team);
       setLeague(first.league || 'Football');
-      if (first.home_odds) setOdds(Number(first.home_odds).toFixed(2));
+      const resolvedOdds = resolvePickOdds(first, 1.85);
+      setOdds(resolvedOdds.toFixed(2));
     }
   }, [predictions, homeTeam, awayTeam]);
 

@@ -149,6 +149,20 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
     });
 
     mockIsPremium = false;
+    saveAdSenseConfig({ monetagEnabled: true, monetagVignettesEnabled: false });
+    rerender(
+      <MemoryRouter initialEntries={['/']}>
+        <MonetagMultitag />
+      </MemoryRouter>
+    );
+    await waitFor(() => {
+      expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).not.toBeNull();
+      expect(document.getElementById(MONETAG_TAG_12557959_SCRIPT_ID)).not.toBeNull();
+      expect(document.getElementById(MONETAG_TAG_12557967_SCRIPT_ID)).not.toBeNull();
+      expect(document.getElementById(MONETAG_VIGNETTE_12557973_SCRIPT_ID)).toBeNull();
+      expect(document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID)).toBeNull();
+    });
+
     saveAdSenseConfig({ monetagEnabled: false });
     rerender(
       <MemoryRouter initialEntries={['/']}>

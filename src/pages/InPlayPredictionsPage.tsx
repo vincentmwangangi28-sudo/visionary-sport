@@ -12,6 +12,7 @@ import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { MatchDeepSummaryPanel } from '@/components/MatchDeepSummaryPanel';
 import { MatchTacticalSimulatorModal } from '@/components/MatchTacticalSimulatorModal';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { Button } from '@/components/ui/button';
 import {
   Activity,
@@ -237,9 +238,7 @@ export const InPlayPredictionsPage: React.FC = () => {
               ? `Over ${m.over_under_line} Match Goals (${m.prediction || 'Home Win'})`
               : `${m.prediction || `${homeTeam} or Draw`} & Over 1.5 Goals`;
 
-          const liveOdds = Number(
-            (m.prediction === 'Away Win' ? m.away_odds : m.prediction === 'Draw' ? m.draw_odds : m.home_odds) || 1.78
-          );
+          const liveOdds = Number(resolvePickOdds(m, 1.78, m.prediction));
           const aiProbability = Number(m.confidence || 82);
 
           return {

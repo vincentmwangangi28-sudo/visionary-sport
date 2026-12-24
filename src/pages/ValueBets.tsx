@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -9,7 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ValueBetListSkeleton } from '@/components/PredictionCardSkeleton';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { getConfidence, getPrediction, type Prediction } from '@/types/prediction';
-import { TrendingUp, Zap, AlertTriangle, RefreshCw, Info, Sparkles, Plus, CheckCheck, ArrowRight } from 'lucide-react';
+import { resolvePickOdds } from '@/utils/predictionOdds';
+import { TrendingUp, Zap, AlertTriangle, RefreshCw, Info, Sparkles, Plus, CheckCheck, ArrowRight, ArrowUpDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
 import { TeamLogo } from '@/components/TeamLogo';
@@ -31,8 +32,33 @@ export default function ValueBets() {
   const [loading, setLoading] = useState(true);
   const [geminiScreenResult, setGeminiScreenResult] = useState<GeminiValueResult | null>(null);
   const [loadingGemini, setLoadingGemini] = useState(false);
+  const [leagueFilter, setLeagueFilter] = useState('all');
+  const [sortBy, setSortBy] = useState<'kickoff' | 'edge' | 'odds'>('edge');
 
   const { addSelection, selections } = useBetSlip();
+
+  const availableLeagues = useMemo(() => {
+    const unique = new Set<string>();
+    for (const b of bets) {
+      if (b.league?.trim()) unique.add(b.league.trim());
+    }
+    return Array.from(unique).sort((a, b) => a.localeCompare(b));
+  }, [bets]);
+
+  const displayedBets = useMemo(() => {
+    const list =
+      leagueFilter === 'all'
+        ? [...bets]
+        : bets.filter((b) => (b.league || '').toLowerCase() === leagueFilter.toLowerCase());
+    if (sortBy === 'edge') {
+      list.sort((a, b) => b.valuePct - a.valuePct);
+    } else if (sortBy === 'odds') {
+      list.sort((a, b) => b.odds - a.odds);
+    } else {
+      list.sort((a, b) => new Date(a.match_date).getTime() - new Date(b.match_date).getTime());
+    }
+    return list;
+  }, [bets, leagueFilter, sortBy]);
 
   const fetch_ = async () => {
     setLoading(true);
@@ -46,17 +72,15 @@ export default function ValueBets() {
         const pred = getPrediction(f) || 'Home Win';
         
         let market = 'Home Win (1)';
-        let odds = f.home_odds || 1.85;
-        let prob = conf;
+        let odds = resolvePickOdds(f, 1.85);
+        const prob = conf;
 
         if (pred === 'Away Win') {
           market = 'Away Win (2)';
-          odds = f.away_odds || 2.50;
-          prob = conf;
+          odds = resolvePickOdds(f, 2.50);
         } else if (pred === 'Draw') {
           market = 'Draw (X)';
-          odds = f.draw_odds || 3.40;
-          prob = conf;
+          odds = resolvePickOdds(f, 3.40);
         }
 
         // Value % = (Probability * Odds - 1) * 100
@@ -274,16 +298,85 @@ export default function ValueBets() {
           </CardContent>
         </Card>
 
+        {!loading && bets.length > 0 && (
+          <div className="space-y-3 mb-4">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="inline-flex items-center rounded-lg border border-border bg-card p-0.5 text-xs">
+                <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground mx-2" aria-hidden="true" />
+                {(
+                  [
+                    { id: 'edge', label: 'Highest Edge' },
+                    { id: 'kickoff', label: 'Kickoff' },
+                    { id: 'odds', label: 'Highest Odds' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSortBy(opt.id)}
+                    aria-pressed={sortBy === opt.id}
+                    className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
+                      sortBy === opt.id
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              <Badge variant="outline" className="px-3 py-1">
+                {displayedBets.length} value picks
+              </Badge>
+            </div>
+
+            {availableLeagues.length > 1 && (
+              <div className="flex gap-1.5 flex-wrap" role="group" aria-label="Filter value bets by league">
+                <Button
+                  size="sm"
+                  variant={leagueFilter === 'all' ? 'default' : 'outline'}
+                  onClick={() => setLeagueFilter('all')}
+                  className="h-7 text-xs"
+                  aria-pressed={leagueFilter === 'all'}
+                >
+                  All Leagues
+                </Button>
+                {availableLeagues.map((lg) => (
+                  <Button
+                    key={lg}
+                    size="sm"
+                    variant={leagueFilter === lg ? 'default' : 'outline'}
+                    onClick={() => setLeagueFilter(lg)}
+                    className="h-7 text-xs"
+                    aria-pressed={leagueFilter === lg}
+                  >
+                    {lg}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {loading ? (
           <ValueBetListSkeleton count={5} />
-        ) : bets.length === 0 ? (
+        ) : displayedBets.length === 0 ? (
           <div className="text-center py-20">
             <TrendingUp className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <p className="text-muted-foreground">No value bets found right now. Predictions with odds data will appear here.</p>
+            <p className="text-muted-foreground">
+              {leagueFilter !== 'all'
+                ? `No value bets found in ${leagueFilter} right now.`
+                : 'No value bets found right now. Predictions with odds data will appear here.'}
+            </p>
+            {leagueFilter !== 'all' && (
+              <Button variant="outline" size="sm" className="mt-3" onClick={() => setLeagueFilter('all')}>
+                Show All Leagues
+              </Button>
+            )}
           </div>
         ) : (
           <div className="space-y-3">
-            {bets.map((bet, i) => {
+            {displayedBets.map((bet, i) => {
               const matchSlug = formatMatchSlug(bet.home_team, bet.away_team, bet.match_date);
               const matchUrl = `/predict/${matchSlug}`;
 

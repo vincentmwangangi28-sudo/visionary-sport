@@ -7,6 +7,7 @@ import { useTelegramAlerts } from '@/hooks/useTelegramAlerts';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -214,7 +215,7 @@ export const AlertCenterPage: React.FC = () => {
           .filter((m) => (m.confidence_score || m.confidence || 0) >= minConfidence)
           .map((m) => {
             const conf = Math.round(m.confidence_score || m.confidence || 0);
-            const odds = Number(m.home_odds || 1.72);
+            const odds = Number(resolvePickOdds(m, 1.72));
             return {
               id: `client-${m.id}`,
               type: 'banker' as const,
@@ -355,7 +356,7 @@ export const AlertCenterPage: React.FC = () => {
 
     const lines = topRealFixtures.slice(0, 3).map((m, idx) => {
       const conf = Math.round(m.confidence_score || m.confidence || 74);
-      const odds = (m.home_odds || 1.85).toFixed(2);
+      const odds = resolvePickOdds(m, 1.85).toFixed(2);
       const pick = m.predicted_outcome || m.prediction || 'Home Win (1X2)';
       const badge = idx === 0 ? '1️⃣' : idx === 1 ? '2️⃣' : '3️⃣';
       return `${badge} ${m.home_team} vs ${m.away_team} — ${pick} @ ${odds} (${conf}% Conf)`;

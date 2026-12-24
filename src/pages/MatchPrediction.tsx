@@ -33,6 +33,7 @@ import {
   extractMatchExpectedGoals,
   poissonOverProbPct,
 } from '@/lib/poissonMarketMath';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { 
   Zap, 
   ChevronLeft, 
@@ -375,8 +376,9 @@ export default function MatchPrediction() {
     typeof prediction.away_score === 'number'
       ? prediction.away_score
       : Math.max(0, Math.round(parseFloat(awayXgVal)) - (confidence >= 72 ? 1 : 0));
-  const closingOdds = Math.max(1.28, Number(((prediction.home_odds ?? 1.95) - 0.14).toFixed(2)));
-  const clvEdgePct = (((prediction.home_odds ?? 1.95) / closingOdds - 1) * 100).toFixed(1);
+  const projectedPickOdds = resolvePickOdds(prediction, 1.95, outcome);
+  const closingOdds = Math.max(1.28, Number((projectedPickOdds - 0.14).toFixed(2)));
+  const clvEdgePct = ((projectedPickOdds / closingOdds - 1) * 100).toFixed(1);
   const dynamicOgImageUrl = `https://www.predictpro.guru/api/og?home=${encodeURIComponent(prediction.home_team)}&away=${encodeURIComponent(prediction.away_team)}&league=${encodeURIComponent(prediction.league)}&tip=${encodeURIComponent(outcome)}&conf=${confidence}&xg=${encodeURIComponent(`${homeXgVal} - ${awayXgVal}`)}&score=${settledHomeGoals}-${settledAwayGoals}`;
 
   const espnEventIdMatch = String(prediction.id || prediction.match_id || '').match(/(\d{6,})/);
@@ -1043,12 +1045,7 @@ export default function MatchPrediction() {
                   awayTeam: prediction.away_team,
                   league: prediction.league,
                   market: outcome,
-                  odds:
-                    outcome.toLowerCase().includes('away')
-                      ? prediction.away_odds || 2.45
-                      : outcome.toLowerCase().includes('draw')
-                        ? prediction.draw_odds || 3.3
-                        : prediction.home_odds || 1.95,
+                  odds: projectedPickOdds,
                   confidence,
                 },
                 {
@@ -1084,7 +1081,7 @@ export default function MatchPrediction() {
                   awayTeam: prediction.away_team,
                   league: prediction.league,
                   market: outcome,
-                  odds: prediction.home_odds || 1.95,
+                  odds: projectedPickOdds,
                   confidence,
                 },
               ]}
