@@ -1,20 +1,20 @@
 {
-  "auditedAt": "2026-12-22T15:14:17.645Z",
+  "auditedAt": "2026-12-24T06:02:33.404Z",
   "publisherId": "adsterra-6285777-monetag-12512790",
   "domain": "https://www.predictpro.guru",
-  "overallStatus": "VIOLATIONS_FOUND",
-  "scorePercent": 88,
-  "passedChecks": 7,
+  "overallStatus": "COMPLIANT",
+  "scorePercent": 100,
+  "passedChecks": 8,
   "totalChecks": 8,
   "editorialWordCount": 725,
   "mainLinkCount": 38,
   "prohibitedContentScan": {
-    "filesScanned": 648,
+    "filesScanned": 650,
     "patternsChecked": 12,
     "violationsFound": 0
   },
   "adPlacementScan": {
-    "uiFilesScanned": 529,
+    "uiFilesScanned": 531,
     "routesWithAds": 32,
     "totalAdUnits": 45,
     "maxAdsPerPageAllowed": 3,
@@ -184,9 +184,9 @@
     ]
   },
   "popupAndInterstitialScan": {
-    "uiFilesScanned": 529,
+    "uiFilesScanned": 531,
     "windowOpenOrAlertCount": 0,
-    "singleOverlayMutexActive": false,
+    "singleOverlayMutexActive": true,
     "mediapartnersExempted": true,
     "modalsDismissible": true,
     "deferredUntilInteraction": true
@@ -218,7 +218,7 @@
       "title": "Prohibited Content & Unreliable Claims Codebase Scanner",
       "category": "Prohibited Content",
       "status": "PASS",
-      "detail": "Scanned 648 codebase files & templates across 12 prohibited content patterns: 0 violations found."
+      "detail": "Scanned 650 codebase files & templates across 12 prohibited content patterns: 0 violations found."
     },
     {
       "id": "editorial-depth-and-link-density",
@@ -239,17 +239,15 @@
       "title": "Non-Compliant Ad Placements, Density & Overlay Audit",
       "category": "Ad Placement Policies",
       "status": "PASS",
-      "detail": "Audited 529 component/page files (32 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
+      "detail": "Audited 531 component/page files (32 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
     },
     {
       "id": "excessive-popups-and-interstitials",
       "title": "Excessive Pop-Ups, window.open & Intrusive Interstitial Scanner",
       "category": "Pop-Up & Interstitial Policy",
-      "status": "FAIL",
-      "detail": "Pop-up policy violation(s): Pop-up components are missing the Single-Overlay Mutex check against CookieConsentBanner."
+      "status": "PASS",
+      "detail": "Scanned 531 UI files: 0 window.open/alert pop-ups, single-overlay mutex enforced, Mediapartners-Google exempted, all modals dismissible."
     }
   ],
-  "violations": [
-    "Pop-up components are missing the Single-Overlay Mutex check against CookieConsentBanner."
-  ]
+  "violations": []
 }
