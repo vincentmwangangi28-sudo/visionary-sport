@@ -1,13 +1,20 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { AuditedTrackRecord } from '@/components/AuditedTrackRecord';
-import { ForecastCalibrationPortfolio } from '@/components/ForecastCalibrationPortfolio';
 import { VerifiedAccuracyBreakdown } from '@/components/VerifiedAccuracyBreakdown';
+import { Skeleton } from '@/components/ui/skeleton';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { ShieldCheck } from 'lucide-react';
 import { AdBannerCardFooter } from '@/components/AdBanner';
+
+const ForecastCalibrationPortfolio = lazyWithRetry(() =>
+  import('@/components/ForecastCalibrationPortfolio').then((m) => ({
+    default: m.ForecastCalibrationPortfolio,
+  }))
+);
 
 export default function TrackRecordPage() {
   return (
@@ -49,7 +56,9 @@ export default function TrackRecordPage() {
 
         <AuditedTrackRecord />
 
-        <ForecastCalibrationPortfolio footerSlot={<AdBannerCardFooter />} />
+        <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+          <ForecastCalibrationPortfolio footerSlot={<AdBannerCardFooter />} />
+        </Suspense>
       </main>
 
       <Footer />

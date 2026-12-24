@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo, Suspense } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -40,9 +40,20 @@ import {
   BellOff,
   Flame,
   Eye,
+  Copy,
+  ArrowUpDown,
 } from 'lucide-react';
-import { ForecastCalibrationPortfolio } from '@/components/ForecastCalibrationPortfolio';
+import { toast } from 'sonner';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { getKickoffFreshness } from '@/utils/kickoffFreshness';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useDailyVisitStreak } from '@/hooks/useDailyVisitStreak';
+
+const ForecastCalibrationPortfolio = lazyWithRetry(() =>
+  import('@/components/ForecastCalibrationPortfolio').then((m) => ({
+    default: m.ForecastCalibrationPortfolio,
+  }))
+);
 
 export default function PersonalizedDashboard() {
   const {
@@ -62,6 +73,7 @@ export default function PersonalizedDashboard() {
     personalizedMatches,
     isMatchSaved,
     toggleSaveMatch,
+    clearSavedMatches,
     toggleSavedArticle,
     toggleFavoritePlayer,
     updateNotificationPreferences,
@@ -74,6 +86,8 @@ export default function PersonalizedDashboard() {
   const { streak, lastMatch } = useDailyVisitStreak();
   const [searchParams] = useSearchParams();
   const [modalOpen, setModalOpen] = useState(false);
+  const [savedSort, setSavedSort] = useState<'saved' | 'kickoff' | 'confidence'>('saved');
+  const [confirmClearSaved, setConfirmClearSaved] = useState(false);
   const validTabs = ['overview', 'watchlist', 'teams', 'players', 'leagues', 'saved', 'articles', 'history'] as const;
   type DashboardTab = (typeof validTabs)[number];
   const initialTabParam = searchParams.get('tab');
@@ -82,6 +96,40 @@ export default function PersonalizedDashboard() {
       ? (initialTabParam as DashboardTab)
       : 'overview'
   );
+
+  const sortedSavedMatches = useMemo(() => {
+    const list = [...savedMatches];
+    if (savedSort === 'kickoff') {
+      list.sort((a, b) => new Date(a.kickoffAt).getTime() - new Date(b.kickoffAt).getTime());
+    } else if (savedSort === 'confidence') {
+      list.sort((a, b) => (b.confidence ?? -1) - (a.confidence ?? -1));
+    } else {
+      list.sort((a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime());
+    }
+    return list;
+  }, [savedMatches, savedSort]);
+
+  const handleCopySavedSummary = async () => {
+    if (sortedSavedMatches.length === 0) return;
+    const lines = sortedSavedMatches.map((m, idx) => {
+      const details = [
+        m.league,
+        m.pick ? `Pick: ${m.pick}` : null,
+        typeof m.confidence === 'number' ? `${m.confidence}%` : null,
+        formatKickoff(m.kickoffAt, { includeDate: true, includeWeekday: false }),
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      return `${idx + 1}. ${m.homeTeam} vs ${m.awayTeam} (${details})\n   https://www.predictpro.guru/match-centre?match=${encodeURIComponent(m.matchId)}`;
+    });
+    const text = `PredictPro Saved Watchlist (${sortedSavedMatches.length})\n\n${lines.join('\n\n')}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success('Copied Watchlist summary to clipboard');
+    } catch {
+      toast.error('Could not access clipboard');
+    }
+  };
 
   const displayName =
     user?.user_metadata?.full_name ||
@@ -956,56 +1004,154 @@ export default function PersonalizedDashboard() {
 
           {/* TAB 5: SAVED MATCHES */}
           <TabsContent value="saved" className="space-y-4 mt-0">
-            <div>
-              <h2 className="text-lg font-bold">Saved Research Fixtures</h2>
-              <p className="text-xs text-[#94A3B8]">
-                Matches bookmarked for statistical study in Match Centre.
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold">Saved Research Fixtures</h2>
+                <p className="text-xs text-[#94A3B8]">
+                  Synced Watchlist matches saved from cards, Upcoming Fixtures, and Archive.
+                </p>
+              </div>
+
+              {savedMatches.length > 0 && (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <div className="inline-flex items-center rounded-lg border border-[#1E2B38] bg-[#101820] p-0.5 text-[11px]">
+                    <ArrowUpDown className="h-3 w-3 text-[#94A3B8] mx-1.5" aria-hidden="true" />
+                    {(
+                      [
+                        { id: 'saved', label: 'Recent' },
+                        { id: 'kickoff', label: 'Kickoff' },
+                        { id: 'confidence', label: 'Confidence' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSavedSort(opt.id)}
+                        className={`px-2 py-1 rounded-md font-semibold transition-colors ${
+                          savedSort === opt.id
+                            ? 'bg-[#16C784] text-[#080D12]'
+                            : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={handleCopySavedSummary}
+                    className="h-8 text-xs gap-1.5 border-[#1E2B38] bg-[#101820] text-[#F1F5F9] hover:bg-[#1E2B38]"
+                  >
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    Copy summary
+                  </Button>
+
+                  {confirmClearSaved ? (
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => {
+                          clearSavedMatches();
+                          setConfirmClearSaved(false);
+                        }}
+                        className="h-8 text-xs font-bold"
+                      >
+                        Confirm Clear
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setConfirmClearSaved(false)}
+                        className="h-8 text-xs text-[#94A3B8] hover:text-[#F1F5F9]"
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setConfirmClearSaved(true)}
+                      className="h-8 text-xs gap-1.5 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Clear all
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
 
-            {savedMatches.length > 0 ? (
+            {sortedSavedMatches.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {savedMatches.map((item) => (
-                  <Card key={item.matchId} className="border-[#1E2B38] bg-[#101820] text-[#F1F5F9]">
-                    <CardContent className="p-4 flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-[11px] text-[#16C784] font-semibold">{item.league}</p>
-                        <p className="text-sm font-bold truncate">
-                          {item.homeTeam} vs {item.awayTeam}
-                        </p>
-                        <p className="text-[11px] text-[#94A3B8]">
-                          {formatKickoff(item.kickoffAt, { includeDate: true, includeWeekday: false })}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <Link to={`/match-centre?match=${encodeURIComponent(item.matchId)}`}>
+                {sortedSavedMatches.map((item) => {
+                  const freshness = getKickoffFreshness(item.kickoffAt);
+                  return (
+                    <Card key={item.matchId} className="border-[#1E2B38] bg-[#101820] text-[#F1F5F9]">
+                      <CardContent className="p-4 flex items-center justify-between gap-3">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className="text-[11px] text-[#16C784] font-semibold">{item.league}</p>
+                            {freshness?.label && (
+                              <span className="text-[10px] font-semibold text-[#F5B942]">
+                                {freshness.label}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm font-bold truncate">
+                            {item.homeTeam} vs {item.awayTeam}
+                          </p>
+                          <div className="flex items-center gap-2 flex-wrap text-[11px] text-[#94A3B8]">
+                            <span>{formatKickoff(item.kickoffAt, { includeDate: true, includeWeekday: false })}</span>
+                            {item.pick && (
+                              <span className="text-[#F1F5F9] font-medium">
+                                · {item.pick}
+                              </span>
+                            )}
+                            {typeof item.confidence === 'number' && (
+                              <span className="font-mono font-bold text-[#16C784]">
+                                {item.confidence}%
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <Link to={`/match-centre?match=${encodeURIComponent(item.matchId)}`}>
+                            <Button
+                              size="sm"
+                              className="h-8 text-xs bg-[#16C784] text-[#080D12] font-bold"
+                            >
+                              Open Match
+                            </Button>
+                          </Link>
                           <Button
-                            size="sm"
-                            className="h-8 text-xs bg-[#16C784] text-[#080D12] font-bold"
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Remove saved match ${item.homeTeam} vs ${item.awayTeam}`}
+                            onClick={() => toggleSaveMatch(item)}
+                            className="h-8 w-8 text-[#94A3B8] hover:text-rose-400"
                           >
-                            Open Match
+                            <Trash2 className="h-4 w-4" />
                           </Button>
-                        </Link>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          aria-label={`Remove saved match ${item.homeTeam} vs ${item.awayTeam}`}
-                          onClick={() => toggleSaveMatch(item)}
-                          className="h-8 w-8 text-[#94A3B8] hover:text-rose-400"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </div>
             ) : (
               <Card className="p-10 text-center border-dashed border-[#1E2B38] bg-[#101820]">
                 <Bookmark className="h-10 w-10 mx-auto text-[#94A3B8]/40 mb-3" />
                 <h3 className="font-bold text-sm">No Saved Matches Yet</h3>
                 <p className="text-xs text-[#94A3B8] mt-1 max-w-md mx-auto">
-                  Click &ldquo;Save Match&rdquo; on any fixture in your tailored feed to keep it ready for analysis.
+                  Click the bookmark icon on any fixture card or Archive result to keep it ready for analysis.
                 </p>
               </Card>
             )}
@@ -1130,7 +1276,9 @@ export default function PersonalizedDashboard() {
               Full Model Evaluation Ledger &rarr;
             </Link>
           </div>
-          <ForecastCalibrationPortfolio />
+          <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl bg-[#101820]" />}>
+            <ForecastCalibrationPortfolio />
+          </Suspense>
         </div>
       </main>
 

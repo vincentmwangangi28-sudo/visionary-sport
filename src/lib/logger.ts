@@ -444,6 +444,7 @@ export const logger = {
         lowerFilename.includes('nap5k.com') ||
         lowerFilename.includes('quge5.com') ||
         lowerFilename.includes('5gvci.com') ||
+        lowerFilename.includes('n6wxm.com') ||
         lowerFilename.includes('e2ertt.com') ||
         lowerFilename.includes('3nbf4.com') ||
         lowerFilename.includes('monetag.com') ||
@@ -522,6 +523,7 @@ export const logger = {
         lowerContext.includes('nap5k') ||
         lowerContext.includes('quge5') ||
         lowerContext.includes('5gvci') ||
+        lowerContext.includes('n6wxm') ||
         lowerContext.includes('e2ertt') ||
         lowerContext.includes('3nbf4') ||
         lowerContext.includes('monetag') ||

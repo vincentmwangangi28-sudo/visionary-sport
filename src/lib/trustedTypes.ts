@@ -13,6 +13,7 @@ const ALLOWED_SCRIPT_ORIGINS = new Set<string>([
   "https://nap5k.com",
   "https://e2ertt.com",
   "https://5gvci.com",
+  "https://n6wxm.com",
   "https://3nbf4.com",
   "https://juvenilechoice.com",
   "https://troubled-entertainment.com",
@@ -63,6 +64,7 @@ export function isAllowedScriptUrl(rawUrl: string, currentOrigin?: string): bool
         parsed.hostname.endsWith(".nap5k.com") ||
         parsed.hostname.endsWith(".e2ertt.com") ||
         parsed.hostname.endsWith(".5gvci.com") ||
+        parsed.hostname.endsWith(".n6wxm.com") ||
         parsed.hostname.endsWith(".3nbf4.com") ||
         parsed.hostname.endsWith(".monetag.com") ||
         parsed.hostname.endsWith(".juvenilechoice.com") ||

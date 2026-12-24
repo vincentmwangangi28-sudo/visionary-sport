@@ -10,6 +10,10 @@ import {
  *
  * Connected Zones:
  * - Tag Zone 12512790 (`https://nap5k.com/tag.min.js`)
+ * - Tag Zone 12557959 (`https://nap5k.com/tag.min.js`)
+ * - Direct Tag Zone 12557967 (`https://5gvci.com/act/files/tag.min.js?z=12557967`)
+ * - Vignette Zone 12557973 (`https://n6wxm.com/vignette.min.js`)
+ * - Vignette Zone 12557974 (`https://n6wxm.com/vignette.min.js`)
  * - Service Worker Zone 12512698 (`https://5gvci.com/act/files/service-worker.min.js?r=sw` in /sw.js & /monetag-sw.js)
  * - Optional MultiTag Zone 325033 (`https://quge5.com/88/tag.min.js`)
  *
@@ -28,11 +32,28 @@ export const MONETAG_TAG_12512790_ZONE_ID = '12512790';
 export const MONETAG_TAG_12512790_SCRIPT_URL = 'https://nap5k.com/tag.min.js';
 export const MONETAG_TAG_12512790_SCRIPT_ID = 'predictpro-monetag-tag-12512790';
 
+export const MONETAG_TAG_12557959_ZONE_ID = '12557959';
+export const MONETAG_TAG_12557959_SCRIPT_URL = 'https://nap5k.com/tag.min.js';
+export const MONETAG_TAG_12557959_SCRIPT_ID = 'predictpro-monetag-tag-12557959';
+
+export const MONETAG_TAG_12557967_ZONE_ID = '12557967';
+export const MONETAG_TAG_12557967_SCRIPT_URL = 'https://5gvci.com/act/files/tag.min.js?z=12557967';
+export const MONETAG_TAG_12557967_SCRIPT_ID = 'predictpro-monetag-tag-12557967';
+
+export const MONETAG_VIGNETTE_12557973_ZONE_ID = '12557973';
+export const MONETAG_VIGNETTE_12557973_SCRIPT_URL = 'https://n6wxm.com/vignette.min.js';
+export const MONETAG_VIGNETTE_12557973_SCRIPT_ID = 'predictpro-monetag-vignette-12557973';
+
+export const MONETAG_VIGNETTE_12557974_ZONE_ID = '12557974';
+export const MONETAG_VIGNETTE_12557974_SCRIPT_URL = 'https://n6wxm.com/vignette.min.js';
+export const MONETAG_VIGNETTE_12557974_SCRIPT_ID = 'predictpro-monetag-vignette-12557974';
+
 export const MONETAG_SW_DOMAIN = '5gvci.com';
 export const MONETAG_SW_ZONE_ID = 12512698;
 export const MONETAG_SCRIPT_ORIGINS = [
   'https://nap5k.com',
   'https://5gvci.com',
+  'https://n6wxm.com',
   'https://3nbf4.com',
   'https://quge5.com',
 ] as const;
@@ -123,16 +144,15 @@ export function removeMonetagNavigationGuard(): void {
 
 function injectMonetagTagScript(
   id: string,
-  zoneId: string,
+  zoneId: string | null,
   src: string,
   target: HTMLElement
 ): void {
   const existing = document.getElementById(id) as HTMLScriptElement | null;
-  if (
-    existing &&
-    (existing.src === src || existing.getAttribute('src') === src) &&
-    existing.dataset.zone === zoneId
-  ) {
+  const sameSrc =
+    existing && (existing.src === src || existing.getAttribute('src') === src);
+  const sameZone = zoneId ? existing?.dataset.zone === zoneId : !existing?.dataset.zone;
+  if (existing && sameSrc && sameZone) {
     return;
   }
   if (existing) {
@@ -144,7 +164,9 @@ function injectMonetagTagScript(
   script.async = true;
   script.setAttribute('fetchpriority', 'high');
   script.dataset.cfasync = 'false';
-  script.dataset.zone = zoneId;
+  if (zoneId) {
+    script.dataset.zone = zoneId;
+  }
   script.src = src;
   script.onerror = () => {
     // Non-blocking: ad blockers should never interrupt app execution
@@ -155,7 +177,14 @@ function injectMonetagTagScript(
 export function unmountMonetagMultitag(): void {
   removeMonetagNavigationGuard();
   if (typeof document === 'undefined') return;
-  for (const id of [MONETAG_MULTITAG_SCRIPT_ID, MONETAG_TAG_12512790_SCRIPT_ID]) {
+  for (const id of [
+    MONETAG_MULTITAG_SCRIPT_ID,
+    MONETAG_TAG_12512790_SCRIPT_ID,
+    MONETAG_TAG_12557959_SCRIPT_ID,
+    MONETAG_TAG_12557967_SCRIPT_ID,
+    MONETAG_VIGNETTE_12557973_SCRIPT_ID,
+    MONETAG_VIGNETTE_12557974_SCRIPT_ID,
+  ]) {
     const existing = document.getElementById(id);
     if (existing) {
       existing.remove();
@@ -190,6 +219,34 @@ export function mountMonetagMultitag(options?: MountMonetagOptions): boolean {
     MONETAG_TAG_12512790_SCRIPT_ID,
     MONETAG_TAG_12512790_ZONE_ID,
     MONETAG_TAG_12512790_SCRIPT_URL,
+    target
+  );
+
+  injectMonetagTagScript(
+    MONETAG_TAG_12557959_SCRIPT_ID,
+    MONETAG_TAG_12557959_ZONE_ID,
+    MONETAG_TAG_12557959_SCRIPT_URL,
+    target
+  );
+
+  injectMonetagTagScript(
+    MONETAG_TAG_12557967_SCRIPT_ID,
+    null,
+    MONETAG_TAG_12557967_SCRIPT_URL,
+    target
+  );
+
+  injectMonetagTagScript(
+    MONETAG_VIGNETTE_12557973_SCRIPT_ID,
+    MONETAG_VIGNETTE_12557973_ZONE_ID,
+    MONETAG_VIGNETTE_12557973_SCRIPT_URL,
+    target
+  );
+
+  injectMonetagTagScript(
+    MONETAG_VIGNETTE_12557974_SCRIPT_ID,
+    MONETAG_VIGNETTE_12557974_ZONE_ID,
+    MONETAG_VIGNETTE_12557974_SCRIPT_URL,
     target
   );
 

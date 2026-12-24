@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, Suspense } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { supabase } from '@/integrations/supabase/client';
 import { fetchRealtimeFinishedMatches } from '@/services/realtimeFootball';
 import { fetchOfficialFinishedResults, evaluateMarketOutcome } from '@/services/autoSettlementService';
 import { Link } from 'react-router-dom';
@@ -29,17 +28,19 @@ import {
   ChevronUp,
   Compass,
 } from 'lucide-react';
-import { PostMatchGeminiSummary } from '@/components/PostMatchGeminiSummary';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { buildCanonicalShareUrl } from '@/utils/referralLinks';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import {
   getVerifiedWinProofs,
-  getUserWatchlist,
-  toggleWatchlistFixture,
   downloadSocialCardPng,
   type VerifiedWinProof,
-  type WatchlistFixtureItem,
 } from '@/services/socialCardPngGenerator';
+
+const PostMatchGeminiSummary = lazyWithRetry(() =>
+  import('@/components/PostMatchGeminiSummary').then((m) => ({ default: m.PostMatchGeminiSummary }))
+);
 
 export interface ArchivedPrediction {
   id: string;
@@ -69,7 +70,7 @@ export default function Archive() {
   const [dateFilter, setDateFilter] = useState('all');
   const [expandedSummaryId, setExpandedSummaryId] = useState<string | null>(null);
   const [verifiedProofs] = useState<VerifiedWinProof[]>(() => getVerifiedWinProofs());
-  const [watchlist, setWatchlist] = useState<WatchlistFixtureItem[]>(() => getUserWatchlist());
+  const { savedMatches, isMatchSaved, toggleSaveMatch } = usePinnedFavorites();
 
   useEffect(() => {
     (async () => {
@@ -418,21 +419,29 @@ export default function Archive() {
 
           <Card className="lg:col-span-4 border-border">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-bold flex items-center gap-2">
-                <Star className="h-4 w-4 text-amber-500" />
-                My Starred Watchlist ({watchlist.length})
-              </CardTitle>
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-base font-bold flex items-center gap-2">
+                  <Star className="h-4 w-4 text-amber-500" />
+                  My Watchlist ({savedMatches.length})
+                </CardTitle>
+                <Link
+                  to="/dashboard?tab=saved"
+                  className="text-xs font-semibold text-primary hover:underline shrink-0"
+                >
+                  View all
+                </Link>
+              </div>
               <CardDescription className="text-xs">
-                Saved fixtures &amp; clubs for fast settlement tracking.
+                Synced with your workspace &amp; mobile navigation Watchlist.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2.5">
-              {watchlist.length === 0 ? (
+              {savedMatches.length === 0 ? (
                 <p className="text-xs text-muted-foreground py-4 text-center">
-                  No starred fixtures yet.
+                  No saved fixtures yet. Star any result below to keep it handy.
                 </p>
               ) : (
-                watchlist.slice(0, 3).map((item) => (
+                savedMatches.slice(0, 3).map((item) => (
                   <div
                     key={item.matchId}
                     className="rounded-lg border bg-muted/20 p-2.5 flex items-center justify-between gap-2 text-xs"
@@ -442,16 +451,16 @@ export default function Archive() {
                         {item.homeTeam} vs {item.awayTeam}
                       </div>
                       <div className="text-[11px] text-muted-foreground truncate">
-                        {item.league} · {item.pick} ({item.confidence}%)
+                        {item.league}
+                        {item.pick ? ` · ${item.pick}` : ''}
+                        {typeof item.confidence === 'number' ? ` (${item.confidence}%)` : ''}
                       </div>
                     </div>
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => {
-                        const res = toggleWatchlistFixture(item);
-                        setWatchlist(res.list);
-                      }}
+                      aria-label={`Remove ${item.homeTeam} vs ${item.awayTeam} from Watchlist`}
+                      onClick={() => toggleSaveMatch(item)}
                       className="h-7 px-2 text-amber-500 shrink-0"
                     >
                       <Star className="h-3.5 w-3.5 fill-current" />
@@ -616,6 +625,7 @@ export default function Archive() {
                   setLeagueFilter('all');
                   setMarketFilter('all');
                   setResultFilter('all');
+                  setDateFilter('all');
                 }}
               >
                 Clear Filters
@@ -692,6 +702,39 @@ export default function Archive() {
                           <Button
                             type="button"
                             size="sm"
+                            variant="ghost"
+                            aria-label={
+                              isMatchSaved(item.id)
+                                ? `Remove ${item.match} from Watchlist`
+                                : `Save ${item.match} to Watchlist`
+                            }
+                            aria-pressed={isMatchSaved(item.id)}
+                            onClick={() =>
+                              toggleSaveMatch({
+                                matchId: item.id,
+                                homeTeam: item.home_team,
+                                awayTeam: item.away_team,
+                                league: item.league,
+                                kickoffAt: item.match_date,
+                                pick: item.pick,
+                                confidence: item.confidence,
+                              })
+                            }
+                            className={`h-8 w-8 p-0 shrink-0 ${
+                              isMatchSaved(item.id)
+                                ? 'text-amber-500 hover:text-amber-400'
+                                : 'text-muted-foreground hover:text-amber-500'
+                            }`}
+                          >
+                            <Star
+                              className={`h-4 w-4 ${isMatchSaved(item.id) ? 'fill-current' : ''}`}
+                              aria-hidden="true"
+                            />
+                          </Button>
+
+                          <Button
+                            type="button"
+                            size="sm"
                             variant="outline"
                             onClick={() => setExpandedSummaryId(isExpanded ? null : item.id)}
                             aria-expanded={isExpanded}
@@ -706,19 +749,21 @@ export default function Archive() {
 
                       {isExpanded && (
                         <div className="pt-4 mt-4 border-t border-border">
-                          <PostMatchGeminiSummary
-                            matchId={item.id}
-                            homeTeam={item.home_team}
-                            awayTeam={item.away_team}
-                            league={item.league}
-                            status="finished"
-                            homeScore={item.home_score}
-                            awayScore={item.away_score}
-                            matchDate={item.match_date}
-                            preMatchPrediction={item.pick}
-                            confidence={item.confidence}
-                            autoGenerate={true}
-                          />
+                          <Suspense fallback={<Skeleton className="h-28 w-full rounded-lg" />}>
+                            <PostMatchGeminiSummary
+                              matchId={item.id}
+                              homeTeam={item.home_team}
+                              awayTeam={item.away_team}
+                              league={item.league}
+                              status="finished"
+                              homeScore={item.home_score}
+                              awayScore={item.away_score}
+                              matchDate={item.match_date}
+                              preMatchPrediction={item.pick}
+                              confidence={item.confidence}
+                              autoGenerate={true}
+                            />
+                          </Suspense>
                         </div>
                       )}
                     </CardContent>

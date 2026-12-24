@@ -783,6 +783,8 @@ export interface SavedMatchRecord {
   league: string;
   kickoffAt: string;
   savedAt: string;
+  pick?: string;
+  confidence?: number;
 }
 
 export interface RecentlyViewedRecord {

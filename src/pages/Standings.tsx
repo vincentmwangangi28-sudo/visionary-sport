@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -32,7 +32,7 @@ import { useStandings } from '@/hooks/useFootballData';
 import { fetchRealtimeLiveMatches } from '@/services/realtimeFootball';
 import type { NormalizedMatch } from '@/lib/matchNormalizer';
 import { normalizeTeamName } from '@/services/predictionStorage';
-import { TeamFormTrendsChart } from '@/components/TeamFormTrendsChart';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { LeagueTableStats, AdvancedSortField } from '@/components/LeagueTableStats';
 import { TeamLogo } from '@/components/TeamLogo';
 import { CompetitionLogo } from '@/components/CompetitionLogo';
@@ -40,6 +40,10 @@ import { AdBannerCardFooter } from '@/components/AdBanner';
 import { SavedFavoritesBar } from '@/components/SavedFavoritesBar';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { toast } from 'sonner';
+
+const TeamFormTrendsChart = lazyWithRetry(() =>
+  import('@/components/TeamFormTrendsChart').then((m) => ({ default: m.TeamFormTrendsChart }))
+);
 
 const FormBit = ({ r }: { r: string }) => (
   <span
@@ -577,11 +581,13 @@ export default function Standings() {
 
         {/* Visual Team Form Trends Chart (Recharts) */}
         {showChart && standings.length > 0 && !loading && (
-          <TeamFormTrendsChart
-            standings={standings}
-            leagueName={league.name}
-            leagueFlag={league.flag}
-          />
+          <Suspense fallback={<Skeleton className="h-72 w-full rounded-xl" />}>
+            <TeamFormTrendsChart
+              standings={standings}
+              leagueName={league.name}
+              leagueFlag={league.flag}
+            />
+          </Suspense>
         )}
 
         {/* Interactive League Table Stats Component (Sort by xPTS, xG-Diff, Goal Variance, etc.) */}

@@ -137,6 +137,48 @@ function readStoredPins(storageKey: string): StoredPrefs {
   };
 }
 
+const LEGACY_WATCHLIST_KEY = 'predictpro_user_watchlist';
+
+function migrateLegacyWatchlistOnce(storageKey: string): void {
+  if (typeof window === 'undefined') return;
+  const flagKey = `predictpro_watchlist_migrated_v1_${storageKey}`;
+  try {
+    if (localStorage.getItem(flagKey) === '1') return;
+    const rawLegacy = localStorage.getItem(LEGACY_WATCHLIST_KEY);
+    localStorage.setItem(flagKey, '1');
+    if (!rawLegacy) return;
+    const legacy = JSON.parse(rawLegacy);
+    if (!Array.isArray(legacy) || legacy.length === 0) return;
+
+    const current = readStoredPins(storageKey);
+    const existingIds = new Set(current.savedMatches.map((m) => m.matchId));
+    const converted: SavedMatchRecord[] = [];
+    for (const item of legacy) {
+      const id = typeof item?.matchId === 'string' ? item.matchId : '';
+      if (!id || existingIds.has(id)) continue;
+      existingIds.add(id);
+      converted.push({
+        matchId: id,
+        homeTeam: typeof item.homeTeam === 'string' ? item.homeTeam : 'Home',
+        awayTeam: typeof item.awayTeam === 'string' ? item.awayTeam : 'Away',
+        league: typeof item.league === 'string' ? item.league : 'Football',
+        kickoffAt: typeof item.matchDate === 'string' ? item.matchDate : new Date().toISOString(),
+        savedAt: typeof item.addedAt === 'string' ? item.addedAt : new Date().toISOString(),
+        ...(typeof item.pick === 'string' ? { pick: item.pick } : {}),
+        ...(typeof item.confidence === 'number' ? { confidence: item.confidence } : {}),
+      });
+    }
+    if (converted.length > 0) {
+      writeStoredPins(storageKey, {
+        ...current,
+        savedMatches: [...converted, ...current.savedMatches].slice(0, 30),
+      });
+    }
+  } catch {
+    // Ignore parse/storage errors during one-time legacy migration
+  }
+}
+
 function writeStoredPins(storageKey: string, next: StoredPrefs): void {
   if (typeof window === 'undefined') return;
   try {
@@ -232,6 +274,7 @@ export function usePinnedFavorites() {
   const [syncStatus, setSyncStatus] = useState<'local' | 'cloud_synced' | 'sync_error'>('local');
 
   useEffect(() => {
+    migrateLegacyWatchlistOnce(storageKey);
     setPrefs(readStoredPins(storageKey));
   }, [storageKey]);
 
@@ -563,6 +606,14 @@ export function usePinnedFavorites() {
     [isTeamPinned, togglePinTeam]
   );
 
+  const clearSavedMatches = useCallback(() => {
+    commitPrefs((prev) => ({
+      ...prev,
+      savedMatches: [],
+    }));
+    toast.info('Cleared all saved matches from your Watchlist');
+  }, [commitPrefs]);
+
   const clearAllPins = useCallback(() => {
     commitPrefs((prev) => ({
       ...prev,
@@ -603,6 +654,7 @@ export function usePinnedFavorites() {
     togglePinTeam,
     toggleFavoritePlayer,
     toggleSaveMatch,
+    clearSavedMatches,
     toggleSavedArticle,
     recordRecentlyViewed,
     updateNotificationPreferences,

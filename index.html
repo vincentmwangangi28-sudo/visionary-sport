@@ -152,7 +152,7 @@
     <meta name="author" content="PredictPro" />
 
     <!-- Enforce HTTPS & Strong Content Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-9zW6YM2bLXE8KEPEoAVOSCsRWjqgHTBmHwzMy3Xu4xY=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https://phoroglopsu.com https://*.phoroglopsu.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-k6Y4Xc2fMknIcFXW0wYSTkVd8C+hVlSiRpYsuUaHjYI=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https://phoroglopsu.com https://*.phoroglopsu.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <!-- Search Engine & Webmaster Ownership Verification -->
@@ -233,7 +233,7 @@
         try {
           if (!window.__predictproCrossOriginErrorGuard) {
             window.__predictproCrossOriginErrorGuard = true;
-            var adErrorHosts = ['czernik.org', 'nap5k.com', 'quge5.com', '5gvci.com', 'e2ertt.com', '3nbf4.com', 'monetag.com', 'juvenilechoice.com', 'periodic-teacher.com', 'troubled-entertainment.com', 'ptekuwiny.pro', 'phoroglopsu.com', 'hilltop-pop.js'];
+            var adErrorHosts = ['czernik.org', 'nap5k.com', 'quge5.com', '5gvci.com', 'n6wxm.com', 'e2ertt.com', '3nbf4.com', 'monetag.com', 'juvenilechoice.com', 'periodic-teacher.com', 'troubled-entertainment.com', 'ptekuwiny.pro', 'phoroglopsu.com', 'hilltop-pop.js'];
             window.addEventListener('error', function (ev) {
               if (!ev) return;
               var msg = String(ev.message || '').trim();
@@ -350,7 +350,7 @@
           var mountTag = function (id, zoneId, src) {
             var existing = document.getElementById(id);
             if (existing) {
-              mountedZones.push(zoneId);
+              if (zoneId) mountedZones.push(zoneId);
               return;
             }
             var host = [document.documentElement, document.body].filter(Boolean).pop();
@@ -360,15 +360,20 @@
             s.async = true;
             s.setAttribute('fetchpriority', 'high');
             s.dataset.cfasync = 'false';
-            s.dataset.zone = zoneId;
+            if (zoneId) s.dataset.zone = zoneId;
             s.src = src;
             s.onerror = function () {};
             host.appendChild(s);
-            mountedZones.push(zoneId);
+            if (zoneId) mountedZones.push(zoneId);
           };
 
           if (cfg.monetagEnabled) {
             mountTag('predictpro-monetag-tag-12512790', '12512790', 'https://nap5k.com/tag.min.js');
+            mountTag('predictpro-monetag-tag-12557959', '12557959', 'https://nap5k.com/tag.min.js');
+            mountTag('predictpro-monetag-tag-12557967', null, 'https://5gvci.com/act/files/tag.min.js?z=12557967');
+            mountedZones.push('12557967');
+            mountTag('predictpro-monetag-vignette-12557973', '12557973', 'https://n6wxm.com/vignette.min.js');
+            mountTag('predictpro-monetag-vignette-12557974', '12557974', 'https://n6wxm.com/vignette.min.js');
             if (cfg.monetagMultitagEnabled) {
               mountTag('predictpro-monetag-multitag', '325033', 'https://quge5.com/88/tag.min.js');
             }
@@ -531,14 +536,17 @@
     <link rel="preconnect" href="https://czernik.org" crossorigin />
     <link rel="preconnect" href="https://nap5k.com" crossorigin />
     <link rel="preconnect" href="https://5gvci.com" crossorigin />
+    <link rel="preconnect" href="https://n6wxm.com" crossorigin />
     <link rel="preconnect" href="https://quge5.com" crossorigin />
     <link rel="preconnect" href="https://juvenilechoice.com" crossorigin />
     <link rel="preconnect" href="https://periodic-teacher.com" crossorigin />
     <link rel="preload" as="script" href="https://nap5k.com/tag.min.js" crossorigin />
+    <link rel="preload" as="script" href="https://n6wxm.com/vignette.min.js" crossorigin />
     <link rel="preload" as="script" href="https://czernik.org/21/ce1c9b0e4ade876daf61d78f97e175f1" crossorigin />
     <link rel="dns-prefetch" href="https://czernik.org" />
     <link rel="dns-prefetch" href="https://nap5k.com" />
     <link rel="dns-prefetch" href="https://5gvci.com" />
+    <link rel="dns-prefetch" href="https://n6wxm.com" />
     <link rel="dns-prefetch" href="https://quge5.com" />
     <link rel="dns-prefetch" href="https://e2ertt.com" />
     <link rel="dns-prefetch" href="https://3nbf4.com" />
