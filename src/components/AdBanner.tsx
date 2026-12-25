@@ -20,6 +20,8 @@ import {
   releaseNativeBannerOwnership,
 } from '@/services/adsterraService';
 import { HILLTOPADS_DIRECT_LINK_URL } from '@/services/hilltopAdsService';
+import { Link } from 'react-router-dom';
+import { buildUtmUrl } from '@/utils/seoTrafficGuard';
 
 export type AdBannerPlacement =
   | 'sidebar'
@@ -174,7 +176,8 @@ export const AdBanner: React.FC<AdBannerProps> = ({
       : activeUnit.unitId || activeUnit.key;
   const hasValidSlot =
     isValidLiveAdSlot(activeUnitId) || isValidAdsterraKey(activeUnit.key);
-  const isAdsterraActive = adConfig.enabled && adConfig.adsterraEnabled;
+  const isAdsterraActive =
+    adConfig.enabled && adConfig.adsterraEnabled && !adConfig.adsenseReviewMode;
 
   useEffect(() => {
     if (shouldLoadEagerly) {
@@ -270,7 +273,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     telemetrySlotKey,
   ]);
 
-  // Track HilltopAds fallback display once per unfilled slot
+  // Track fallback display (house promo or HilltopAds) once per unfilled slot
   useEffect(() => {
     if (
       adStatus === 'unfilled' &&
@@ -278,7 +281,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
       !isAdFreeUser &&
       isAdsterraActive &&
       !adConfig.testMode &&
-      adConfig.hilltopAdsEnabled &&
+      (adConfig.sponsorFallbackEnabled || adConfig.hilltopAdsEnabled) &&
       !isAutomatedAuditBrowser() &&
       !isEmbeddedPreviewHost()
     ) {
@@ -290,6 +293,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     isAdFreeUser,
     isAdsterraActive,
     adConfig.testMode,
+    adConfig.sponsorFallbackEnabled,
     adConfig.hilltopAdsEnabled,
     telemetrySlotKey,
   ]);
@@ -382,9 +386,66 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   }
 
   if (adStatus === 'unfilled') {
-    if (isAutomatedAuditBrowser() || isEmbeddedPreviewHost() || !adConfig.hilltopAdsEnabled) {
+    if (isAutomatedAuditBrowser() || isEmbeddedPreviewHost()) {
       return null;
     }
+
+    if (adConfig.sponsorFallbackEnabled) {
+      const telegramPromoUrl = buildUtmUrl('https://t.me/predictproAi', {
+        source: 'predictpro',
+        medium: 'house_promo',
+        campaign: 'ad_fallback',
+        content: resolvedPlacement,
+      });
+      return (
+        <aside
+          aria-label="PredictPro matchday alerts and sponsorship"
+          data-ad-network="house-promo"
+          data-ad-placement={resolvedPlacement}
+          data-ad-status="fallback"
+          className={`ad-container w-full rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 flex ${
+            resolvedPlacement === 'skyscraper'
+              ? 'flex-col items-center text-center gap-2.5'
+              : 'flex-wrap items-center justify-between gap-3'
+          } ${className}`}
+          style={style}
+        >
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">
+              House Promo · Open Slot
+            </p>
+            <p
+              className={`text-xs font-medium text-foreground ${
+                resolvedPlacement === 'skyscraper' ? '' : 'truncate'
+              }`}
+            >
+              Get daily xG previews on Telegram or sponsor this placement directly
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <a
+              href={telegramPromoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+            >
+              Matchday Alerts
+            </a>
+            <Link
+              to="/contact?subject=Sponsorship"
+              className="inline-flex items-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
+            >
+              Sponsor Slot
+            </Link>
+          </div>
+        </aside>
+      );
+    }
+
+    if (!adConfig.hilltopAdsEnabled) {
+      return null;
+    }
+
     return (
       <aside
         aria-label="Sponsored partner recommendation"

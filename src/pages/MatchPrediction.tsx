@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { PredictionDetailModal } from '@/components/PredictionDetailModal';
 import { AdBannerCardFooter } from '@/components/AdBanner';
+import { TelegramPromoBanner } from '@/components/TelegramPromoBanner';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { 
   getSavedPrediction, 
@@ -398,20 +399,54 @@ export default function MatchPrediction() {
 
   const pinnedThisLeague = Boolean(prediction.league && isLeaguePinned(prediction.league));
 
-  const sportsEventSchema = {
+  const canonicalMatchUrl = `https://www.predictpro.guru/predict/${canonicalMatchSlug}`;
+  const matchStructuredData = {
     '@context': 'https://schema.org',
-    '@type': 'SportsEvent',
-    name: `${prediction.home_team} vs ${prediction.away_team}`,
-    description,
-    startDate: prediction.match_date,
-    sport: 'Association Football',
-    url: `https://www.predictpro.guru/predict/${canonicalMatchSlug}`,
-    homeTeam: { '@type': 'SportsTeam', name: prediction.home_team },
-    awayTeam: { '@type': 'SportsTeam', name: prediction.away_team },
-    organizer: {
-      '@type': 'SportsOrganization',
-      name: prediction.league || 'Global Football',
-    },
+    '@graph': [
+      {
+        '@type': 'SportsEvent',
+        name: `${prediction.home_team} vs ${prediction.away_team}`,
+        description,
+        startDate: prediction.match_date,
+        sport: 'Association Football',
+        url: canonicalMatchUrl,
+        homeTeam: { '@type': 'SportsTeam', name: prediction.home_team },
+        awayTeam: { '@type': 'SportsTeam', name: prediction.away_team },
+        organizer: {
+          '@type': 'SportsOrganization',
+          name: prediction.league || 'Global Football',
+        },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: `What is the statistical forecast for ${prediction.home_team} vs ${prediction.away_team}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `PredictPro's Dixon-Coles Bivariate Poisson model projects ${outcome} with ${confidence}% confidence based on team form, Expected Goals (xG), and historical matchup data.`,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `What are the Expected Goals (xG) projections for ${prediction.home_team} vs ${prediction.away_team}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `${prediction.home_team} are projected for ${homeXgVal} xG and ${prediction.away_team} for ${awayXgVal} xG (${totalXg.toFixed(2)} combined xG), with an implied projected scoreline of ${settledHomeGoals}-${settledAwayGoals}.`,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `How likely are BTTS and Over 2.5 goals in ${prediction.home_team} vs ${prediction.away_team}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `The Poisson distribution estimates Both Teams to Score (BTTS) at ${bttsProb}% and Over 2.5 Total Goals at ${over25Prob}% (Over 1.5 at ${over15Prob}%, Under 3.5 at ${under35Prob}%).`,
+            },
+          },
+        ],
+      },
+    ],
   };
 
   return (
@@ -427,7 +462,7 @@ export default function MatchPrediction() {
           { name: 'Match Centre', item: '/match-centre' },
           { name: `${prediction.home_team} vs ${prediction.away_team}`, item: `/predict/${canonicalMatchSlug}` }
         ]}
-        structuredData={sportsEventSchema}
+        structuredData={matchStructuredData}
         matchPrediction={prediction}
       />
       <Navbar />
@@ -1271,6 +1306,13 @@ export default function MatchPrediction() {
                     </Button>
                   </Link>
                 </div>
+                <TelegramPromoBanner
+                  shareUrl={canonicalMatchUrl}
+                  shareTitle={`${prediction.home_team} vs ${prediction.away_team} (${prediction.league}) xG preview & score matrix`}
+                  campaign="match_preview"
+                  content={canonicalMatchSlug}
+                  message={`Share ${prediction.home_team} vs ${prediction.away_team} or get daily pre-kickoff alerts on Telegram.`}
+                />
                 <AdBannerCardFooter />
               </div>
             </section>

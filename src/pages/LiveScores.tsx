@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { TelegramPromoBanner } from '@/components/TelegramPromoBanner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -1935,6 +1936,14 @@ export default function LiveScores() {
             ) : null}
           </DialogContent>
         </Dialog>
+        <div className="container mx-auto max-w-7xl px-4 pb-6">
+          <TelegramPromoBanner
+            shareUrl="https://www.predictpro.guru/live"
+            shareTitle="Live football scores, momentum & xG trackers on PredictPro"
+            campaign="live_scores"
+            message="Follow live kickoff updates on Telegram or share the live scoreboard on WhatsApp."
+          />
+        </div>
       </main>
 
       <Footer />

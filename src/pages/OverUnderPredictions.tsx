@@ -13,6 +13,7 @@ import { useBetSlip } from '@/hooks/useBetSlip';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
+import { TelegramPromoBanner } from '@/components/TelegramPromoBanner';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
 import {
   Zap,
@@ -124,6 +125,36 @@ export default function OverUnderPredictions() {
         description="Daily Over 2.5, Under 2.5, and Under 3.5 goals football predictions powered by Bivariate Poisson goal expectancy and combined xG across 40+ leagues."
         canonical="/over-under-predictions"
         keywords="over 2.5 goals predictions today, under 2.5 tips, over 1.5 predictions, under 3.5 goals predictions, multigoals 2-4 tips, poisson over under tips"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'How does PredictPro calculate Over and Under 2.5 goals probabilities?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'PredictPro derives home and away Expected Goals (xG) for each fixture and runs a Bivariate Poisson distribution to calculate exact probabilities for Over 1.5, Over 2.5, Under 2.5, and Over 3.5 total goals.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Which leagues are included in daily Over/Under goal analytics?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Coverage spans 40+ global leagues including the Premier League, UEFA Champions League, La Liga, Serie A, Bundesliga, FKF Kenyan Premier League, and MLS.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Are Over/Under goal forecasts free to browse?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes. All daily Over/Under goal probability tables, league filters, and xG projections are free to explore for educational and statistical research.',
+              },
+            },
+          ],
+        }}
       />
       <Navbar />
 
@@ -377,6 +408,12 @@ export default function OverUnderPredictions() {
           })}
         </div>
 
+        <TelegramPromoBanner
+          shareUrl="https://www.predictpro.guru/over-under-predictions"
+          shareTitle="Daily Over/Under 2.5 Goals xG probabilities on PredictPro"
+          campaign="over_under"
+          message="Get daily high-xG goals alerts on Telegram or share this slate on WhatsApp."
+        />
         <AdBannerCardFooter className="rounded-xl border border-border" />
       </main>
 

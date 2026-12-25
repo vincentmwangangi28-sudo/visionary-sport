@@ -62,12 +62,31 @@ describe('seoTrafficGuard & owned traffic alerts funnel', () => {
     const telegramLink = screen.getByTestId('alerts-telegram-link');
     const whatsappLink = screen.getByTestId('alerts-whatsapp-link');
 
-    expect(telegramLink).toHaveAttribute('href', 'https://t.me/predictproAi?start=web_matchday');
+    expect(telegramLink).toHaveAttribute('href', 'https://t.me/predictproAi?start=web_matchday_alerts');
     expect(whatsappLink.getAttribute('href')).toContain('https://wa.me/?text=');
     expect(whatsappLink.getAttribute('href')).toContain('utm_source%3Dwhatsapp');
 
     fireEvent.click(screen.getByLabelText('Dismiss matchday alerts bar'));
     expect(screen.queryByTestId('matchday-alerts-funnel')).not.toBeInTheDocument();
     expect(window.localStorage.getItem('pp_telegram_banner_dismissed_until')).toBeTruthy();
+  });
+
+  it('supports match-specific share URLs and campaign UTM tags', () => {
+    render(
+      <TelegramPromoBanner
+        shareUrl="https://www.predictpro.guru/predict/arsenal-vs-chelsea"
+        shareTitle="Arsenal vs Chelsea xG preview"
+        campaign="match_preview"
+        content="arsenal-vs-chelsea"
+      />
+    );
+    expect(screen.getByTestId('alerts-telegram-link')).toHaveAttribute(
+      'href',
+      'https://t.me/predictproAi?start=web_match_preview'
+    );
+    const waHref = screen.getByTestId('alerts-whatsapp-link').getAttribute('href') || '';
+    expect(waHref).toContain('arsenal-vs-chelsea');
+    expect(waHref).toContain('utm_campaign%3Dmatch_preview');
+    expect(waHref).toContain('utm_content%3Darsenal-vs-chelsea');
   });
 });

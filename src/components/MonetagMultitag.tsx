@@ -22,6 +22,8 @@ import {
   unmountHilltopAdsTags,
 } from '@/services/hilltopAdsService';
 import {
+  detectIsMobileViewport,
+  detectIsTierOneTimezone,
   recordSessionPageview,
   shouldSoftenIntrusiveAds,
 } from '@/utils/seoTrafficGuard';
@@ -63,13 +65,19 @@ export const MonetagMultitag: React.FC = () => {
       isAdFreeUser ||
       !adConfig.enabled ||
       adConfig.testMode ||
+      adConfig.adsenseReviewMode ||
       isMonetagExcludedRoute(pathname) ||
       isAutomatedAuditBrowser();
 
     const sessionState = isBlockedContext
       ? { pageviews: 0, isOrganicSession: false }
       : recordSessionPageview();
-    const softenIntrusive = shouldSoftenIntrusiveAds(sessionState);
+    const softenIntrusive = shouldSoftenIntrusiveAds({
+      ...sessionState,
+      isMobile: isBlockedContext ? false : detectIsMobileViewport(),
+      isTierOne: isBlockedContext ? false : detectIsTierOneTimezone(),
+      geoDeviceSofteningEnabled: adConfig.geoDeviceSofteningEnabled,
+    });
 
     if (isBlockedContext || !adConfig.monetagEnabled) {
       unmountMonetagMultitag();
@@ -108,6 +116,8 @@ export const MonetagMultitag: React.FC = () => {
     isAdFreeUser,
     adConfig.enabled,
     adConfig.testMode,
+    adConfig.adsenseReviewMode,
+    adConfig.geoDeviceSofteningEnabled,
     adConfig.adsterraEnabled,
     adConfig.monetagEnabled,
     adConfig.monetagVignettesEnabled,

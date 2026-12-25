@@ -22,6 +22,11 @@ const EVENT_LABELS: Record<PrivacyAnalyticsEventType, string> = {
   favourite_add: 'Favourites & Bookmarks Added',
   pwa_prompt_shown: 'PWA Prompts Shown',
   pwa_install_accepted: 'PWA Installs Accepted',
+  ad_requested: 'Ad Slot Requests',
+  ad_filled: 'Ad Slot Fills',
+  ad_unfilled: 'Ad Slot Unfilled',
+  ad_fallback: 'Ad Fallback Cards',
+  ad_viewable: 'MRC Viewable Impressions',
 };
 
 interface AdminPrivacyAnalyticsCardProps {
@@ -65,7 +70,7 @@ export const AdminPrivacyAnalyticsCard: React.FC<AdminPrivacyAnalyticsCardProps>
             </Badge>
           </div>
           <CardDescription className="text-xs mt-1">
-            Cookieless, non-identifying counter totals across the 11 platform telemetry events. No IP addresses, user IDs, or personal search strings are stored.
+            Cookieless, non-identifying counter totals across the {PRIVACY_ANALYTICS_EVENT_TYPES.length} platform telemetry events. No IP addresses, user IDs, or personal search strings are stored.
           </CardDescription>
         </div>
         <Button

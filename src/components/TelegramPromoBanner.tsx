@@ -4,7 +4,16 @@ import { buildUtmUrl } from '@/utils/seoTrafficGuard';
 
 const DISMISS_KEY = 'pp_telegram_banner_dismissed_until';
 const DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
-const TELEGRAM_URL = 'https://t.me/predictproAi?start=web_matchday';
+const TELEGRAM_BASE_URL = 'https://t.me/predictproAi';
+
+export interface TelegramPromoBannerProps {
+  shareUrl?: string;
+  shareTitle?: string;
+  campaign?: string;
+  content?: string;
+  message?: string;
+  className?: string;
+}
 
 function readIsDismissed(): boolean {
   if (typeof window === 'undefined') return true;
@@ -18,7 +27,14 @@ function readIsDismissed(): boolean {
   }
 }
 
-export const TelegramPromoBanner = () => {
+export const TelegramPromoBanner = ({
+  shareUrl = 'https://www.predictpro.guru/',
+  shareTitle = 'Daily football xG forecasts, score matrices & live stats on PredictPro',
+  campaign = 'matchday_alerts',
+  content,
+  message = 'Get daily xG previews before kickoff on Telegram or share with friends on WhatsApp.',
+  className = '',
+}: TelegramPromoBannerProps = {}) => {
   const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
@@ -36,32 +52,32 @@ export const TelegramPromoBanner = () => {
 
   if (dismissed) return null;
 
-  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Daily football xG forecasts, score matrices & live stats on PredictPro: ${buildUtmUrl(
-      'https://www.predictpro.guru/',
-      { source: 'whatsapp', medium: 'share', campaign: 'matchday_alerts' }
-    )}`
-  )}`;
+  const telegramUrl = `${TELEGRAM_BASE_URL}?start=${encodeURIComponent(`web_${campaign}`)}`;
+  const taggedShareUrl = buildUtmUrl(shareUrl, {
+    source: 'whatsapp',
+    medium: 'share',
+    campaign,
+    content,
+  });
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTitle}: ${taggedShareUrl}`)}`;
 
   return (
     <aside
       aria-label="Daily Matchday Alerts"
       data-testid="matchday-alerts-funnel"
-      className="w-full rounded-xl border border-border bg-card px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs"
+      className={`w-full rounded-xl border border-border bg-card px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs ${className}`}
     >
       <div className="flex items-center gap-2 min-w-0 flex-1">
         <Send className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
         <p className="text-foreground/90 truncate">
           <strong className="font-semibold text-foreground">Free Matchday Alerts:</strong>{' '}
-          <span className="text-muted-foreground">
-            Get daily xG previews before kickoff on Telegram or share with friends on WhatsApp.
-          </span>
+          <span className="text-muted-foreground">{message}</span>
         </p>
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
         <a
-          href={TELEGRAM_URL}
+          href={telegramUrl}
           target="_blank"
           rel="noopener noreferrer"
           data-testid="alerts-telegram-link"

@@ -14,6 +14,7 @@ import { formatMatchSlug } from '@/services/sitemapGenerator';
 import { TeamLogo } from '@/components/TeamLogo';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
+import { TelegramPromoBanner } from '@/components/TelegramPromoBanner';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { generateMatchGameId } from '@/services/bookmakerBookingCodes';
@@ -167,6 +168,36 @@ export default function CorrectScore() {
         description="Daily correct score guru tips today and exact scoreline predictions powered by Poisson probability matrices. High-odds 1-0, 2-1, and 1-1 football picks with 2-score Dutching insurance and booking codes."
         canonical="/correct-score"
         keywords="guru tips correct score today, correct score predictions today, exact score football tips, sportybet correct score booking code, scoreline predictions, correct score probabilities"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'How are exact scoreline probabilities calculated?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'PredictPro computes a Poisson probability matrix from each team’s expected goals (xG), ranking every scoreline from 0-0 through 4-4 by implied probability.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What is 2-Score Correct Score coverage?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Two-score coverage pairs the primary most-likely scoreline with the runner-up Poisson peak (such as 1-0 and 2-0 or 2-1 and 1-1) to illustrate combined exact-score probability.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Can I sort correct score fixtures by league or probability?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes. Use the league filter pills and sort controls to rank upcoming matches by kickoff time, 2-score cover percentage, or implied odds.',
+              },
+            },
+          ],
+        }}
       />
       <Navbar />
       <main className="max-w-[1440px] mx-auto w-full px-3 sm:px-4 py-8 pb-20 md:pb-12 max-w-6xl space-y-6">
@@ -560,6 +591,12 @@ export default function CorrectScore() {
             })}
           </div>
         )}
+        <TelegramPromoBanner
+          shareUrl="https://www.predictpro.guru/correct-score"
+          shareTitle="Daily Correct Score Poisson probability matrices on PredictPro"
+          campaign="correct_score"
+          message="Get daily scoreline probability alerts on Telegram or share on WhatsApp."
+        />
         <AdBannerCardFooter className="rounded-xl border border-border" />
       </main>
       <Footer />

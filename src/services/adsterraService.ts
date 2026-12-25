@@ -13,9 +13,22 @@
  * - Social Bar       (key: 377dd588ca789fd97ea84577f2beb73f)
  */
 
+import {
+  trackPrivacyEvent,
+  type PrivacyAnalyticsEventType,
+} from './privacyAnalyticsService';
+
 export const ADSTERRA_SITE_ID = '6285777';
 export const ADSTERRA_SCRIPT_ORIGINS = ['https://czernik.org'] as const;
 export const ADSTERRA_SOCIAL_BAR_SCRIPT_ID = 'predictpro-adsterra-social-bar';
+
+const TELEMETRY_TO_PRIVACY_EVENT: Record<AdTelemetryEvent, PrivacyAnalyticsEventType> = {
+  requested: 'ad_requested',
+  filled: 'ad_filled',
+  unfilled: 'ad_unfilled',
+  fallbackShown: 'ad_fallback',
+  viewable: 'ad_viewable',
+};
 
 export interface AdsterraBannerUnit {
   readonly unitId: string;
@@ -663,6 +676,10 @@ export function recordAdSlotEvent(slotKey: string, event: AdTelemetryEvent): voi
     next[event] += 1;
     map[slotKey] = next;
     window.localStorage.setItem(AD_TELEMETRY_STORAGE_KEY, JSON.stringify(map));
+    const privacyEvent = TELEMETRY_TO_PRIVACY_EVENT[event];
+    if (privacyEvent) {
+      void trackPrivacyEvent(privacyEvent, { category: slotKey });
+    }
   } catch {
     // Ignore storage errors (private browsing / quota)
   }

@@ -14,6 +14,9 @@ export interface AdSenseConfig {
   monetagMultitagEnabled: boolean;
   hilltopAdsEnabled: boolean;
   hilltopPopEnabled: boolean;
+  adsenseReviewMode: boolean;
+  sponsorFallbackEnabled: boolean;
+  geoDeviceSofteningEnabled: boolean;
   slots: {
     horizontal: string;
     rectangle: string;
@@ -41,8 +44,11 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   monetagEnabled: true,
   monetagVignettesEnabled: true,
   monetagMultitagEnabled: false,
-  hilltopAdsEnabled: true,
-  hilltopPopEnabled: true,
+  hilltopAdsEnabled: false,
+  hilltopPopEnabled: false,
+  adsenseReviewMode: false,
+  sponsorFallbackEnabled: true,
+  geoDeviceSofteningEnabled: true,
   slots: {
     horizontal: '32898856',
     rectangle: '32898855',
@@ -71,9 +77,17 @@ export function getAdSenseConfig(): AdSenseConfig {
       monetagMultitagEnabled:
         typeof parsed.monetagMultitagEnabled === 'boolean' ? parsed.monetagMultitagEnabled : false,
       hilltopAdsEnabled:
-        typeof parsed.hilltopAdsEnabled === 'boolean' ? parsed.hilltopAdsEnabled : true,
+        typeof parsed.hilltopAdsEnabled === 'boolean' ? parsed.hilltopAdsEnabled : false,
       hilltopPopEnabled:
-        typeof parsed.hilltopPopEnabled === 'boolean' ? parsed.hilltopPopEnabled : true,
+        typeof parsed.hilltopPopEnabled === 'boolean' ? parsed.hilltopPopEnabled : false,
+      adsenseReviewMode:
+        typeof parsed.adsenseReviewMode === 'boolean' ? parsed.adsenseReviewMode : false,
+      sponsorFallbackEnabled:
+        typeof parsed.sponsorFallbackEnabled === 'boolean' ? parsed.sponsorFallbackEnabled : true,
+      geoDeviceSofteningEnabled:
+        typeof parsed.geoDeviceSofteningEnabled === 'boolean'
+          ? parsed.geoDeviceSofteningEnabled
+          : true,
       slots: {
         horizontal: isValidLiveAdSlot(storedSlots.horizontal)
           ? storedSlots.horizontal

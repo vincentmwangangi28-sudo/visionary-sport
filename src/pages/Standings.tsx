@@ -3,6 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { TelegramPromoBanner } from '@/components/TelegramPromoBanner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -991,6 +992,13 @@ export default function Standings() {
           </CardContent>
           <AdBannerCardFooter />
         </Card>
+        <TelegramPromoBanner
+          className="mt-4"
+          shareUrl="https://www.predictpro.guru/standings"
+          shareTitle="Football league standings & Expected Points (xPTS) tables on PredictPro"
+          campaign="standings_xpts"
+          message="Get weekly title-race and xPTS swings on Telegram or share this table on WhatsApp."
+        />
       </main>
       <Footer />
     </div>

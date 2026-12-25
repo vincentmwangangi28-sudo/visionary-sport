@@ -4,6 +4,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { TelegramPromoBanner } from "@/components/TelegramPromoBanner";
 import { TeamLogo } from "@/components/TeamLogo";
 import { CompetitionLogo } from "@/components/CompetitionLogo";
 import { FormIndicator } from "@/components/FormIndicator";
@@ -64,6 +65,28 @@ export default function KPLPredictions() {
         description="Explore verified FKF Kenyan Premier League (ken.1) standings, Gor Mahia & AFC Leopards form trends, scoring rates, and matchday statistical profiles."
         canonical="/kpl-predictions"
         keywords="kenyan premier league analytics, fkf premier league standings, gor mahia vs afc leopards stats, tusker fc form, kenya football data"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'What FKF Kenyan Premier League data is tracked on PredictPro?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'PredictPro tracks live FKF Premier League (ken.1) standings, recent club form strings, goals scored and conceded per game, and upcoming matchday dossiers for clubs including Gor Mahia, AFC Leopards, Tusker FC, Kenya Police, Bandari, and KCB.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'How often are Kenyan Premier League standings updated?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Standings and fixture dossiers sync continuously through PredictPro’s Central Football Data Engine with fallback verified season tables when live feeds are between matchweeks.',
+              },
+            },
+          ],
+        }}
       />
       <Navbar />
 
@@ -300,6 +323,12 @@ export default function KPLPredictions() {
             </CardContent>
           </Card>
         </div>
+        <TelegramPromoBanner
+          shareUrl="https://www.predictpro.guru/kpl-predictions"
+          shareTitle="FKF Kenyan Premier League standings & club form analytics on PredictPro"
+          campaign="kpl_kenya"
+          message="Follow KPL matchday previews on Telegram or share this hub on WhatsApp."
+        />
       </main>
       <Footer />
     </div>

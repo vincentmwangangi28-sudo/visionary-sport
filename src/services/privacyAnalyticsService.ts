@@ -10,9 +10,22 @@ export const PRIVACY_ANALYTICS_EVENT_TYPES = [
   'favourite_add',
   'pwa_prompt_shown',
   'pwa_install_accepted',
+  'ad_requested',
+  'ad_filled',
+  'ad_unfilled',
+  'ad_fallback',
+  'ad_viewable',
 ] as const;
 
 export type PrivacyAnalyticsEventType = (typeof PRIVACY_ANALYTICS_EVENT_TYPES)[number];
+
+export interface PrivacyAdSlotCounters {
+  requested: number;
+  filled: number;
+  unfilled: number;
+  fallback: number;
+  viewable: number;
+}
 
 export interface PrivacyAnalyticsSummaryResponse {
   success: boolean;
@@ -21,6 +34,7 @@ export interface PrivacyAnalyticsSummaryResponse {
     totalEvents: number;
     dailyCounts: Record<string, Partial<Record<PrivacyAnalyticsEventType, number>>>;
     topCategories: Record<string, number>;
+    adSlots?: Record<string, PrivacyAdSlotCounters>;
     lastUpdated: string;
   };
 }

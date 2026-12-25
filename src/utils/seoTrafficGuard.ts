@@ -43,16 +43,52 @@ export function recordSessionPageview(): { pageviews: number; isOrganicSession: 
   return { pageviews, isOrganicSession };
 }
 
+const MOBILE_UA_PATTERN = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i;
+const TIER_ONE_TZ_PREFIXES = ['America/', 'Europe/', 'Australia/', 'Pacific/Auckland'];
+
+export function detectIsMobileViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.innerWidth > 0 && window.innerWidth < 768) return true;
+  if (typeof navigator !== 'undefined' && MOBILE_UA_PATTERN.test(navigator.userAgent || '')) {
+    return true;
+  }
+  return false;
+}
+
+export function detectIsTierOneTimezone(): boolean {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    return TIER_ONE_TZ_PREFIXES.some((prefix) => tz.startsWith(prefix));
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Softens intrusive vignettes and pop scripts on the first pageview of an
- * organic search or AI-answer referral session to protect bounce rate,
- * Google Discover eligibility, and repeat-visit retention.
+ * organic search or AI-answer referral session, and extends lighter pressure
+ * for mobile organic visitors and mobile Tier-1 landing views.
  */
 export function shouldSoftenIntrusiveAds(state: {
   pageviews: number;
   isOrganicSession: boolean;
+  isMobile?: boolean;
+  isTierOne?: boolean;
+  geoDeviceSofteningEnabled?: boolean;
 }): boolean {
-  return state.isOrganicSession && state.pageviews <= 1;
+  if (state.isOrganicSession && state.pageviews <= 1) {
+    return true;
+  }
+  if (state.geoDeviceSofteningEnabled === false) {
+    return false;
+  }
+  if (state.isMobile && state.isOrganicSession && state.pageviews <= 2) {
+    return true;
+  }
+  if (state.isMobile && state.isTierOne && state.pageviews <= 1) {
+    return true;
+  }
+  return false;
 }
 
 export function buildUtmUrl(

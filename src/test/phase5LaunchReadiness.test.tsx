@@ -92,9 +92,10 @@ describe('Phase 5 Global Launch, SEO, PWA, Editorial & Security Readiness', () =
   });
 
   it('validates privacy analytics allowlist, strips PII, and blocks prototype pollution keys', () => {
-    expect(PRIVACY_ANALYTICS_EVENT_TYPES).toHaveLength(11);
+    expect(PRIVACY_ANALYTICS_EVENT_TYPES).toHaveLength(16);
     expect(isValidPrivacyEventType('homepage_view')).toBe(true);
     expect(isValidPrivacyEventType('beyond_scoreline_view')).toBe(true);
+    expect(isValidPrivacyEventType('ad_viewable')).toBe(true);
     expect(isValidPrivacyEventType('arbitrary_unknown_event')).toBe(false);
 
     const res = recordPrivacyAnalyticsEvent('article_view', {

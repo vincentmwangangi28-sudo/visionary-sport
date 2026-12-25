@@ -18,17 +18,31 @@ export const PRIVACY_ANALYTICS_EVENT_TYPES = [
   'favourite_add',
   'pwa_prompt_shown',
   'pwa_install_accepted',
+  'ad_requested',
+  'ad_filled',
+  'ad_unfilled',
+  'ad_fallback',
+  'ad_viewable',
 ] as const;
 
 export type PrivacyAnalyticsEventType = (typeof PRIVACY_ANALYTICS_EVENT_TYPES)[number];
 
 const ALLOWED_EVENTS_SET = new Set<string>(PRIVACY_ANALYTICS_EVENT_TYPES);
 
+export interface PrivacyAdSlotCounters {
+  requested: number;
+  filled: number;
+  unfilled: number;
+  fallback: number;
+  viewable: number;
+}
+
 export interface PrivacyAnalyticsSummary {
   totals: Record<PrivacyAnalyticsEventType, number>;
   totalEvents: number;
   dailyCounts: Record<string, Partial<Record<PrivacyAnalyticsEventType, number>>>;
   topCategories: Record<string, number>;
+  adSlots: Record<string, PrivacyAdSlotCounters>;
   lastUpdated: string;
   storageMode: 'disk_backed' | 'memory_fallback';
 }
@@ -38,10 +52,18 @@ const ANALYTICS_FILE = path.join(RUNTIME_DIR, 'privacy-analytics.json');
 
 // Bounded sliding-window rate-limiter & duplicate suppression (anonymous caller key -> timestamps)
 const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_EVENTS = 45;
+const RATE_LIMIT_MAX_EVENTS = 120;
 const DUPLICATE_SUPPRESSION_MS = 2500;
 const callerRateWindows = new Map<string, number[]>();
 const recentEventDedupe = new Map<string, number>();
+
+const AD_EVENT_TO_SLOT_FIELD: Partial<Record<PrivacyAnalyticsEventType, keyof PrivacyAdSlotCounters>> = {
+  ad_requested: 'requested',
+  ad_filled: 'filled',
+  ad_unfilled: 'unfilled',
+  ad_fallback: 'fallback',
+  ad_viewable: 'viewable',
+};
 
 function createEmptyTotals(): Record<PrivacyAnalyticsEventType, number> {
   return {
@@ -56,6 +78,11 @@ function createEmptyTotals(): Record<PrivacyAnalyticsEventType, number> {
     favourite_add: 0,
     pwa_prompt_shown: 0,
     pwa_install_accepted: 0,
+    ad_requested: 0,
+    ad_filled: 0,
+    ad_unfilled: 0,
+    ad_fallback: 0,
+    ad_viewable: 0,
   };
 }
 
@@ -65,6 +92,7 @@ function createEmptySummary(): PrivacyAnalyticsSummary {
     totalEvents: 0,
     dailyCounts: {},
     topCategories: {},
+    adSlots: {},
     lastUpdated: new Date().toISOString(),
     storageMode: 'memory_fallback',
   };
@@ -90,6 +118,23 @@ function loadSummaryFromDisk(): PrivacyAnalyticsSummary {
         }
         if (parsed.topCategories && typeof parsed.topCategories === 'object') {
           base.topCategories = parsed.topCategories;
+        }
+        if (parsed.adSlots && typeof parsed.adSlots === 'object' && !Array.isArray(parsed.adSlots)) {
+          const cleanSlots: Record<string, PrivacyAdSlotCounters> = {};
+          for (const [rawKey, val] of Object.entries(parsed.adSlots as Record<string, unknown>)) {
+            if (!val || typeof val !== 'object' || Array.isArray(val)) continue;
+            const slotKey = sanitizeContextCategory({ category: rawKey });
+            if (!slotKey) continue;
+            const row = val as Record<string, unknown>;
+            cleanSlots[slotKey] = {
+              requested: Math.max(0, Number(row.requested) || 0),
+              filled: Math.max(0, Number(row.filled) || 0),
+              unfilled: Math.max(0, Number(row.unfilled) || 0),
+              fallback: Math.max(0, Number(row.fallback) || 0),
+              viewable: Math.max(0, Number(row.viewable) || 0),
+            };
+          }
+          base.adSlots = cleanSlots;
         }
         if (typeof parsed.lastUpdated === 'string') {
           base.lastUpdated = parsed.lastUpdated;
@@ -236,6 +281,24 @@ export function recordPrivacyAnalyticsEvent(
       Object.keys(summary.topCategories).length < 100)
   ) {
     summary.topCategories[safeCategory] = (summary.topCategories[safeCategory] || 0) + 1;
+  }
+
+  const adSlotField = AD_EVENT_TO_SLOT_FIELD[eventType];
+  if (
+    adSlotField &&
+    safeCategory &&
+    (Object.prototype.hasOwnProperty.call(summary.adSlots, safeCategory) ||
+      Object.keys(summary.adSlots).length < 32)
+  ) {
+    const existing = summary.adSlots[safeCategory] || {
+      requested: 0,
+      filled: 0,
+      unfilled: 0,
+      fallback: 0,
+      viewable: 0,
+    };
+    existing[adSlotField] += 1;
+    summary.adSlots[safeCategory] = existing;
   }
 
   summary.lastUpdated = new Date().toISOString();
