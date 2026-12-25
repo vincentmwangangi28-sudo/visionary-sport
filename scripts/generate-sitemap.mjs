@@ -20,7 +20,24 @@ const SITEMAP_PATH = path.join(ROOT_DIR, 'public', 'sitemap.xml');
 const YANDEX_SITEMAP_PATH = path.join(ROOT_DIR, 'public', 'sitemap-yandex.xml');
 
 const BASE_URL = process.env.SITE_URL || 'https://www.predictpro.guru';
-const TODAY = new Date().toISOString().split('T')[0];
+const NOW = new Date();
+const TODAY = NOW.toISOString().split('T')[0];
+
+const WEEK_START = (() => {
+  const d = new Date(Date.UTC(NOW.getUTCFullYear(), NOW.getUTCMonth(), NOW.getUTCDate()));
+  const day = d.getUTCDay();
+  const diff = day === 0 ? -6 : 1 - day; // Monday start of ISO week
+  d.setUTCDate(d.getUTCDate() + diff);
+  return d.toISOString().split('T')[0];
+})();
+
+const MONTH_START = `${NOW.getUTCFullYear()}-${String(NOW.getUTCMonth() + 1).padStart(2, '0')}-01`;
+
+function resolveLastModForFreq(freq) {
+  if (freq === 'monthly') return MONTH_START;
+  if (freq === 'weekly') return WEEK_START;
+  return TODAY;
+}
 
 const CORE_PAGES = [
   { path: '/', priority: 1.0, freq: 'daily', title: 'PredictPro Intelligence | Global Football Statistics & Analytics' },
@@ -906,7 +923,7 @@ export function buildSitemapXml(crawledMatches = null) {
   for (const page of [...CORE_PAGES, ...PLAYER_PROFILE_PAGES]) {
     urlEntries.push({
       loc: `${BASE_URL}${page.path}`,
-      lastmod: TODAY,
+      lastmod: resolveLastModForFreq(page.freq),
       changefreq: page.freq,
       priority: page.priority.toFixed(2),
       title: page.title,
@@ -917,7 +934,7 @@ export function buildSitemapXml(crawledMatches = null) {
   for (const page of LEAGUE_PAGES) {
     urlEntries.push({
       loc: `${BASE_URL}${page.path}`,
-      lastmod: TODAY,
+      lastmod: resolveLastModForFreq(page.freq),
       changefreq: page.freq,
       priority: page.priority.toFixed(2),
       title: page.title,
@@ -928,7 +945,7 @@ export function buildSitemapXml(crawledMatches = null) {
   for (const post of BLOG_POSTS) {
     urlEntries.push({
       loc: `${BASE_URL}/blog/${post.slug}`,
-      lastmod: TODAY,
+      lastmod: resolveLastModForFreq('weekly'),
       changefreq: 'weekly',
       priority: post.priority.toFixed(2),
       title: post.title,
@@ -1151,16 +1168,16 @@ ${nodes}
 
 export function buildSitemapIndexXml() {
   const subSitemaps = [
-    `${BASE_URL}/sitemap-core.xml`,
-    `${BASE_URL}/sitemap-leagues.xml`,
-    `${BASE_URL}/sitemap-matches.xml`,
-    `${BASE_URL}/sitemap-blog.xml`,
-    `${BASE_URL}/sitemap-discover-news.xml`,
-    `${BASE_URL}/sitemap-yandex.xml`,
+    { loc: `${BASE_URL}/sitemap-core.xml`, lastmod: TODAY },
+    { loc: `${BASE_URL}/sitemap-leagues.xml`, lastmod: TODAY },
+    { loc: `${BASE_URL}/sitemap-matches.xml`, lastmod: TODAY },
+    { loc: `${BASE_URL}/sitemap-blog.xml`, lastmod: WEEK_START },
+    { loc: `${BASE_URL}/sitemap-discover-news.xml`, lastmod: TODAY },
+    { loc: `${BASE_URL}/sitemap-yandex.xml`, lastmod: TODAY },
   ];
-  const nodes = subSitemaps.map(loc => `  <sitemap>
+  const nodes = subSitemaps.map(({ loc, lastmod }) => `  <sitemap>
     <loc>${escapeXml(loc)}</loc>
-    <lastmod>${TODAY}</lastmod>
+    <lastmod>${lastmod}</lastmod>
   </sitemap>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -1186,13 +1203,13 @@ async function runSitemapGenerator() {
   // Write category sub-sitemaps & sitemap-index.xml
   const coreEntries = [...CORE_PAGES, ...PLAYER_PROFILE_PAGES].map(page => ({
     loc: `${BASE_URL}${page.path}`,
-    lastmod: TODAY,
+    lastmod: resolveLastModForFreq(page.freq),
     changefreq: page.freq,
     priority: page.priority.toFixed(2),
   }));
   const leagueEntries = LEAGUE_PAGES.map(page => ({
     loc: `${BASE_URL}${page.path}`,
-    lastmod: TODAY,
+    lastmod: resolveLastModForFreq(page.freq),
     changefreq: page.freq,
     priority: page.priority.toFixed(2),
   }));
@@ -1200,7 +1217,7 @@ async function runSitemapGenerator() {
     { loc: `${BASE_URL}/blog`, lastmod: TODAY, changefreq: 'daily', priority: '0.85' },
     ...BLOG_POSTS.map(post => ({
       loc: `${BASE_URL}/blog/${post.slug}`,
-      lastmod: TODAY,
+      lastmod: resolveLastModForFreq('weekly'),
       changefreq: 'weekly',
       priority: post.priority.toFixed(2),
     })),

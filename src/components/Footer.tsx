@@ -4,7 +4,7 @@ import { Activity, Download } from 'lucide-react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { triggerPWAInstallFlow } from '@/hooks/usePWAInstall';
 import { useFestiveMood } from '@/hooks/useFestiveMood';
-import { HollyAccent } from '@/components/ChristmasAtmosphere';
+import { HollyAccent, SantaHatMark } from '@/components/ChristmasAtmosphere';
 
 const SEOInternalLinkMesh = lazyWithRetry(() =>
   import('@/components/SEOInternalLinkMesh').then((m) => ({ default: m.SEOInternalLinkMesh }))
@@ -52,7 +52,10 @@ export const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-4 space-y-3">
             <Link to="/" className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-2xs">
+              <div className="relative h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-2xs">
+                {festiveEnabled && (
+                  <SantaHatMark className="absolute -top-2.5 -left-1.5 h-4 w-5 -rotate-12" />
+                )}
                 <Activity className="h-4 w-4" aria-hidden="true" />
               </div>
               <span className="font-extrabold text-lg tracking-tight text-foreground">

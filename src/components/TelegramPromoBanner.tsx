@@ -1,52 +1,94 @@
 import { useState, useEffect } from 'react';
-import { X, Send } from 'lucide-react';
+import { X, Send, Share2 } from 'lucide-react';
+import { buildUtmUrl } from '@/utils/seoTrafficGuard';
 
-const DISMISS_KEY = 'pp_telegram_banner_dismissed';
-const TELEGRAM_URL = 'https://t.me/predictproAi';
+const DISMISS_KEY = 'pp_telegram_banner_dismissed_until';
+const DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+const TELEGRAM_URL = 'https://t.me/predictproAi?start=web_matchday';
+
+function readIsDismissed(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const raw = window.localStorage.getItem(DISMISS_KEY);
+    if (!raw) return false;
+    const until = Number.parseInt(raw, 10);
+    return Number.isFinite(until) && Date.now() < until;
+  } catch {
+    return false;
+  }
+}
 
 export const TelegramPromoBanner = () => {
   const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
-    setDismissed(sessionStorage.getItem(DISMISS_KEY) === '1');
+    setDismissed(readIsDismissed());
   }, []);
 
   const dismiss = () => {
-    sessionStorage.setItem(DISMISS_KEY, '1');
+    try {
+      window.localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_DURATION_MS));
+    } catch {
+      // Ignore storage errors
+    }
     setDismissed(true);
   };
 
   if (dismissed) return null;
 
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
+    `Daily football xG forecasts, score matrices & live stats on PredictPro: ${buildUtmUrl(
+      'https://www.predictpro.guru/',
+      { source: 'whatsapp', medium: 'share', campaign: 'matchday_alerts' }
+    )}`
+  )}`;
+
   return (
-    <div
-      className="relative w-full overflow-hidden animate-fade-in"
-      style={{ background: 'linear-gradient(90deg, #0f1729 0%, #17212b 50%, #0f1729 100%)' }}
+    <aside
+      aria-label="Daily Matchday Alerts"
+      data-testid="matchday-alerts-funnel"
+      className="w-full rounded-xl border border-border bg-card px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs"
     >
-      <div className="container mx-auto px-4 py-2.5 flex items-center gap-3">
-        <Send className="h-4 w-4 flex-shrink-0" style={{ color: '#229ED9' }} aria-hidden="true" />
-        <p className="text-xs sm:text-sm text-white/90 flex-1 truncate">
-          Get the daily <b className="text-white">High-Confidence Match Forecast</b> free on our Telegram channel — before kickoff.
+      <div className="flex items-center gap-2 min-w-0 flex-1">
+        <Send className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+        <p className="text-foreground/90 truncate">
+          <strong className="font-semibold text-foreground">Free Matchday Alerts:</strong>{' '}
+          <span className="text-muted-foreground">
+            Get daily xG previews before kickoff on Telegram or share with friends on WhatsApp.
+          </span>
         </p>
+      </div>
+
+      <div className="flex items-center gap-1.5 shrink-0">
         <a
           href={TELEGRAM_URL}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Join PredictPro Telegram channel for daily AI match forecasts"
-          className="relative flex-shrink-0 text-xs sm:text-sm font-bold text-white px-3.5 py-1.5 rounded-full shadow-sm"
-          style={{ background: '#0284c7' }}
+          data-testid="alerts-telegram-link"
+          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold transition-colors whitespace-nowrap"
         >
-          <span className="relative">Join Free</span>
+          <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Join Telegram</span>
+        </a>
+        <a
+          href={whatsappShareUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="alerts-whatsapp-link"
+          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-emerald-600/40 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-900 dark:text-emerald-200 font-semibold transition-colors whitespace-nowrap"
+        >
+          <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Share on WhatsApp</span>
         </a>
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Dismiss Telegram announcement"
-          className="flex-shrink-0 text-white/50 hover:text-white/90 transition-colors p-1"
+          aria-label="Dismiss matchday alerts bar"
+          className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
         >
-          <X className="h-4 w-4" aria-hidden="true" />
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </aside>
   );
 };

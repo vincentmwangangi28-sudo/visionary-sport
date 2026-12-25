@@ -7,6 +7,7 @@ import { HomeViewTabs, HomeViewMode } from '@/components/HomeViewTabs';
 import { SavedFavoritesBar } from '@/components/SavedFavoritesBar';
 import { MatchdayReturnStrip } from '@/components/MatchdayReturnStrip';
 import { WeeklyAccuracyRecapCard } from '@/components/WeeklyAccuracyRecapCard';
+import { TelegramPromoBanner } from '@/components/TelegramPromoBanner';
 import { PredictionsDashboard } from '@/components/PredictionsDashboard';
 import { AdBannerMobile } from '@/components/AdBanner';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -218,6 +219,9 @@ const Index = () => {
           </ErrorBoundary>
           <ErrorBoundary compact>
             <WeeklyAccuracyRecapCard />
+          </ErrorBoundary>
+          <ErrorBoundary compact>
+            <TelegramPromoBanner />
           </ErrorBoundary>
           <div className="flex md:hidden items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground px-0.5">
             <span>Quick Tools:</span>

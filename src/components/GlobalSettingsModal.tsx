@@ -34,8 +34,10 @@ import {
   SlidersHorizontal,
   Calendar,
   HardDrive,
+  Snowflake,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useFestiveMood } from '@/hooks/useFestiveMood';
 
 interface GlobalSettingsModalProps {
   children?: React.ReactNode;
@@ -85,6 +87,7 @@ export const GlobalSettingsModal: React.FC<GlobalSettingsModalProps> = ({
     allCurrencies,
   } = useCurrency();
 
+  const { festiveEnabled, setFestiveEnabled } = useFestiveMood();
   const deviceTz = getDeviceTimezone();
 
   return (
@@ -582,6 +585,22 @@ export const GlobalSettingsModal: React.FC<GlobalSettingsModalProps> = ({
                 checked={preferences.dataSaverMode}
                 onCheckedChange={toggleDataSaver}
                 aria-label="Toggle data saver mode"
+              />
+            </div>
+
+            <div className="flex items-center justify-between bg-muted/30 p-3 rounded-xl">
+              <div>
+                <div className="flex items-center gap-1.5 font-bold text-xs">
+                  <Snowflake className="h-3.5 w-3.5 text-rose-500" /> Holiday Snow &amp; Lights
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Show gentle seasonal snowfall, twinkling header lights, and festive accents.
+                </p>
+              </div>
+              <Switch
+                checked={festiveEnabled}
+                onCheckedChange={setFestiveEnabled}
+                aria-label="Toggle holiday snow and lights"
               />
             </div>
           </TabsContent>

@@ -743,9 +743,9 @@ export default function SecondaryRoutes() {
       <Route path="/betting-tips" element={<Navigate to="/match-centre" replace />} />
       <Route path="/today" element={<Navigate to="/match-centre" replace />} />
       <Route path="/fixtures" element={<Navigate to="/upcoming" replace />} />
-      <Route path="/vip" element={<Navigate to="/shop" replace />} />
-      <Route path="/premium" element={<Navigate to="/shop" replace />} />
-      <Route path="/pricing" element={<Navigate to="/shop" replace />} />
+      <Route path="/vip" element={<Navigate to="/" replace />} />
+      <Route path="/premium" element={<Navigate to="/" replace />} />
+      <Route path="/pricing" element={<Navigate to="/" replace />} />
       <Route path="/jackpot" element={<Navigate to="/jackpot-predictions" replace />} />
       <Route path="/mega-jackpot" element={<Navigate to="/jackpot-predictions" replace />} />
       <Route path="/sportpesa-jackpot" element={<Navigate to="/jackpot-predictions" replace />} />

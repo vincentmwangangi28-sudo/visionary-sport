@@ -21,6 +21,10 @@ import {
   mountHilltopAdsTags,
   unmountHilltopAdsTags,
 } from '@/services/hilltopAdsService';
+import {
+  recordSessionPageview,
+  shouldSoftenIntrusiveAds,
+} from '@/utils/seoTrafficGuard';
 
 /**
  * Multi-Network Tag Controller (Adsterra Social Bar + Monetag + HilltopAds)
@@ -29,6 +33,9 @@ import {
  * (`https://czernik.org/14/377dd588ca789fd97ea84577f2beb73f`), plus HilltopAds (4 `juvenilechoice.com`
  * zone scripts & `/hilltop-pop.js` on `periodic-teacher.com`) strictly for non-VIP visitors on
  * public analytics routes with navigation hijack protection active.
+ *
+ * Softens intrusive vignettes & pop scripts on organic search / AI-answer first pageviews
+ * to protect bounce rate, Google Discover eligibility, and repeat-visit retention.
  */
 export const MonetagMultitag: React.FC = () => {
   const { pathname } = useLocation();
@@ -59,13 +66,18 @@ export const MonetagMultitag: React.FC = () => {
       isMonetagExcludedRoute(pathname) ||
       isAutomatedAuditBrowser();
 
+    const sessionState = isBlockedContext
+      ? { pageviews: 0, isOrganicSession: false }
+      : recordSessionPageview();
+    const softenIntrusive = shouldSoftenIntrusiveAds(sessionState);
+
     if (isBlockedContext || !adConfig.monetagEnabled) {
       unmountMonetagMultitag();
     } else {
       mountMonetagMultitag({
         pathname,
         isAdFree: isAdFreeUser,
-        includeVignettes: adConfig.monetagVignettesEnabled,
+        includeVignettes: adConfig.monetagVignettesEnabled && !softenIntrusive,
         includeMultiTag325033: adConfig.monetagMultitagEnabled,
       });
     }
@@ -88,7 +100,7 @@ export const MonetagMultitag: React.FC = () => {
       mountHilltopAdsTags({
         pathname,
         isAdFree: isAdFreeUser,
-        includeAntiAdblockPop: adConfig.hilltopPopEnabled,
+        includeAntiAdblockPop: adConfig.hilltopPopEnabled && !softenIntrusive,
       });
     }
   }, [
