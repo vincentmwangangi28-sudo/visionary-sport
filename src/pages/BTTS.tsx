@@ -14,7 +14,7 @@ import { BarChart2, RefreshCw, TrendingUp, Plus, Check, Bookmark, BookmarkCheck,
 import { Link } from 'react-router-dom';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
 import { TeamLogo } from '@/components/TeamLogo';
-import { AdBannerInFeed } from '@/components/AdBanner';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
@@ -410,7 +410,7 @@ export default function BTTS() {
                     </div>
                   </CardContent>
                 </Card>
-                {idx === Math.min(2, sorted.length - 1) && sorted.length > 3 && (
+                {(idx === 2 || idx === 8) && idx < sorted.length - 1 && (
                   <AdBannerInFeed feedStyle="card" className="sm:col-span-2 lg:col-span-3" />
                 )}
                 </Fragment>
@@ -429,6 +429,7 @@ export default function BTTS() {
             Our goal model computes Both Teams To Score (BTTS) probabilities directly from each fixture&apos;s expected goals (xG) using exact independent Poisson distributions — estimating the likelihood that both sides score at least once. When provider xG is unavailable for a fixture, goal expectations are derived from normalized 1X2 probabilities, and actual match outcomes remain subject to variance, injuries, and game state.
           </p>
         </div>
+        <AdBannerCardFooter className="mt-8 rounded-xl border border-border/70" />
       </main>
       <Footer />
     </div>

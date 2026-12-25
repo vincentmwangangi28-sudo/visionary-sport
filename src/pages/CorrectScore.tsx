@@ -583,7 +583,7 @@ export default function CorrectScore() {
                     </div>
                   </CardContent>
                 </Card>
-                {idx === 2 && visiblePreds.length > 3 && (
+                {(idx === 2 || idx === 8) && idx < visiblePreds.length - 1 && (
                   <AdBannerInFeed feedStyle="card" className="sm:col-span-2 lg:col-span-3" />
                 )}
                 </div>

@@ -5,6 +5,7 @@ import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LeagueNavigationStrip } from '@/components/LeagueNavigationStrip';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { usePredictions } from '@/hooks/usePredictions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -238,9 +239,9 @@ export default function TomorrowPredictions() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredFixtures.slice(0, 18).map((item) => (
+              {filteredFixtures.slice(0, 18).map((item, idx, arr) => (
+                <React.Fragment key={item.id}>
                 <Card
-                  key={item.id}
                   className="border-border/80 hover:border-primary/40 transition-all shadow-xs overflow-hidden"
                 >
                   <CardHeader className="pb-2 pt-4 px-5 bg-muted/20 border-b border-border/50 flex flex-row items-center justify-between">
@@ -287,10 +288,16 @@ export default function TomorrowPredictions() {
                     </div>
                   </CardContent>
                 </Card>
+                {(idx === 3 || idx === 9) && idx < arr.length - 1 && (
+                  <AdBannerInFeed feedStyle="card" className="md:col-span-2" />
+                )}
+                </React.Fragment>
               ))}
             </div>
           )}
         </section>
+
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
 
         {/* Strategy & Related Hubs */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">

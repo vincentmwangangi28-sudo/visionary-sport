@@ -400,7 +400,7 @@ export default function OverUnderPredictions() {
                   </div>
                 </CardContent>
               </Card>
-              {i === 2 && filteredMatches.length > 3 && (
+              {(i === 2 || i === 8) && i < filteredMatches.length - 1 && (
                 <AdBannerInFeed feedStyle="card" />
               )}
               </React.Fragment>

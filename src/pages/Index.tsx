@@ -9,7 +9,7 @@ import { MatchdayReturnStrip } from '@/components/MatchdayReturnStrip';
 import { WeeklyAccuracyRecapCard } from '@/components/WeeklyAccuracyRecapCard';
 import { TelegramPromoBanner } from '@/components/TelegramPromoBanner';
 import { PredictionsDashboard } from '@/components/PredictionsDashboard';
-import { AdBannerMobile } from '@/components/AdBanner';
+import { AdBannerCardFooter, AdBannerInFeed, AdBannerMobile } from '@/components/AdBanner';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SEO } from '@/components/SEO';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -334,6 +334,13 @@ const Index = () => {
           </ErrorBoundary>
         </div>
 
+        {/* Balanced Desktop/Tablet Display Banner */}
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 pb-2 hidden md:block">
+          <ErrorBoundary compact>
+            <AdBannerCardFooter className="rounded-xl border border-border/60" />
+          </ErrorBoundary>
+        </div>
+
         {/* Internal SEO Discovery Cluster — Key Matchday & Market Hubs */}
         <section
           aria-label="Popular Football Analytics Hubs"
@@ -369,6 +376,13 @@ const Index = () => {
             </div>
           </div>
         </section>
+
+        {/* In-Feed Native Partner Placement */}
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6">
+          <ErrorBoundary compact>
+            <AdBannerInFeed feedStyle="card" />
+          </ErrorBoundary>
+        </div>
 
         {/* Contained FAQ Section */}
         <div className="container mx-auto max-w-7xl px-4 sm:px-6">

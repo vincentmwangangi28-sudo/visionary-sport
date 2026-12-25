@@ -13,7 +13,7 @@ import {
   Zap, Users, AlertTriangle, LogIn, BarChart3, CheckCircle2, LogOut, Lock,
   Megaphone, Ticket, CheckCheck, Settings2, FileText, Activity, Key, Radio, Globe, Database, ExternalLink,
   Smartphone, Trophy, Flame, Image as ImageIcon, Send, Code2, Languages,
-  MessageSquare, CreditCard, Search, Command as CommandIcon
+  MessageSquare, CreditCard, Search, Command as CommandIcon, Gauge
 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -63,6 +63,7 @@ const AdminAnalyticsSummary = lazy(() => import('@/components/admin/AdminAnalyti
 const AdminPrivacyAnalyticsCard = lazy(() => import('@/components/admin/AdminPrivacyAnalyticsCard').then((m) => ({ default: m.AdminPrivacyAnalyticsCard })));
 const AdminCommunityAndContestsTab = lazy(() => import('@/components/admin/AdminCommunityAndContestsTab').then((m) => ({ default: m.AdminCommunityAndContestsTab })));
 const AdminPaymentsAndStoreTab = lazy(() => import('@/components/admin/AdminPaymentsAndStoreTab').then((m) => ({ default: m.AdminPaymentsAndStoreTab })));
+const AdminSeoPageSpeedTab = lazy(() => import('@/components/admin/AdminSeoPageSpeedTab').then((m) => ({ default: m.AdminSeoPageSpeedTab })));
 
 interface DailyStat {
   date: string;
@@ -92,6 +93,7 @@ export default function AdminDashboard() {
     if (location.pathname.includes('/community-contests')) return 'community-contests';
     if (location.pathname.includes('/payments-store')) return 'payments-store';
     if (location.pathname.includes('/users')) return 'users';
+    if (location.pathname.includes('/pagespeed')) return 'seo-audit';
     if (location.pathname.includes('/seo')) return 'seo';
     if (location.pathname.includes('/roles')) return 'roles';
     if (location.pathname.includes('/apis')) return 'external-apis';
@@ -113,6 +115,8 @@ export default function AdminDashboard() {
       setActiveTab('payments-store');
     } else if (location.pathname.includes('/users')) {
       setActiveTab('users');
+    } else if (location.pathname.includes('/pagespeed')) {
+      setActiveTab('seo-audit');
     } else if (location.pathname.includes('/seo')) {
       setActiveTab('seo');
     } else if (location.pathname.includes('/roles')) {
@@ -572,6 +576,11 @@ export default function AdminDashboard() {
                 <span>SEO &amp; Indexing</span>
               </TabsTrigger>
 
+              <TabsTrigger value="seo-audit" className="gap-2 text-xs">
+                <Gauge className="h-3.5 w-3.5 text-emerald-500" />
+                <span>SEO &amp; PageSpeed</span>
+              </TabsTrigger>
+
               <TabsTrigger value="database" className="gap-2 text-xs">
                 <Database className="h-3.5 w-3.5 text-teal-500" />
                 <span>Database &amp; Supabase</span>
@@ -770,6 +779,16 @@ export default function AdminDashboard() {
                       IndexNow &amp; Sitemap Console
                     </Link>
                   </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setActiveTab('seo-audit')}
+                    className="h-8 text-xs gap-1.5 border-primary/40 text-primary"
+                  >
+                    <Gauge className="h-3.5 w-3.5" />
+                    PageSpeed &amp; Vitals
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -779,6 +798,11 @@ export default function AdminDashboard() {
             <AdminGoogleIndexingSuite />
             <GoogleSearchConsoleHub />
             <SEOSiteAuditSuite />
+          </TabsContent>
+
+          {/* SEO & PageSpeed Audit Tab */}
+          <TabsContent value="seo-audit" className="space-y-6">
+            <AdminSeoPageSpeedTab />
           </TabsContent>
 
           {/* Database & Supabase Tab */}
@@ -871,6 +895,10 @@ export default function AdminDashboard() {
             <CommandItem onSelect={() => jumpToTab('seo')}>
               <Globe className="mr-2 h-4 w-4 text-sky-500" />
               <span>SEO &amp; Indexing</span>
+            </CommandItem>
+            <CommandItem onSelect={() => jumpToTab('seo-audit')}>
+              <Gauge className="mr-2 h-4 w-4 text-emerald-500" />
+              <span>SEO &amp; PageSpeed Audit (Core Web Vitals)</span>
             </CommandItem>
             <CommandItem onSelect={() => jumpToTab('app-stores')}>
               <Smartphone className="mr-2 h-4 w-4 text-emerald-500" />

@@ -47,7 +47,7 @@ import { CompetitionLogo } from '@/components/CompetitionLogo';
 import { LiveStreamHubModal, WatchableMatchInput } from '@/components/LiveStreamHubModal';
 import { LiveMomentumRadar } from '@/components/LiveMomentumRadar';
 import { InPlayXgMomentumEngine } from '@/components/InPlayXgMomentumEngine';
-import { AdBannerSidebar } from '@/components/AdBanner';
+import { AdBannerCardFooter, AdBannerSidebar } from '@/components/AdBanner';
 import { LiveMatchCenterInspector, ComputedLiveStats } from '@/components/LiveMatchCenterInspector';
 import { playLiveEventChime } from '@/services/autoSettlementService';
 import { getMatchBroadcastInfo } from '@/services/liveBroadcastService';
@@ -1790,6 +1790,8 @@ export default function LiveScores() {
                   })}
                 </div>
               )}
+
+              <AdBannerCardFooter className="rounded-xl border border-slate-800 bg-[#101820] text-white" />
 
               {/* Interactive Poisson & Game-State Decay Simulator */}
               <InPlayXgMomentumEngine

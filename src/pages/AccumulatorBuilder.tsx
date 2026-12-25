@@ -4,6 +4,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -956,6 +957,7 @@ export default function AccumulatorBuilder() {
             </Card>
           </div>
         </div>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
 
       <Footer />

@@ -12,7 +12,7 @@ import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
-import { AdBannerCardFooter } from '@/components/AdBanner';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import {
   TrendingUp,
   Zap,
@@ -458,6 +458,8 @@ export default function SureWinPredictions() {
           })}
         </div>
         )}
+
+        <AdBannerInFeed feedStyle="card" className="my-6" />
 
         {/* SEO Educational & Strategy Section */}
         <section className="bg-card border rounded-2xl p-6 md:p-8 space-y-6">

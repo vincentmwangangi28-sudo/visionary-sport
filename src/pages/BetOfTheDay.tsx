@@ -4,6 +4,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -265,6 +266,8 @@ export default function BetOfTheDay() {
           <div className="p-8 text-center border rounded-2xl bg-card">Loading daily forecast...</div>
         )}
 
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
+
         {/* Runner-Up High-Consensus Picks */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -302,6 +305,8 @@ export default function BetOfTheDay() {
             })}
           </div>
         </div>
+
+        <AdBannerInFeed feedStyle="card" />
 
         {/* FAQ Section */}
         <Card className="border bg-card">

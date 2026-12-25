@@ -12,7 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { PredictionDetailModal } from '@/components/PredictionDetailModal';
-import { AdBannerCardFooter } from '@/components/AdBanner';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { TelegramPromoBanner } from '@/components/TelegramPromoBanner';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { 
@@ -1059,6 +1059,8 @@ export default function MatchPrediction() {
                 </button>
               </div>
             </Card>
+
+            <AdBannerInFeed feedStyle="card" />
 
             {/* Bookmaker Odds Comparison & Viral Booking Code Generator */}
             <OddsComparisonTable

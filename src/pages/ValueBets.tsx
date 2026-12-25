@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { Fragment, useState, useEffect, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -19,6 +19,7 @@ import { useBetSlip } from '@/hooks/useBetSlip';
 import { ConfidenceMeter } from '@/components/ConfidenceMeter';
 import { screenValueWithGemini, GeminiValueResult } from '@/services/geminiTasksService';
 import { PortfolioDigestPanel } from '@/components/PortfolioDigestPanel';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 
 interface ValueBet {
   id: string; home_team: string; away_team: string; match_date: string;
@@ -381,7 +382,8 @@ export default function ValueBets() {
               const matchUrl = `/predict/${matchSlug}`;
 
               return (
-              <Card key={i} className={`border-l-4 transition-all duration-200 ease-out hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-md animate-card-reveal ${bet.edge === 'strong' ? 'border-l-green-500' : 'border-l-amber-500'}`}>
+              <Fragment key={bet.id || i}>
+              <Card className={`border-l-4 transition-all duration-200 ease-out hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-md animate-card-reveal ${bet.edge === 'strong' ? 'border-l-green-500' : 'border-l-amber-500'}`}>
                 <CardContent className="p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex-1">
@@ -457,10 +459,16 @@ export default function ValueBets() {
                   </div>
                 </CardContent>
               </Card>
+              {(i === 2 || i === 8) && i < displayedBets.length - 1 && (
+                <AdBannerInFeed feedStyle="card" />
+              )}
+              </Fragment>
               );
             })}
           </div>
         )}
+
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
       </main>
       <Footer />
     </div>

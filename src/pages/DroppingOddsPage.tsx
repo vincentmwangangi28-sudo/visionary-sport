@@ -3,6 +3,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { DroppingOddsRadar } from '@/components/DroppingOddsRadar';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 
 export default function DroppingOddsPage() {
   return (
@@ -29,6 +30,8 @@ export default function DroppingOddsPage() {
         </div>
 
         <DroppingOddsRadar />
+
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
       </main>
 
       <Footer />

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { Zap, RefreshCw, TrendingUp, Ticket } from 'lucide-react';
-import { AdBannerInFeed } from '@/components/AdBanner';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { WhatsAppShare } from '@/components/WhatsAppShare';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { DailyMatchdayBriefingCard } from '@/components/DailyMatchdayBriefingCard';
@@ -354,11 +354,19 @@ export default function BestBets() {
             {filteredBets.length > 3 && (
               <AdBannerInFeed feedStyle="card" className="sm:col-span-2 lg:col-span-3" />
             )}
-            {filteredBets.slice(3).map((p) => (
+            {filteredBets.slice(3, 9).map((p) => (
+              <PredictionCard key={p.id} prediction={p} />
+            ))}
+            {filteredBets.length > 9 && (
+              <AdBannerInFeed feedStyle="card" className="sm:col-span-2 lg:col-span-3" />
+            )}
+            {filteredBets.slice(9).map((p) => (
               <PredictionCard key={p.id} prediction={p} />
             ))}
           </div>
         )}
+
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
       </main>
       <Footer />
     </div>

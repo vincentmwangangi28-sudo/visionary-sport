@@ -1,5 +1,5 @@
 {
-  "auditedAt": "2026-12-25T10:45:33.263Z",
+  "auditedAt": "2026-12-25T11:01:09.909Z",
   "publisherId": "adsterra-6285777-monetag-12512790",
   "domain": "https://www.predictpro.guru",
   "overallStatus": "COMPLIANT",
@@ -9,20 +9,30 @@
   "editorialWordCount": 725,
   "mainLinkCount": 38,
   "prohibitedContentScan": {
-    "filesScanned": 660,
+    "filesScanned": 661,
     "patternsChecked": 12,
     "violationsFound": 0
   },
   "adPlacementScan": {
-    "uiFilesScanned": 540,
-    "routesWithAds": 32,
-    "totalAdUnits": 45,
+    "uiFilesScanned": 541,
+    "routesWithAds": 50,
+    "totalAdUnits": 78,
     "maxAdsPerPageAllowed": 3,
     "adsInsideModalsCount": 0,
     "deceptiveLabelCount": 0,
     "auditedRoutes": [
       {
+        "file": "src/pages/AccumulatorBuilder.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/AlertCenterPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/ArbitrageCalculator.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -33,12 +43,17 @@
       },
       {
         "file": "src/pages/BTTS.tsx",
-        "adCount": 1,
+        "adCount": 2,
         "maxAllowed": 3
       },
       {
         "file": "src/pages/BestBets.tsx",
-        "adCount": 1,
+        "adCount": 3,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/BetOfTheDay.tsx",
+        "adCount": 2,
         "maxAllowed": 3
       },
       {
@@ -48,7 +63,7 @@
       },
       {
         "file": "src/pages/BlogPost.tsx",
-        "adCount": 1,
+        "adCount": 2,
         "maxAllowed": 3
       },
       {
@@ -58,11 +73,16 @@
       },
       {
         "file": "src/pages/DoubleChancePredictions.tsx",
-        "adCount": 1,
+        "adCount": 2,
         "maxAllowed": 3
       },
       {
         "file": "src/pages/DrawPredictions.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/DroppingOddsPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -82,8 +102,28 @@
         "maxAllowed": 3
       },
       {
-        "file": "src/pages/LiveScores.tsx",
+        "file": "src/pages/InPlayPredictionsPage.tsx",
         "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/Index.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/JackpotPredictions.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/KellyCriterionCalculator.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/LiveScores.tsx",
+        "adCount": 2,
         "maxAllowed": 3
       },
       {
@@ -93,7 +133,7 @@
       },
       {
         "file": "src/pages/MatchPrediction.tsx",
-        "adCount": 1,
+        "adCount": 2,
         "maxAllowed": 3
       },
       {
@@ -102,7 +142,22 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/MatchScreenerPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/MidweekJackpotPredictions.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/News.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/OddsConverter.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -114,6 +169,11 @@
       {
         "file": "src/pages/OverUnderPredictions.tsx",
         "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/ParlayCalculator.tsx",
+        "adCount": 1,
         "maxAllowed": 3
       },
       {
@@ -132,6 +192,11 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/SlipGeneratorPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/Standings.tsx",
         "adCount": 1,
         "maxAllowed": 3
@@ -142,13 +207,23 @@
         "maxAllowed": 3
       },
       {
-        "file": "src/pages/SureWinPredictions.tsx",
+        "file": "src/pages/StreaksRadar.tsx",
         "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/SureWinPredictions.tsx",
+        "adCount": 2,
         "maxAllowed": 3
       },
       {
         "file": "src/pages/TeamAnalyticsHub.tsx",
         "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/TomorrowPredictions.tsx",
+        "adCount": 2,
         "maxAllowed": 3
       },
       {
@@ -159,6 +234,21 @@
       {
         "file": "src/pages/UpcomingFixturesPage.tsx",
         "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/ValueBetCalculator.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/ValueBets.tsx",
+        "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/WeekendPredictions.tsx",
+        "adCount": 2,
         "maxAllowed": 3
       },
       {
@@ -184,7 +274,7 @@
     ]
   },
   "popupAndInterstitialScan": {
-    "uiFilesScanned": 540,
+    "uiFilesScanned": 541,
     "windowOpenOrAlertCount": 0,
     "singleOverlayMutexActive": true,
     "mediapartnersExempted": true,
@@ -218,7 +308,7 @@
       "title": "Prohibited Content & Unreliable Claims Codebase Scanner",
       "category": "Prohibited Content",
       "status": "PASS",
-      "detail": "Scanned 660 codebase files & templates across 12 prohibited content patterns: 0 violations found."
+      "detail": "Scanned 661 codebase files & templates across 12 prohibited content patterns: 0 violations found."
     },
     {
       "id": "editorial-depth-and-link-density",
@@ -239,14 +329,14 @@
       "title": "Non-Compliant Ad Placements, Density & Overlay Audit",
       "category": "Ad Placement Policies",
       "status": "PASS",
-      "detail": "Audited 540 component/page files (32 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
+      "detail": "Audited 541 component/page files (50 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
     },
     {
       "id": "excessive-popups-and-interstitials",
       "title": "Excessive Pop-Ups, window.open & Intrusive Interstitial Scanner",
       "category": "Pop-Up & Interstitial Policy",
       "status": "PASS",
-      "detail": "Scanned 540 UI files: 0 window.open/alert pop-ups, single-overlay mutex enforced, Mediapartners-Google exempted, all modals dismissible."
+      "detail": "Scanned 541 UI files: 0 window.open/alert pop-ups, single-overlay mutex enforced, Mediapartners-Google exempted, all modals dismissible."
     }
   ],
   "violations": []

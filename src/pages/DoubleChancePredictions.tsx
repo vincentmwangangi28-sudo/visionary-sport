@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { Fragment, useState, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -6,7 +6,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { AdBannerCardFooter } from '@/components/AdBanner';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { ShieldCheck, Zap, Calendar, TrendingUp } from 'lucide-react';
@@ -69,7 +69,8 @@ export default function DoubleChancePredictions() {
 
         <div className="space-y-4">
           {dcMatches.slice(0, 20).map((match, idx) => (
-            <Card key={match.id || idx} className="border bg-card hover:border-emerald-500/40 transition-all">
+            <Fragment key={match.id || idx}>
+            <Card className="border bg-card hover:border-emerald-500/40 transition-all">
               <CardContent className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -125,6 +126,10 @@ export default function DoubleChancePredictions() {
                 </div>
               </CardContent>
             </Card>
+            {(idx === 2 || idx === 8 || idx === 14) && idx < dcMatches.slice(0, 20).length - 1 && (
+              <AdBannerInFeed feedStyle="card" />
+            )}
+            </Fragment>
           ))}
         </div>
 

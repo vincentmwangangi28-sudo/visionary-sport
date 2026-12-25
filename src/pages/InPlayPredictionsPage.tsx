@@ -7,6 +7,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LeagueNavigationStrip } from '@/components/LeagueNavigationStrip';
 import { MarketQuickStrip } from '@/components/MarketQuickStrip';
 import { SEOAuthorityHub } from '@/components/SEOAuthorityHub';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { TeamLogo } from '@/components/TeamLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { MatchDeepSummaryPanel } from '@/components/MatchDeepSummaryPanel';
@@ -697,6 +698,8 @@ export const InPlayPredictionsPage: React.FC = () => {
           })}
         </section>
         )}
+
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
 
         <SEOAuthorityHub />
       </main>

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DutchingCalculatorModal } from '@/components/DutchingCalculatorModal';
 import { TEAM_STREAKS_DATA } from '@/data/teamStreaksData';
@@ -685,6 +686,7 @@ export default function StreaksRadar() {
             </div>
           </div>
         </Card>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
 
       {/* Dutching Calculator Modal */}

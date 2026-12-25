@@ -3,6 +3,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { MatchScreener } from '@/components/MatchScreener';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 
 export default function MatchScreenerPage() {
   return (
@@ -28,6 +29,7 @@ export default function MatchScreenerPage() {
         </div>
 
         <MatchScreener />
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
       </main>
 
       <Footer />

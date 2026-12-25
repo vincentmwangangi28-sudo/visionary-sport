@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Clock, ChevronLeft, Zap, ArrowRight, BookOpen, Share2, Bookmark, User } from "lucide-react";
-import { AdBannerCardFooter } from '@/components/AdBanner';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { WhatsAppShare } from "@/components/WhatsAppShare";
 import { supabase } from "@/integrations/supabase/client";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -1573,6 +1573,8 @@ export default function BlogPost() {
             {post.keyTakeaway}
           </p>
         </aside>
+
+        <AdBannerInFeed feedStyle="card" />
 
         <article className="prose-sm max-w-none">{renderMarkdown(post.content)}</article>
 

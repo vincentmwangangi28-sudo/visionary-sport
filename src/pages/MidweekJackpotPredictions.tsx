@@ -5,6 +5,7 @@ import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { SEOAuthorityHub } from '@/components/SEOAuthorityHub';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { TeamLogo } from '@/components/TeamLogo';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -518,6 +519,8 @@ export default function MidweekJackpotPredictions() {
             </Button>
           </div>
         </section>
+
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
 
         <SEOAuthorityHub />
       </main>

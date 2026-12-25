@@ -5,6 +5,7 @@ import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { TeamLogo } from '@/components/TeamLogo';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -1816,6 +1817,8 @@ export default function JackpotPredictions() {
               )}
             </div>
 
+            <AdBannerInFeed feedStyle="card" className="mt-8" />
+
             {/* 52-Week Historical Winning Combination Patterns & Draw Analysis */}
             <div className="mt-8 p-6 rounded-2xl bg-card border border-border/80 space-y-5">
               <div>
@@ -1870,6 +1873,10 @@ export default function JackpotPredictions() {
             </div>
           </div>
         </section>
+
+        <div className="container mx-auto px-4 max-w-4xl">
+          <AdBannerCardFooter className="rounded-xl border border-border/60" />
+        </div>
 
         {/* FAQ Section */}
         <section className="py-12 container mx-auto px-4 max-w-4xl space-y-6">
