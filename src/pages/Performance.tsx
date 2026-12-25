@@ -2,6 +2,7 @@ import { Suspense, useState, useEffect } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -439,6 +440,7 @@ export default function Performance() {
           <div><p className="font-semibold">Looking for high-consensus match forecasts?</p><p className="text-sm text-muted-foreground">All 80%+ consensus forecasts, xG models, and Correct Score matrices are 100% free.</p></div>
           <Link to="/screener"><Button className="gap-2"><Trophy className="h-4 w-4" />Open Free Match Screener</Button></Link>
         </div>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
       <Footer />
     </div>

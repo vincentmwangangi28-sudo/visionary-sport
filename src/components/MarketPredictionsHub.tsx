@@ -905,7 +905,7 @@ export const MarketPredictionsHub: React.FC<MarketPredictionsHubProps> = ({
                       </div>
                     </div>
                     </div>
-                    {idx === 2 && filteredRows.length > 3 && (
+                    {(idx === 2 || idx === 8 || idx === 14) && idx < filteredRows.length - 1 && (
                       <AdBannerInFeed feedStyle="compact" />
                     )}
                   </React.Fragment>

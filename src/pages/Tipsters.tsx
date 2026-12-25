@@ -4,6 +4,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { TipsterFeedSkeleton } from '@/components/PredictionCardSkeleton';
@@ -822,6 +823,7 @@ export default function Tipsters() {
             </div>
           </div>
         </section>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
       <Footer />
     </div>

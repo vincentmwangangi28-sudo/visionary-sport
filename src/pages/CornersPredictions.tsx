@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -374,6 +375,7 @@ export default function CornersPredictions() {
             </div>
           </div>
         </section>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
       <Footer />
     </div>

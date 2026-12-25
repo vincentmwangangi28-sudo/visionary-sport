@@ -7,6 +7,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { TeamLogo } from '@/components/TeamLogo';
 import { MatchTacticalSimulatorModal } from '@/components/MatchTacticalSimulatorModal';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -794,6 +795,7 @@ export const LiveMultiViewPage: React.FC = () => {
             </div>
           </CardContent>
         </Card>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
 
       {/* Interactive 10,000-Run What-If Simulator Modal */}

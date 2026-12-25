@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LeagueNavigationStrip } from '@/components/LeagueNavigationStrip';
 import { MarketQuickStrip } from '@/components/MarketQuickStrip';
@@ -577,6 +578,7 @@ export const SharpMoneySplitsPage: React.FC = () => {
           )}
         </section>
 
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
         <SEOAuthorityHub />
       </main>
 

@@ -1,5 +1,5 @@
 {
-  "auditedAt": "2026-12-25T11:01:09.909Z",
+  "auditedAt": "2026-12-25T11:43:24.341Z",
   "publisherId": "adsterra-6285777-monetag-12512790",
   "domain": "https://www.predictpro.guru",
   "overallStatus": "COMPLIANT",
@@ -15,8 +15,8 @@
   },
   "adPlacementScan": {
     "uiFilesScanned": 541,
-    "routesWithAds": 50,
-    "totalAdUnits": 78,
+    "routesWithAds": 66,
+    "totalAdUnits": 94,
     "maxAdsPerPageAllowed": 3,
     "adsInsideModalsCount": 0,
     "deceptiveLabelCount": 0,
@@ -39,6 +39,11 @@
       {
         "file": "src/pages/Archive.tsx",
         "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/AsianHandicapMatrixPage.tsx",
+        "adCount": 1,
         "maxAllowed": 3
       },
       {
@@ -67,6 +72,26 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/BookingCodeConverterPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/ClosingLineValuePage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/CommunitySlipsPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/CornersPredictions.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/CorrectScore.tsx",
         "adCount": 2,
         "maxAllowed": 3
@@ -92,6 +117,11 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/GlobalTournaments.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/H2HComparisonPage.tsx",
         "adCount": 2,
         "maxAllowed": 3
@@ -99,6 +129,11 @@
       {
         "file": "src/pages/Highlights.tsx",
         "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/InPlayEdgeRadarPage.tsx",
+        "adCount": 1,
         "maxAllowed": 3
       },
       {
@@ -112,12 +147,22 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/JackpotGeneratorPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/JackpotPredictions.tsx",
         "adCount": 2,
         "maxAllowed": 3
       },
       {
         "file": "src/pages/KellyCriterionCalculator.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/LiveMultiViewPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -177,7 +222,22 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/Performance.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/PersonalBetTrackerPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/PlayerProfilePage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/PlayerPropsLabPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -188,6 +248,16 @@
       },
       {
         "file": "src/pages/PoissonCalculatorPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/RolloverBetsPredictions.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/SharpMoneySplitsPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -222,12 +292,22 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/Tipsters.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/TomorrowPredictions.tsx",
         "adCount": 2,
         "maxAllowed": 3
       },
       {
         "file": "src/pages/TrackRecordPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/UniversalCodeConverterPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -329,7 +409,7 @@
       "title": "Non-Compliant Ad Placements, Density & Overlay Audit",
       "category": "Ad Placement Policies",
       "status": "PASS",
-      "detail": "Audited 541 component/page files (50 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
+      "detail": "Audited 541 component/page files (66 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
     },
     {
       "id": "excessive-popups-and-interstitials",

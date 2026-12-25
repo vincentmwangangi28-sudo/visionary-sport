@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { TeamLogo } from '@/components/TeamLogo';
 import { Button } from '@/components/ui/button';
 import { useBetSlip } from '@/hooks/useBetSlip';
@@ -680,6 +681,7 @@ export const InPlayEdgeRadarPage: React.FC = () => {
             </div>
           </aside>
         </div>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
 
       <Footer />

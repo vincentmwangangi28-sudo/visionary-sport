@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { useBetSlip, BetSelectionInput } from '@/hooks/useBetSlip';
 import { usePredictions } from '@/hooks/usePredictions';
 import type { Prediction } from '@/types/prediction';
@@ -698,6 +699,7 @@ export const CommunitySlipsPage: React.FC = () => {
             );
           })}
         </section>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
 
       <Footer />

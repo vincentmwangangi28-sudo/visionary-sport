@@ -1039,14 +1039,21 @@ export const PredictionsDashboard = ({
         ) : (
           <div className="space-y-4">
             {(() => {
-              const firstExpandedGroupName = competitionGroups.find(
-                (g) => !collapsedLeagues[g.leagueName] && g.matches.length > 0
-              )?.leagueName;
+              const expandedGroupNames = competitionGroups
+                .filter((g) => !collapsedLeagues[g.leagueName] && g.matches.length > 0)
+                .map((g) => g.leagueName);
+              const adGroupNames = new Set(
+                expandedGroupNames.filter((_, gIdx) => gIdx === 0 || gIdx === 2 || gIdx === 4)
+              );
 
               return competitionGroups.map((group) => {
                 const isCollapsed = Boolean(collapsedLeagues[group.leagueName]);
-                const shouldRenderInFeedAd = group.leagueName === firstExpandedGroupName;
+                const shouldRenderInFeedAd = adGroupNames.has(group.leagueName);
                 const inFeedInsertIdx = Math.min(2, group.matches.length - 1);
+                const secondInFeedInsertIdx =
+                  group.matches.length >= 10 && group.leagueName === expandedGroupNames[0]
+                    ? 8
+                    : -1;
                 return (
               <div
                 key={group.leagueName}
@@ -1117,7 +1124,8 @@ export const PredictionsDashboard = ({
                     {group.matches.map((p, idx) => (
                       <Fragment key={p.id}>
                         <PredictionCard prediction={p} viewMode="card" />
-                        {shouldRenderInFeedAd && idx === inFeedInsertIdx && (
+                        {shouldRenderInFeedAd &&
+                          (idx === inFeedInsertIdx || idx === secondInFeedInsertIdx) && (
                           <AdBannerInFeed feedStyle="card" className="sm:col-span-2" />
                         )}
                       </Fragment>
@@ -1131,7 +1139,8 @@ export const PredictionsDashboard = ({
                           prediction={p}
                           viewMode={viewMode === 'condensed' ? 'condensed' : 'compact'}
                         />
-                        {shouldRenderInFeedAd && idx === inFeedInsertIdx && (
+                        {shouldRenderInFeedAd &&
+                          (idx === inFeedInsertIdx || idx === secondInFeedInsertIdx) && (
                           <AdBannerInFeed
                             feedStyle={viewMode === 'condensed' ? 'condensed' : 'compact'}
                           />

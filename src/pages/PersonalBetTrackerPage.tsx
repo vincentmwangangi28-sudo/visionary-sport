@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Button } from '@/components/ui/button';
 import {
   getTrackedBets,
@@ -740,6 +741,7 @@ export const PersonalBetTrackerPage: React.FC = () => {
             </form>
           </aside>
         </div>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
 
       <Footer />
