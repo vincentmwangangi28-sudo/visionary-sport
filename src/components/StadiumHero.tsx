@@ -1,5 +1,6 @@
 import React from 'react';
 import { HERO_STADIUM_ASSET } from '@/services/imageAssets';
+import { useFestiveMood } from '@/hooks/useFestiveMood';
 
 export interface StadiumHeroProps {
   imageUrl?: string;
@@ -16,6 +17,8 @@ export const StadiumHero: React.FC<StadiumHeroProps> = ({
   className = '',
   children,
 }) => {
+  const { festiveEnabled } = useFestiveMood();
+
   return (
     <section
       className={`relative overflow-hidden border-b border-border bg-[#080D12] text-white ${className}`}
@@ -38,6 +41,12 @@ export const StadiumHero: React.FC<StadiumHeroProps> = ({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_75%_15%,rgba(22,199,132,0.16),transparent_65%)]"
       />
+      {festiveEnabled && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_18%_22%,rgba(220,38,38,0.18),transparent_65%),radial-gradient(ellipse_48%_45%_at_86%_82%,rgba(245,185,66,0.14),transparent_65%)]"
+        />
+      )}
       <div className="relative">{children}</div>
     </section>
   );

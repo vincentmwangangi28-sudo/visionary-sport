@@ -1,4 +1,4 @@
-import { Fragment, useState, useEffect } from 'react';
+import { Fragment, useState, useEffect, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -10,13 +10,14 @@ import { BTTSListSkeleton } from '@/components/PredictionCardSkeleton';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { getConfidence, getPrediction } from '@/types/prediction';
-import { BarChart2, RefreshCw, TrendingUp, Plus, Check, Info, ShieldCheck, Sparkles } from 'lucide-react';
+import { BarChart2, RefreshCw, TrendingUp, Plus, Check, Bookmark, BookmarkCheck, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
 import { TeamLogo } from '@/components/TeamLogo';
 import { AdBannerInFeed } from '@/components/AdBanner';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { useBetSlip } from '@/hooks/useBetSlip';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { toast } from 'sonner';
 import {
   computeBttsProbPct,
@@ -31,7 +32,10 @@ export default function BTTS() {
   const [preds, setPreds] = useState<Prediction[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'btts' | 'over25'>('btts');
+  const [leagueFilter, setLeagueFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'prob' | 'kickoff'>('prob');
   const { addSelection, selections } = useBetSlip();
+  const { isMatchSaved, toggleSaveMatch } = usePinnedFavorites();
 
   const fetch_ = async () => {
     setLoading(true);
@@ -68,14 +72,28 @@ export default function BTTS() {
     };
   };
 
-  const sorted = [...preds].sort((a, b) => {
-    const timeA = new Date(a.match_date).getTime();
-    const timeB = new Date(b.match_date).getTime();
-    if (timeA !== timeB) return timeA - timeB;
-    const aProbs = getProbabilities(a);
-    const bProbs = getProbabilities(b);
-    return tab === 'btts' ? bProbs.btts - aProbs.btts : bProbs.over25 - aProbs.over25;
-  });
+  const availableLeagues = useMemo(
+    () =>
+      Array.from(
+        new Set(preds.map((p) => p.league).filter((l): l is string => Boolean(l && l.trim())))
+      ).sort((a, b) => a.localeCompare(b)),
+    [preds]
+  );
+
+  const sorted = [...preds]
+    .filter((p) => leagueFilter === 'all' || p.league === leagueFilter)
+    .sort((a, b) => {
+      if (sortBy === 'kickoff') {
+        const timeA = new Date(a.match_date).getTime();
+        const timeB = new Date(b.match_date).getTime();
+        if (timeA !== timeB) return timeA - timeB;
+      }
+      const aProbs = getProbabilities(a);
+      const bProbs = getProbabilities(b);
+      const diff = tab === 'btts' ? bProbs.btts - aProbs.btts : bProbs.over25 - aProbs.over25;
+      if (diff !== 0) return diff;
+      return new Date(a.match_date).getTime() - new Date(b.match_date).getTime();
+    });
 
   const handleAddToSlip = (p: Prediction, val: number, label: string) => {
     const market = tab === 'btts' ? `BTTS - ${label}` : `Goals - ${label}`;
@@ -196,24 +214,72 @@ export default function BTTS() {
           </Link>
         </div>
 
-        {/* Market Tabs */}
-        <div className="flex gap-2 mb-6" role="group" aria-label="Goal prediction markets">
-          <Button 
-            variant={tab === 'btts' ? 'default' : 'outline'} 
-            size="sm" 
-            onClick={() => setTab('btts')}
-            aria-pressed={tab === 'btts'}
-          >
-            Both Teams to Score (BTTS)
-          </Button>
-          <Button 
-            variant={tab === 'over25' ? 'default' : 'outline'} 
-            size="sm" 
-            onClick={() => setTab('over25')}
-            aria-pressed={tab === 'over25'}
-          >
-            Over / Under 2.5 Goals
-          </Button>
+        {/* Market Tabs, Sort Toggle & League Filter Pills */}
+        <div className="space-y-3 mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex gap-2" role="group" aria-label="Goal prediction markets">
+              <Button 
+                variant={tab === 'btts' ? 'default' : 'outline'} 
+                size="sm" 
+                onClick={() => setTab('btts')}
+                aria-pressed={tab === 'btts'}
+              >
+                Both Teams to Score (BTTS)
+              </Button>
+              <Button 
+                variant={tab === 'over25' ? 'default' : 'outline'} 
+                size="sm" 
+                onClick={() => setTab('over25')}
+                aria-pressed={tab === 'over25'}
+              >
+                Over / Under 2.5 Goals
+              </Button>
+            </div>
+            <div className="flex items-center gap-1.5" role="group" aria-label="Sort BTTS picks">
+              <span className="text-[11px] font-semibold text-muted-foreground mr-1">Sort:</span>
+              {(['prob', 'kickoff'] as const).map((key) => (
+                <Button
+                  key={key}
+                  type="button"
+                  size="sm"
+                  variant={sortBy === key ? 'default' : 'outline'}
+                  aria-pressed={sortBy === key}
+                  onClick={() => setSortBy(key)}
+                  className="h-7 px-2.5 text-xs"
+                >
+                  {key === 'prob' ? 'Highest Prob' : 'Kickoff'}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {availableLeagues.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by league">
+              <Button
+                type="button"
+                size="sm"
+                variant={leagueFilter === 'all' ? 'secondary' : 'outline'}
+                aria-pressed={leagueFilter === 'all'}
+                onClick={() => setLeagueFilter('all')}
+                className="h-7 px-2.5 text-xs"
+              >
+                All ({preds.length})
+              </Button>
+              {availableLeagues.map((league) => (
+                <Button
+                  key={league}
+                  type="button"
+                  size="sm"
+                  variant={leagueFilter === league ? 'secondary' : 'outline'}
+                  aria-pressed={leagueFilter === league}
+                  onClick={() => setLeagueFilter(league)}
+                  className="h-7 px-2.5 text-xs"
+                >
+                  {league}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
 
         {!loading && topBttsSlipItems.length > 0 && (
@@ -227,9 +293,18 @@ export default function BTTS() {
         {loading ? (
           <BTTSListSkeleton count={6} />
         ) : sorted.length === 0 ? (
-          <div className="text-center py-20">
-            <BarChart2 className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <p className="font-semibold">No goal predictions available right now</p>
+          <div className="text-center py-20 space-y-3">
+            <BarChart2 className="h-12 w-12 mx-auto text-muted-foreground mb-2" />
+            <p className="font-semibold">
+              {leagueFilter !== 'all'
+                ? `No goal predictions found for ${leagueFilter}`
+                : 'No goal predictions available right now'}
+            </p>
+            {leagueFilter !== 'all' && (
+              <Button variant="outline" size="sm" onClick={() => setLeagueFilter('all')}>
+                Reset League Filter
+              </Button>
+            )}
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -239,6 +314,7 @@ export default function BTTS() {
               const label = tab === 'btts' ? (val >= 50 ? 'Yes' : 'No') : (val >= 50 ? 'Over 2.5' : 'Under 2.5');
               const matchKey = `${p.home_team} vs ${p.away_team}`;
               const isAdded = selections.some(s => s.match === matchKey);
+              const saved = isMatchSaved(String(p.id));
 
               return (
                 <Fragment key={p.id}>
@@ -285,25 +361,52 @@ export default function BTTS() {
                         />
                       </div>
 
-                      {/* Tap to add to accumulator bet slip */}
-                      <Button
-                        size="sm"
-                        variant={isAdded ? "secondary" : "outline"}
-                        className={`w-full text-xs h-8 gap-1.5 ${isAdded ? 'text-primary font-bold' : ''}`}
-                        onClick={() => handleAddToSlip(p, val, label)}
-                      >
-                        {isAdded ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
-                            <span>In Bet Slip</span>
-                          </>
-                        ) : (
-                          <>
-                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Add to Slip</span>
-                          </>
-                        )}
-                      </Button>
+                      {/* Add to accumulator slip + Watchlist bookmark */}
+                      <div className="flex items-center gap-1.5">
+                        <Button
+                          size="sm"
+                          variant={isAdded ? "secondary" : "outline"}
+                          className={`flex-1 text-xs h-8 gap-1.5 ${isAdded ? 'text-primary font-bold' : ''}`}
+                          onClick={() => handleAddToSlip(p, val, label)}
+                        >
+                          {isAdded ? (
+                            <>
+                              <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+                              <span>In Bet Slip</span>
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Add to Slip</span>
+                            </>
+                          )}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          aria-pressed={saved}
+                          aria-label={saved ? `Remove ${matchKey} from Watchlist` : `Save ${matchKey} to Watchlist`}
+                          className={`h-8 w-8 p-0 shrink-0 ${saved ? 'border-emerald-500/40 text-emerald-500' : ''}`}
+                          onClick={() =>
+                            toggleSaveMatch({
+                              matchId: String(p.id),
+                              homeTeam: p.home_team,
+                              awayTeam: p.away_team,
+                              league: p.league,
+                              kickoffAt: p.match_date || new Date().toISOString(),
+                              pick: tab === 'btts' ? `BTTS: ${label}` : label,
+                              confidence: val,
+                            })
+                          }
+                        >
+                          {saved ? (
+                            <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </Button>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>

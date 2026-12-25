@@ -10,21 +10,18 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { AdBannerCardFooter } from '@/components/AdBanner';
 import {
-  ShieldCheck,
-  CheckCircle2,
   TrendingUp,
   Zap,
-  Flame,
   Plus,
   Check,
-  Info,
-  Calendar,
-  Layers,
   ArrowRight,
   HelpCircle,
+  Bookmark,
+  BookmarkCheck,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -40,7 +37,10 @@ export default function SureWinPredictions() {
   const { predictions = [], data } = usePredictions(1);
   const rawPool = useMemo(() => data?.allPredictions ?? predictions, [data?.allPredictions, predictions]);
   const { addSelection, isSelected } = useBetSlip();
+  const { isMatchSaved, toggleSaveMatch } = usePinnedFavorites();
   const [activeCategory, setActiveCategory] = useState<BankerCategory>('all');
+  const [leagueFilter, setLeagueFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'prob' | 'ev' | 'kickoff'>('prob');
 
   // Filter and score matches from normalized 1X2 & Poisson expected-goals models
   const bankerMatches = useMemo(() => {
@@ -95,12 +95,34 @@ export default function SureWinPredictions() {
       .sort((a, b) => b.aiWinProb - a.aiWinProb);
   }, [rawPool]);
 
+  const availableLeagues = useMemo(
+    () =>
+      Array.from(
+        new Set(bankerMatches.map((m) => m.league).filter((l): l is string => Boolean(l && l.trim())))
+      ).sort((a, b) => a.localeCompare(b)),
+    [bankerMatches]
+  );
+
   const filteredMatches = useMemo(() => {
-    if (activeCategory === 'ultra') return bankerMatches.filter((m) => m.tier === 'ultra');
-    if (activeCategory === 'solid') return bankerMatches.filter((m) => m.tier === 'solid');
-    if (activeCategory === 'acca') return bankerMatches.slice(0, 4);
-    return bankerMatches;
-  }, [bankerMatches, activeCategory]);
+    const byCategory =
+      activeCategory === 'ultra'
+        ? bankerMatches.filter((m) => m.tier === 'ultra')
+        : activeCategory === 'solid'
+        ? bankerMatches.filter((m) => m.tier === 'solid')
+        : activeCategory === 'acca'
+        ? bankerMatches.slice(0, 4)
+        : bankerMatches;
+
+    return byCategory
+      .filter((m) => leagueFilter === 'all' || m.league === leagueFilter)
+      .sort((a, b) => {
+        if (sortBy === 'ev') return parseFloat(b.expectedValue) - parseFloat(a.expectedValue);
+        if (sortBy === 'kickoff') {
+          return new Date(a.match_date || 0).getTime() - new Date(b.match_date || 0).getTime();
+        }
+        return b.aiWinProb - a.aiWinProb;
+      });
+  }, [bankerMatches, activeCategory, leagueFilter, sortBy]);
 
   const handleAddToSlip = (match: (typeof bankerMatches)[0]) => {
     const selected = isSelected(match.id, match.recommendedPick);
@@ -205,31 +227,101 @@ export default function SureWinPredictions() {
           />
         )}
 
-        {/* Filter Navigation */}
-        <div className="flex justify-center">
-          <Tabs
-            value={activeCategory}
-            onValueChange={(val) => setActiveCategory(val as BankerCategory)}
-            className="w-full max-w-xl"
-          >
-            <TabsList className="grid grid-cols-4 w-full h-11 bg-muted/60 p-1">
-              <TabsTrigger value="all" className="text-xs font-bold">
-                All Sure ({bankerMatches.length})
-              </TabsTrigger>
-              <TabsTrigger value="ultra" className="text-xs font-bold">
-                Ultra Consensus (1.25–1.45)
-              </TabsTrigger>
-              <TabsTrigger value="solid" className="text-xs font-bold">
-                Solid Picks (1.46–1.80)
-              </TabsTrigger>
-              <TabsTrigger value="acca" className="text-xs font-bold">
-                Top 4 Acca
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
+        {/* Filter Navigation, Sort & League Filter Pills */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Tabs
+              value={activeCategory}
+              onValueChange={(val) => setActiveCategory(val as BankerCategory)}
+              className="w-full max-w-xl"
+            >
+              <TabsList className="grid grid-cols-4 w-full h-11 bg-muted/60 p-1">
+                <TabsTrigger value="all" className="text-xs font-bold">
+                  All Sure ({bankerMatches.length})
+                </TabsTrigger>
+                <TabsTrigger value="ultra" className="text-xs font-bold">
+                  Ultra Consensus (1.25–1.45)
+                </TabsTrigger>
+                <TabsTrigger value="solid" className="text-xs font-bold">
+                  Solid Picks (1.46–1.80)
+                </TabsTrigger>
+                <TabsTrigger value="acca" className="text-xs font-bold">
+                  Top 4 Acca
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <div className="flex items-center gap-1.5" role="group" aria-label="Sort sure win picks">
+              <span className="text-[11px] font-semibold text-muted-foreground mr-1">Sort:</span>
+              {(
+                [
+                  { id: 'prob', label: 'Win Prob' },
+                  { id: 'ev', label: 'Highest EV' },
+                  { id: 'kickoff', label: 'Kickoff' },
+                ] as const
+              ).map((opt) => (
+                <Button
+                  key={opt.id}
+                  type="button"
+                  size="sm"
+                  variant={sortBy === opt.id ? 'default' : 'outline'}
+                  aria-pressed={sortBy === opt.id}
+                  onClick={() => setSortBy(opt.id)}
+                  className="h-7 px-2.5 text-xs"
+                >
+                  {opt.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+          {availableLeagues.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by league">
+              <Button
+                type="button"
+                size="sm"
+                variant={leagueFilter === 'all' ? 'secondary' : 'outline'}
+                aria-pressed={leagueFilter === 'all'}
+                onClick={() => setLeagueFilter('all')}
+                className="h-7 px-2.5 text-xs"
+              >
+                All ({bankerMatches.length})
+              </Button>
+              {availableLeagues.map((league) => (
+                <Button
+                  key={league}
+                  type="button"
+                  size="sm"
+                  variant={leagueFilter === league ? 'secondary' : 'outline'}
+                  aria-pressed={leagueFilter === league}
+                  onClick={() => setLeagueFilter(league)}
+                  className="h-7 px-2.5 text-xs"
+                >
+                  {league}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Prediction Cards Grid */}
+        {filteredMatches.length === 0 ? (
+          <div className="text-center py-14 rounded-xl border border-dashed bg-muted/20 space-y-2">
+            <p className="text-sm font-semibold">
+              {leagueFilter !== 'all'
+                ? `No consensus picks match ${leagueFilter} in this tier.`
+                : 'No consensus picks match the selected filter.'}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setLeagueFilter('all');
+                setActiveCategory('all');
+              }}
+            >
+              Reset Filters
+            </Button>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredMatches.map((match) => {
             const added = isSelected(match.id, match.recommendedPick);
@@ -317,6 +409,37 @@ export default function SureWinPredictions() {
                         </>
                       )}
                     </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      aria-pressed={isMatchSaved(String(match.id))}
+                      aria-label={
+                        isMatchSaved(String(match.id))
+                          ? `Remove ${match.home_team} vs ${match.away_team} from Watchlist`
+                          : `Save ${match.home_team} vs ${match.away_team} to Watchlist`
+                      }
+                      className={`h-9 w-9 p-0 shrink-0 ${
+                        isMatchSaved(String(match.id)) ? 'border-emerald-500/40 text-emerald-500' : ''
+                      }`}
+                      onClick={() =>
+                        toggleSaveMatch({
+                          matchId: String(match.id),
+                          homeTeam: match.home_team,
+                          awayTeam: match.away_team,
+                          league: match.league,
+                          kickoffAt: match.match_date || match.start_time || new Date().toISOString(),
+                          pick: match.recommendedPick,
+                          confidence: match.aiWinProb,
+                        })
+                      }
+                    >
+                      {isMatchSaved(String(match.id)) ? (
+                        <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                    </Button>
                     <Link to={`/predict/${match.slug || match.id}`}>
                       <Button
                         size="sm"
@@ -334,6 +457,7 @@ export default function SureWinPredictions() {
             );
           })}
         </div>
+        )}
 
         {/* SEO Educational & Strategy Section */}
         <section className="bg-card border rounded-2xl p-6 md:p-8 space-y-6">

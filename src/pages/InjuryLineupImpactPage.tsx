@@ -13,6 +13,7 @@ import { MatchDeepSummaryPanel } from '@/components/MatchDeepSummaryPanel';
 import { fetchDeepMatchSummary } from '@/services/autoSettlementService';
 import { usePredictions } from '@/hooks/usePredictions';
 import { Prediction } from '@/types/prediction';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -58,7 +59,7 @@ function buildFallbackTacticalProfile(fixture: Prediction): ClubLineupImpactProf
     league,
     baseXg: fixture.home_xg || 1.65,
     baseOpponentXg: fixture.away_xg || 1.15,
-    bookmakerFavoriteOdds: fixture.odds?.home || fixture.home_odds || 1.95,
+    bookmakerFavoriteOdds: resolvePickOdds(fixture, 1.95),
     keyPlayers: [
       {
         id: `espn-p-${rawId}-1`,

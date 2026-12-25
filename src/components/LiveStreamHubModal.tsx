@@ -66,6 +66,7 @@ export const LiveStreamHubModal: React.FC<LiveStreamHubModalProps> = ({
   useEffect(() => {
     if (!match) return;
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       setTick((prev) => (prev + 1) % 6);
     }, 2500);
     return () => clearInterval(interval);

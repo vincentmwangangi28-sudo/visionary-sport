@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -8,13 +8,14 @@ import { Button } from '@/components/ui/button';
 import { CorrectScoreListSkeleton } from '@/components/PredictionCardSkeleton';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
-import { Target, RefreshCw, Plus, Check, Calculator, ShieldCheck } from 'lucide-react';
+import { Target, RefreshCw, Plus, Check, Calculator, ShieldCheck, Bookmark, BookmarkCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
 import { TeamLogo } from '@/components/TeamLogo';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { useBetSlip } from '@/hooks/useBetSlip';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { generateMatchGameId } from '@/services/bookmakerBookingCodes';
 import { toast } from 'sonner';
 import type { Prediction } from '@/types/prediction';
@@ -78,7 +79,10 @@ function computeMatchPoissonScores(p: Prediction, primaryScoreOverride?: string)
 export default function CorrectScore() {
   const [preds, setPreds] = useState<Prediction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [leagueFilter, setLeagueFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'kickoff' | 'cover' | 'odds'>('kickoff');
   const { addSelection, selections } = useBetSlip();
+  const { isMatchSaved, toggleSaveMatch } = usePinnedFavorites();
 
   const fetch_ = async () => {
     setLoading(true);
@@ -117,7 +121,31 @@ export default function CorrectScore() {
     fetch_();
   }, []);
 
-  const topScoreSlipItems = preds.slice(0, 3).map((p) => {
+  const availableLeagues = useMemo(
+    () =>
+      Array.from(
+        new Set(preds.map((p) => p.league).filter((l): l is string => Boolean(l && l.trim())))
+      ).sort((a, b) => a.localeCompare(b)),
+    [preds]
+  );
+
+  const visiblePreds = useMemo(() => {
+    const scoreFor = (p: Prediction) => {
+      const meta = (p.metadata as PredMeta) ?? {};
+      const outcome = p.predicted_outcome || p.prediction || 'Home Win';
+      const fallbackScore = outcome === 'Home Win' ? '2-1' : outcome === 'Away Win' ? '1-2' : '1-1';
+      return computeMatchPoissonScores(p, meta.correct_score ?? fallbackScore);
+    };
+    return preds
+      .filter((p) => leagueFilter === 'all' || p.league === leagueFilter)
+      .sort((a, b) => {
+        if (sortBy === 'cover') return scoreFor(b).combinedProb - scoreFor(a).combinedProb;
+        if (sortBy === 'odds') return scoreFor(b).primary.odds - scoreFor(a).primary.odds;
+        return new Date(a.match_date).getTime() - new Date(b.match_date).getTime();
+      });
+  }, [preds, leagueFilter, sortBy]);
+
+  const topScoreSlipItems = visiblePreds.slice(0, 3).map((p) => {
     const meta = (p.metadata as PredMeta) ?? {};
     const outcome = p.predicted_outcome || p.prediction || 'Home Win';
     const fallbackScore = outcome === 'Home Win' ? '2-1' : outcome === 'Away Win' ? '1-2' : '1-1';
@@ -186,22 +214,93 @@ export default function CorrectScore() {
           />
         )}
 
+        {!loading && preds.length > 0 && (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-muted-foreground font-medium">
+                Showing {visiblePreds.length} of {preds.length} scoreline projections
+              </span>
+              <div className="flex items-center gap-1.5" role="group" aria-label="Sort scoreline projections">
+                <span className="text-[11px] font-semibold text-muted-foreground mr-1">Sort:</span>
+                {(
+                  [
+                    { id: 'kickoff', label: 'Kickoff' },
+                    { id: 'cover', label: '2-Score Cover' },
+                    { id: 'odds', label: 'Highest Odds' },
+                  ] as const
+                ).map((opt) => (
+                  <Button
+                    key={opt.id}
+                    type="button"
+                    size="sm"
+                    variant={sortBy === opt.id ? 'default' : 'outline'}
+                    aria-pressed={sortBy === opt.id}
+                    onClick={() => setSortBy(opt.id)}
+                    className="h-7 px-2.5 text-xs"
+                  >
+                    {opt.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+            {availableLeagues.length > 1 && (
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by league">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={leagueFilter === 'all' ? 'secondary' : 'outline'}
+                  aria-pressed={leagueFilter === 'all'}
+                  onClick={() => setLeagueFilter('all')}
+                  className="h-7 px-2.5 text-xs"
+                >
+                  All ({preds.length})
+                </Button>
+                {availableLeagues.map((league) => (
+                  <Button
+                    key={league}
+                    type="button"
+                    size="sm"
+                    variant={leagueFilter === league ? 'secondary' : 'outline'}
+                    aria-pressed={leagueFilter === league}
+                    onClick={() => setLeagueFilter(league)}
+                    className="h-7 px-2.5 text-xs"
+                  >
+                    {league}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {loading ? (
           <CorrectScoreListSkeleton count={6} />
-        ) : preds.length === 0 ? (
-          <div className="text-center py-20">
-            <Target className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <p className="font-semibold">No correct score predictions right now</p>
-            <p className="text-sm text-muted-foreground mt-1 mb-4">
-              Check back after 6AM EAT when daily predictions are generated
+        ) : visiblePreds.length === 0 ? (
+          <div className="text-center py-20 space-y-3">
+            <Target className="h-12 w-12 mx-auto text-muted-foreground mb-2" />
+            <p className="font-semibold">
+              {leagueFilter !== 'all'
+                ? `No scoreline projections found for ${leagueFilter}`
+                : 'No correct score predictions right now'}
             </p>
-            <Link to="/match-centre">
-              <Button>View Best Bets Instead</Button>
-            </Link>
+            {leagueFilter !== 'all' ? (
+              <Button variant="outline" size="sm" onClick={() => setLeagueFilter('all')}>
+                Reset League Filter
+              </Button>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground mt-1 mb-4">
+                  Check back after 6AM EAT when daily predictions are generated
+                </p>
+                <Link to="/match-centre">
+                  <Button>View Best Bets Instead</Button>
+                </Link>
+              </>
+            )}
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {preds.map((p, idx) => {
+            {visiblePreds.map((p, idx) => {
               const meta = (p.metadata as PredMeta) ?? {};
               const outcome = p.predicted_outcome || p.prediction || 'Home Win';
               const fallbackScore = outcome === 'Home Win' ? '2-1' : outcome === 'Away Win' ? '1-2' : '1-1';
@@ -234,13 +333,46 @@ export default function CorrectScore() {
                             {p.league}
                           </Badge>
                         </div>
-                        <span className="text-[11px] text-muted-foreground shrink-0">
-                          {new Date(p.match_date).toLocaleDateString('en-KE', {
-                            weekday: 'short',
-                            day: 'numeric',
-                            month: 'short',
-                          })}
-                        </span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-[11px] text-muted-foreground">
+                            {new Date(p.match_date).toLocaleDateString('en-KE', {
+                              weekday: 'short',
+                              day: 'numeric',
+                              month: 'short',
+                            })}
+                          </span>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            aria-pressed={isMatchSaved(String(p.id))}
+                            aria-label={
+                              isMatchSaved(String(p.id))
+                                ? `Remove ${matchKey} from Watchlist`
+                                : `Save ${matchKey} to Watchlist`
+                            }
+                            className={`h-6 w-6 p-0 ${
+                              isMatchSaved(String(p.id)) ? 'text-emerald-500' : 'text-muted-foreground'
+                            }`}
+                            onClick={() =>
+                              toggleSaveMatch({
+                                matchId: String(p.id),
+                                homeTeam: p.home_team,
+                                awayTeam: p.away_team,
+                                league: p.league,
+                                kickoffAt: p.match_date || new Date().toISOString(),
+                                pick: `CS ${primary.score}`,
+                                confidence: Math.round(combinedProb),
+                              })
+                            }
+                          >
+                            {isMatchSaved(String(p.id)) ? (
+                              <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                            ) : (
+                              <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                          </Button>
+                        </div>
                       </div>
 
                       <Link
@@ -420,7 +552,7 @@ export default function CorrectScore() {
                     </div>
                   </CardContent>
                 </Card>
-                {idx === 2 && preds.length > 3 && (
+                {idx === 2 && visiblePreds.length > 3 && (
                   <AdBannerInFeed feedStyle="card" className="sm:col-span-2 lg:col-span-3" />
                 )}
                 </div>

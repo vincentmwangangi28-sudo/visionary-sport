@@ -3,12 +3,15 @@ import { Link } from 'react-router-dom';
 import { Activity, Download } from 'lucide-react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { triggerPWAInstallFlow } from '@/hooks/usePWAInstall';
+import { useFestiveMood } from '@/hooks/useFestiveMood';
+import { HollyAccent } from '@/components/ChristmasAtmosphere';
 
 const SEOInternalLinkMesh = lazyWithRetry(() =>
   import('@/components/SEOInternalLinkMesh').then((m) => ({ default: m.SEOInternalLinkMesh }))
 );
 
 export const Footer = () => {
+  const { festiveEnabled } = useFestiveMood();
   const [showMesh, setShowMesh] = useState(
     () =>
       import.meta.env.MODE === 'test' ||
@@ -163,9 +166,17 @@ export const Footer = () => {
           <p className="leading-relaxed max-w-3xl">
             <strong className="text-foreground">Educational Disclaimer:</strong> PredictPro Intelligence (predictpro.guru) is an independent football statistics, data journalism, and educational analytics platform. We do not provide wagering, betting, bookmaker, or gambling services. All statistical models carry inherent uncertainty and are presented strictly for educational and analytical research.
           </p>
-          <p className="shrink-0 font-mono text-[11px]">
-            © {new Date().getFullYear()} PredictPro Intelligence. All rights reserved.
-          </p>
+          <div className="shrink-0 space-y-1 sm:text-right">
+            {festiveEnabled && (
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-foreground/90">
+                <HollyAccent className="h-3.5 w-5" />
+                <span>Season&apos;s greetings from PredictPro</span>
+              </p>
+            )}
+            <p className="font-mono text-[11px]">
+              © {new Date().getFullYear()} PredictPro Intelligence. All rights reserved.
+            </p>
+          </div>
         </div>
       </div>
     </footer>

@@ -10,12 +10,15 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePredictions } from '@/hooks/usePredictions';
 import { useBetSlip } from '@/hooks/useBetSlip';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
 import {
   Zap,
   Calendar,
+  Bookmark,
+  BookmarkCheck,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -36,7 +39,10 @@ export default function OverUnderPredictions() {
   const { predictions = [], data } = usePredictions(1);
   const rawPool = useMemo(() => data?.allPredictions ?? predictions, [data?.allPredictions, predictions]);
   const { addSelection } = useBetSlip();
+  const { isMatchSaved, toggleSaveMatch } = usePinnedFavorites();
   const [activeMarket, setActiveMarket] = useState<GoalMarket>('over25');
+  const [leagueFilter, setLeagueFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'prob' | 'kickoff' | 'xg'>('prob');
 
   // Exact Poisson goal probabilities derived from match expected goals (xG)
   const processedMatches = useMemo(() => {
@@ -60,14 +66,33 @@ export default function OverUnderPredictions() {
     });
   }, [rawPool]);
 
+  const availableLeagues = useMemo(
+    () =>
+      Array.from(
+        new Set(processedMatches.map((m) => m.league).filter((l): l is string => Boolean(l && l.trim())))
+      ).sort((a, b) => a.localeCompare(b)),
+    [processedMatches]
+  );
+
   const filteredMatches = useMemo(() => {
-    return [...processedMatches].sort((a, b) => {
-      if (activeMarket === 'over25') return b.over25Prob - a.over25Prob;
-      if (activeMarket === 'under25') return b.under25Prob - a.under25Prob;
-      if (activeMarket === 'over15') return b.over15Prob - a.over15Prob;
-      return b.over35Prob - a.over35Prob;
-    });
-  }, [processedMatches, activeMarket]);
+    const getProb = (m: (typeof processedMatches)[0]) => {
+      if (activeMarket === 'over25') return m.over25Prob;
+      if (activeMarket === 'under25') return m.under25Prob;
+      if (activeMarket === 'over15') return m.over15Prob;
+      return m.over35Prob;
+    };
+    return processedMatches
+      .filter((m) => leagueFilter === 'all' || m.league === leagueFilter)
+      .sort((a, b) => {
+        if (sortBy === 'kickoff') {
+          return new Date(a.match_date || 0).getTime() - new Date(b.match_date || 0).getTime();
+        }
+        if (sortBy === 'xg') {
+          return parseFloat(b.totalXG) - parseFloat(a.totalXG);
+        }
+        return getProb(b) - getProb(a);
+      });
+  }, [processedMatches, activeMarket, leagueFilter, sortBy]);
 
   const topGoalAccaItems = useMemo(() => {
     const label = MARKET_TITLES[activeMarket].label;
@@ -149,15 +174,70 @@ export default function OverUnderPredictions() {
           </div>
         </div>
 
-        {/* Active Market Subheader */}
-        <div className="p-4 rounded-xl border bg-muted/30 flex items-center justify-between text-xs">
-          <div>
-            <span className="font-bold text-foreground block">{MARKET_TITLES[activeMarket].tag}</span>
-            <span className="text-muted-foreground">Sorted by model probability percentage</span>
+        {/* Active Market Subheader, Sort & League Filter Pills */}
+        <div className="space-y-3">
+          <div className="p-4 rounded-xl border bg-muted/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>
+              <span className="font-bold text-foreground block">{MARKET_TITLES[activeMarket].tag}</span>
+              <span className="text-muted-foreground">
+                Showing {Math.min(18, filteredMatches.length)} of {filteredMatches.length} fixtures
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1" role="group" aria-label="Sort goal line fixtures">
+                {(
+                  [
+                    { id: 'prob', label: 'Highest Prob' },
+                    { id: 'xg', label: 'Total xG' },
+                    { id: 'kickoff', label: 'Kickoff' },
+                  ] as const
+                ).map((opt) => (
+                  <Button
+                    key={opt.id}
+                    type="button"
+                    size="sm"
+                    variant={sortBy === opt.id ? 'default' : 'outline'}
+                    aria-pressed={sortBy === opt.id}
+                    onClick={() => setSortBy(opt.id)}
+                    className="h-7 px-2.5 text-xs"
+                  >
+                    {opt.label}
+                  </Button>
+                ))}
+              </div>
+              <Badge variant="outline" className="font-mono font-bold">
+                Avg Market Odds: ~{MARKET_TITLES[activeMarket].avgOdds.toFixed(2)}
+              </Badge>
+            </div>
           </div>
-          <Badge variant="outline" className="font-mono font-bold">
-            Avg Market Odds: ~{MARKET_TITLES[activeMarket].avgOdds.toFixed(2)}
-          </Badge>
+
+          {availableLeagues.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by league">
+              <Button
+                type="button"
+                size="sm"
+                variant={leagueFilter === 'all' ? 'secondary' : 'outline'}
+                aria-pressed={leagueFilter === 'all'}
+                onClick={() => setLeagueFilter('all')}
+                className="h-7 px-2.5 text-xs"
+              >
+                All ({processedMatches.length})
+              </Button>
+              {availableLeagues.map((league) => (
+                <Button
+                  key={league}
+                  type="button"
+                  size="sm"
+                  variant={leagueFilter === league ? 'secondary' : 'outline'}
+                  aria-pressed={leagueFilter === league}
+                  onClick={() => setLeagueFilter(league)}
+                  className="h-7 px-2.5 text-xs"
+                >
+                  {league}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Viral 4-Fold Goal Line Booking Code & Auto-Load Slip Card */}
@@ -171,6 +251,14 @@ export default function OverUnderPredictions() {
 
         {/* Fixtures List */}
         <div className="space-y-4">
+          {filteredMatches.length === 0 ? (
+            <div className="text-center py-14 rounded-xl border border-dashed bg-muted/20 space-y-2">
+              <p className="text-sm font-semibold">No fixtures match {leagueFilter}.</p>
+              <Button variant="outline" size="sm" onClick={() => setLeagueFilter('all')}>
+                Reset League Filter
+              </Button>
+            </div>
+          ) : null}
           {filteredMatches.slice(0, 18).map((match, i) => {
             const prob =
               activeMarket === 'over25'
@@ -246,6 +334,37 @@ export default function OverUnderPredictions() {
                     >
                       <Zap className="w-3.5 h-3.5" />
                       {selectionLabel} ({odds})
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      aria-pressed={isMatchSaved(String(match.id))}
+                      aria-label={
+                        isMatchSaved(String(match.id))
+                          ? `Remove ${match.home_team} vs ${match.away_team} from Watchlist`
+                          : `Save ${match.home_team} vs ${match.away_team} to Watchlist`
+                      }
+                      className={`h-8 w-8 p-0 shrink-0 ${
+                        isMatchSaved(String(match.id)) ? 'border-emerald-500/40 text-emerald-500' : ''
+                      }`}
+                      onClick={() =>
+                        toggleSaveMatch({
+                          matchId: String(match.id),
+                          homeTeam: match.home_team,
+                          awayTeam: match.away_team,
+                          league: match.league,
+                          kickoffAt: match.match_date || new Date().toISOString(),
+                          pick: selectionLabel,
+                          confidence: prob,
+                        })
+                      }
+                    >
+                      {isMatchSaved(String(match.id)) ? (
+                        <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
                     </Button>
                   </div>
                 </CardContent>

@@ -5,6 +5,8 @@ import { useBetSlip, BetSelection } from '@/hooks/useBetSlip';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { useGeoRegion } from '@/hooks/useGeoRegion';
 import { useCurrency } from '@/hooks/useCurrency';
+import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import { triggerGuestAccountInvite } from '@/components/GuestAccountPrompt';
 import {
   REGIONAL_BOOKMAKERS,
@@ -33,6 +35,7 @@ import {
   Vibrate,
   Download,
   ArrowLeftRight,
+  Bookmark,
   BookmarkCheck,
   History,
   CheckCircle2,
@@ -113,6 +116,7 @@ export const BetSlipDrawer = () => {
   } = useBetSlip();
 
   const { user } = useAuth();
+  const { isMatchSaved, toggleSaveMatch } = usePinnedFavorites();
   const { formatOdds, t, preferences } = useUserPreferences();
   const { region } = useGeoRegion();
   const { currentConfig, setCurrency: setGlobalCurrency } = useCurrency();
@@ -425,8 +429,8 @@ export const BetSlipDrawer = () => {
         (p.confidence_score ?? p.confidence ?? 60) >= 70
     );
     if (!candidate) return null;
-    const odds = candidate.home_odds ?? 1.85;
     const outcome = candidate.predicted_outcome || candidate.prediction || 'Home Win';
+    const odds = resolvePickOdds(candidate, 1.85, outcome);
     const conf = candidate.confidence_score ?? candidate.confidence ?? 70;
     const newTotalOdds = totalOdds * odds;
     const boostPercent = Math.round(((newTotalOdds - totalOdds) / (totalOdds || 1)) * 100);
@@ -467,12 +471,11 @@ export const BetSlipDrawer = () => {
       .slice(0, needed)
       .map((p) => {
         const outcome = p.predicted_outcome || p.prediction || 'Home Win';
-        const odds =
-          outcome === 'Away Win'
-            ? p.away_odds ?? 2.25
-            : outcome === 'Draw'
-              ? p.draw_odds ?? 3.20
-              : p.home_odds ?? 1.62;
+        const odds = resolvePickOdds(
+          p,
+          outcome.toLowerCase().includes('away') ? 2.25 : outcome.toLowerCase().includes('draw') ? 3.2 : 1.62,
+          outcome
+        );
         return {
           matchId: p.id,
           match: `${p.home_team} vs ${p.away_team}`,
@@ -641,6 +644,49 @@ export const BetSlipDrawer = () => {
     } else {
       navigator.clipboard.writeText(formattedSlipShareText);
       toast.success('Copied slip & auto-load link to clipboard!');
+    }
+  };
+
+  const handleCopySlipText = async () => {
+    triggerHaptic('selection');
+    try {
+      await navigator.clipboard.writeText(formattedSlipShareText);
+      toast.success('Copied full bet slip summary to clipboard!');
+    } catch {
+      toast.error('Unable to copy slip to clipboard');
+    }
+  };
+
+  const allDrawerLegsSaved = useMemo(
+    () =>
+      selections.length > 0 &&
+      selections.every((s) => isMatchSaved(s.matchId || s.id)),
+    [selections, isMatchSaved]
+  );
+
+  const handleSaveDrawerLegsToWatchlist = () => {
+    if (selections.length === 0) return;
+    let added = 0;
+    selections.forEach((s) => {
+      const id = s.matchId || s.id;
+      if (!isMatchSaved(id)) {
+        toggleSaveMatch({
+          matchId: id,
+          homeTeam: s.homeTeam,
+          awayTeam: s.awayTeam,
+          league: s.league || 'Football',
+          kickoffAt: s.matchDate || new Date().toISOString(),
+          pick: s.market,
+          confidence: s.confidence,
+        });
+        added += 1;
+      }
+    });
+    if (added > 0) {
+      triggerHaptic('success');
+      toast.success(`Saved ${added} leg${added === 1 ? '' : 's'} to your Watchlist`);
+    } else {
+      toast.info('All legs are already saved in your Watchlist');
     }
   };
 
@@ -1756,13 +1802,41 @@ export const BetSlipDrawer = () => {
                   </Button>
                   <Button
                     variant="outline"
+                    onClick={handleCopySlipText}
+                    className="gap-1.5 h-9 text-xs"
+                    title="Copy Full Slip Summary"
+                  >
+                    <Copy className="h-3.5 w-3.5" /> Copy
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => handleGenerateCode(selectedBookmakerId)}
                     className="gap-1.5 h-9 text-xs"
                     title="Export Booking Code"
                   >
-                    <Copy className="h-3.5 w-3.5" /> {t('slip.export_code', 'Code')}
+                    <Ticket className="h-3.5 w-3.5" /> {t('slip.export_code', 'Code')}
                   </Button>
                 </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleSaveDrawerLegsToWatchlist}
+                  disabled={allDrawerLegsSaved}
+                  className={`w-full h-8 gap-1.5 text-xs font-semibold ${
+                    allDrawerLegsSaved ? 'border-emerald-500/40 text-emerald-500' : ''
+                  }`}
+                >
+                  {allDrawerLegsSaved ? (
+                    <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {allDrawerLegsSaved
+                    ? 'All Legs Saved in Watchlist'
+                    : `Save ${selections.length} Leg${selections.length === 1 ? '' : 's'} to Watchlist`}
+                </Button>
 
                 {!user && (
                   <button

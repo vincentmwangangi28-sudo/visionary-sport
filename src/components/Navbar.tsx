@@ -14,12 +14,15 @@ import {
   Bot,
   PlayCircle,
   Scale,
+  Snowflake,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
+import { useFestiveMood } from '@/hooks/useFestiveMood';
 import { UnifiedSearchTrigger } from '@/components/UnifiedSearchTrigger';
 import { PWAInstallButton } from '@/components/PWAInstallButton';
+import { FestiveGarland, SantaHatMark } from '@/components/ChristmasAtmosphere';
 
 const PRIMARY_NAV_LINKS = [
   { to: '/', label: 'Home' },
@@ -68,6 +71,7 @@ export const Navbar = () => {
   const { pathname } = useLocation();
   const { user, signOut } = useAuth();
   const { isAdmin } = useAdmin();
+  const { festiveEnabled, toggleFestiveMood } = useFestiveMood();
 
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof document !== 'undefined') {
@@ -120,7 +124,10 @@ export const Navbar = () => {
             className="flex items-center gap-2 sm:gap-2.5 min-h-[36px] py-1 pr-1 shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label="PredictPro Intelligence — Home"
           >
-            <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground">
+            <div className="relative h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground">
+              {festiveEnabled && (
+                <SantaHatMark className="absolute -top-2.5 -left-1.5 h-4 w-5 -rotate-12" />
+              )}
               <Activity className="h-4 w-4" aria-hidden="true" />
             </div>
             <span className="font-bold text-base sm:text-lg tracking-tight text-foreground">
@@ -207,6 +214,22 @@ export const Navbar = () => {
 
           <button
             type="button"
+            onClick={toggleFestiveMood}
+            aria-pressed={festiveEnabled}
+            aria-label={festiveEnabled ? 'Pause holiday mode' : 'Enable holiday mode'}
+            title={festiveEnabled ? 'Pause holiday snow & lights' : 'Enable holiday snow & lights'}
+            data-testid="festive-mood-toggle"
+            className={`hidden sm:inline-flex items-center justify-center h-9 w-9 rounded-lg border transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer select-none shrink-0 ${
+              festiveEnabled
+                ? 'border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-300 hover:bg-rose-500/20'
+                : 'border-border bg-background hover:bg-muted text-muted-foreground'
+            }`}
+          >
+            <Snowflake className="h-4 w-4" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
             onClick={toggleTheme}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
@@ -285,10 +308,19 @@ export const Navbar = () => {
               );
             })}
           </div>
-          <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs">
+          <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs gap-2">
             <Link to="/methodology" onClick={() => setMobileMenuOpen(false)} className="min-h-[44px] inline-flex items-center text-muted-foreground hover:text-foreground">
               Data Methodology
             </Link>
+            <button
+              type="button"
+              onClick={toggleFestiveMood}
+              aria-pressed={festiveEnabled}
+              className="min-h-[44px] inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <Snowflake className={`h-3.5 w-3.5 ${festiveEnabled ? 'text-rose-500' : ''}`} aria-hidden="true" />
+              <span>{festiveEnabled ? 'Holiday On' : 'Holiday Off'}</span>
+            </button>
             {user ? (
               <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)} className="min-h-[44px] inline-flex items-center font-semibold text-primary">
                 My Dashboard
@@ -301,6 +333,7 @@ export const Navbar = () => {
           </div>
         </nav>
       )}
+      {festiveEnabled && <FestiveGarland />}
     </header>
   );
 };

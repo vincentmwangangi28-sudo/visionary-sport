@@ -177,9 +177,23 @@ export const AdminExternalApisTab: React.FC = () => {
   useEffect(() => {
     if (!autoMonitor) return;
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       handleProbeAll(true);
     }, 30_000);
-    return () => clearInterval(interval);
+    const onVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        handleProbeAll(true);
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
+    return () => {
+      clearInterval(interval);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
+    };
   }, [autoMonitor, handleProbeAll]);
 
   const handleResetCircuitBreakers = (host?: string) => {

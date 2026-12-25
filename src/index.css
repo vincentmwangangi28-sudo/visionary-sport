@@ -276,6 +276,62 @@
   }
 }
 
+@keyframes snowfallDrift {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--flake-opacity, 0.72);
+  }
+  50% {
+    transform: translate3d(var(--flake-sway, 18px), 52vh, 0);
+  }
+  90% {
+    opacity: var(--flake-opacity, 0.72);
+  }
+  100% {
+    transform: translate3d(calc(var(--flake-sway, 18px) * -0.45), 112vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes fairyBulbTwinkle {
+  0%,
+  100% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.38;
+    transform: scale(0.9);
+  }
+}
+
+.festive-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background-color: rgba(148, 163, 184, 0.52);
+  box-shadow: 0 0 6px rgba(148, 163, 184, 0.35);
+  will-change: transform, opacity;
+  animation-name: snowfallDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.dark .festive-snowflake {
+  background-color: rgba(248, 250, 252, 0.85);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+}
+
+.festive-bulb {
+  will-change: opacity, transform;
+  animation-name: fairyBulbTwinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
 .animate-fade-in {
   opacity: 1;
 }
@@ -348,10 +404,15 @@
   .animate-ping,
   .animate-bounce,
   .animate-spin,
-  .skeleton-shimmer {
+  .skeleton-shimmer,
+  .festive-bulb {
     animation: none !important;
     transition: none !important;
     transform: none !important;
+  }
+
+  .festive-snowflake {
+    display: none !important;
   }
 }
 

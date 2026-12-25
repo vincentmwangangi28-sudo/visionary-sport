@@ -7,6 +7,7 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { Button } from '@/components/ui/button';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { useFootballData, ApiFootballLiveFixture } from '@/hooks/useFootballData';
+import { resolvePickOdds } from '@/utils/predictionOdds';
 import {
   getInPlayMomentumSignals,
   simulateRemainingInPlayEdge,
@@ -58,8 +59,9 @@ function mapLiveFixturesToMomentumSignals(
 
     const liveXgHome = Number((hShots * 0.11 + hOnTarget * 0.16 + homeScore * 0.3).toFixed(2));
     const liveXgAway = Number((aShots * 0.11 + aOnTarget * 0.16 + awayScore * 0.3).toFixed(2));
+    const resolvedPickOdds = resolvePickOdds(m, 0);
     const bookieOdds = Number(
-      Math.min(2.45, Math.max(1.38, (m.home_odds ? Number(m.home_odds) * 0.92 : 1.54 + (idx % 4) * 0.06))).toFixed(2)
+      Math.min(2.45, Math.max(1.38, resolvedPickOdds > 1 ? resolvedPickOdds * 0.92 : 1.54 + (idx % 4) * 0.06)).toFixed(2)
     );
 
     const calc = simulateRemainingInPlayEdge({

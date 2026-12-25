@@ -9,6 +9,7 @@ import {
   Share2,
 } from "lucide-react";
 import { usePredictions } from "@/hooks/usePredictions";
+import { useFestiveMood } from "@/hooks/useFestiveMood";
 import { TeamLogo } from "@/components/TeamLogo";
 import { CompetitionLogo } from "@/components/CompetitionLogo";
 import { StadiumHero } from "@/components/StadiumHero";
@@ -35,6 +36,7 @@ function formatSlug(home?: string, away?: string): string {
 
 export const Hero = () => {
   const { predictions, data } = usePredictions(1);
+  const { festiveEnabled } = useFestiveMood();
 
   const spotlightMatch = useMemo(() => {
     const pool = (data?.allPredictions ?? predictions).filter((m) => !isPlayedOrPastMatch(m));
@@ -86,6 +88,12 @@ export const Hero = () => {
                 <span>Expected Goals (xG) &amp; Match Telemetry</span>
                 <span aria-hidden="true">·</span>
                 <span className="text-[#F5B942] font-semibold">Transparent Statistical Models</span>
+                {festiveEnabled && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-rose-300 font-semibold">Merry Christmas &amp; Festive Fixtures</span>
+                  </>
+                )}
               </div>
 
               <h1 className="text-2xl sm:text-3xl lg:text-[2.35rem] font-extrabold tracking-tight text-white leading-[1.08] text-balance max-w-2xl">
