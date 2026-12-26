@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { TeamLogo } from '@/components/TeamLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
@@ -178,7 +179,7 @@ export const SgpCopulaBuilderPage: React.FC = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <SEO
         title="Same-Game Parlay (SGP) Copula Lab | PredictPro"
-        description="Build mathematically correlated Same-Game Parlays (Bet Builders) using pairwise Gaussian Copula correlation matrices (ρ) across Goals, BTTS, Corners, Cards, and Player Props."
+        description="Build correlated Same-Game Parlays (Bet Builders) using Gaussian Copula matrices (ρ) across Goals, BTTS, Corners, Cards, and Player Props."
       />
       <Navbar />
 
@@ -479,6 +480,7 @@ export const SgpCopulaBuilderPage: React.FC = () => {
           </div>
         </div>
         )}
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
 
       <Footer />

@@ -79,7 +79,7 @@ export default function About() {
     <div className="min-h-screen bg-background text-foreground">
       <SEO
         title="About PredictPro Intelligence | Educational Football Analytics"
-        description="Discover PredictPro Intelligence — an educational football statistics and tactical analytics platform powered by Expected Goals (xG), Bivariate Poisson modeling, and verified match feeds."
+        description="Discover PredictPro Intelligence — educational football analytics powered by Expected Goals (xG), Bivariate Poisson models, and verified match feeds."
         canonical="/about"
         keywords="about predictpro intelligence, educational football analytics, expected goals modeling, football research platform"
       />

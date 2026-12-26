@@ -124,7 +124,7 @@ export default function ModelTransparency() {
     <div className="min-h-screen bg-[#080D12] text-white flex flex-col">
       <SEO
         title="Model Transparency & Empirical Calibration | PredictPro"
-        description="Evaluate PredictPro football statistical forecasts against verified completed match results with reproducible Brier Score, Log Loss, calibration curves, and sample-size disclosures."
+        description="Audit PredictPro football forecasts against completed results with Brier Score, Log Loss, calibration curves, and verified sample-size disclosures."
         canonical="/model-transparency"
       />
       <Navbar />

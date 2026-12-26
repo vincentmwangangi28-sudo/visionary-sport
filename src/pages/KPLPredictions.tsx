@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
+import { AdBannerCardFooter } from "@/components/AdBanner";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TelegramPromoBanner } from "@/components/TelegramPromoBanner";
 import { TeamLogo } from "@/components/TeamLogo";
@@ -61,7 +62,7 @@ export default function KPLPredictions() {
   return (
     <div className="min-h-screen bg-[#080D12] text-white flex flex-col justify-between">
       <SEO
-        title="FKF Kenyan Premier League (KPL) Analytics & Match Profiles | PredictPro"
+        title="Kenyan Premier League (KPL) Stats & Form | PredictPro"
         description="Explore verified FKF Kenyan Premier League (ken.1) standings, Gor Mahia & AFC Leopards form trends, scoring rates, and matchday statistical profiles."
         canonical="/kpl-predictions"
         keywords="kenyan premier league analytics, fkf premier league standings, gor mahia vs afc leopards stats, tusker fc form, kenya football data"
@@ -329,6 +330,7 @@ export default function KPLPredictions() {
           campaign="kpl_kenya"
           message="Follow KPL matchday previews on Telegram or share this hub on WhatsApp."
         />
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
       <Footer />
     </div>

@@ -386,7 +386,7 @@ export const LiveMultiViewPage: React.FC = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <SEO
         title="Multi-Match Live Command Grid | 2x2 Pitch Tracker"
-        description="Monitor 4 simultaneous football matches with live Expected Goals (xG), APPM pressure radar, 10,000-run Monte Carlo What-If simulations, and synchronized live parlay building."
+        description="Track 4 live football matches at once with real-time xG, APPM pressure radar, 10,000-run Monte Carlo simulations, and synced live parlay building."
       />
       <Navbar />
 

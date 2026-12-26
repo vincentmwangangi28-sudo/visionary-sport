@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LeagueNavigationStrip } from '@/components/LeagueNavigationStrip';
 import { MarketQuickStrip } from '@/components/MarketQuickStrip';
@@ -281,7 +282,7 @@ export const InjuryLineupImpactPage: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <SEO
         title="Confirmed Lineups, Key Injuries & xG Impact Analyzer"
-        description="Interactive Football Lineup & Injury xG Impact Simulator. Toggle star players IN or OUT to see how missing starters shift club Expected Goals (xG), xGA, and Fair 1X2 Odds."
+        description="Interactive Lineup & Injury xG Impact Simulator. Toggle starters IN or OUT to see how absences shift Expected Goals (xG), xGA, and Fair 1X2 Odds."
         canonicalUrl="https://predictpro.guru/injury-lineup-impact"
       />
       <Navbar />
@@ -538,6 +539,7 @@ export const InjuryLineupImpactPage: React.FC = () => {
           </div>
         )}
 
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
         <SEOAuthorityHub />
       </main>
 

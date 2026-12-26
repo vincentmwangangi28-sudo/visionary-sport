@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { usePredictions } from '@/hooks/usePredictions';
 import {
@@ -110,7 +111,7 @@ export const RolloverLadderSimulatorPage: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <SEO
         title="Compound Rollover & Profit-Skim Simulator | PredictPro"
-        description="Interactive 3-Day, 7-Day & 10-Day compound football rollover planner with Partial Profit Skimming so you set aside realized surplus at every step to reduce drawdown variance."
+        description="Interactive 3-Day, 7-Day & 10-Day football rollover planner with Partial Profit Skimming to lock realized gains and lower drawdown variance."
         canonicalUrl="https://predictpro.guru/rollover-challenge"
       />
       <Navbar />
@@ -493,6 +494,7 @@ export const RolloverLadderSimulatorPage: React.FC = () => {
             </table>
           </div>
         </section>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
 
       <Footer />

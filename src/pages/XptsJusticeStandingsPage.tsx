@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { TeamLogo } from '@/components/TeamLogo';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -184,7 +185,7 @@ export const XptsJusticeStandingsPage: React.FC = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <SEO
         title="Expected Points (xPTS) Justice & Regression Radar"
-        description="Compare actual league points against Poisson-simulated Expected Points (xPTS), Expected Goal Difference (xGD), Home/Away splits, and First-Half tables to spot unlucky value teams."
+        description="Compare actual league points vs Poisson Expected Points (xPTS), xGD, Home/Away splits, and First-Half tables to spot over/underperformers."
       />
       <Navbar />
 
@@ -404,6 +405,7 @@ export const XptsJusticeStandingsPage: React.FC = () => {
             season="2026/2027"
           />
         </section>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
 
       <Footer />

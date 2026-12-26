@@ -2152,7 +2152,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'futebol ao vivo, placar ao vivo, resultados em tempo real, cotes ao vivo',
     },
     sw: {
-      title: 'Matokeo ya Moja kwa Moja (Live Scores) na Odds za Papo Hapo | PredictPro',
+      title: 'Matokeo ya Moja kwa Moja & Odds Leo | PredictPro',
       description: 'Fuatilia matokeo ya moja kwa moja ya soka dakika kwa dakika, takwimu za xG papo hapo na uwezekano wa kushinda wa AI kwenye ligi za kimataifa.',
       keywords: 'matokeo ya moja kwa moja, live scores mpira, matokeo ya soka sasa hivi',
     },
@@ -2285,7 +2285,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'treni za kubeti leo, multibet ya uhakika, mkeka wa leo, utabiri wa treni ya soka',
     },
     ar: {
-      title: 'أداة بناء الرهانات التراكمية (أكواد الأكّا) بالذكاء الاصطناعي | PredictPro',
+      title: 'أداة بناء الرهانات التراكمية الذكية | PredictPro',
       description: 'قم ببناء رهانات تراكمية ذكية من 3 إلى 5 مباريات باستخدام مصافي الثقة بالذكاء الاصطناعي والفرصة المزدوجة ومعادلة كيلي لتعظيم الأرباح.',
       keywords: 'رهانات تراكمية كرة القدم, بناء كود المراهنة, توقعات متعددة مباريات اليوم',
     },
@@ -2329,7 +2329,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
   },
   '/dropping-odds': {
     es: {
-      title: 'Radar de Cuotas a la Baja y Movimientos de Dinero Inteligente | PredictPro',
+      title: 'Radar de Cuotas a la Baja y Dinero Inteligente | PredictPro',
       description: 'Monitoriza cuotas de fútbol en caída libre y movimientos de volumen sharp. Detecta valor de línea de cierre positivo (CLV).',
       keywords: 'cuotas a la baja futbol, dropping odds, dinero inteligente apuestas, clv futbol',
     },
@@ -2339,7 +2339,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'chute des cotes foot, dropping odds en direct, argent intelligent paris, valeur de cloture clv',
     },
     pt: {
-      title: 'Radar de Cotes em Queda e Movimento de Dinheiro Inteligente | PredictPro',
+      title: 'Radar de Cotes em Queda e Valor (CLV) | PredictPro',
       description: 'Monitore em tempo real cotes de futebol em queda e movimentações de apostadores profissionais. Capture valor positivo de Closing Line (CLV).',
       keywords: 'cotes em queda futebol, dropping odds brasil, dinheiro inteligente apostas, closing line value',
     },
@@ -2349,7 +2349,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'odds zinazoshuka, dropping odds soka, mabadiliko ya odds, faida ya mapema betting',
     },
     ar: {
-      title: 'رادار هبوط الاحتمالات وتحركات السيولة الذكية (Dropping Odds) | PredictPro',
+      title: 'رادار هبوط الاحتمالات وتحركات السوق | PredictPro',
       description: 'راقب هبوط احتمالات كرة القدم في الوقت الفعلي وحركات السيولة الذكية للمراهنين المحترفين لاقتناص قيمة خط الإغلاق الإيجابية (CLV).',
       keywords: 'هبوط الاحتمالات كرة القدم, تحركات السيولة الذكية, دروبينج اودز مباشر, اقتناص فروق الاسعار',
     },
@@ -2413,7 +2413,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'rekodi ya ushindi soka, historia ya ubashiri, takwimu za usahihi wa ai, faida ya kubeti',
     },
     ar: {
-      title: 'السجل التاريخي الموثق لتوقعات الذكاء الاصطناعي والعائد ROI | PredictPro',
+      title: 'السجل الموثق لتوقعات الذكاء الاصطناعي وROI | PredictPro',
       description: 'اطلع على سجل دقة توقعات PredictPro التاريخي الموثق ومعدل العائد على الاستثمار (ROI) حسب الدوريات العالمية مع شفافية تامة.',
       keywords: 'السجل التاريخي للمراهنات, دقة توقعات الذكاء الاصطناعي, العائد على الاستثمار كرة القدم, نتائج التوقعات السابقة',
     },
@@ -2425,7 +2425,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
   },
   '/h2h': {
     es: {
-      title: 'Comparador Cara a Cara (H2H) de Equipos y Simulador Poisson | PredictPro',
+      title: 'Comparador H2H de Equipos y Simulador Poisson | PredictPro',
       description: 'Compara dos clubes frente a frente. Historial H2H, gráficos radar de xG ofensivo y defensivo y simulaciones Poisson en tiempo real.',
       keywords: 'comparativa cara a cara futbol, h2h equipos futbol, simulador enfrentamientos futbol, historial directo futbol',
     },
@@ -2440,7 +2440,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'confronto direto futebol h2h, comparativo de times futebol, historico frente a frente, radar xg times',
     },
     sw: {
-      title: 'Ulinganisho wa Timu Ana kwa Ana (H2H) na Hesabu za Poisson | PredictPro',
+      title: 'Ulinganisho wa Timu (H2H) na Poisson | PredictPro',
       description: 'Linganisha timu zozote mbili ana kwa ana. Rekodi ya kihistoria ya H2H, takwimu za xG za ushambuliaji na ulinzi na matokeo ya Poisson.',
       keywords: 'ulinganisho wa timu ana kwa ana, rekodi ya h2h soka, kulinganisha vilabu, ubashiri wa timu mbili',
     },
@@ -2450,7 +2450,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'المواجهات المباشرة h2h, مقارنة الفرق وجها لوجه, تاريخ لقاءات الفريقين, محاكاة نتائج المباريات',
     },
     de: {
-      title: 'Interaktiver Head-to-Head (H2H) Team-Vergleich & Poisson-Tool | PredictPro',
+      title: 'H2H Team-Vergleich & Poisson-Simulations-Tool | PredictPro',
       description: 'Vergleichen Sie zwei Fußballteams im direkten Vergleich. H2H-Historie, xG-Offensiv-/Defensiv-Radardiagramme und Poisson-Simulationen.',
       keywords: 'head to head vergleich fussball, h2h stats teams, direkter vergleich fussball, poisson simulation team',
     },
@@ -2477,7 +2477,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'utabiri wa premier league leo, ligi kuu uingereza epl, ubashiri wa soka uingereza, odds za epl',
     },
     ar: {
-      title: 'توقعات الدوري الإنجليزي الممتاز (Premier League) بالذكاء الاصطناعي | PredictPro',
+      title: 'توقعات الدوري الإنجليزي الممتاز وإحصائيات xG | PredictPro',
       description: 'توقعات دقيقة لكل جولات الدوري الإنجليزي الممتاز. رهانات بانكر 1X2، توقعات الأهداف xG، وكلا الفريقين يسجلان مع أعلى نسب الثقة.',
       keywords: 'توقعات الدوري الانجليزي اليوم, مباريات الدوري الانجليزي الممتاز, مراهنات البريميرليج, تحليلات xG الدوري الانجليزي',
     },
@@ -2509,7 +2509,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'utabiri wa champions league leo, klabu bingwa ulaya, ubashiri wa ucl, odds za champions league',
     },
     ar: {
-      title: 'توقعات دوري أبطال أوروبا (Champions League) بالذكاء الاصطناعي | PredictPro',
+      title: 'توقعات دوري أبطال أوروبا وإحصائيات xG | PredictPro',
       description: 'توقعات مباريات دوري أبطال أوروبا بنظام الدوري الجديد المكون من 36 فريقاً ومباريات خروج المغلوب مع تحليلات xG وأفضل الفرص.',
       keywords: 'توقعات دوري ابطال اوروبا اليوم, مباريات دوري الابطال, توقعات التشامبيونزليج, مراهنات دوري ابطال اوروبا',
     },
@@ -2541,7 +2541,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'utabiri wa la liga leo, ligi ya hispania soka, ubashiri wa real madrid barca, odds za la liga',
     },
     ar: {
-      title: 'توقعات الدوري الإسباني (La Liga) بالذكاء الاصطناعي وإحصائيات xG | PredictPro',
+      title: 'توقعات الدوري الإسباني وإحصائيات xG | PredictPro',
       description: 'توقعات يومية لمباريات الدوري الإسباني والتحليل التكتيكي لأندية ريال مدريد وبرشلونة وأتلتيكو مدريد مع رهانات 1X2 وكلا الفريقين يسجلان.',
       keywords: 'توقعات الدوري الاسباني اليوم, مباريات ريال مدريد وبرشلونة, مراهنات لا ليغا, تحليلات الدوري الاسباني',
     },
@@ -2573,7 +2573,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'utabiri wa bundesliga leo, ligi ya ujerumani soka, magoli zaidi ya 2.5 bundesliga, ubashiri wa bayern',
     },
     ar: {
-      title: 'توقعات الدوري الألماني (Bundesliga) بالذكاء الاصطناعي وأهداف +2.5 | PredictPro',
+      title: 'توقعات الدوري الألماني وأهداف +2.5 | PredictPro',
       description: 'توقعات الدوري الألماني المعروف بغزارة الأهداف بنماذج بواسون ونسب تسجيل أكثر من 2.5 هدف ونصائح بايرن ميونخ ودورتموند.',
       keywords: 'توقعات الدوري الالماني اليوم, البوندسليغا مراهنات, توقعات بايرن ميونخ ودورتموند, اهداف اكثر من 2.5 بوندسليغا',
     },
@@ -2605,7 +2605,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'utabiri wa serie a leo, ligi kuu ya italia soka, ubashiri wa juventus inter milan, odds za serie a',
     },
     ar: {
-      title: 'توقعات الدوري الإيطالي (Serie A) بالذكاء الاصطناعي والإحصائيات الدفاعية | PredictPro',
+      title: 'توقعات الدوري الإيطالي وإحصائيات xGA | PredictPro',
       description: 'توقعات الدوري الإيطالي مع التركيز على معدلات الأهداف المتوقعة المستقبلة (xGA) والتحصينات الدفاعية مع رهانات التعادل لاغي (DNB).',
       keywords: 'توقعات الدوري الايطالي اليوم, مباريات الكالتشيو, مراهنات يوفنتوس وانتر ميلان, تحليلات السيريا اي',
     },
@@ -2669,7 +2669,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'utabiri wa sportpesa mega jackpot mechi 17, betika midweek jackpot tips, mbinu za kushinda jackpot, mikeka ya jackpot',
     },
     ar: {
-      title: 'توقعات الجاكبوت الكبرى (SportPesa 17 مباراة وباتيكا) بالذكاء الاصطناعي | PredictPro',
+      title: 'توقعات جاكبوت SportPesa 17 وباتيكا | PredictPro',
       description: 'توقعات رياضية محسوبة لجاكبوت سبورت بيسا المكون من 17 مباراة وجاكبوت باتيكا مع خيارات البانكر المؤكدة وفرص التغطية المزدوجة.',
       keywords: 'توقعات الجاكبوت 17 مباراة, جاكبوت سبورت بيسا, توقعات باتيكا الكبرى, تذاكر الجاكبوت الذكية',
     },
@@ -2701,7 +2701,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'utabiri wa kombe la dunia 2026, mechi za kufuzu world cup, ubashiri wa timu za taifa, odds za kombe la dunia',
     },
     ar: {
-      title: 'توقعات كأس العالم 2026 والتصفيات الدولية بالذكاء الاصطناعي | PredictPro',
+      title: 'توقعات كأس العالم 2026 والتصفيات الدولية | PredictPro',
       description: 'توقعات تصفيات ونهائيات كأس العالم 2026. استكشف تصنيفات إيلو الدولية واحتمالات التأهل من دور المجموعات مع تحليلات الذكاء الاصطناعي.',
       keywords: 'توقعات كاس العالم 2026, تصفيات كاس العالم, مراهنات بطل كاس العالم, توقعات مباريات المنتخبات',
     },
@@ -2745,7 +2745,7 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
   },
   '/responsible-gaming': {
     es: {
-      title: 'Juego Responsable, Protección de Menores 18+ y Aviso Legal | PredictPro',
+      title: 'Juego Responsable 18+ y Aviso Legal | PredictPro',
       description: 'Política de juego responsable de PredictPro, protección de menores 18+, líneas internacionales de ayuda y descargo informativo de estadísticas.',
       keywords: 'juego responsable apuestas, proteccion de menores 18+, ayuda ludopatia internacional, descargo estadistico futbol',
     },
@@ -2760,17 +2760,17 @@ export const LOCALIZED_ROUTE_METADATA: Record<string, Partial<Record<SupportedLa
       keywords: 'jogo responsavel apostas, restricao 18 anos apostas, apoio ao jogador internacional, aviso legal dados futebol',
     },
     sw: {
-      title: 'Uchezaji wa Kistaarabu (Responsible Gaming) na Umri wa 18+ | PredictPro',
+      title: 'Uchezaji wa Kistaarabu 18+ na Kanuni | PredictPro',
       description: 'Sera ya uchezaji wa kistaarabu ya PredictPro, ulinzi wa watoto chini ya miaka 18, nambari za usaidizi na kanusho la takwimu za michezo.',
       keywords: 'uchezaji wa kistaarabu, umri wa miaka 18 na zaidi, msaada wa kuzuia uraibu wa kubeti, kanusho la takwimu za soka',
     },
     ar: {
-      title: 'سياسة الألعاب المسؤولة، حماية القاصرين 18+ وإخلاء المسؤولية | PredictPro',
+      title: 'الألعاب المسؤولة 18+ وإخلاء المسؤولية | PredictPro',
       description: 'سياسة المقامرة المسؤولة في PredictPro، معايير حماية القاصرين 18+، خطوط المساعدة الدولية وإخلاء المسؤولية الإحصائية والمعلوماتية.',
       keywords: 'القمار المسؤول, حماية القاصرين 18+, خطوط المساعدة الدولية للمقامرة, اخلاء المسؤولية القانونية',
     },
     de: {
-      title: 'Verantwortungsvolles Spielen, 18+ Jugendschutz & Disclaimer | PredictPro',
+      title: 'Verantwortungsvolles Spielen & 18+ Schutz | PredictPro',
       description: 'PredictPro Richtlinien für verantwortungsvolles Spielen, Jugendschutz ab 18 Jahren, internationale Hilfshotlines und Informationshinweis.',
       keywords: 'verantwortungsvolles spielen, 18+ jugendschutz wetten, hilfe bei spielsucht, informationshinweis sportwetten',
     },

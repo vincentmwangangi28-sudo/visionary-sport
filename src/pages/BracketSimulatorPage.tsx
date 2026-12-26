@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { TeamLogo } from '@/components/TeamLogo';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -871,6 +872,7 @@ export const BracketSimulatorPage: React.FC = () => {
             </table>
           </div>
         </Card>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
 
       <Footer />

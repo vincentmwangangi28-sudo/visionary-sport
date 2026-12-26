@@ -13,7 +13,7 @@ export default function CookiePolicy() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <SEO
         title="Cookie Policy | PredictPro Intelligence"
-        description="Overview of essential authentication cookies, UI preference storage, cookieless analytics, and Adsterra/Monetag advertising cookie choices on PredictPro Intelligence."
+        description="Essential auth cookies, UI preferences, cookieless analytics, and Adsterra/Monetag ad cookie choices on PredictPro Intelligence."
         canonical="/cookies"
       />
       <Navbar />

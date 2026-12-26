@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LeagueNavigationStrip } from '@/components/LeagueNavigationStrip';
 import { MarketQuickStrip } from '@/components/MarketQuickStrip';
@@ -233,7 +234,7 @@ export const TacticalMismatchMatrixPage: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <SEO
         title="Tactical Style Mismatch, PPDA & Coaching DNA Matrix"
-        description="Analyze football tactical mismatches: High-Line Possession vs Low-Block Counter, PPDA Gegenpressing intensity, and Wing-Cross Overloads for correlated Bet Builder picks."
+        description="Analyze tactical mismatches: High-Line vs Low-Block counters, PPDA pressing intensity, and wing-cross overloads for Bet Builder picks."
         canonicalUrl="https://predictpro.guru/tactical-mismatch-matrix"
       />
       <Navbar />
@@ -425,6 +426,7 @@ export const TacticalMismatchMatrixPage: React.FC = () => {
           ))}
         </section>
 
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
         <SEOAuthorityHub />
       </main>
 

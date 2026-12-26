@@ -343,7 +343,7 @@ export default function FootballExplorer() {
     <div className="min-h-screen bg-[#080D12] text-white flex flex-col">
       <SEO
         title="Football Data Explorer & Kenyan Premier League Hub | PredictPro"
-        description="Explore verified international competitions, African leagues, and the Kenyan Premier League (ken.1) with live standings, match fixtures, scoring trends, and team profiles."
+        description="Explore global competitions, African leagues, and the Kenyan Premier League (ken.1) with live standings, fixtures, scoring trends, and team profiles."
         canonical="/football-explorer"
         breadcrumbs={[
           { name: 'Home', item: '/' },

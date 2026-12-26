@@ -289,7 +289,7 @@ export default function MatchCentre() {
     <div className="min-h-screen bg-[#080D12] text-white flex flex-col">
       <SEO
         title="Advanced Match Analytics Engine — xG, Lineups & Form | PredictPro"
-        description="Inspect verified football match telemetry, starting XI lineups, play-by-play commentary, standings splits, bivariate Poisson probabilities, head-to-head history, and explicit data disclosures."
+        description="Football match telemetry, starting XIs, live commentary, standings splits, Bivariate Poisson probabilities, H2H history, and data disclosures."
         canonical="/match-centre"
         breadcrumbs={[
           { name: 'Home', item: '/' },

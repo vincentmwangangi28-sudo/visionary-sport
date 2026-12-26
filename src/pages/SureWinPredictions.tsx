@@ -169,7 +169,7 @@ export default function SureWinPredictions() {
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between">
       <SEO
         title="High-Probability Football Consensus Picks (88%+ Conf)"
-        description="Daily mathematical high-probability football predictions and high-consensus forecasts. Filter highest-confidence football picks (88%+ model consensus) and multi-match anchors."
+        description="Daily high-probability football predictions and 88%+ model consensus picks with Expected Goals (xG) backing and safe multi-match anchors."
         canonical="/sure-win-predictions"
         keywords="high confidence football predictions today, statistical match forecasts, high consensus predictions today, high confidence football tips, best football forecasts today"
       />

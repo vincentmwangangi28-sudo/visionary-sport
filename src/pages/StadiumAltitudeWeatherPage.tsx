@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LeagueNavigationStrip } from '@/components/LeagueNavigationStrip';
 import { MarketQuickStrip } from '@/components/MarketQuickStrip';
@@ -130,7 +131,7 @@ export const StadiumAltitudeWeatherPage: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <SEO
         title="Stadium Altitude, Weather & Fatigue xG Modifiers"
-        description="Quantify how stadium altitude (Nairobi 1,795m, Johannesburg 1,753m, Mexico City 2,240m), continental CAF/UCL travel distance, and pitch weather shift Expected Goals (xG)."
+        description="Model how stadium altitude (Nairobi, Johannesburg, Mexico City), CAF/UCL travel distance, and pitch weather shift Expected Goals (xG)."
         canonicalUrl="https://predictpro.guru/stadium-altitude-weather"
       />
       <Navbar />
@@ -352,6 +353,7 @@ export const StadiumAltitudeWeatherPage: React.FC = () => {
           </section>
         )}
 
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
         <SEOAuthorityHub />
       </main>
 

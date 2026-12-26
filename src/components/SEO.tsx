@@ -44,11 +44,25 @@ export const SEO = (props: SEOProps) => {
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
+    const upsertMeta = (attr: 'name' | 'property', key: string, content: string) => {
+      let tag = document.head.querySelector(`meta[${attr}="${key}"]`);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(attr, key);
+        document.head.appendChild(tag);
+      }
+      if (tag.getAttribute('content') !== content) {
+        tag.setAttribute('content', content);
+      }
+    };
+
     if (props.title) {
       const clampedTitle = clampTitleWordBoundary(props.title);
       if (document.title !== clampedTitle) {
         document.title = clampedTitle;
       }
+      upsertMeta('property', 'og:title', clampedTitle);
+      upsertMeta('name', 'twitter:title', clampedTitle);
     }
     if (props.description) {
       const rawDesc = props.description.trim();
@@ -59,12 +73,26 @@ export const SEO = (props: SEOProps) => {
         if (space > 115) sub = sub.slice(0, space).replace(/[,:;]+$/, '');
         clampedDesc = `${sub.trim()}...`;
       }
-      const metaDesc = document.head.querySelector('meta[name="description"]');
-      if (metaDesc && metaDesc.getAttribute('content') !== clampedDesc) {
-        metaDesc.setAttribute('content', clampedDesc);
-      }
+      upsertMeta('name', 'description', clampedDesc);
+      upsertMeta('property', 'og:description', clampedDesc);
+      upsertMeta('name', 'twitter:description', clampedDesc);
     }
-  }, [props.title, props.description]);
+    if (props.canonical) {
+      const canonicalHref = props.canonical.startsWith('http')
+        ? props.canonical
+        : `https://www.predictpro.guru${props.canonical.startsWith('/') ? props.canonical : `/${props.canonical}`}`;
+      let canonicalEl = document.head.querySelector('link[rel="canonical"]');
+      if (!canonicalEl) {
+        canonicalEl = document.createElement('link');
+        canonicalEl.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonicalEl);
+      }
+      if (canonicalEl.getAttribute('href') !== canonicalHref) {
+        canonicalEl.setAttribute('href', canonicalHref);
+      }
+      upsertMeta('property', 'og:url', canonicalHref);
+    }
+  }, [props.title, props.description, props.canonical]);
 
   useEffect(() => {
     if (runtimeReady) return;

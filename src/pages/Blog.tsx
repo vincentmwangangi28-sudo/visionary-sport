@@ -199,7 +199,7 @@ export default function Blog() {
     <div className="min-h-screen bg-background text-foreground">
       <SEO
         title="Football Analytics Articles & Research Guides | PredictPro"
-        description="Read educational football research covering Expected Goals (xG), team form evaluation, player Per-90 profiles, league scoring structure, and Bivariate Poisson methodology."
+        description="Read football analytics research on Expected Goals (xG), team form, player Per-90 profiles, league scoring trends, and Bivariate Poisson modeling."
         canonical="/blog"
         keywords="football analytics articles, expected goals xg guide, team form methodology, player per 90 analysis, football statistics research"
         breadcrumbs={[

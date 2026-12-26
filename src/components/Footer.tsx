@@ -100,6 +100,7 @@ export const Footer = () => {
                 <li><Link to="/player-centre" className="hover:text-foreground transition-colors">Players</Link></li>
                 <li><Link to="/football-explorer" className="hover:text-foreground transition-colors">Competitions Explorer</Link></li>
                 <li><Link to="/highlights" className="hover:text-foreground transition-colors">Match Highlights</Link></li>
+                <li><Link to="/streaks" className="hover:text-foreground transition-colors">Form Streaks Radar</Link></li>
                 <li><Link to="/football-assistant" className="hover:text-foreground transition-colors">AI Football Analyst</Link></li>
                 <li><Link to="/statistics" className="hover:text-foreground transition-colors">Statistics Hub</Link></li>
               </ul>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { usePredictions } from '@/hooks/usePredictions';
 import {
   buildSyndicatePoolsFromFixtures,
@@ -713,6 +714,7 @@ export const SyndicatePoolsHubPage: React.FC = () => {
             </div>
           </section>
         )}
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
 
       <Footer />

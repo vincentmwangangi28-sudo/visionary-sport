@@ -1,5 +1,5 @@
 {
-  "auditedAt": "2026-12-25T11:43:24.341Z",
+  "auditedAt": "2026-12-26T18:35:31.077Z",
   "publisherId": "adsterra-6285777-monetag-12512790",
   "domain": "https://www.predictpro.guru",
   "overallStatus": "COMPLIANT",
@@ -15,8 +15,8 @@
   },
   "adPlacementScan": {
     "uiFilesScanned": 541,
-    "routesWithAds": 66,
-    "totalAdUnits": 94,
+    "routesWithAds": 92,
+    "totalAdUnits": 120,
     "maxAdsPerPageAllowed": 3,
     "adsInsideModalsCount": 0,
     "deceptiveLabelCount": 0,
@@ -27,12 +27,22 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/AhDutchingLabPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/AlertCenterPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
       {
         "file": "src/pages/ArbitrageCalculator.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/ArbitrageSurebetMatrixPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -77,12 +87,42 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/BracketSimulatorPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/CardsPredictions.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/CashOutEquityAuditorPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/CashOutHedgeCalculatorPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/ClosingLineValuePage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/ClvCalibrationAuditorPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/CommunitySlipsPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/CornerPressureScannerPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -147,6 +187,11 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/InjuryLineupImpactPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/JackpotGeneratorPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
@@ -157,7 +202,17 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/KPLPredictions.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/KellyCriterionCalculator.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/LineupShockAnalyzerPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -232,7 +287,22 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/PickEmChallengePage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/PitchTelemetryPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/PlayerProfilePage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/PlayerPropsCardsHubPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -252,7 +322,32 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/RefereeDisciplineMatrixPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/RefereeStatsPredictions.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/RolloverBetsPredictions.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/RolloverLadderSimulatorPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/SetPieceSpecialistsPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/SgpCopulaBuilderPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -263,6 +358,11 @@
       },
       {
         "file": "src/pages/SlipGeneratorPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/StadiumAltitudeWeatherPage.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -287,6 +387,21 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/SyndicatePoolsHubPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/SystemBetPermutationPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/TacticalMismatchMatrixPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/TeamAnalyticsHub.tsx",
         "adCount": 1,
         "maxAllowed": 3
@@ -302,7 +417,17 @@
         "maxAllowed": 3
       },
       {
+        "file": "src/pages/TournamentGroupSimulatorPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
         "file": "src/pages/TrackRecordPage.tsx",
+        "adCount": 1,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/USSoccerPredictions.tsx",
         "adCount": 1,
         "maxAllowed": 3
       },
@@ -329,6 +454,11 @@
       {
         "file": "src/pages/WeekendPredictions.tsx",
         "adCount": 2,
+        "maxAllowed": 3
+      },
+      {
+        "file": "src/pages/XptsJusticeStandingsPage.tsx",
+        "adCount": 1,
         "maxAllowed": 3
       },
       {
@@ -409,7 +539,7 @@
       "title": "Non-Compliant Ad Placements, Density & Overlay Audit",
       "category": "Ad Placement Policies",
       "status": "PASS",
-      "detail": "Audited 541 component/page files (66 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
+      "detail": "Audited 541 component/page files (92 routes with ads, max 3/page, 0 ads in modals/popovers, unfilled collapse active)."
     },
     {
       "id": "excessive-popups-and-interstitials",

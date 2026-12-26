@@ -92,7 +92,7 @@ PredictPro's **Interactive AI Match Outcome Predictor** converts rolling 10-matc
   },
   "halftime-fulltime-ht-ft-predictions-strategy": {
     title: "Half-Time / Full-Time (HT/FT) Football Predictions: Mathematical Turnaround & Draw-Win Strategy",
-    description: "Master Half-Time / Full-Time (HT/FT) football predictions. Discover how Draw/Home (X/1) and Home/Home (1/1) derivative markets multiply value on heavy favourites.",
+    description: "Master Half-Time / Full-Time (HT/FT) football predictions and see how X/1 and 1/1 markets add value on heavy favourites.",
     keywords: "ht ft predictions today, halftime fulltime betting strategy, draw home x/1 tips, ht ft turnaround football, double result tips",
     category: "Markets", readTime: "7 min", date: "2026-09-29",
     content: `## How Half-Time / Full-Time (HT/FT) Betting Works
@@ -142,7 +142,7 @@ Our **Value Bets** page automatically calculates EV for every prediction with od
   },
   "asian-handicap-betting-explained": {
     title: "Asian Handicap Betting Explained: -0.5, -0.75 & -1.5 Goal Lines",
-    description: "Master Asian Handicap football betting. Learn how quarter-goal (-0.25, -0.75) and half-goal (-0.5, -1.5) lines eliminate the draw and lower bookmaker margins.",
+    description: "Master Asian Handicap betting. Learn how -0.25, -0.75, -0.5, and -1.5 lines remove the draw and reduce bookmaker margins.",
     keywords: "asian handicap explained, -0.5 asian handicap, -0.75 handicap meaning, football handicap tips, quarter goal handicap",
     category: "Markets", readTime: "7 min", date: "2026-09-23",
     content: `## Why Professional Bettors Prefer Asian Handicap
@@ -251,7 +251,7 @@ If gambling affects your life, call **0800 723 253** (Kenya Responsible Gambling
   },
   "sportpesa-mega-jackpot-prediction-17-games": {
     title: "SportPesa Mega Jackpot Prediction: How to Win 17 Games Using AI",
-    description: "Complete guide to tackling the 17-game SportPesa Mega Jackpot and Betika Midweek. Banker selection criteria, double chance hedging, and cash bonus strategy.",
+    description: "Guide to the 17-game SportPesa Mega Jackpot and Betika Midweek: banker criteria, double chance hedging, and bonus tiers.",
     keywords: "sportpesa mega jackpot prediction 17 games, betika midweek jackpot tips, mozzart grand jackpot, jackpot bonus winners",
     category: "Jackpots", readTime: "8 min", date: "2026-09-13",
     content: `## The Anatomy of the 17-Game Mega Jackpot
@@ -412,7 +412,7 @@ Targeting **Over 2.5 Goals & BTTS** in fixtures pairing high-possession heavywei
   },
   "btts-over-under-strategy": {
     title: "BTTS and Over/Under 2.5: The Poisson Stats Behind Goal Markets",
-    description: "Why Both Teams to Score (BTTS) is one of the most mathematically predictable betting markets. Poisson distributions, Expected Goals (xG), and key tactical metrics.",
+    description: "Why Both Teams to Score (BTTS) is mathematically predictable using Poisson models, Expected Goals (xG), and tactical metrics.",
     keywords: "btts betting strategy, both teams to score tips, over under 2.5 goals strategy, poisson goal distribution, soccer goal markets",
     category: "Markets", readTime: "6 min", date: "2026-09-17",
     content: `## Why Professional Bettors Target Goal Markets
@@ -517,7 +517,7 @@ Check our daily **Correct Score** tips page to inspect the top 3 algorithmic sco
   },
   "us-soccer-betting-guide-mls-odds": {
     title: "US Soccer & MLS Betting Guide: Moneyline, Spreads & AI Picks",
-    description: "How to bet on Major League Soccer, Concacaf Champions Cup, and US Open Cup. Understand American moneyline (+/-), goal spreads, travel fatigue, and altitude edges.",
+    description: "Guide to MLS, Concacaf Champions Cup, and US Open Cup betting: American moneyline odds, goal spreads, travel, and altitude.",
     keywords: "mls predictions today, us soccer betting guide, american moneyline odds, major league soccer picks, inter miami betting",
     category: "US Soccer", readTime: "7 min", date: "2026-09-12",
     content: `## Deciphering American Odds (+/- Moneyline)
@@ -555,7 +555,7 @@ Tune into the MLS Season Pass on Apple TV, Paramount+ for Concacaf fixtures, and
   },
   "universal-bet-code-converter-sportybet-1xbet-bet9ja": {
     title: "Universal Football Booking Code Converter: Translate SportyBet, 1xBet, Bet9ja & Betway Slips",
-    description: "Learn how cross-bookmaker market taxonomy mapping converts accumulator booking codes across SportyBet, 1xBet, Bet9ja, Betway, SportPesa, and Betika without losing +EV edge.",
+    description: "See how market mapping converts accumulator booking codes across SportyBet, 1xBet, Bet9ja, Betway, SportPesa, and Betika.",
     keywords: "bet code converter, sportybet code converter, 1xbet to sportybet converter, bet9ja booking code, universal slip generator",
     category: "Strategy", readTime: "7 min", date: "2026-10-23",
     content: `## Why Bookmaker Booking Codes Differ Across Platforms
@@ -576,7 +576,7 @@ Our **Universal Bookmaker Code Converter** (\`/slip-generator\`) resolves cross-
   },
   "bivariate-poisson-dixon-coles-score-matrix-guide": {
     title: "Bivariate Poisson & Dixon-Coles 6×6 Score Matrix: Calculating True Football Probabilities",
-    description: "Step-by-step mathematical guide to how a 6×6 Bivariate Poisson matrix with Dixon-Coles low-score correlation adjustments prices 1X2, Over/Under 2.5, BTTS, and Exact Score markets.",
+    description: "Step-by-step guide to how a 6×6 Bivariate Poisson matrix with Dixon-Coles adjustments prices 1X2, O/U 2.5, BTTS, and exact scores.",
     keywords: "bivariate poisson football model, dixon coles adjustment explained, 6x6 score matrix, expected goals probability calculator",
     category: "Strategy", readTime: "9 min", date: "2026-10-23",
     content: `## From Team Expected Goals (xG) to a 36-Cell Probability Grid
@@ -604,7 +604,7 @@ Once all 36 cells (from \`0-0\` to \`5-5\`) are normalized to sum to 100%, every
   },
   "2-score-correct-score-dutching-strategy": {
     title: "2-Score Correct Score Dutching Strategy: Equal-Profit Staking for Football Scorelines",
-    description: "How combining a primary Poisson scoreline (e.g. 2-1) with a secondary cover scoreline (e.g. 2-0 or 1-1) using Dutching math doubles hit rate while preserving 3.80+ effective odds.",
+    description: "Combine a primary Poisson scoreline (e.g. 2-1) with a cover score (2-0 or 1-1) using Dutching math to boost hit rate at 3.80+ odds.",
     keywords: "correct score dutching strategy, 2 score cover betting, equal profit dutching calculator, poisson exact score tips",
     category: "Markets", readTime: "6 min", date: "2026-10-22",
     content: `## Why Single Correct Score Picks Carry High Variance
@@ -624,7 +624,7 @@ You can run custom 2-score and 3-score splits anytime on our **Correct Score** h
   },
   "referee-cards-corners-prop-modeling": {
     title: "Referee Card Strictness & Wing Attack Width: Quantitative Modeling for Corners & Bookings",
-    description: "Why derivative prop markets (Over 9.5 Corners and Over 3.5 Bookings) carry softer bookmaker margins than 1X2 lines—and how referee fouls-per-tackle ratios expose +EV edges.",
+    description: "Why Over 9.5 Corners and Over 3.5 Bookings often show softer margins than 1X2—and how referee foul ratios reveal +EV edges.",
     keywords: "referee card stats football, corner predictions model, over 9.5 corners strategy, bookings predictions yellow cards",
     category: "Markets", readTime: "7 min", date: "2026-10-21",
     content: `## Why Prop Markets Offer Higher Expected Value (+EV)
@@ -639,7 +639,7 @@ Bookmakers invest 90% of their quantitative modeling resources into sharpening *
   },
   "multigoals-betting-strategy-1-3-2-4-goals": {
     title: "Multigoals Betting Strategy (1–3, 2–3 & 2–4 Goals): Using Poisson Clusters for Steady Multi-Bets",
-    description: "Master football Multigoals predictions (1-3, 2-3, and 2-4 goals). Learn how summing 6x6 Poisson scoreline clusters eliminates 0-0 traps and extreme blowouts.",
+    description: "Master Multigoals (1-3, 2-3, and 2-4 goals). Sum 6x6 Poisson scoreline clusters to avoid 0-0 traps and extreme blowouts.",
     keywords: "multigoals betting strategy, multigoal 1-3 predictions, multigoal 2-4 tips, poisson goal band math",
     category: "Markets", readTime: "7 min", date: "2026-11-30",
     content: `## What Are Multigoals (Goal Bands) in Football?
@@ -662,7 +662,7 @@ Combining 3 uncorrelated **Multigoals 1–3** or **2–4** legs across Serie A, 
   },
   "btts-no-ng-clean-sheet-predictions-guide": {
     title: "BTTS No (NG) & Clean Sheet Goal Suppression: When Both Teams Do Not Score",
-    description: "Identify positive Expected Value on Both Teams Not to Score (BTTS No / NG) using Bivariate Poisson e^(-λ) zero-goal probabilities and defensive xGA suppression.",
+    description: "Find +EV on Both Teams Not to Score (BTTS No / NG) with Bivariate Poisson clean-sheet probabilities and defensive xGA stats.",
     keywords: "btts no predictions guide, both teams not to score ng strategy, clean sheet xga stats, win to nil",
     category: "Markets", readTime: "6 min", date: "2026-11-30",
     content: `## Why Recreational Markets Overprice BTTS Yes and Underprice BTTS No
@@ -699,7 +699,7 @@ Even at 1.25x–1.35x odds, you should always audit each leg against fair Poisso
   },
   "xpts-expected-points-regression-betting-guide": {
     title: "Expected Points (xPTS) Justice Tables: Finding Undervalued Clubs Before Market Lines Shift",
-    description: "Use Expected Points (xPTS) 10,000-run Monte Carlo simulations to detect clubs outperforming or underperforming real shot quality before bookmaker odds adjust.",
+    description: "Use 10,000-run Expected Points (xPTS) simulations to spot clubs outperforming or lagging shot quality before odds adjust.",
     keywords: "expected points xpts betting guide, justice table football regression, understat xpts value bets",
     category: "Strategy", readTime: "8 min", date: "2026-11-30",
     content: `## Why League Tables Lag Underlying Shot Quality
@@ -754,7 +754,7 @@ Pair **Double Chance & Under 3.5** with **Multigoals 1–3** and **Over 0.5 Goal
   },
   "nordic-alpine-summer-leagues-xg-modeling-guide": {
     title: "Nordic & Alpine League xG Strategy: Austrian Bundesliga, Swiss Super League, Eliteserien & Allsvenskan",
-    description: "Model Expected Goals (xG), artificial turf tempo, and summer schedule edges across Austrian Bundesliga, Swiss Super League, Danish Superliga, Eliteserien, and Allsvenskan.",
+    description: "Model xG, turf tempo, and summer schedules across Austria, Switzerland, Denmark, Norway's Eliteserien, and Sweden's Allsvenskan.",
     keywords: "norwegian eliteserien xg strategy, swedish allsvenskan tips, danish superliga predictions, austrian bundesliga betting, swiss super league btts",
     category: "Leagues", readTime: "7 min", date: "2026-12-02",
     content: `## Why Nordic & Alpine Divisions Behave Differently From Big-5 European Leagues
@@ -1156,7 +1156,7 @@ Even the most likely football scoreline (` + "`" + `1-0` + "`" + ` or ` + "`" + 
   },
   "starting-xi-lineup-shock-and-ppda-tactical-deltas": {
     title: "Starting XI Lineup Shock: Quantifying Missing Strikers & PPDA Tempo Shifts",
-    description: "Re-price match expected goals, 1X2 fair odds, and quarter-ball Asian Handicaps instantly when confirmed Starting XIs reveal missing starters or low-block setups.",
+    description: "Re-price xG, 1X2 fair odds, and quarter-ball Asian Handicaps when confirmed Starting XIs show missing starters or low blocks.",
     keywords: "starting xi lineup shock xg, football injury xg delta, ppda formation shift pricing, missing striker odds swing",
     category: "Strategy", readTime: "6 min", date: "2026-12-04",
     content: `## Pricing the 60-Minute Pre-Kickoff Information Window

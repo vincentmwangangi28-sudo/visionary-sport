@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LeagueNavigationStrip } from '@/components/LeagueNavigationStrip';
 import { MarketQuickStrip } from '@/components/MarketQuickStrip';
@@ -516,7 +517,7 @@ export const SetPieceSpecialistsPage: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <SEO
         title="Penalty Takers, Free-Kick & Corner Threat Hub | PredictPro"
-        description="Designated 1st & 2nd Penalty Takers, career conversion rates, Direct Free-Kick specialists, and Primary Corner Takers + Aerial Targets across European & African clubs."
+        description="Penalty takers, conversion rates, free-kick specialists, and corner takers with aerial targets across European & African football clubs."
         canonicalUrl="https://predictpro.guru/set-piece-specialists"
       />
       <Navbar />
@@ -890,6 +891,7 @@ export const SetPieceSpecialistsPage: React.FC = () => {
           ))}
         </section>
 
+        <AdBannerCardFooter className="rounded-xl border border-border/60" />
         <SEOAuthorityHub />
       </main>
 

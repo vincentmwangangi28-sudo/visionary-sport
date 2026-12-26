@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { fetchRealtimeUpcomingFixtures, fetchRealtimeFinishedMatches } from '@/services/realtimeFootball';
 import { Button } from '@/components/ui/button';
@@ -579,6 +580,7 @@ export const PickEmChallengePage: React.FC = () => {
             </div>
           </div>
         </div>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
       </main>
 
       <Footer />

@@ -909,7 +909,7 @@ export default function LiveScores() {
     <div className="min-h-screen bg-[#080D12] text-white flex flex-col">
       <SEO
         title="Live Football Centre — Real-Time Scores & Match Telemetry | PredictPro"
-        description="Follow live football scores, official match clocks, verified boxscore statistics, starting lineups, and bivariate statistical insights across global leagues including the Kenyan Premier League."
+        description="Live football scores, match clocks, verified boxscore stats, lineups, and Poisson insights across global leagues including the Kenyan Premier League."
         canonical="/live-centre"
         keywords="live football centre, live football scores today, kenyan premier league live scores, expected goals live telemetry, match centre analytics"
       />
