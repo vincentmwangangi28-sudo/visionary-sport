@@ -8,6 +8,7 @@ import { LeagueNavigationStrip } from '@/components/LeagueNavigationStrip';
 import { MarketQuickStrip } from '@/components/MarketQuickStrip';
 import { SEOAuthorityHub } from '@/components/SEOAuthorityHub';
 import { AdBannerCardFooter } from '@/components/AdBanner';
+import { ContextualPartnerCard } from '@/components/ContextualPartnerCard';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -965,6 +966,7 @@ export default function BookingCodeConverterPage() {
           </CardContent>
         </Card>
 
+        <ContextualPartnerCard context="converter" />
         <AdBannerCardFooter className="rounded-xl border border-border/60" />
         <SEOAuthorityHub />
       </main>

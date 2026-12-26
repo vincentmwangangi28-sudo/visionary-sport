@@ -9,7 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
 import { getConfidence, getPrediction } from '@/types/prediction';
-import { AdBannerCardFooter } from '@/components/AdBanner';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
+import { ContextualPartnerCard } from '@/components/ContextualPartnerCard';
 import { TrendingUp, Target, Globe, BarChart3, RefreshCw, ShieldAlert } from 'lucide-react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 
@@ -195,6 +196,8 @@ export default function Statistics() {
           <StatCard icon={Globe} label="Competitions Covered" value={loading ? '…' : totals.leagues} sub="Worldwide" />
         </div>
 
+        <ContextualPartnerCard context="analytics" className="mb-6" />
+
         {loading ? (
           <div className="space-y-6" role="status" aria-live="polite">
             <div className="grid lg:grid-cols-2 gap-6">
@@ -255,6 +258,8 @@ export default function Statistics() {
                 </CardContent>
               </Card>
             </div>
+
+            <AdBannerInFeed feedStyle="compact" className="mb-6" />
 
             <Card className="overflow-hidden">
               <CardHeader><CardTitle className="text-base">Model Probability Distribution</CardTitle></CardHeader>

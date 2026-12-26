@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { usePredictions } from '@/hooks/usePredictions';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -802,6 +803,7 @@ export default function Widgets() {
             </a>
           </CardContent>
         </Card>
+        <AdBannerCardFooter />
       </main>
 
       <Footer />

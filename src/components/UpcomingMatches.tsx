@@ -16,6 +16,7 @@ import { Link } from 'react-router-dom';
 import { hapticService } from '@/services/hapticService';
 import { MatchAnalyticsModal } from '@/components/MatchAnalyticsModal';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import {
   isPlayedOrPastMatch,
   matchesDateFilter,
@@ -625,6 +626,7 @@ export const UpcomingMatches: React.FC = () => {
             </Button>
           </div>
         )}
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border overflow-hidden" />
       </div>
 
       {/* MATCH ANALYTICS MODAL */}

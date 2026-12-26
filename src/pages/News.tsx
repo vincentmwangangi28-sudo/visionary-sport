@@ -6,7 +6,7 @@ import { SEO } from '@/components/SEO';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { AdBannerInFeed } from '@/components/AdBanner';
+import { AdBannerInFeed, AdBannerCardFooter } from '@/components/AdBanner';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { TeamNewsInjuryUpdates } from '@/components/TeamNewsInjuryUpdates';
 import { DailyMatchdayBriefingCard } from '@/components/DailyMatchdayBriefingCard';
@@ -584,6 +584,7 @@ export default function News() {
             ))}
           </div>
         )}
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border overflow-hidden" />
       </main>
 
       <Footer />

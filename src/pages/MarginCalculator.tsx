@@ -2,6 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
+import { ContextualPartnerCard } from '@/components/ContextualPartnerCard';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -205,6 +207,8 @@ export default function MarginCalculator() {
             </CardContent>
           </Card>
         </div>
+        <ContextualPartnerCard context="calculator" />
+        <AdBannerCardFooter />
       </main>
 
       <Footer />

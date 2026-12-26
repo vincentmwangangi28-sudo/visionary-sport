@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
+import { ContextualPartnerCard } from '@/components/ContextualPartnerCard';
 import { AIRecommendationsHub, type RecommendationCategory } from '@/components/AIRecommendationsHub';
 import { DailyAIDigestBanner } from '@/components/DailyAIDigestBanner';
 import { WhatsAppShare } from '@/components/WhatsAppShare';
@@ -424,6 +426,8 @@ export default function Recommendations() {
             </div>
           </div>
         </div>
+        <ContextualPartnerCard context="analytics" />
+        <AdBannerCardFooter />
       </main>
 
       <Footer />

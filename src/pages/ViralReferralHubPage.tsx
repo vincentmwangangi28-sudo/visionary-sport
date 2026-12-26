@@ -6,6 +6,7 @@ import { SEO } from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { toast } from 'sonner';
 import { buildCanonicalShareUrl, getOrCreateReferralCode } from '@/utils/referralLinks';
 import {
@@ -608,6 +609,7 @@ export const ViralReferralHubPage: React.FC = () => {
             </div>
           </div>
         </div>
+        <AdBannerCardFooter className="mt-6 rounded-xl border border-border overflow-hidden" />
       </main>
 
       <Footer />

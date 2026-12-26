@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { MetricDefinitionsGlossary, EducationalShareTemplatesPanel } from '@/components/MetricDefinitionsGlossary';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Link } from 'react-router-dom';
 import {
   Brain,
@@ -370,6 +371,7 @@ export default function Methodology() {
             </Link>
           </div>
         </div>
+        <AdBannerCardFooter className="rounded-xl border border-border overflow-hidden" />
       </main>
 
       <Footer />

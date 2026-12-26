@@ -37,7 +37,7 @@ import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { LeagueTableStats, AdvancedSortField } from '@/components/LeagueTableStats';
 import { TeamLogo } from '@/components/TeamLogo';
 import { CompetitionLogo } from '@/components/CompetitionLogo';
-import { AdBannerCardFooter } from '@/components/AdBanner';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { SavedFavoritesBar } from '@/components/SavedFavoritesBar';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { toast } from 'sonner';
@@ -603,6 +603,8 @@ export default function Standings() {
             onSortChange={handleStatsSortChange}
           />
         )}
+
+        <AdBannerInFeed feedStyle="compact" />
 
         <Card id="standings-table-card" className="overflow-hidden border-border">
           <CardHeader className="py-3 px-4 border-b bg-muted/20">

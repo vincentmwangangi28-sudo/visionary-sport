@@ -13,7 +13,7 @@ import { useBetSlip } from '@/hooks/useBetSlip';
 import { matchesLeagueFilter } from '@/services/realtimeFootball';
 import { computeFixtureMultiMarketMatrix } from '@/utils/poissonMultiMarket';
 import { formatMatchSlug } from '@/services/sitemapGenerator';
-import { AdBannerCardFooter } from '@/components/AdBanner';
+import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { buildCanonicalShareUrl } from '@/utils/referralLinks';
 import { Plus, Check, Share2, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
@@ -296,6 +296,8 @@ export const LeaguePredictionsHub: React.FC<LeaguePredictionsHubProps> = ({
             </div>
           </section>
         )}
+
+        <AdBannerInFeed feedStyle="compact" />
 
         <PredictionsDashboard initialLeague={leagueFilterName} />
 

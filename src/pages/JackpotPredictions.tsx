@@ -6,6 +6,7 @@ import { SEO } from '@/components/SEO';
 import { TeamLogo } from '@/components/TeamLogo';
 import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
+import { ContextualPartnerCard } from '@/components/ContextualPartnerCard';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -1874,7 +1875,8 @@ export default function JackpotPredictions() {
           </div>
         </section>
 
-        <div className="container mx-auto px-4 max-w-4xl">
+        <div className="container mx-auto px-4 max-w-4xl space-y-4">
+          <ContextualPartnerCard context="jackpot" />
           <AdBannerCardFooter className="rounded-xl border border-border/60" />
         </div>
 

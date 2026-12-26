@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card, CardContent } from '@/components/ui/card';
 import { EpisodeThumbnail } from '@/components/EpisodeThumbnail';
@@ -316,6 +317,7 @@ export default function BeyondTheScoreline() {
         </div>
 
         <EducationalShareTemplatesPanel />
+        <AdBannerCardFooter />
       </main>
 
       <Footer />

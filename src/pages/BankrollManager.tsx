@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
+import { ContextualPartnerCard } from '@/components/ContextualPartnerCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -357,6 +359,8 @@ export default function BankrollManager() {
             />
           </TabsContent>
         </Tabs>
+        <ContextualPartnerCard context="calculator" className="mt-6" />
+        <AdBannerCardFooter />
       </main>
       <Footer />
     </div>

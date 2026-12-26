@@ -7,6 +7,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { CompetitionLogo } from '@/components/CompetitionLogo';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { AdBannerCardFooter } from '@/components/AdBanner';
 import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
 import { useEngineCompetitions, useEngineModelEvaluation } from '@/hooks/useFootballEngine';
@@ -546,6 +547,7 @@ export default function ModelTransparency() {
               </div>
             </CardContent>
           </Card>
+          <AdBannerCardFooter className="rounded-xl border border-white/10 bg-[#101820] text-white" />
         </div>
       </main>
 

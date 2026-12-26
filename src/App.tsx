@@ -50,6 +50,12 @@ const PWAInstallToast = lazyWithRetry(() =>
 const MonetagMultitag = lazyWithRetry(() =>
   import("@/components/MonetagMultitag").then((m) => ({ default: m.MonetagMultitag }))
 );
+const MobileStickyAnchorAd = lazyWithRetry(() =>
+  import("@/components/MobileStickyAnchorAd").then((m) => ({ default: m.MobileStickyAnchorAd }))
+);
+const DesktopSkyscraperRail = lazyWithRetry(() =>
+  import("@/components/DesktopSkyscraperRail").then((m) => ({ default: m.DesktopSkyscraperRail }))
+);
 const ChristmasSnowfall = lazyWithRetry(() =>
   import("@/components/ChristmasAtmosphere").then((m) => ({ default: m.ChristmasSnowfall }))
 );
@@ -533,6 +539,8 @@ const App = () => (
                     <ErrorBoundary fallback={null}>
                       <Suspense fallback={null}>
                         <MonetagMultitag />
+                        <MobileStickyAnchorAd />
+                        <DesktopSkyscraperRail />
                       </Suspense>
                     </ErrorBoundary>
                     <BetSlipProvider>

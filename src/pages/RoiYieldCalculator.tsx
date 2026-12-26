@@ -2,6 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
+import { AdBannerCardFooter } from '@/components/AdBanner';
+import { ContextualPartnerCard } from '@/components/ContextualPartnerCard';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { MarketQuickStrip } from '@/components/MarketQuickStrip';
 import { SEOAuthorityHub } from '@/components/SEOAuthorityHub';
@@ -139,6 +141,8 @@ export default function RoiYieldCalculator() {
           </Card>
         </div>
 
+        <ContextualPartnerCard context="calculator" />
+        <AdBannerCardFooter />
         <SEOAuthorityHub />
       </main>
       <Footer />
