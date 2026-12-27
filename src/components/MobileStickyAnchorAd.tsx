@@ -8,7 +8,7 @@ import {
   subscribeAdSenseConfig,
   type AdSenseConfig,
 } from '@/services/adsenseService';
-import { isAutomatedAuditBrowser } from '@/services/adsterraService';
+import { isAutomatedAuditBrowser, isEmbeddedPreviewHost } from '@/services/adsterraService';
 import { isMonetagExcludedRoute } from '@/services/monetagService';
 
 const DISMISS_KEY = 'predictpro_mobile_anchor_dismissed';
@@ -45,7 +45,8 @@ export const MobileStickyAnchorAd: React.FC = () => {
     adConfig.testMode ||
     adConfig.adsenseReviewMode ||
     isMonetagExcludedRoute(pathname) ||
-    isAutomatedAuditBrowser();
+    isAutomatedAuditBrowser() ||
+    isEmbeddedPreviewHost();
 
   if (isBlocked) return null;
 

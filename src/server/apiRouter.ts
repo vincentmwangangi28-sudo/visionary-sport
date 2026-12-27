@@ -241,7 +241,7 @@ export async function handleNodeApiAndAgentRequest(
 
   const rawUrl = req.url || '/';
   const pathname = rawUrl.split('?')[0] || '/';
-  if (pathname === '/adsterra-frame.html') {
+  if (pathname === '/adsterra-frame.html' || pathname === '/adsterra-frame') {
     res.setHeader('Content-Security-Policy', ADSTERRA_FRAME_CSP);
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   }
