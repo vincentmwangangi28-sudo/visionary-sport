@@ -35,8 +35,11 @@ export const MobileStickyAnchorAd: React.FC = () => {
     }
   });
 
+  const [adStatus, setAdStatus] = useState<'pending' | 'filled' | 'unfilled'>('pending');
+
   useEffect(() => subscribeAdSenseConfig(setAdConfig), []);
 
+  const hasFallback = adConfig.sponsorFallbackEnabled || adConfig.hilltopAdsEnabled;
   const isBlocked =
     dismissed ||
     isAdFreeUser ||
@@ -46,7 +49,8 @@ export const MobileStickyAnchorAd: React.FC = () => {
     adConfig.adsenseReviewMode ||
     isMonetagExcludedRoute(pathname) ||
     isAutomatedAuditBrowser() ||
-    isEmbeddedPreviewHost();
+    isEmbeddedPreviewHost() ||
+    (!hasFallback && adStatus === 'unfilled');
 
   if (isBlocked) return null;
 
@@ -74,7 +78,10 @@ export const MobileStickyAnchorAd: React.FC = () => {
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
-        <AdBannerMobile className="!my-0 !p-0 !border-0 !bg-transparent" />
+        <AdBannerMobile
+          className="!my-0 !p-0 !border-0 !bg-transparent"
+          onStatusChange={setAdStatus}
+        />
       </div>
     </aside>
   );

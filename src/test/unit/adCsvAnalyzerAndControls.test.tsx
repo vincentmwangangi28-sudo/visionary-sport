@@ -149,9 +149,9 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     expect(comparison.insight).toContain('Monetag led at');
   });
 
-  it('pauses low-CPM HilltopAds and enables house-promo fallback by default', () => {
+  it('enables HilltopAds display zones and sponsor fallback by default while keeping popups paused', () => {
     const defaults = getAdSenseConfig();
-    expect(defaults.hilltopAdsEnabled).toBe(false);
+    expect(defaults.hilltopAdsEnabled).toBe(true);
     expect(defaults.hilltopPopEnabled).toBe(false);
     expect(defaults.sponsorFallbackEnabled).toBe(true);
   });

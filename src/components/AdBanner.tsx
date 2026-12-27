@@ -49,6 +49,7 @@ interface AdBannerProps {
   className?: string;
   style?: React.CSSProperties;
   responsive?: boolean;
+  onStatusChange?: (status: 'pending' | 'filled' | 'unfilled') => void;
 }
 
 const DESKTOP_BREAKPOINT_PX = 768;
@@ -106,6 +107,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   eager,
   className = '',
   style,
+  onStatusChange,
 }) => {
   const resolvedPlacement = placement ?? resolveDefaultPlacement(format);
   const shouldLoadEagerly = eager ?? resolvedPlacement === 'sidebar';
@@ -137,6 +139,10 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     });
     return unsub;
   }, []);
+
+  useEffect(() => {
+    onStatusChange?.(adStatus);
+  }, [adStatus, onStatusChange]);
 
   const isNativeRequest = format === 'fluid' || resolvedPlacement === 'in-feed';
   const [ownsNativeContainer, setOwnsNativeContainer] = useState<boolean>(() =>
@@ -412,31 +418,31 @@ export const AdBanner: React.FC<AdBannerProps> = ({
         >
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">
-              House Promo · Open Slot
+              Direct Sponsor · Open Partner Slot
             </p>
             <p
               className={`text-xs font-medium text-foreground ${
                 resolvedPlacement === 'skyscraper' ? '' : 'truncate'
               }`}
             >
-              Get daily xG previews on Telegram or sponsor this placement directly
+              Advertise your brand here or get daily xG alerts &amp; form streaks
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              to="/contact?subject=Sponsorship"
+              className="inline-flex items-center rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+            >
+              Sponsor Slot
+            </Link>
             <a
               href={telegramPromoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
             >
               Matchday Alerts
             </a>
-            <Link
-              to="/contact?subject=Sponsorship"
-              className="inline-flex items-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
-            >
-              Sponsor Slot
-            </Link>
           </div>
         </aside>
       );
@@ -695,8 +701,16 @@ export const AdBannerMobile: React.FC<{
   className?: string;
   slot?: string;
   eager?: boolean;
-}> = ({ className, slot, eager }) => (
-  <AdBanner format="mobile" placement="mobile-strip" slot={slot} eager={eager} className={className} />
+  onStatusChange?: (status: 'pending' | 'filled' | 'unfilled') => void;
+}> = ({ className, slot, eager, onStatusChange }) => (
+  <AdBanner
+    format="mobile"
+    placement="mobile-strip"
+    slot={slot}
+    eager={eager}
+    className={className}
+    onStatusChange={onStatusChange}
+  />
 );
 
 export const AdBannerTablet: React.FC<{
@@ -712,13 +726,15 @@ export const AdBannerSkyscraper: React.FC<{
   size?: '160x600' | '160x300';
   slot?: string;
   eager?: boolean;
-}> = ({ className, size = '160x600', slot, eager }) => (
+  onStatusChange?: (status: 'pending' | 'filled' | 'unfilled') => void;
+}> = ({ className, size = '160x600', slot, eager, onStatusChange }) => (
   <AdBanner
     format={size === '160x300' ? 'half-skyscraper' : 'skyscraper'}
     placement="skyscraper"
     slot={slot}
     eager={eager}
     className={className}
+    onStatusChange={onStatusChange}
   />
 );
 

@@ -44,7 +44,7 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   monetagEnabled: true,
   monetagVignettesEnabled: true,
   monetagMultitagEnabled: true,
-  hilltopAdsEnabled: false,
+  hilltopAdsEnabled: true,
   hilltopPopEnabled: false,
   adsenseReviewMode: false,
   sponsorFallbackEnabled: true,
@@ -77,7 +77,7 @@ export function getAdSenseConfig(): AdSenseConfig {
       monetagMultitagEnabled:
         typeof parsed.monetagMultitagEnabled === 'boolean' ? parsed.monetagMultitagEnabled : true,
       hilltopAdsEnabled:
-        typeof parsed.hilltopAdsEnabled === 'boolean' ? parsed.hilltopAdsEnabled : false,
+        typeof parsed.hilltopAdsEnabled === 'boolean' ? parsed.hilltopAdsEnabled : true,
       hilltopPopEnabled:
         typeof parsed.hilltopPopEnabled === 'boolean' ? parsed.hilltopPopEnabled : false,
       adsenseReviewMode:

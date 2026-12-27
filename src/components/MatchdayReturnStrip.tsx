@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, CalendarDays, Download, Flame, History } from 'lucide-react';
+import { Bell, CalendarDays, Download, Flame, GitCompare, History, TrendingUp, Trophy } from 'lucide-react';
 import { useDailyVisitStreak } from '@/hooks/useDailyVisitStreak';
 
 interface DeferredInstallPromptEvent extends Event {
@@ -88,7 +88,28 @@ export const MatchdayReturnStrip = () => {
         )}
       </div>
 
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 shrink-0">
+        <Link
+          to="/streaks"
+          className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground font-medium whitespace-nowrap"
+        >
+          <TrendingUp className="h-3 w-3" aria-hidden="true" />
+          <span>Streaks</span>
+        </Link>
+        <Link
+          to="/h2h"
+          className="hidden sm:inline-flex items-center gap-1 text-muted-foreground hover:text-foreground font-medium whitespace-nowrap"
+        >
+          <GitCompare className="h-3 w-3" aria-hidden="true" />
+          <span>H2H</span>
+        </Link>
+        <Link
+          to="/leaderboard"
+          className="hidden sm:inline-flex items-center gap-1 text-muted-foreground hover:text-foreground font-medium whitespace-nowrap"
+        >
+          <Trophy className="h-3 w-3" aria-hidden="true" />
+          <span>Leaderboard</span>
+        </Link>
         <Link
           to="/upcoming"
           className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground font-medium whitespace-nowrap"
