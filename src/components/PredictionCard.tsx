@@ -65,7 +65,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
   const matchSlug = formatMatchSlug(p.home_team, p.away_team, p.match_date);
   const matchUrl = `/predict/${matchSlug}`;
 
-  const winProbabilities = useMemo(() => {
+  const { winProbabilities, hasExactProbabilities } = useMemo(() => {
     const raw = p as Record<string, any>;
     const meta = (raw.metadata as Record<string, any>) || {};
     const explicitHome = p.home_win_probability ?? raw.home_probability ?? meta.home_win_probability;
@@ -74,17 +74,33 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
 
     if (explicitHome != null && explicitDraw != null && explicitAway != null) {
       return {
-        home: Math.round(Number(explicitHome)),
-        draw: Math.round(Number(explicitDraw)),
-        away: Math.round(Number(explicitAway)),
+        hasExactProbabilities: true,
+        winProbabilities: {
+          home: Math.round(Number(explicitHome)),
+          draw: Math.round(Number(explicitDraw)),
+          away: Math.round(Number(explicitAway)),
+        },
       };
     }
 
     const isHome = outcome.includes('Home');
     const isAway = outcome.includes('Away');
-    if (isHome) return { home: Math.max(52, confidence), draw: 25, away: Math.max(10, 100 - Math.max(52, confidence) - 25) };
-    if (isAway) return { home: 20, draw: 25, away: Math.max(52, confidence) };
-    return { home: 34, draw: Math.max(34, confidence), away: 32 };
+    if (isHome) {
+      return {
+        hasExactProbabilities: false,
+        winProbabilities: { home: Math.max(52, confidence), draw: 25, away: Math.max(10, 100 - Math.max(52, confidence) - 25) },
+      };
+    }
+    if (isAway) {
+      return {
+        hasExactProbabilities: false,
+        winProbabilities: { home: 20, draw: 25, away: Math.max(52, confidence) },
+      };
+    }
+    return {
+      hasExactProbabilities: false,
+      winProbabilities: { home: 34, draw: Math.max(34, confidence), away: 32 },
+    };
   }, [p, outcome, confidence]);
 
   const teamStats = useMemo(() => {
@@ -180,16 +196,16 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                   type="button"
                   key={key}
                   aria-pressed={favored}
-                  aria-label={`${key} ${prob}% model probability for ${p.home_team} vs ${p.away_team} ${label}`}
+                  aria-label={`${key} ${prob}% ${hasExactProbabilities ? 'model' : 'estimated'} probability for ${p.home_team} vs ${p.away_team} ${label}`}
                   onClick={openAnalytics}
                   className={`py-1 rounded text-center text-[11px] border transition-all select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
                     favored
                       ? 'bg-primary/10 text-primary border-primary/30 font-bold hover:bg-primary/20'
                       : 'bg-muted/40 border-border text-foreground font-medium hover:bg-muted'
                   }`}
-                  title={`Inspect ${label} statistical model`}
+                  title={hasExactProbabilities ? `Inspect ${label} statistical model` : `Estimated from ${confidence}% lean — tap to inspect`}
                 >
-                  {prob}%
+                  {hasExactProbabilities ? `${prob}%` : `~${prob}%`}
                 </button>
               );
             })}
@@ -268,9 +284,11 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                   {p.home_team}
                 </span>
               </Link>
-              <span className="font-mono tabular-nums text-xs text-muted-foreground shrink-0">
-                {teamStats.homeXg ? `${teamStats.homeXg} xG` : '—'}
-              </span>
+              {teamStats.homeXg && (
+                <span className="font-mono tabular-nums text-xs text-muted-foreground shrink-0">
+                  {teamStats.homeXg} xG
+                </span>
+              )}
             </div>
 
             <div className="flex items-center justify-between gap-3">
@@ -283,9 +301,11 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                   {p.away_team}
                 </span>
               </Link>
-              <span className="font-mono tabular-nums text-xs text-muted-foreground shrink-0">
-                {teamStats.awayXg ? `${teamStats.awayXg} xG` : '—'}
-              </span>
+              {teamStats.awayXg && (
+                <span className="font-mono tabular-nums text-xs text-muted-foreground shrink-0">
+                  {teamStats.awayXg} xG
+                </span>
+              )}
             </div>
 
             <div className="pt-0.5" aria-hidden="true">
@@ -339,20 +359,20 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                   type="button"
                   key={key}
                   aria-pressed={isFavored}
-                  aria-label={`${key} ${prob}% probability for ${p.home_team} vs ${p.away_team} ${label}`}
+                  aria-label={`${key} ${prob}% ${hasExactProbabilities ? 'model' : 'estimated'} probability for ${p.home_team} vs ${p.away_team} ${label}`}
                   onClick={openAnalytics}
-                  className={`min-h-[40px] sm:h-9 sm:min-h-0 rounded-md text-xs border flex flex-col items-center justify-center transition-all select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
+                  className={`min-h-[42px] sm:h-9 sm:min-h-0 rounded-md text-xs border flex flex-col items-center justify-center transition-all select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
                     isFavored
                       ? 'bg-primary/10 hover:bg-primary/20 border-primary/35 text-primary font-bold'
                       : 'bg-muted/40 hover:bg-muted border-border text-foreground font-medium'
                   }`}
-                  title={`Inspect ${label} statistical model`}
+                  title={hasExactProbabilities ? `Inspect ${label} statistical model` : `Estimated from ${confidence}% lean — tap to inspect`}
                 >
                   <span className="text-[9px] leading-none text-muted-foreground">
                     {key}
                   </span>
                   <span className="text-[11px] leading-tight mt-0.5">
-                    {prob}%
+                    {hasExactProbabilities ? `${prob}%` : `~${prob}%`}
                   </span>
                 </button>
               );
@@ -413,7 +433,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                     kickoffAt: p.match_date,
                   });
                 }}
-                className="h-7 w-7 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-all inline-flex items-center justify-center select-none cursor-pointer active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-9 w-9 sm:h-7 sm:w-7 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-all inline-flex items-center justify-center select-none cursor-pointer active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={matchIsSaved ? `Remove ${p.home_team} vs ${p.away_team} from Watchlist` : `Save ${p.home_team} vs ${p.away_team} to Watchlist`}
                 title={matchIsSaved ? 'Saved to Watchlist' : 'Save to Watchlist'}
               >
@@ -430,7 +450,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                   hapticService.selection();
                   togglePinLeague(p.league);
                 }}
-                className="h-7 w-7 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-all inline-flex items-center justify-center select-none cursor-pointer active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-9 w-9 sm:h-7 sm:w-7 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-all inline-flex items-center justify-center select-none cursor-pointer active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={isLeaguePinned(p.league) ? `Unpin ${p.league} from My Dashboard` : `Pin ${p.league} to My Dashboard`}
               >
                 <Pin className={`h-3.5 w-3.5 ${isLeaguePinned(p.league) ? 'fill-primary text-primary' : ''}`} aria-hidden="true" />
@@ -459,9 +479,11 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                 <TeamJerseyBadge team={p.home_team} league={p.league} size="xs" />
                 <span className="font-semibold text-sm text-foreground truncate">{p.home_team}</span>
               </div>
-              <span className="font-mono tabular-nums text-xs text-muted-foreground shrink-0">
-                {teamStats.homeXg ? `${teamStats.homeXg} xG` : 'xG —'}
-              </span>
+              {teamStats.homeXg && (
+                <span className="font-mono tabular-nums text-xs text-muted-foreground shrink-0">
+                  {teamStats.homeXg} xG
+                </span>
+              )}
             </div>
 
             <div className="flex items-center justify-between gap-2">
@@ -470,9 +492,11 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                 <TeamJerseyBadge team={p.away_team} league={p.league} size="xs" />
                 <span className="font-semibold text-sm text-foreground truncate">{p.away_team}</span>
               </div>
-              <span className="font-mono tabular-nums text-xs text-muted-foreground shrink-0">
-                {teamStats.awayXg ? `${teamStats.awayXg} xG` : 'xG —'}
-              </span>
+              {teamStats.awayXg && (
+                <span className="font-mono tabular-nums text-xs text-muted-foreground shrink-0">
+                  {teamStats.awayXg} xG
+                </span>
+              )}
             </div>
           </div>
 
@@ -512,7 +536,7 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                 Statistical Lean: <strong className="text-foreground font-semibold">{displayOutcome}</strong>
               </span>
               <span className="font-mono tabular-nums font-semibold text-primary">
-                {confidence}% model
+                {confidence}% {hasExactProbabilities ? 'model' : 'lean · est.'}
               </span>
             </div>
             <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-muted" aria-hidden="true">
@@ -534,18 +558,18 @@ export const PredictionCard = memo(({ prediction: p, viewMode = 'compact', isLoa
                   type="button"
                   key={label}
                   aria-pressed={favored}
-                  aria-label={`${key} ${prob}% probability for ${p.home_team} vs ${p.away_team} ${label}`}
+                  aria-label={`${key} ${prob}% ${hasExactProbabilities ? 'model' : 'estimated'} probability for ${p.home_team} vs ${p.away_team} ${label}`}
                   onClick={openAnalytics}
-                  className={`min-h-[36px] py-1 px-2.5 rounded-md border text-xs flex items-center justify-between transition-all select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
+                  className={`min-h-[40px] sm:min-h-[36px] py-1 px-2.5 rounded-md border text-xs flex items-center justify-between transition-all select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
                     favored
                       ? 'bg-primary/10 border-primary/35 text-primary font-bold hover:bg-primary/20'
                       : 'bg-muted/40 hover:bg-muted border-border text-foreground'
                   }`}
-                  title={`Inspect ${label} statistical model`}
+                  title={hasExactProbabilities ? `Inspect ${label} statistical model` : `Estimated from ${confidence}% lean — tap to inspect`}
                 >
                   <span className="text-muted-foreground">{key}</span>
                   <span className="font-semibold">
-                    {prob}%
+                    {hasExactProbabilities ? `${prob}%` : `~${prob}%`}
                   </span>
                 </button>
               );

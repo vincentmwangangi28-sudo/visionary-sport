@@ -10,7 +10,10 @@ import {
   X,
   Download,
   Snowflake,
+  User,
+  Gift,
 } from 'lucide-react';
+import { useOptionalAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
 import { useFestiveMood } from '@/hooks/useFestiveMood';
@@ -19,6 +22,8 @@ import { triggerPWAInstallFlow } from '@/hooks/usePWAInstall';
 
 export const MobileBottomNav = () => {
   const { pathname } = useLocation();
+  const auth = useOptionalAuth();
+  const user = auth?.user ?? null;
   const { isAdmin } = useAdmin();
   const { savedMatches } = usePinnedFavorites();
   const { festiveEnabled, toggleFestiveMood } = useFestiveMood();
@@ -52,7 +57,6 @@ export const MobileBottomNav = () => {
       label: 'Live Centre',
       icon: Activity,
       isActive: pathname === '/live' || pathname === '/live-centre',
-      hasBeacon: true,
     },
     {
       to: '/match-centre',
@@ -114,6 +118,27 @@ export const MobileBottomNav = () => {
                   <Download className="h-4 w-4" aria-hidden="true" />
                   <span>Install PredictPro Web App</span>
                 </button>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    to={user ? '/dashboard' : '/auth'}
+                    onClick={() => setSheetOpen(false)}
+                    data-testid="mobile-drawer-account-link"
+                    className="min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold transition-colors"
+                  >
+                    <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{user ? 'My Account' : 'Sign In / Join'}</span>
+                  </Link>
+                  <Link
+                    to="/rewards"
+                    onClick={() => setSheetOpen(false)}
+                    data-testid="mobile-drawer-rewards-link"
+                    className="min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors"
+                  >
+                    <Gift className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>Daily Rewards</span>
+                  </Link>
+                </div>
 
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground mb-2">Football Intelligence</p>
@@ -235,9 +260,6 @@ export const MobileBottomNav = () => {
               >
                 <div className="relative">
                   <Icon className="h-4 w-4" aria-hidden="true" />
-                  {item.hasBeacon && (
-                    <span className="absolute -top-0.5 -right-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                  )}
                 </div>
                 <span className="text-[10px] leading-none">{item.label}</span>
               </Link>

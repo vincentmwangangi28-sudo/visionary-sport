@@ -28,6 +28,8 @@ vi.mock('@/hooks/usePinnedFavorites', () => ({
     togglePinLeague: vi.fn(),
     isTeamPinned: () => false,
     togglePinTeam: vi.fn(),
+    isMatchSaved: () => false,
+    toggleSaveMatch: vi.fn(),
   }),
 }));
 
@@ -128,4 +130,26 @@ describe('PredictionCard Hover Scale & Skeleton Transition Effects', () => {
     expect(skeletons[0].className).toContain('transition-all');
     expect(container.firstElementChild?.className).toContain('transition-opacity');
   });
+
+  it('labels derived fallback probabilities as estimated and hides missing xG text', () => {
+    const partialPrediction = {
+      ...MOCK_PREDICTION,
+      home_win_probability: undefined,
+      draw_probability: undefined,
+      away_win_probability: undefined,
+      expected_home_goals: undefined,
+      expected_away_goals: undefined,
+    };
+
+    render(
+      <MemoryRouter>
+        <PredictionCard prediction={partialPrediction} viewMode="card" />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(/lean · est\./i)).toBeInTheDocument();
+    expect(screen.queryByText(/xG —/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /estimated probability.*Home Win/i })).toBeInTheDocument();
+  });
 });
+

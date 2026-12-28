@@ -84,6 +84,8 @@ describe('SavedFavoritesBar & MobileBottomNav Upgrades', () => {
     fireEvent.click(moreBtn);
     expect(screen.getByRole('link', { name: /Matchday Alerts/i })).toHaveAttribute('href', '/alert-center');
     expect(screen.getByRole('link', { name: /Upcoming Fixtures/i })).toHaveAttribute('href', '/upcoming');
+    expect(screen.getByTestId('mobile-drawer-account-link')).toHaveAttribute('href', '/auth');
+    expect(screen.getByTestId('mobile-drawer-rewards-link')).toHaveAttribute('href', '/rewards');
   });
 
   it('shows Customize and guest Sync controls and dispatches signup event on Sync click', () => {

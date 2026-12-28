@@ -938,8 +938,8 @@ export default function LiveScores() {
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
               Live Football Centre &amp; Matchday Telemetry
             </h1>
-            <div aria-live="polite" className="flex flex-wrap items-center gap-2 text-xs text-[#A7B2BE] font-mono tabular-nums">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-800 bg-[#101820] text-[#A7B2BE]">
+            <div aria-live="polite" className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#A7B2BE] font-mono tabular-nums">
+              <span className="inline-flex items-center gap-1 text-[#A7B2BE]">
                 <Clock className="h-3 w-3 text-[#16C784] shrink-0" aria-hidden="true" />
                 <span>
                   {isLiveFetching
@@ -947,23 +947,27 @@ export default function LiveScores() {
                     : `Updated ${formatKickoff(lastSyncTime, { includeTimezone: true })}`}
                 </span>
               </span>
-              <span className="text-[11px] text-[#A7B2BE]">60s live refresh cycle</span>
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
+              <span className="hidden sm:inline text-[11px] text-[#A7B2BE]">60s refresh</span>
               {accuracyStats && accuracyStats.totalPredictions > 0 && (
-                <span
-                  data-testid="live-scores-accuracy-badge"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#16C784]/30 bg-[#16C784]/10 text-[#16C784] font-semibold"
-                >
-                  <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>
-                    {accuracyStats.overall.toFixed(1)}% · {accuracyStats.totalPredictions} audited
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span
+                    data-testid="live-scores-accuracy-badge"
+                    className="inline-flex items-center gap-1 text-[#16C784] font-semibold"
+                  >
+                    <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>
+                      {accuracyStats.overall.toFixed(1)}% ({accuracyStats.totalPredictions} audited)
+                    </span>
                   </span>
-                </span>
+                </>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="inline-flex rounded-lg border border-slate-800 bg-[#101820] p-0.5">
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none flex-nowrap sm:flex-wrap pb-1 sm:pb-0">
+            <div className="inline-flex shrink-0 rounded-lg border border-slate-800 bg-[#101820] p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode('split')}

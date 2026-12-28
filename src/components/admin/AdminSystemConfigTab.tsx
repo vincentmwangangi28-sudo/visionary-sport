@@ -24,6 +24,10 @@ import {
 } from '@/services/adsenseService';
 import { logAdminAction } from '@/services/adminAuditService';
 import { useAuth } from '@/hooks/useAuth';
+import {
+  resolveActiveMonetagInPageZone,
+  getMonetagVignetteSchedule,
+} from '@/services/monetagService';
 import type { AdsterraApiResult } from '@/server/adsterraApiHandler';
 
 export const AdminSystemConfigTab: React.FC = () => {
@@ -761,6 +765,72 @@ export const AdminSystemConfigTab: React.FC = () => {
                   <p className="text-[10px] text-muted-foreground">Default: 60s (15–600)</p>
                 </div>
               </div>
+
+              {/* Connected Monetag Zones & Live Rotation Preview */}
+              {(() => {
+                const activeInPage = resolveActiveMonetagInPageZone(
+                  false,
+                  Date.now(),
+                  adConfig.monetagInPageRotationSec * 1000
+                );
+                const nextVignette = getMonetagVignetteSchedule({
+                  isOrganicFirstView: false,
+                  initialDelayMs: adConfig.monetagVignetteInitialDelaySec * 1000,
+                  organicDelayMs: adConfig.monetagVignetteOrganicDelaySec * 1000,
+                  cooldownMs: adConfig.monetagVignetteCooldownSec * 1000,
+                });
+                const liveGlobal = adConfig.enabled && adConfig.monetagEnabled && !adConfig.testMode && !adConfig.adsenseReviewMode;
+                const zones = [
+                  { id: '325033', role: 'MultiTag', domain: 'quge5.com', active: liveGlobal && adConfig.monetagMultitagEnabled, current: false },
+                  { id: '12512790', role: 'In-Page (1/2)', domain: 'nap5k.com', active: liveGlobal, current: activeInPage === '12512790' },
+                  { id: '12557959', role: 'In-Page (2/2)', domain: 'nap5k.com', active: liveGlobal, current: activeInPage === '12557959' },
+                  { id: '12557967', role: 'Direct Tag', domain: '5gvci.com', active: liveGlobal, current: false },
+                  { id: '12557973', role: 'Vignette (1/3)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557973' },
+                  { id: '12557974', role: 'Vignette (2/3)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557974' },
+                  { id: '12557975', role: 'Vignette (3/3)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557975' },
+                  { id: '12512698', role: 'Service Worker', domain: '/sw.js', active: liveGlobal, current: false },
+                ];
+                return (
+                  <div className="pt-3 mt-1 border-t border-border/70 space-y-2" data-testid="admin-monetag-zones-status">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span className="font-semibold text-foreground">
+                        Connected Zones (8)
+                      </span>
+                      <span className="text-muted-foreground font-mono tabular-nums">
+                        Current Tag: {activeInPage} · Next Vignette: {nextVignette.zoneId}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
+                      {zones.map((z) => (
+                        <div
+                          key={z.id}
+                          className="rounded-lg border border-border/60 bg-background/80 px-2.5 py-2 flex items-center justify-between gap-2 min-w-0"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-mono tabular-nums font-semibold text-foreground truncate">
+                              #{z.id}
+                            </p>
+                            <p className="text-[10px] text-muted-foreground truncate">
+                              {z.role} · {z.domain}
+                            </p>
+                          </div>
+                          <span
+                            className={`text-[10px] font-semibold shrink-0 ${
+                              z.active
+                                ? z.current
+                                  ? 'text-primary'
+                                  : 'text-emerald-600 dark:text-emerald-400'
+                                : 'text-muted-foreground'
+                            }`}
+                          >
+                            {!z.active ? 'Paused' : z.current ? 'Next' : 'Active'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Live Adsterra Publisher API v3 Stats */}
