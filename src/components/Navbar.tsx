@@ -15,6 +15,8 @@ import {
   PlayCircle,
   Scale,
   Snowflake,
+  Users,
+  UserRound,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -26,15 +28,25 @@ import { FestiveGarland, SantaHatMark } from '@/components/ChristmasAtmosphere';
 
 const PRIMARY_NAV_LINKS = [
   { to: '/', label: 'Home' },
-  { to: '/live', label: 'Live Centre', isLive: true },
+  { to: '/live', label: 'Live Centre' },
   { to: '/match-centre', label: 'Match Centre' },
-  { to: '/teams', label: 'Teams' },
-  { to: '/player-centre', label: 'Players' },
   { to: '/football-explorer', label: 'Competitions' },
   { to: '/statistics', label: 'Statistics' },
 ];
 
 const INTELLIGENCE_MENU_LINKS = [
+  {
+    to: '/teams',
+    label: 'Teams Hub',
+    tag: 'Clubs',
+    icon: Users,
+  },
+  {
+    to: '/player-centre',
+    label: 'Player Centre',
+    tag: 'Profiles',
+    icon: UserRound,
+  },
   {
     to: '/football-assistant',
     label: 'AI Football Analyst',
@@ -135,7 +147,7 @@ export const Navbar = () => {
             </span>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-2.5 min-w-0" aria-label="Primary Navigation">
+          <nav className="hidden lg:flex items-center gap-4 min-w-0" aria-label="Primary Navigation">
             {PRIMARY_NAV_LINKS.map((item) => {
               const active = pathname === item.to || (item.to === '/' && pathname === '/upcoming');
               return (
@@ -143,15 +155,12 @@ export const Navbar = () => {
                   key={item.to}
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
-                  className={`py-1 px-1 rounded-sm text-xs xl:text-sm font-medium transition-colors flex items-center gap-1.5 border-b-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                  className={`py-1 px-1 rounded-sm text-xs xl:text-sm font-medium transition-colors border-b-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
                     active
                       ? 'border-primary text-foreground font-semibold'
                       : 'border-transparent text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  {item.isLive && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                  )}
                   <span>{item.label}</span>
                 </Link>
               );
@@ -166,7 +175,7 @@ export const Navbar = () => {
                 aria-controls="navbar-intelligence-menu"
                 className="h-9 px-2.5 rounded-lg text-xs xl:text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 flex items-center gap-1 cursor-pointer select-none whitespace-nowrap"
               >
-                <span>Intelligence &amp; Research</span>
+                <span>Explore</span>
                 <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -290,7 +299,7 @@ export const Navbar = () => {
           className="lg:hidden border-t border-border bg-card px-4 py-3 space-y-2"
         >
           <div className="grid grid-cols-2 gap-1.5">
-            {[...PRIMARY_NAV_LINKS, ...INTELLIGENCE_MENU_LINKS.slice(0, 3)].map((item) => {
+            {[...PRIMARY_NAV_LINKS, ...INTELLIGENCE_MENU_LINKS.slice(0, 5)].map((item) => {
               const active = pathname === item.to;
               return (
                 <Link

@@ -85,4 +85,19 @@ describe('SavedFavoritesBar & MobileBottomNav Upgrades', () => {
     expect(screen.getByRole('link', { name: /Matchday Alerts/i })).toHaveAttribute('href', '/alert-center');
     expect(screen.getByRole('link', { name: /Upcoming Fixtures/i })).toHaveAttribute('href', '/upcoming');
   });
+
+  it('shows Customize and guest Sync controls and dispatches signup event on Sync click', () => {
+    const signupListener = vi.fn();
+    window.addEventListener('open-first-visit-signup', signupListener);
+
+    renderWithProviders(<SavedFavoritesBar />);
+
+    expect(screen.getByTestId('favorites-customize-btn')).toBeInTheDocument();
+    const syncBtn = screen.getByTestId('favorites-sync-btn');
+    fireEvent.click(syncBtn);
+    expect(signupListener).toHaveBeenCalledTimes(1);
+
+    window.removeEventListener('open-first-visit-signup', signupListener);
+  });
 });
+

@@ -218,22 +218,13 @@ const Index = () => {
           <ErrorBoundary compact>
             <MatchdayReturnStrip />
           </ErrorBoundary>
-          <ErrorBoundary compact>
-            <WeeklyAccuracyRecapCard />
-          </ErrorBoundary>
-          <ErrorBoundary compact>
-            <TelegramPromoBanner />
-          </ErrorBoundary>
-          <ErrorBoundary compact>
-            <RetentionDigestStrip />
-          </ErrorBoundary>
-          <div className="flex md:hidden items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground px-0.5">
-            <span>Quick Tools:</span>
+          <div className="flex md:hidden items-center justify-between gap-2 text-xs font-semibold text-muted-foreground px-0.5 pt-0.5">
+            <span className="shrink-0">Jump to:</span>
             <div className="flex items-center gap-3 overflow-x-auto scrollbar-none">
-              <a href="#section-daily-top-5" className="text-primary hover:underline whitespace-nowrap">Top 5</a>
-              <a href="#section-predictions" className="hover:text-foreground whitespace-nowrap">Match Grid</a>
-              <Link to="/h2h" className="hover:text-foreground whitespace-nowrap">H2H Compare</Link>
-              <Link to="/screener" className="hover:text-foreground whitespace-nowrap">Screener</Link>
+              <a href="#section-daily-top-5" className="text-primary hover:underline whitespace-nowrap py-1.5">Top 5</a>
+              <a href="#section-predictions" className="hover:text-foreground whitespace-nowrap py-1.5">Match Grid</a>
+              <Link to="/h2h" className="hover:text-foreground whitespace-nowrap py-1.5">H2H</Link>
+              <Link to="/screener" className="hover:text-foreground whitespace-nowrap py-1.5">Screener</Link>
             </div>
           </div>
         </div>
@@ -267,6 +258,19 @@ const Index = () => {
             </ErrorBoundary>
           </section>
         )}
+
+        {/* Below-the-fold Trust Recap, Alerts Funnel & Discovery Strip */}
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 py-2 space-y-2.5">
+          <ErrorBoundary compact>
+            <WeeklyAccuracyRecapCard />
+          </ErrorBoundary>
+          <ErrorBoundary compact>
+            <TelegramPromoBanner />
+          </ErrorBoundary>
+          <ErrorBoundary compact>
+            <RetentionDigestStrip />
+          </ErrorBoundary>
+        </div>
 
         {/* Featured Football Intelligence & Beyond the Scoreline Series */}
         {(activeMode === 'predictions' || activeMode === 'all') && (

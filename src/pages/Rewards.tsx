@@ -8,11 +8,28 @@ import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { callEdgeFn } from '@/lib/callEdgeFunction';
 import { supabase } from '@/integrations/supabase/client';
-import { Gift, Zap, Star, Trophy, RefreshCw } from 'lucide-react';
+import { Gift, Zap, Star, Trophy, RefreshCw, PlayCircle, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { ReferralCard } from '@/components/ReferralCard';
 import { EmailDigestToggle } from '@/components/EmailDigestToggle';
+import { useSubscription } from '@/hooks/useSubscription';
+import { getAdSenseConfig } from '@/services/adsenseService';
+import { triggerMonetagSupportAd } from '@/services/monetagService';
+
+const SPONSOR_SUPPORT_COOLDOWN_KEY = 'predictpro_rewards_sponsor_support_until_v1';
+const SPONSOR_SUPPORT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+function readSponsorSupportCooldown(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = window.localStorage.getItem(SPONSOR_SUPPORT_COOLDOWN_KEY);
+    const until = raw ? Number(raw) : NaN;
+    return Number.isFinite(until) && Date.now() < until;
+  } catch {
+    return false;
+  }
+}
 
 const SEGMENTS = [
   { label: '10 Coins',   color: '#FFD700', emoji: '🪙', type: 'coins',   amount: 10  },
@@ -27,12 +44,58 @@ const SEGMENTS = [
 
 export default function Rewards() {
   const { user } = useAuth();
+  const subscriptionState = useSubscription() as {
+    isAdFree?: boolean;
+    isPremium?: boolean | (() => boolean);
+  };
+  const isAdFreeUser =
+    typeof subscriptionState.isAdFree === 'boolean'
+      ? subscriptionState.isAdFree
+      : typeof subscriptionState.isPremium === 'boolean'
+        ? subscriptionState.isPremium
+        : false;
   const [spinning, setSpinning] = useState(false);
   const [canSpin, setCanSpin] = useState(true);
   const [coins, setCoins] = useState(0);
   const [lastPrize, setLastPrize] = useState<{ label: string; type: string } | null>(null);
   const [rotation, setRotation] = useState(0);
+  const [supportedToday, setSupportedToday] = useState<boolean>(() => readSponsorSupportCooldown());
   const wheelRef = useRef<HTMLDivElement>(null);
+
+  const handleSupportViaSponsorAd = () => {
+    const adConfig = getAdSenseConfig();
+    if (!adConfig.enabled || !adConfig.monetagEnabled || adConfig.testMode || adConfig.adsenseReviewMode) {
+      toast.info('Sponsor ads are currently paused — thank you for visiting!');
+      return;
+    }
+
+    const result = triggerMonetagSupportAd({
+      pathname: '/rewards',
+      isAdFree: isAdFreeUser,
+    });
+
+    try {
+      window.localStorage.setItem(
+        SPONSOR_SUPPORT_COOLDOWN_KEY,
+        String(Date.now() + SPONSOR_SUPPORT_COOLDOWN_MS)
+      );
+    } catch {
+      // ignore storage errors
+    }
+    setSupportedToday(true);
+
+    if (result.triggered) {
+      toast.success('Thanks for supporting PredictPro!', {
+        description: 'A Monetag sponsor ad has been queued to help keep match stats free.',
+      });
+    } else if (result.reason === 'blocked_context') {
+      toast.info('Thanks for your support!', {
+        description: 'Sponsor ads run on public pages of the live site.',
+      });
+    } else {
+      toast.info('Sponsor ad could not load right now — thanks for offering to help!');
+    }
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -197,6 +260,41 @@ export default function Rewards() {
             <ReferralCard />
 
             <EmailDigestToggle />
+
+            {!isAdFreeUser && (
+              <Card data-testid="rewards-sponsor-support-card" className="border-border bg-card">
+                <CardContent className="p-4 flex flex-col gap-3">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      {supportedToday ? (
+                        <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                      ) : (
+                        <PlayCircle className="h-5 w-5 text-primary" aria-hidden="true" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-semibold text-sm text-foreground">
+                        {supportedToday ? 'Thank you for supporting free stats' : 'Support Free Analytics'}
+                      </h4>
+                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                        Optionally view a live Monetag sponsor ad to help cover server and data costs. Every forecast stays free regardless.
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant={supportedToday ? 'outline' : 'default'}
+                    size="sm"
+                    onClick={handleSupportViaSponsorAd}
+                    data-testid="rewards-sponsor-support-btn"
+                    className="w-full h-10 gap-2 cursor-pointer"
+                  >
+                    <PlayCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>{supportedToday ? 'View another sponsor ad' : 'View a Sponsor Ad'}</span>
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
 
             <Card className="bg-gradient-to-br from-emerald-500/10 to-primary/10 border-emerald-500/20">
               <CardContent className="p-4">
