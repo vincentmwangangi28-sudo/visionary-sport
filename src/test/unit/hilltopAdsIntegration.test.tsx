@@ -126,7 +126,7 @@ describe('HilltopAds Integration, Direct Link & Non-Disruptive Anti-AdBlock Conf
   });
 
   it('renders the troubled-entertainment.com direct link with safe new-tab attributes inside AdBanner placements', async () => {
-    saveAdSenseConfig({ hilltopAdsEnabled: true, sponsorFallbackEnabled: false });
+    saveAdSenseConfig({ adsterraEnabled: true, hilltopAdsEnabled: true, sponsorFallbackEnabled: false });
     const { container, rerender } = render(<AdBannerSidebar />);
     await waitFor(() => {
       const link = container.querySelector(`a[href="${HILLTOPADS_DIRECT_LINK_URL}"]`);

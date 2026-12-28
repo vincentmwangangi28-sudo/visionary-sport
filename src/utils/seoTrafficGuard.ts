@@ -14,18 +14,29 @@ export function isOrganicSearchReferrer(referrer: string): boolean {
   }
 }
 
-export function recordSessionPageview(): { pageviews: number; isOrganicSession: boolean } {
+const SESSION_LAST_PATH_KEY = 'predictpro_session_last_path_v1';
+
+export function recordSessionPageview(pathname?: string): { pageviews: number; isOrganicSession: boolean } {
   if (typeof window === 'undefined') {
     return { pageviews: 1, isOrganicSession: false };
   }
 
   let pageviews = 1;
   let isOrganicSession = false;
+  const normalizedPath = pathname ? pathname.toLowerCase() : undefined;
 
   try {
     const prevPv = Number.parseInt(window.sessionStorage.getItem(SESSION_PV_KEY) || '0', 10);
-    pageviews = Number.isFinite(prevPv) && prevPv >= 0 ? prevPv + 1 : 1;
-    window.sessionStorage.setItem(SESSION_PV_KEY, String(pageviews));
+    const lastPath = window.sessionStorage.getItem(SESSION_LAST_PATH_KEY);
+    if (normalizedPath && prevPv >= 1 && lastPath === normalizedPath) {
+      pageviews = prevPv;
+    } else {
+      pageviews = Number.isFinite(prevPv) && prevPv >= 0 ? prevPv + 1 : 1;
+      window.sessionStorage.setItem(SESSION_PV_KEY, String(pageviews));
+      if (normalizedPath) {
+        window.sessionStorage.setItem(SESSION_LAST_PATH_KEY, normalizedPath);
+      }
+    }
 
     const storedOrganic = window.sessionStorage.getItem(SESSION_ORGANIC_KEY);
     if (storedOrganic === '1') {

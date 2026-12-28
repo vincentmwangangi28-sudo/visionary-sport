@@ -58,6 +58,113 @@ export const MONETAG_SCRIPT_ORIGINS = [
   'https://quge5.com',
 ] as const;
 
+export const MONETAG_VIGNETTE_INITIAL_DELAY_MS = 15_000;
+export const MONETAG_VIGNETTE_ORGANIC_DELAY_MS = 45_000;
+export const MONETAG_VIGNETTE_COOLDOWN_MS = 120_000;
+export const MONETAG_INPAGE_ROTATION_INTERVAL_MS = 60_000;
+
+const MONETAG_INPAGE_IDX_KEY = 'predictpro_monetag_inpage_idx_v1';
+const MONETAG_INPAGE_LAST_KEY = 'predictpro_monetag_inpage_last_v1';
+const MONETAG_VIGNETTE_IDX_KEY = 'predictpro_monetag_vignette_idx_v1';
+const MONETAG_VIGNETTE_LAST_KEY = 'predictpro_monetag_vignette_last_v1';
+
+export type MonetagInPageZoneId = '12512790' | '12557959';
+export type MonetagVignetteZoneId = '12557973' | '12557974';
+
+const INPAGE_ZONE_PAIR: readonly MonetagInPageZoneId[] = [
+  MONETAG_TAG_12512790_ZONE_ID,
+  MONETAG_TAG_12557959_ZONE_ID,
+];
+
+const VIGNETTE_ZONE_PAIR: readonly MonetagVignetteZoneId[] = [
+  MONETAG_VIGNETTE_12557973_ZONE_ID,
+  MONETAG_VIGNETTE_12557974_ZONE_ID,
+];
+
+function safeReadSessionNumber(key: string): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = window.sessionStorage.getItem(key);
+    const parsed = raw ? Number.parseInt(raw, 10) : 0;
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function safeWriteSessionNumber(key: string, value: number): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(key, String(Math.floor(value)));
+  } catch {
+    // Non-blocking in restricted storage contexts
+  }
+}
+
+/**
+ * Selects a single active nap5k.com tag zone per window and rotates smoothly between
+ * 12512790 and 12557959 after `MONETAG_INPAGE_ROTATION_INTERVAL_MS` so duplicate
+ * same-format scripts never collide on the same page.
+ */
+export function resolveActiveMonetagInPageZone(
+  advanceOnCooldown = true,
+  nowMs = Date.now()
+): MonetagInPageZoneId {
+  let idx = safeReadSessionNumber(MONETAG_INPAGE_IDX_KEY) % INPAGE_ZONE_PAIR.length;
+  const lastAt = safeReadSessionNumber(MONETAG_INPAGE_LAST_KEY);
+
+  if (lastAt === 0) {
+    safeWriteSessionNumber(MONETAG_INPAGE_IDX_KEY, idx);
+    safeWriteSessionNumber(MONETAG_INPAGE_LAST_KEY, nowMs);
+  } else if (advanceOnCooldown && nowMs - lastAt >= MONETAG_INPAGE_ROTATION_INTERVAL_MS) {
+    idx = (idx + 1) % INPAGE_ZONE_PAIR.length;
+    safeWriteSessionNumber(MONETAG_INPAGE_IDX_KEY, idx);
+    safeWriteSessionNumber(MONETAG_INPAGE_LAST_KEY, nowMs);
+  }
+
+  return INPAGE_ZONE_PAIR[idx];
+}
+
+/**
+ * Calculates how long to wait before mounting the next single Monetag vignette overlay
+ * (`12557973` <-> `12557974`) based on session dwell, organic landing protection, and
+ * the 2-minute cooldown interval.
+ */
+export function getMonetagVignetteSchedule(options: {
+  isOrganicFirstView: boolean;
+  nowMs?: number;
+}): { zoneId: MonetagVignetteZoneId; delayMs: number } {
+  const nowMs = options.nowMs ?? Date.now();
+  const idx = safeReadSessionNumber(MONETAG_VIGNETTE_IDX_KEY) % VIGNETTE_ZONE_PAIR.length;
+  const lastAt = safeReadSessionNumber(MONETAG_VIGNETTE_LAST_KEY);
+
+  if (lastAt === 0) {
+    return {
+      zoneId: VIGNETTE_ZONE_PAIR[idx],
+      delayMs: options.isOrganicFirstView
+        ? MONETAG_VIGNETTE_ORGANIC_DELAY_MS
+        : MONETAG_VIGNETTE_INITIAL_DELAY_MS,
+    };
+  }
+
+  const elapsed = Math.max(0, nowMs - lastAt);
+  const remaining = Math.max(0, MONETAG_VIGNETTE_COOLDOWN_MS - elapsed);
+  const nextIdx = (idx + 1) % VIGNETTE_ZONE_PAIR.length;
+  return {
+    zoneId: remaining === 0 ? VIGNETTE_ZONE_PAIR[nextIdx] : VIGNETTE_ZONE_PAIR[idx],
+    delayMs: remaining,
+  };
+}
+
+export function recordMonetagVignetteMounted(
+  zoneId: MonetagVignetteZoneId,
+  nowMs = Date.now()
+): void {
+  const idx = VIGNETTE_ZONE_PAIR.indexOf(zoneId);
+  safeWriteSessionNumber(MONETAG_VIGNETTE_IDX_KEY, idx >= 0 ? idx : 0);
+  safeWriteSessionNumber(MONETAG_VIGNETTE_LAST_KEY, nowMs);
+}
+
 const EXCLUDED_PATH_PREFIXES = [
   '/admin',
   '/auth',
@@ -74,6 +181,10 @@ export interface MountMonetagOptions {
   isAdFree?: boolean;
   includeVignettes?: boolean;
   includeMultiTag325033?: boolean;
+  /** When specified, mounts only this nap5k.com zone to prevent same-format collisions. */
+  activeInPageZone?: MonetagInPageZoneId;
+  /** When specified, mounts only this n6wxm.com vignette zone to prevent overlay collisions. */
+  activeVignetteZone?: MonetagVignetteZoneId;
 }
 
 export function isMonetagExcludedRoute(pathname: string): boolean {
@@ -216,19 +327,28 @@ export function mountMonetagMultitag(options?: MountMonetagOptions): boolean {
     return false;
   }
 
-  injectMonetagTagScript(
-    MONETAG_TAG_12512790_SCRIPT_ID,
-    MONETAG_TAG_12512790_ZONE_ID,
-    MONETAG_TAG_12512790_SCRIPT_URL,
-    target
-  );
+  const activeInPage = options?.activeInPageZone;
+  if (!activeInPage || activeInPage === MONETAG_TAG_12512790_ZONE_ID) {
+    injectMonetagTagScript(
+      MONETAG_TAG_12512790_SCRIPT_ID,
+      MONETAG_TAG_12512790_ZONE_ID,
+      MONETAG_TAG_12512790_SCRIPT_URL,
+      target
+    );
+  } else {
+    document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)?.remove();
+  }
 
-  injectMonetagTagScript(
-    MONETAG_TAG_12557959_SCRIPT_ID,
-    MONETAG_TAG_12557959_ZONE_ID,
-    MONETAG_TAG_12557959_SCRIPT_URL,
-    target
-  );
+  if (!activeInPage || activeInPage === MONETAG_TAG_12557959_ZONE_ID) {
+    injectMonetagTagScript(
+      MONETAG_TAG_12557959_SCRIPT_ID,
+      MONETAG_TAG_12557959_ZONE_ID,
+      MONETAG_TAG_12557959_SCRIPT_URL,
+      target
+    );
+  } else {
+    document.getElementById(MONETAG_TAG_12557959_SCRIPT_ID)?.remove();
+  }
 
   injectMonetagTagScript(
     MONETAG_TAG_12557967_SCRIPT_ID,
@@ -238,19 +358,28 @@ export function mountMonetagMultitag(options?: MountMonetagOptions): boolean {
   );
 
   if (options?.includeVignettes !== false) {
-    injectMonetagTagScript(
-      MONETAG_VIGNETTE_12557973_SCRIPT_ID,
-      MONETAG_VIGNETTE_12557973_ZONE_ID,
-      MONETAG_VIGNETTE_12557973_SCRIPT_URL,
-      target
-    );
+    const activeVignette = options?.activeVignetteZone;
+    if (!activeVignette || activeVignette === MONETAG_VIGNETTE_12557973_ZONE_ID) {
+      injectMonetagTagScript(
+        MONETAG_VIGNETTE_12557973_SCRIPT_ID,
+        MONETAG_VIGNETTE_12557973_ZONE_ID,
+        MONETAG_VIGNETTE_12557973_SCRIPT_URL,
+        target
+      );
+    } else {
+      document.getElementById(MONETAG_VIGNETTE_12557973_SCRIPT_ID)?.remove();
+    }
 
-    injectMonetagTagScript(
-      MONETAG_VIGNETTE_12557974_SCRIPT_ID,
-      MONETAG_VIGNETTE_12557974_ZONE_ID,
-      MONETAG_VIGNETTE_12557974_SCRIPT_URL,
-      target
-    );
+    if (!activeVignette || activeVignette === MONETAG_VIGNETTE_12557974_ZONE_ID) {
+      injectMonetagTagScript(
+        MONETAG_VIGNETTE_12557974_SCRIPT_ID,
+        MONETAG_VIGNETTE_12557974_ZONE_ID,
+        MONETAG_VIGNETTE_12557974_SCRIPT_URL,
+        target
+      );
+    } else {
+      document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID)?.remove();
+    }
   } else {
     for (const id of [MONETAG_VIGNETTE_12557973_SCRIPT_ID, MONETAG_VIGNETTE_12557974_SCRIPT_ID]) {
       const vig = document.getElementById(id);

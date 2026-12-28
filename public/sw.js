@@ -10,7 +10,7 @@ try {
 }
 
 /**
- * PredictPro Intelligence — Production Service Worker (v13)
+ * PredictPro Intelligence — Production Service Worker (v18)
  *
  * Strict Educational & Data Integrity Caching Policy:
  * 1. Precache core app shell, icons, manifest, and /offline.html
@@ -22,7 +22,7 @@ try {
  *    and never impersonates offline cached pages as live match updates.
  */
 
-const CACHE_VERSION = 'predictpro-v16';
+const CACHE_VERSION = 'predictpro-v18';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const IMAGES_CACHE = `${CACHE_VERSION}-images`;
 const ACTIVE_CACHES = [STATIC_CACHE, IMAGES_CACHE];

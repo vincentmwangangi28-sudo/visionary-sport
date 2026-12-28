@@ -29,9 +29,16 @@ import {
   MONETAG_VIGNETTE_12557974_SCRIPT_ID,
   MONETAG_VIGNETTE_12557974_SCRIPT_URL,
   MONETAG_VIGNETTE_12557974_ZONE_ID,
+  MONETAG_INPAGE_ROTATION_INTERVAL_MS,
+  MONETAG_VIGNETTE_COOLDOWN_MS,
+  MONETAG_VIGNETTE_INITIAL_DELAY_MS,
+  MONETAG_VIGNETTE_ORGANIC_DELAY_MS,
+  getMonetagVignetteSchedule,
   hardenMonetagExternalNodes,
   isMonetagExcludedRoute,
   mountMonetagMultitag,
+  recordMonetagVignetteMounted,
+  resolveActiveMonetagInPageZone,
   unmountMonetagMultitag,
 } from '@/services/monetagService';
 import { saveAdSenseConfig } from '@/services/adsenseService';
@@ -50,6 +57,7 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
   beforeEach(() => {
     mockIsPremium = false;
     localStorage.removeItem('predictpro_adsense_config_v1');
+    sessionStorage.clear();
     unmountMonetagMultitag();
   });
 
@@ -157,8 +165,9 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
     );
     await waitFor(() => {
       expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).not.toBeNull();
-      expect(document.getElementById(MONETAG_TAG_12557959_SCRIPT_ID)).not.toBeNull();
+      expect(document.getElementById(MONETAG_TAG_12557959_SCRIPT_ID)).toBeNull();
       expect(document.getElementById(MONETAG_TAG_12557967_SCRIPT_ID)).not.toBeNull();
+      expect(document.getElementById(MONETAG_MULTITAG_SCRIPT_ID)).not.toBeNull();
       expect(document.getElementById(MONETAG_VIGNETTE_12557973_SCRIPT_ID)).toBeNull();
       expect(document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID)).toBeNull();
     });
@@ -189,7 +198,9 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
     const adLink = document.createElement('a');
     adLink.href = 'https://partner.example/promo';
     adLink.setAttribute('target', '_top');
-    externalOverlay.appendChild(adLink);
+    const closeAnchor = document.createElement('a');
+    closeAnchor.setAttribute('href', '#');
+    externalOverlay.append(adLink, closeAnchor);
 
     document.body.append(appRoot, externalOverlay);
 
@@ -197,11 +208,58 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
       hardenMonetagExternalNodes();
       expect(adLink.getAttribute('target')).toBe('_blank');
       expect(adLink.getAttribute('rel')).toBe('noopener noreferrer sponsored');
+      expect(closeAnchor.hasAttribute('target')).toBe(false);
       expect(internalLink.hasAttribute('target')).toBe(false);
     } finally {
       appRoot.remove();
       externalOverlay.remove();
     }
+  });
+
+  it('rotates paired Monetag zones cleanly at configured intervals without simultaneous collisions', () => {
+    const t0 = 1_700_000_000_000;
+    expect(resolveActiveMonetagInPageZone(true, t0)).toBe('12512790');
+    // Within 60s window, stays on 12512790
+    expect(resolveActiveMonetagInPageZone(true, t0 + MONETAG_INPAGE_ROTATION_INTERVAL_MS - 1)).toBe('12512790');
+    // After 60s cooldown, rotates to 12557959
+    expect(resolveActiveMonetagInPageZone(true, t0 + MONETAG_INPAGE_ROTATION_INTERVAL_MS)).toBe('12557959');
+
+    // Vignette delays: 15s direct, 45s organic first landing view
+    expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 })).toEqual({
+      zoneId: '12557973',
+      delayMs: MONETAG_VIGNETTE_INITIAL_DELAY_MS,
+    });
+    expect(getMonetagVignetteSchedule({ isOrganicFirstView: true, nowMs: t0 })).toEqual({
+      zoneId: '12557973',
+      delayMs: MONETAG_VIGNETTE_ORGANIC_DELAY_MS,
+    });
+
+    // After mounting 12557973, enforces 120s cooldown and then alternates to 12557974
+    recordMonetagVignetteMounted('12557973', t0);
+    expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 + 30_000 })).toEqual({
+      zoneId: '12557973',
+      delayMs: MONETAG_VIGNETTE_COOLDOWN_MS - 30_000,
+    });
+    expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 + MONETAG_VIGNETTE_COOLDOWN_MS })).toEqual({
+      zoneId: '12557974',
+      delayMs: 0,
+    });
+
+    // Mounting with explicit active zones keeps only one script per same-format pair in DOM
+    expect(
+      mountMonetagMultitag({
+        pathname: '/live',
+        isAdFree: false,
+        includeVignettes: true,
+        includeMultiTag325033: true,
+        activeInPageZone: '12557959',
+        activeVignetteZone: '12557974',
+      })
+    ).toBe(true);
+    expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
+    expect(document.getElementById(MONETAG_TAG_12557959_SCRIPT_ID)).not.toBeNull();
+    expect(document.getElementById(MONETAG_VIGNETTE_12557973_SCRIPT_ID)).toBeNull();
+    expect(document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID)).not.toBeNull();
   });
 
   it('validates HTTPS URLs in Trusted Types/CSP parity files and keeps useSubscription ad-free semantics accurate', async () => {

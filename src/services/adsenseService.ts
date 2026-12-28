@@ -27,7 +27,7 @@ export interface AdSenseConfig {
 }
 
 const STORAGE_KEY = 'predictpro_adsense_config_v1';
-const CURRENT_AD_CONFIG_VERSION = 2;
+const CURRENT_AD_CONFIG_VERSION = 3;
 const ADSENSE_CHANGE_EVENT = 'predictpro:adsense-config-changed';
 
 export const DEFAULT_ADSENSE_PUB_ID = '';
@@ -42,14 +42,14 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   publisherId: '',
   enabled: true,
   testMode: false,
-  adsterraEnabled: true,
+  adsterraEnabled: false,
   monetagEnabled: true,
   monetagVignettesEnabled: true,
   monetagMultitagEnabled: true,
-  hilltopAdsEnabled: true,
-  hilltopPopEnabled: true,
+  hilltopAdsEnabled: false,
+  hilltopPopEnabled: false,
   adsenseReviewMode: false,
-  sponsorFallbackEnabled: true,
+  sponsorFallbackEnabled: false,
   geoDeviceSofteningEnabled: false,
   configVersion: CURRENT_AD_CONFIG_VERSION,
   slots: {
@@ -75,7 +75,10 @@ export function getAdSenseConfig(): AdSenseConfig {
       ...parsed,
       publisherId: '',
       configVersion: CURRENT_AD_CONFIG_VERSION,
-      adsterraEnabled: typeof parsed.adsterraEnabled === 'boolean' ? parsed.adsterraEnabled : true,
+      adsterraEnabled:
+        isCurrentVersion && typeof parsed.adsterraEnabled === 'boolean'
+          ? parsed.adsterraEnabled
+          : false,
       monetagEnabled: typeof parsed.monetagEnabled === 'boolean' ? parsed.monetagEnabled : true,
       monetagVignettesEnabled:
         typeof parsed.monetagVignettesEnabled === 'boolean' ? parsed.monetagVignettesEnabled : true,
@@ -84,15 +87,17 @@ export function getAdSenseConfig(): AdSenseConfig {
       hilltopAdsEnabled:
         isCurrentVersion && typeof parsed.hilltopAdsEnabled === 'boolean'
           ? parsed.hilltopAdsEnabled
-          : true,
+          : false,
       hilltopPopEnabled:
         isCurrentVersion && typeof parsed.hilltopPopEnabled === 'boolean'
           ? parsed.hilltopPopEnabled
-          : true,
+          : false,
       adsenseReviewMode:
         typeof parsed.adsenseReviewMode === 'boolean' ? parsed.adsenseReviewMode : false,
       sponsorFallbackEnabled:
-        typeof parsed.sponsorFallbackEnabled === 'boolean' ? parsed.sponsorFallbackEnabled : true,
+        isCurrentVersion && typeof parsed.sponsorFallbackEnabled === 'boolean'
+          ? parsed.sponsorFallbackEnabled
+          : false,
       geoDeviceSofteningEnabled:
         isCurrentVersion && typeof parsed.geoDeviceSofteningEnabled === 'boolean'
           ? parsed.geoDeviceSofteningEnabled

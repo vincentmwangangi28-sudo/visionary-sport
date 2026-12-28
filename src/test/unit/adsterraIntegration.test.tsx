@@ -44,6 +44,7 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
   beforeEach(() => {
     mockIsPremium = false;
     localStorage.removeItem('predictpro_adsense_config_v1');
+    saveAdSenseConfig({ adsterraEnabled: true });
     resetAdsterraQueueForTests();
     Object.defineProperty(window, 'innerWidth', {
       configurable: true,
@@ -408,7 +409,7 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
     expect(html).toContain(
       '<link rel="preload" as="script" href="https://nap5k.com/tag.min.js" crossorigin />'
     );
-    expect(html).toContain(
+    expect(html).not.toContain(
       '<link rel="preload" as="script" href="https://czernik.org/21/ce1c9b0e4ade876daf61d78f97e175f1" crossorigin />'
     );
     expect(html).toContain('https://czernik.org/22/7e4b11434949d7518642d25add10d0a0');

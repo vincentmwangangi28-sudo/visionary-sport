@@ -31,12 +31,16 @@ describe('seoTrafficGuard & owned traffic alerts funnel', () => {
       configurable: true,
     });
 
-    const first = recordSessionPageview();
+    const first = recordSessionPageview('/premier-league-predictions');
     expect(first.isOrganicSession).toBe(true);
     expect(first.pageviews).toBe(1);
     expect(shouldSoftenIntrusiveAds(first)).toBe(true);
 
-    const second = recordSessionPageview();
+    const sameRouteRepeat = recordSessionPageview('/premier-league-predictions');
+    expect(sameRouteRepeat.pageviews).toBe(1);
+    expect(shouldSoftenIntrusiveAds(sameRouteRepeat)).toBe(true);
+
+    const second = recordSessionPageview('/live');
     expect(second.isOrganicSession).toBe(true);
     expect(second.pageviews).toBe(2);
     expect(shouldSoftenIntrusiveAds(second)).toBe(false);

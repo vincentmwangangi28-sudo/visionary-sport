@@ -73,7 +73,7 @@ if ('serviceWorker' in navigator) {
 
     const doRegister = () => {
       navigator.serviceWorker
-        .register('/sw.js', { scope: '/' })
+        .register('/sw.js', { scope: '/', updateViaCache: 'none' })
         .then((reg) => {
           try {
             const anyReg = reg as ServiceWorkerRegistration & {

@@ -173,6 +173,10 @@ export function hardenAdContainerElement(root: HTMLElement | null): void {
   if (!root) return;
 
   root.querySelectorAll('a').forEach((anchor) => {
+    const rawHref = (anchor.getAttribute('href') || '').trim().toLowerCase();
+    if (!rawHref || rawHref === '#' || rawHref.startsWith('javascript:')) {
+      return;
+    }
     const target = anchor.getAttribute('target');
     if (!target || target === '_self' || target === '_top' || target === '_parent') {
       anchor.setAttribute('target', '_blank');

@@ -149,11 +149,15 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     expect(comparison.insight).toContain('Monetag led at');
   });
 
-  it('enables all active ad networks and sponsor fallback by default while disabling extra mobile Tier-1 vignette softening', () => {
+  it('defaults to Monetag-only mode with Adsterra, HilltopAds, and extra mobile Tier-1 softening disabled', () => {
     const defaults = getAdSenseConfig();
-    expect(defaults.hilltopAdsEnabled).toBe(true);
-    expect(defaults.hilltopPopEnabled).toBe(true);
-    expect(defaults.sponsorFallbackEnabled).toBe(true);
+    expect(defaults.monetagEnabled).toBe(true);
+    expect(defaults.monetagVignettesEnabled).toBe(true);
+    expect(defaults.monetagMultitagEnabled).toBe(true);
+    expect(defaults.adsterraEnabled).toBe(false);
+    expect(defaults.hilltopAdsEnabled).toBe(false);
+    expect(defaults.hilltopPopEnabled).toBe(false);
+    expect(defaults.sponsorFallbackEnabled).toBe(false);
     expect(defaults.geoDeviceSofteningEnabled).toBe(false);
   });
 
@@ -169,6 +173,7 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
 
   it('pauses all third-party ad tags and banners when AdSense Review Mode is enabled', async () => {
     expect(getAdSenseConfig().adsenseReviewMode).toBe(false);
+    saveAdSenseConfig({ adsterraEnabled: true, hilltopAdsEnabled: true });
 
     const { rerender } = render(
       <MemoryRouter initialEntries={['/']}>
@@ -199,7 +204,7 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
 
   it('renders house-promo Telegram and Sponsorship fallback on unfilled slots when sponsorFallbackEnabled is on', async () => {
     vi.spyOn(adsterraService, 'mountAdsterraBannerFrame').mockResolvedValue('unfilled');
-    saveAdSenseConfig({ sponsorFallbackEnabled: true });
+    saveAdSenseConfig({ adsterraEnabled: true, sponsorFallbackEnabled: true });
 
     const { container } = render(
       <MemoryRouter>

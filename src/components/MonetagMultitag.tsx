@@ -12,9 +12,12 @@ import {
   unmountAdsterraSocialBar,
 } from '@/services/adsterraService';
 import {
+  getMonetagVignetteSchedule,
   installMonetagNavigationGuard,
   isMonetagExcludedRoute,
   mountMonetagMultitag,
+  recordMonetagVignetteMounted,
+  resolveActiveMonetagInPageZone,
   unmountMonetagMultitag,
 } from '@/services/monetagService';
 import {
@@ -29,15 +32,14 @@ import {
 } from '@/utils/seoTrafficGuard';
 
 /**
- * Multi-Network Tag Controller (Adsterra Social Bar + Monetag + HilltopAds)
- * Activates Monetag Zone 12512790 (`https://nap5k.com/tag.min.js`) alongside the companion
- * Service Worker Zone 12512698 (`5gvci.com` in `/sw.js`), Adsterra Social Bar
- * (`https://czernik.org/14/377dd588ca789fd97ea84577f2beb73f`), plus HilltopAds (4 `juvenilechoice.com`
- * zone scripts & `/hilltop-pop.js` on `periodic-teacher.com`) strictly for non-VIP visitors on
- * public analytics routes with navigation hijack protection active.
- *
- * Softens intrusive vignettes & pop scripts on organic search / AI-answer first pageviews
- * to protect bounce rate, Google Discover eligibility, and repeat-visit retention.
+ * Monetag-First Multi-Network Tag Controller
+ * Keeps all Monetag formats connected across every public route without colliding scripts:
+ * - Immediate on every public page: MultiTag 325033 (`quge5.com`), Push 12557967 (`5gvci.com`),
+ *   one rotating In-Page/Tag zone (`12512790` <-> `12557959` on a 60s cooldown), and SW 12512698 (`/sw.js`).
+ * - Interval-gated Vignette overlay (`12557973` <-> `12557974`, strictly one at a time):
+ *   15s initial dwell for direct/returning visitors (45s on organic search first landing view),
+ *   then rotated on a 120s cooldown so ads never spam readers or overlap.
+ * - Adsterra and HilltopAds remain cleanly paused unless explicitly re-enabled in Admin.
  */
 export const MonetagMultitag: React.FC = () => {
   const { pathname } = useLocation();
@@ -71,7 +73,7 @@ export const MonetagMultitag: React.FC = () => {
 
     const sessionState = isBlockedContext
       ? { pageviews: 0, isOrganicSession: false }
-      : recordSessionPageview();
+      : recordSessionPageview(pathname);
     const softenIntrusive = shouldSoftenIntrusiveAds({
       ...sessionState,
       isMobile: isBlockedContext ? false : detectIsMobileViewport(),
@@ -79,15 +81,55 @@ export const MonetagMultitag: React.FC = () => {
       geoDeviceSofteningEnabled: adConfig.geoDeviceSofteningEnabled,
     });
 
+    let vignetteTimer: number | null = null;
+
     if (isBlockedContext || !adConfig.monetagEnabled) {
       unmountMonetagMultitag();
     } else {
-      mountMonetagMultitag({
-        pathname,
-        isAdFree: isAdFreeUser,
-        includeVignettes: adConfig.monetagVignettesEnabled && !softenIntrusive,
-        includeMultiTag325033: adConfig.monetagMultitagEnabled,
-      });
+      const activeInPageZone = resolveActiveMonetagInPageZone(true);
+      const canShowVignettes = adConfig.monetagVignettesEnabled;
+
+      if (!canShowVignettes) {
+        mountMonetagMultitag({
+          pathname,
+          isAdFree: isAdFreeUser,
+          includeVignettes: false,
+          includeMultiTag325033: adConfig.monetagMultitagEnabled,
+          activeInPageZone,
+        });
+      } else {
+        const schedule = getMonetagVignetteSchedule({
+          isOrganicFirstView: sessionState.isOrganicSession && sessionState.pageviews <= 1,
+        });
+
+        // Mount core always-on Monetag tags immediately; only mount a vignette now if cooldown already elapsed.
+        const mountVignetteNow = schedule.delayMs === 0;
+        mountMonetagMultitag({
+          pathname,
+          isAdFree: isAdFreeUser,
+          includeVignettes: mountVignetteNow,
+          includeMultiTag325033: adConfig.monetagMultitagEnabled,
+          activeInPageZone,
+          activeVignetteZone: schedule.zoneId,
+        });
+
+        if (mountVignetteNow) {
+          recordMonetagVignetteMounted(schedule.zoneId);
+        } else {
+          vignetteTimer = window.setTimeout(() => {
+            if (document.visibilityState === 'hidden') return;
+            recordMonetagVignetteMounted(schedule.zoneId);
+            mountMonetagMultitag({
+              pathname,
+              isAdFree: isAdFreeUser,
+              includeVignettes: true,
+              includeMultiTag325033: adConfig.monetagMultitagEnabled,
+              activeInPageZone: resolveActiveMonetagInPageZone(false),
+              activeVignetteZone: schedule.zoneId,
+            });
+          }, schedule.delayMs);
+        }
+      }
     }
 
     if (isBlockedContext || !adConfig.adsterraEnabled) {
@@ -111,6 +153,12 @@ export const MonetagMultitag: React.FC = () => {
         includeAntiAdblockPop: adConfig.hilltopPopEnabled && !softenIntrusive,
       });
     }
+
+    return () => {
+      if (vignetteTimer !== null) {
+        window.clearTimeout(vignetteTimer);
+      }
+    };
   }, [
     pathname,
     isAdFreeUser,
