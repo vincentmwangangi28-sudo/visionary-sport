@@ -229,20 +229,41 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
 
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 12000);
+        const indexNowTargets = [
+          { id: 'indexnow', name: 'IndexNow Hub', endpoint: 'https://api.indexnow.org/indexnow' },
+          { id: 'bing', name: 'Bing / DuckDuckGo', endpoint: 'https://www.bing.com/indexnow' },
+          { id: 'yandex', name: 'Yandex', endpoint: 'https://yandex.com/indexnow' },
+          { id: 'seznam', name: 'Seznam', endpoint: 'https://search.seznam.cz/indexnow' },
+        ];
         let indexNowStatus = 'skipped';
+        let engineStatuses: Array<{ id: string; name: string; endpoint: string; status: string; ok: boolean }> = [];
         if (indexNowKey) {
-          const indexNowRes = await fetch('https://api.indexnow.org/indexnow', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json; charset=utf-8' },
-            body: JSON.stringify({
-              host: new URL(baseUrl).hostname,
-              key: indexNowKey,
-              keyLocation: baseUrl + '/' + indexNowKey + '.txt',
-              urlList: urls,
-            }),
-            signal: controller.signal,
-          }).catch(() => null);
-          indexNowStatus = indexNowRes ? 'http_' + indexNowRes.status : 'offline';
+          const payload = JSON.stringify({
+            host: new URL(baseUrl).hostname,
+            key: indexNowKey,
+            keyLocation: baseUrl + '/' + indexNowKey + '.txt',
+            urlList: urls,
+          });
+          engineStatuses = await Promise.all(
+            indexNowTargets.map(async (target) => {
+              const res = await fetch(target.endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json; charset=utf-8' },
+                body: payload,
+                signal: controller.signal,
+              }).catch(() => null);
+              const httpOk = Boolean(res && (res.status === 200 || res.status === 202));
+              return {
+                id: target.id,
+                name: target.name,
+                endpoint: target.endpoint,
+                status: res ? `http_${res.status}` : 'offline',
+                ok: httpOk,
+              };
+            })
+          );
+          const primary = engineStatuses.find((e) => e.id === 'indexnow');
+          indexNowStatus = primary ? primary.status : 'offline';
         }
         let pingStatus = 'local_standby';
         if (IS_CUSTOM_SUPABASE) {
@@ -267,6 +288,8 @@ export async function handleCronTask(taskName: string): Promise<CronExecutionRes
             coreHubsCount: coreHubs.length,
             liveMatchSlugsCount: liveMatchUrls.length,
             clubHubsCount: clubHubUrls.length,
+            indexNowKeyLocation: `${baseUrl}/${indexNowKey}.txt`,
+            engineStatuses,
             sampleLiveMatchUrls: liveMatchUrls.slice(0, 12),
           },
         };

@@ -25,6 +25,7 @@ Allow: /sitemap-leagues.xml
 Allow: /sitemap-matches.xml
 Allow: /sitemap-blog.xml
 Allow: /sitemap-yandex.xml
+Allow: /sitemap-discover-news.xml
 Allow: /api/og
 Allow: /rss.xml
 Allow: /feed.xml
@@ -142,3 +143,5 @@ User-agent: DotBot
 Disallow: /
 
 Sitemap: https://www.predictpro.guru/sitemap-index.xml
+Sitemap: https://www.predictpro.guru/sitemap-discover-news.xml
+Sitemap: https://www.predictpro.guru/sitemap-yandex.xml
