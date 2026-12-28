@@ -43,7 +43,7 @@ const CORE_PAGES = [
   { path: '/', priority: 1.0, freq: 'daily', title: 'PredictPro Intelligence | Global Football Statistics & Analytics' },
   { path: '/match-centre', priority: 0.95, freq: 'daily', title: 'Match Centre: Fixtures, xG & Tactical Analysis | PredictPro' },
   { path: '/player-centre', priority: 0.90, freq: 'daily', title: 'Player Centre: xG, Shots & Performance Profiles | PredictPro' },
-  { path: '/football-explorer', priority: 0.95, freq: 'daily', title: 'Football Explorer: Leagues, Teams & Historical Data | PredictPro' },
+  { path: '/football-explorer', priority: 0.95, freq: 'daily', title: 'Football Explorer: Leagues, Teams & xG Data | PredictPro' },
   { path: '/football-assistant', priority: 0.85, freq: 'daily', title: 'AI Football Research Assistant: Tactical Q&A | PredictPro' },
   { path: '/model-transparency', priority: 0.90, freq: 'weekly', title: 'Model Transparency: Calibration & Methodology | PredictPro' },
   { path: '/beyond-the-scoreline', priority: 0.90, freq: 'weekly', title: 'Beyond the Scoreline: Football Analytics Series | PredictPro' },

@@ -36,7 +36,7 @@ const ROUTE_META = {
     description: 'Explore player-level Expected Goals per 90 (xG/90), expected assists, shot volume, and tactical contribution profiles across global competitions.',
   },
   '/football-explorer': {
-    title: 'Football Explorer: Leagues, Teams & Historical Data | PredictPro',
+    title: 'Football Explorer: Leagues, Teams & xG Data | PredictPro',
     description: 'Discover football competitions, club standings, seasonal xG differentials, and historical match archives across domestic and international tournaments.',
   },
   '/football-assistant': {
@@ -1117,17 +1117,17 @@ const ROUTE_META = {
   },
 };
 
-function clampTitle(raw) {
+function clampTitle(raw, maxLen = 60) {
   const clean = String(raw || '').replace(/\s+/g, ' ').trim();
-  if (clean.length <= 70) return clean;
+  if (clean.length <= maxLen) return clean;
   const withoutBrand = clean.replace(/\s*[|—-]\s*PredictPro.*$/i, '').trim();
-  if (withoutBrand.length <= 70 && withoutBrand.length >= 10) {
-    if (withoutBrand.length + 13 <= 70) {
+  if (withoutBrand.length <= maxLen && withoutBrand.length >= 10) {
+    if (withoutBrand.length + 13 <= maxLen) {
       return `${withoutBrand} | PredictPro`;
     }
     return withoutBrand;
   }
-  let sub = clean.slice(0, 67);
+  let sub = clean.slice(0, maxLen - 3);
   const space = sub.lastIndexOf(' ');
   if (space > 30) sub = sub.slice(0, space).replace(/[,:&|—-]+$/, '');
   return sub.trim();
@@ -1193,12 +1193,14 @@ const BLOG_TITLE_MAP = {
   'correct-score-dutching-with-asian-handicap-hedge': 'Correct Score Dutching & AH Hedge Lab Guide | PredictPro',
   'starting-xi-lineup-shock-and-ppda-tactical-deltas': 'Starting XI Lineup Shock & PPDA Tactical Deltas Guide',
   'global-cup-knockouts-and-emerging-tier2-xg-guide': 'Global Cup Knockouts & Emerging Tier-2 xG Guide',
+  'evaluating-rolling-team-form-beyond-win-loss-streaks': 'Evaluating Rolling Team Form Beyond Streaks | PredictPro',
+  'how-competition-structure-shapes-fixture-congestion': 'How Competition Structure Shapes Congestion | PredictPro',
 };
 
 function deriveMetaForPath(routePath) {
   if (ROUTE_META[routePath]) {
     return {
-      title: clampTitle(ROUTE_META[routePath].title),
+      title: routePath === '/' ? ROUTE_META[routePath].title : clampTitle(ROUTE_META[routePath].title),
       description: clampDescription(ROUTE_META[routePath].description),
     };
   }

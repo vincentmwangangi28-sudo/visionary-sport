@@ -260,7 +260,7 @@ const Index = () => {
           <section
             id="section-predictions"
             aria-label="Matchday Fixtures and Statistical Models"
-            className="container mx-auto max-w-7xl px-4 sm:px-6 py-4"
+            className="container mx-auto max-w-7xl px-4 sm:px-6 py-4 min-h-[240px]"
           >
             <ErrorBoundary compact>
               <PredictionsDashboard />

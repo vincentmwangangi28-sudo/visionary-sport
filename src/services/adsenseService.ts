@@ -12,6 +12,10 @@ export interface AdSenseConfig {
   monetagEnabled: boolean;
   monetagVignettesEnabled: boolean;
   monetagMultitagEnabled: boolean;
+  monetagVignetteInitialDelaySec: number;
+  monetagVignetteOrganicDelaySec: number;
+  monetagVignetteCooldownSec: number;
+  monetagInPageRotationSec: number;
   hilltopAdsEnabled: boolean;
   hilltopPopEnabled: boolean;
   adsenseReviewMode: boolean;
@@ -46,6 +50,10 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   monetagEnabled: true,
   monetagVignettesEnabled: true,
   monetagMultitagEnabled: true,
+  monetagVignetteInitialDelaySec: 15,
+  monetagVignetteOrganicDelaySec: 45,
+  monetagVignetteCooldownSec: 120,
+  monetagInPageRotationSec: 60,
   hilltopAdsEnabled: false,
   hilltopPopEnabled: false,
   adsenseReviewMode: false,
@@ -84,6 +92,26 @@ export function getAdSenseConfig(): AdSenseConfig {
         typeof parsed.monetagVignettesEnabled === 'boolean' ? parsed.monetagVignettesEnabled : true,
       monetagMultitagEnabled:
         typeof parsed.monetagMultitagEnabled === 'boolean' ? parsed.monetagMultitagEnabled : true,
+      monetagVignetteInitialDelaySec:
+        typeof parsed.monetagVignetteInitialDelaySec === 'number' &&
+        Number.isFinite(parsed.monetagVignetteInitialDelaySec)
+          ? Math.min(300, Math.max(0, Math.round(parsed.monetagVignetteInitialDelaySec)))
+          : DEFAULT_ADSENSE_CONFIG.monetagVignetteInitialDelaySec,
+      monetagVignetteOrganicDelaySec:
+        typeof parsed.monetagVignetteOrganicDelaySec === 'number' &&
+        Number.isFinite(parsed.monetagVignetteOrganicDelaySec)
+          ? Math.min(300, Math.max(0, Math.round(parsed.monetagVignetteOrganicDelaySec)))
+          : DEFAULT_ADSENSE_CONFIG.monetagVignetteOrganicDelaySec,
+      monetagVignetteCooldownSec:
+        typeof parsed.monetagVignetteCooldownSec === 'number' &&
+        Number.isFinite(parsed.monetagVignetteCooldownSec)
+          ? Math.min(900, Math.max(30, Math.round(parsed.monetagVignetteCooldownSec)))
+          : DEFAULT_ADSENSE_CONFIG.monetagVignetteCooldownSec,
+      monetagInPageRotationSec:
+        typeof parsed.monetagInPageRotationSec === 'number' &&
+        Number.isFinite(parsed.monetagInPageRotationSec)
+          ? Math.min(600, Math.max(15, Math.round(parsed.monetagInPageRotationSec)))
+          : DEFAULT_ADSENSE_CONFIG.monetagInPageRotationSec,
       hilltopAdsEnabled:
         isCurrentVersion && typeof parsed.hilltopAdsEnabled === 'boolean'
           ? parsed.hilltopAdsEnabled

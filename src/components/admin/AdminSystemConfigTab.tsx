@@ -99,7 +99,7 @@ export const AdminSystemConfigTab: React.FC = () => {
           status: res.status,
           message: `Verified: ${res.foundEntry}`,
         });
-        toast.success('ads.txt confirms Adsterra + Monetag active (AdSense disconnected)!');
+        toast.success('ads.txt confirms Monetag active (AdSense, Adsterra & HilltopAds paused/disconnected)!');
       } else {
         setAdsTxtResult({
           valid: false,
@@ -139,15 +139,15 @@ export const AdminSystemConfigTab: React.FC = () => {
         actorName: 'Vincent Mwangangi',
         actorEmail: 'vincentmwangangi28@gmail.com',
         category: 'config',
-        action: 'Updated Multi-Network Monetization (Adsterra + Monetag + HilltopAds)',
-        details: `Saved live config: VIP=${config.vipGateEnforced ? 'Strict' : 'Off'}, Model=${config.geminiModel}, Ads=${adConfig.enabled ? 'Enabled' : 'Disabled'}, Adsterra=${adConfig.adsterraEnabled}, Monetag=${adConfig.monetagEnabled}, MonetagVignettes=${adConfig.monetagVignettesEnabled}, HilltopAds=${adConfig.hilltopAdsEnabled}, HilltopPop=${adConfig.hilltopPopEnabled}`,
+        action: 'Updated Monetag Monetization & Display Intervals',
+        details: `Saved live config: VIP=${config.vipGateEnforced ? 'Strict' : 'Off'}, Model=${config.geminiModel}, Ads=${adConfig.enabled ? 'Enabled' : 'Disabled'}, Monetag=${adConfig.monetagEnabled}, Vignettes=${adConfig.monetagVignettesEnabled}, MultiTag=${adConfig.monetagMultitagEnabled}, VignetteDelay=${adConfig.monetagVignetteInitialDelaySec}s/${adConfig.monetagVignetteOrganicDelaySec}s, VignetteCooldown=${adConfig.monetagVignetteCooldownSec}s, InPageRotation=${adConfig.monetagInPageRotationSec}s, Adsterra=${adConfig.adsterraEnabled}, HilltopAds=${adConfig.hilltopAdsEnabled}, HilltopPop=${adConfig.hilltopPopEnabled}`,
         severity: config.maintenanceMode ? 'warning' : 'info',
         ipAddress: '197.237.142.88 (Nairobi, KE)',
       });
 
       setIsDirty(false);
-      toast.success('System & Multi-Network Ad configuration updated successfully', {
-        description: 'Adsterra, Monetag, and HilltopAds settings are active across all public routes.',
+      toast.success('System & Monetag configuration updated successfully', {
+        description: 'Monetag zones and display intervals are active across all public routes.',
       });
     } catch {
       toast.error('Failed to save configuration');
@@ -540,28 +540,32 @@ export const AdminSystemConfigTab: React.FC = () => {
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-amber-500" />
-                <CardTitle className="text-sm font-semibold">Multi-Network Monetization (Adsterra + Monetag + HilltopAds)</CardTitle>
+                <CardTitle className="text-sm font-semibold">Monetag Monetization &amp; Display Intervals</CardTitle>
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="text-[10px] text-muted-foreground">
                   AdSense Disconnected
                 </Badge>
                 <Badge variant={adConfig.enabled ? 'default' : 'secondary'} className="text-[10px]">
-                  {adConfig.enabled ? '3 Networks Active' : 'Ads Disabled'}
+                  {adConfig.enabled
+                    ? adConfig.adsterraEnabled || adConfig.hilltopAdsEnabled
+                      ? 'Multi-Network Active'
+                      : 'Monetag Only'
+                    : 'Ads Disabled'}
                 </Badge>
               </div>
             </div>
             <CardDescription className="text-xs">
-              Adsterra (Site 6285777: 728x90 #32898856, 300x250 #32898855, Native #32898854, 468x60, 320x50, 160x600, 160x300 &amp; Social Bar) + Monetag (Tag #12512790 nap5k.com + SW #12512698 5gvci.com) + HilltopAds (4× juvenilechoice.com + troubled-entertainment.com Direct Link + periodic-teacher.com Anti-AdBlock).
+              Active partner: Monetag (MultiTag #325033, In-Page #12512790 / #12557959, Push #12557967, Vignettes #12557973 / #12557974, SW #12512698). Adsterra and HilltopAds are paused by default and can be toggled back on anytime.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pt-1">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/30">
                 <div className="space-y-0.5 pr-2">
-                  <Label className="text-xs font-medium cursor-pointer">Enable Display &amp; Native Ads Globally</Label>
+                  <Label className="text-xs font-medium cursor-pointer">Enable Live Ads Globally</Label>
                   <p className="text-[11px] text-muted-foreground">
-                    Renders live Adsterra, Monetag &amp; HilltopAds placements for non-VIP guest visitors. VIP users remain ad-free.
+                    Renders active Monetag placements on every public page for non-VIP guests. VIP users remain ad-free.
                   </p>
                 </div>
                 <Switch
@@ -651,15 +655,112 @@ export const AdminSystemConfigTab: React.FC = () => {
 
             <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/20">
               <div className="space-y-0.5 pr-2">
-                <Label className="text-xs font-medium cursor-pointer">Monetag Secondary MultiTag (Zone 325033 · quge5.com)</Label>
+                <Label className="text-xs font-medium cursor-pointer">Monetag MultiTag (Zone 325033 · quge5.com)</Label>
                 <p className="text-[11px] text-muted-foreground">
-                  Optional extra MultiTag layer alongside primary Zone 12512790 (off by default to prevent tag overlap).
+                  Smart all-in-one Monetag tag active across all public routes alongside rotating In-Page &amp; Push tags.
                 </p>
               </div>
               <Switch
                 checked={adConfig.monetagMultitagEnabled}
                 onCheckedChange={(checked) => handleAdConfigChange('monetagMultitagEnabled', checked)}
               />
+            </div>
+
+            {/* Editable Monetag Display Interval Controls */}
+            <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <p className="text-xs font-semibold">Monetag Display &amp; Rotation Intervals (seconds)</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Controls pacing so paired zones rotate smoothly without overlapping or frustrating visitors.
+                  </p>
+                </div>
+                <Badge variant="outline" className="text-[10px]">
+                  Live Rotation Active
+                </Badge>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="space-y-1">
+                  <Label htmlFor="monetag-vig-initial" className="text-[11px] font-medium">
+                    Vignette Delay (Direct)
+                  </Label>
+                  <Input
+                    id="monetag-vig-initial"
+                    type="number"
+                    min={0}
+                    max={300}
+                    value={adConfig.monetagVignetteInitialDelaySec}
+                    onChange={(e) =>
+                      handleAdConfigChange(
+                        'monetagVignetteInitialDelaySec',
+                        Math.min(300, Math.max(0, Number(e.target.value) || 0))
+                      )
+                    }
+                    className="h-8 text-xs font-mono"
+                  />
+                  <p className="text-[10px] text-muted-foreground">Default: 15s (0–300)</p>
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="monetag-vig-organic" className="text-[11px] font-medium">
+                    Vignette Delay (Search 1st View)
+                  </Label>
+                  <Input
+                    id="monetag-vig-organic"
+                    type="number"
+                    min={0}
+                    max={300}
+                    value={adConfig.monetagVignetteOrganicDelaySec}
+                    onChange={(e) =>
+                      handleAdConfigChange(
+                        'monetagVignetteOrganicDelaySec',
+                        Math.min(300, Math.max(0, Number(e.target.value) || 0))
+                      )
+                    }
+                    className="h-8 text-xs font-mono"
+                  />
+                  <p className="text-[10px] text-muted-foreground">Default: 45s (0–300)</p>
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="monetag-vig-cooldown" className="text-[11px] font-medium">
+                    Vignette Cooldown
+                  </Label>
+                  <Input
+                    id="monetag-vig-cooldown"
+                    type="number"
+                    min={30}
+                    max={900}
+                    value={adConfig.monetagVignetteCooldownSec}
+                    onChange={(e) =>
+                      handleAdConfigChange(
+                        'monetagVignetteCooldownSec',
+                        Math.min(900, Math.max(30, Number(e.target.value) || 30))
+                      )
+                    }
+                    className="h-8 text-xs font-mono"
+                  />
+                  <p className="text-[10px] text-muted-foreground">Default: 120s (30–900)</p>
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="monetag-inpage-rot" className="text-[11px] font-medium">
+                    In-Page Tag Rotation
+                  </Label>
+                  <Input
+                    id="monetag-inpage-rot"
+                    type="number"
+                    min={15}
+                    max={600}
+                    value={adConfig.monetagInPageRotationSec}
+                    onChange={(e) =>
+                      handleAdConfigChange(
+                        'monetagInPageRotationSec',
+                        Math.min(600, Math.max(15, Number(e.target.value) || 15))
+                      )
+                    }
+                    className="h-8 text-xs font-mono"
+                  />
+                  <p className="text-[10px] text-muted-foreground">Default: 60s (15–600)</p>
+                </div>
+              </div>
             </div>
 
             {/* Live Adsterra Publisher API v3 Stats */}
@@ -809,7 +910,7 @@ export const AdminSystemConfigTab: React.FC = () => {
               )}
 
               <p className="text-[11px] text-muted-foreground">
-                <code className="text-foreground font-mono">/ads.txt</code> declares Adsterra (6285777) &amp; Monetag (12512790 / 12512698) monetization with legacy Google AdSense tags removed.
+                <code className="text-foreground font-mono">/ads.txt</code> &amp; <code className="text-foreground font-mono">/app-ads.txt</code> declare Monetag (all 7 zones including 325033) as active with Adsterra (6285777), HilltopAds, and Google AdSense paused/disconnected.
               </p>
             </div>
           </CardContent>

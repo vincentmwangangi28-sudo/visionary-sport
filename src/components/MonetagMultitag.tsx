@@ -86,7 +86,11 @@ export const MonetagMultitag: React.FC = () => {
     if (isBlockedContext || !adConfig.monetagEnabled) {
       unmountMonetagMultitag();
     } else {
-      const activeInPageZone = resolveActiveMonetagInPageZone(true);
+      const activeInPageZone = resolveActiveMonetagInPageZone(
+        true,
+        Date.now(),
+        adConfig.monetagInPageRotationSec * 1000
+      );
       const canShowVignettes = adConfig.monetagVignettesEnabled;
 
       if (!canShowVignettes) {
@@ -100,6 +104,9 @@ export const MonetagMultitag: React.FC = () => {
       } else {
         const schedule = getMonetagVignetteSchedule({
           isOrganicFirstView: sessionState.isOrganicSession && sessionState.pageviews <= 1,
+          initialDelayMs: adConfig.monetagVignetteInitialDelaySec * 1000,
+          organicDelayMs: adConfig.monetagVignetteOrganicDelaySec * 1000,
+          cooldownMs: adConfig.monetagVignetteCooldownSec * 1000,
         });
 
         // Mount core always-on Monetag tags immediately; only mount a vignette now if cooldown already elapsed.
@@ -170,6 +177,10 @@ export const MonetagMultitag: React.FC = () => {
     adConfig.monetagEnabled,
     adConfig.monetagVignettesEnabled,
     adConfig.monetagMultitagEnabled,
+    adConfig.monetagVignetteInitialDelaySec,
+    adConfig.monetagVignetteOrganicDelaySec,
+    adConfig.monetagVignetteCooldownSec,
+    adConfig.monetagInPageRotationSec,
     adConfig.hilltopAdsEnabled,
     adConfig.hilltopPopEnabled,
   ]);

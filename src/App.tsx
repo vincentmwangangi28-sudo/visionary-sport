@@ -44,6 +44,9 @@ const GuestAccountPrompt = lazyWithRetry(() =>
 const FirstVisitSignupModal = lazyWithRetry(() =>
   import("@/components/FirstVisitSignupModal").then((m) => ({ default: m.FirstVisitSignupModal }))
 );
+const NewVisitorWelcomeModal = lazyWithRetry(() =>
+  import("@/components/NewVisitorWelcomeModal").then((m) => ({ default: m.NewVisitorWelcomeModal }))
+);
 const PWAInstallToast = lazyWithRetry(() =>
   import("@/components/PWAInstallToast").then((m) => ({ default: m.PWAInstallToast }))
 );
@@ -477,6 +480,11 @@ const DeferredGlobalOverlays = () => {
 
   return (
     <>
+      <ErrorBoundary fallback={null}>
+        <Suspense fallback={null}>
+          <NewVisitorWelcomeModal />
+        </Suspense>
+      </ErrorBoundary>
       {(ready || searchOpen) && (
         <ErrorBoundary fallback={null}>
           <Suspense fallback={null}>

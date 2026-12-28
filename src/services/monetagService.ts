@@ -108,7 +108,8 @@ function safeWriteSessionNumber(key: string, value: number): void {
  */
 export function resolveActiveMonetagInPageZone(
   advanceOnCooldown = true,
-  nowMs = Date.now()
+  nowMs = Date.now(),
+  rotationIntervalMs = MONETAG_INPAGE_ROTATION_INTERVAL_MS
 ): MonetagInPageZoneId {
   let idx = safeReadSessionNumber(MONETAG_INPAGE_IDX_KEY) % INPAGE_ZONE_PAIR.length;
   const lastAt = safeReadSessionNumber(MONETAG_INPAGE_LAST_KEY);
@@ -116,7 +117,7 @@ export function resolveActiveMonetagInPageZone(
   if (lastAt === 0) {
     safeWriteSessionNumber(MONETAG_INPAGE_IDX_KEY, idx);
     safeWriteSessionNumber(MONETAG_INPAGE_LAST_KEY, nowMs);
-  } else if (advanceOnCooldown && nowMs - lastAt >= MONETAG_INPAGE_ROTATION_INTERVAL_MS) {
+  } else if (advanceOnCooldown && nowMs - lastAt >= rotationIntervalMs) {
     idx = (idx + 1) % INPAGE_ZONE_PAIR.length;
     safeWriteSessionNumber(MONETAG_INPAGE_IDX_KEY, idx);
     safeWriteSessionNumber(MONETAG_INPAGE_LAST_KEY, nowMs);
@@ -128,27 +129,31 @@ export function resolveActiveMonetagInPageZone(
 /**
  * Calculates how long to wait before mounting the next single Monetag vignette overlay
  * (`12557973` <-> `12557974`) based on session dwell, organic landing protection, and
- * the 2-minute cooldown interval.
+ * the configured cooldown interval.
  */
 export function getMonetagVignetteSchedule(options: {
   isOrganicFirstView: boolean;
   nowMs?: number;
+  initialDelayMs?: number;
+  organicDelayMs?: number;
+  cooldownMs?: number;
 }): { zoneId: MonetagVignetteZoneId; delayMs: number } {
   const nowMs = options.nowMs ?? Date.now();
+  const initialDelayMs = options.initialDelayMs ?? MONETAG_VIGNETTE_INITIAL_DELAY_MS;
+  const organicDelayMs = options.organicDelayMs ?? MONETAG_VIGNETTE_ORGANIC_DELAY_MS;
+  const cooldownMs = options.cooldownMs ?? MONETAG_VIGNETTE_COOLDOWN_MS;
   const idx = safeReadSessionNumber(MONETAG_VIGNETTE_IDX_KEY) % VIGNETTE_ZONE_PAIR.length;
   const lastAt = safeReadSessionNumber(MONETAG_VIGNETTE_LAST_KEY);
 
   if (lastAt === 0) {
     return {
       zoneId: VIGNETTE_ZONE_PAIR[idx],
-      delayMs: options.isOrganicFirstView
-        ? MONETAG_VIGNETTE_ORGANIC_DELAY_MS
-        : MONETAG_VIGNETTE_INITIAL_DELAY_MS,
+      delayMs: options.isOrganicFirstView ? organicDelayMs : initialDelayMs,
     };
   }
 
   const elapsed = Math.max(0, nowMs - lastAt);
-  const remaining = Math.max(0, MONETAG_VIGNETTE_COOLDOWN_MS - elapsed);
+  const remaining = Math.max(0, cooldownMs - elapsed);
   const nextIdx = (idx + 1) % VIGNETTE_ZONE_PAIR.length;
   return {
     zoneId: remaining === 0 ? VIGNETTE_ZONE_PAIR[nextIdx] : VIGNETTE_ZONE_PAIR[idx],
@@ -401,4 +406,45 @@ export function mountMonetagMultitag(options?: MountMonetagOptions): boolean {
 
   installMonetagNavigationGuard();
   return true;
+}
+
+/**
+ * Explicitly triggers the next rotating Monetag vignette overlay alongside MultiTag 325033
+ * when a visitor clicks "View Sponsor Ad" to support free football statistics & tools.
+ * Respects VIP, excluded route, preview host, and automated crawler guards.
+ */
+export function triggerMonetagSupportAd(options?: {
+  pathname?: string;
+  isAdFree?: boolean;
+}): { triggered: boolean; zoneId: MonetagVignetteZoneId | null; reason?: 'blocked_context' | 'unavailable' } {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return { triggered: false, zoneId: null, reason: 'unavailable' };
+  }
+  const pathname = options?.pathname ?? window.location?.pathname ?? '/';
+  if (
+    options?.isAdFree ||
+    isAutomatedAuditBrowser() ||
+    isEmbeddedPreviewHost() ||
+    isMonetagExcludedRoute(pathname)
+  ) {
+    return { triggered: false, zoneId: null, reason: 'blocked_context' };
+  }
+
+  const prevIdx = safeReadSessionNumber(MONETAG_VIGNETTE_IDX_KEY) % VIGNETTE_ZONE_PAIR.length;
+  const nextZone = VIGNETTE_ZONE_PAIR[(prevIdx + 1) % VIGNETTE_ZONE_PAIR.length];
+  const activeInPageZone = resolveActiveMonetagInPageZone(true);
+  recordMonetagVignetteMounted(nextZone);
+
+  const mounted = mountMonetagMultitag({
+    pathname,
+    isAdFree: false,
+    includeVignettes: true,
+    includeMultiTag325033: true,
+    activeInPageZone,
+    activeVignetteZone: nextZone,
+  });
+
+  return mounted
+    ? { triggered: true, zoneId: nextZone }
+    : { triggered: false, zoneId: null, reason: 'unavailable' };
 }

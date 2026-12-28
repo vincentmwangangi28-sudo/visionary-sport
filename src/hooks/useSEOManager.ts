@@ -128,7 +128,7 @@ const ROUTE_SEO_REGISTRY: Record<string, RouteSEOConfig> = {
     canonicalPath: '/player-centre',
   },
   '/football-explorer': {
-    title: 'Football Explorer: Leagues, Teams & Historical Data | PredictPro',
+    title: 'Football Explorer: Leagues, Teams & xG Data | PredictPro',
     description:
       'Discover football competitions, club standings, seasonal xG differentials, and historical match archives across domestic and international tournaments.',
     keywords: 'football explorer, global football leagues, competition standings, historical football data',
