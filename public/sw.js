@@ -22,7 +22,7 @@ try {
  *    and never impersonates offline cached pages as live match updates.
  */
 
-const CACHE_VERSION = 'predictpro-v15';
+const CACHE_VERSION = 'predictpro-v16';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const IMAGES_CACHE = `${CACHE_VERSION}-images`;
 const ACTIVE_CACHES = [STATIC_CACHE, IMAGES_CACHE];
@@ -123,6 +123,16 @@ function isStaticAssetRequest(url, request) {
   if (isViteDevModuleRequest(url) || isNetworkOnlyApiOrLiveRequest(url) || isAdNetworkRequest(url)) return false;
 
   if (url.origin === self.location.origin) {
+    if (
+      url.pathname === '/adsterra-frame' ||
+      url.pathname === '/adsterra-frame.html' ||
+      url.pathname === '/adsterra-frame.js' ||
+      url.pathname === '/hilltop-pop.js' ||
+      url.pathname === '/sw.js' ||
+      url.pathname === '/monetag-sw.js'
+    ) {
+      return false;
+    }
     if (
       PRECACHE_ASSETS.includes(url.pathname) ||
       url.pathname.startsWith('/assets/') ||

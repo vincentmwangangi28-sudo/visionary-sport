@@ -61,15 +61,19 @@
   Access-Control-Allow-Origin: *
   Content-Type: application/javascript; charset=utf-8
 
+/adsterra-frame.js
+  Cache-Control: public, max-age=300, must-revalidate
+  Content-Type: application/javascript; charset=utf-8
+
 /widgets/*.json
   Cache-Control: public, max-age=900
   Access-Control-Allow-Origin: *
   Content-Type: application/json; charset=utf-8
 
-/*.js
+/assets/*.js
   Cache-Control: public, max-age=31536000, immutable
 
-/*.css
+/assets/*.css
   Cache-Control: public, max-age=31536000, immutable
 
 /sitemap.xml
