@@ -29,6 +29,9 @@ import {
   MONETAG_VIGNETTE_12557974_SCRIPT_ID,
   MONETAG_VIGNETTE_12557974_SCRIPT_URL,
   MONETAG_VIGNETTE_12557974_ZONE_ID,
+  MONETAG_VIGNETTE_12557975_SCRIPT_ID,
+  MONETAG_VIGNETTE_12557975_SCRIPT_URL,
+  MONETAG_VIGNETTE_12557975_ZONE_ID,
   MONETAG_INPAGE_ROTATION_INTERVAL_MS,
   MONETAG_VIGNETTE_COOLDOWN_MS,
   MONETAG_VIGNETTE_INITIAL_DELAY_MS,
@@ -81,6 +84,8 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
     expect(MONETAG_VIGNETTE_12557973_SCRIPT_URL).toBe('https://n6wxm.com/vignette.min.js');
     expect(MONETAG_VIGNETTE_12557974_ZONE_ID).toBe('12557974');
     expect(MONETAG_VIGNETTE_12557974_SCRIPT_URL).toBe('https://n6wxm.com/vignette.min.js');
+    expect(MONETAG_VIGNETTE_12557975_ZONE_ID).toBe('12557975');
+    expect(MONETAG_VIGNETTE_12557975_SCRIPT_URL).toBe('https://n6wxm.com/vignette.min.js');
     expect(MONETAG_SW_DOMAIN).toBe('5gvci.com');
     expect(MONETAG_SW_ZONE_ID).toBe(12512698);
     expect(MONETAG_POPUNDER_DISABLED).toBe(true);
@@ -130,12 +135,17 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
     expect(vig12557974?.src).toBe('https://n6wxm.com/vignette.min.js');
     expect(vig12557974?.dataset.zone).toBe('12557974');
 
+    const vig12557975 = document.getElementById(MONETAG_VIGNETTE_12557975_SCRIPT_ID) as HTMLScriptElement | null;
+    expect(vig12557975?.src).toBe('https://n6wxm.com/vignette.min.js');
+    expect(vig12557975?.dataset.zone).toBe('12557975');
+
     unmountMonetagMultitag();
     expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
     expect(document.getElementById(MONETAG_TAG_12557959_SCRIPT_ID)).toBeNull();
     expect(document.getElementById(MONETAG_TAG_12557967_SCRIPT_ID)).toBeNull();
     expect(document.getElementById(MONETAG_VIGNETTE_12557973_SCRIPT_ID)).toBeNull();
     expect(document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID)).toBeNull();
+    expect(document.getElementById(MONETAG_VIGNETTE_12557975_SCRIPT_ID)).toBeNull();
 
     const { rerender } = render(
       <MemoryRouter initialEntries={['/']}>
@@ -170,6 +180,7 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
       expect(document.getElementById(MONETAG_MULTITAG_SCRIPT_ID)).not.toBeNull();
       expect(document.getElementById(MONETAG_VIGNETTE_12557973_SCRIPT_ID)).toBeNull();
       expect(document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID)).toBeNull();
+      expect(document.getElementById(MONETAG_VIGNETTE_12557975_SCRIPT_ID)).toBeNull();
     });
 
     saveAdSenseConfig({ monetagEnabled: false });
@@ -234,7 +245,7 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
       delayMs: MONETAG_VIGNETTE_ORGANIC_DELAY_MS,
     });
 
-    // After mounting 12557973, enforces 120s cooldown and then alternates to 12557974
+    // After mounting 12557973, enforces 120s cooldown and cycles 12557974 -> 12557975 -> 12557973
     recordMonetagVignetteMounted('12557973', t0);
     expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 + 30_000 })).toEqual({
       zoneId: '12557973',
@@ -244,8 +255,18 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
       zoneId: '12557974',
       delayMs: 0,
     });
+    recordMonetagVignetteMounted('12557974', t0 + MONETAG_VIGNETTE_COOLDOWN_MS);
+    expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 + MONETAG_VIGNETTE_COOLDOWN_MS * 2 })).toEqual({
+      zoneId: '12557975',
+      delayMs: 0,
+    });
+    recordMonetagVignetteMounted('12557975', t0 + MONETAG_VIGNETTE_COOLDOWN_MS * 2);
+    expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 + MONETAG_VIGNETTE_COOLDOWN_MS * 3 })).toEqual({
+      zoneId: '12557973',
+      delayMs: 0,
+    });
 
-    // Mounting with explicit active zones keeps only one script per same-format pair in DOM
+    // Mounting with explicit active zones keeps only one script per same-format group in DOM
     expect(
       mountMonetagMultitag({
         pathname: '/live',
@@ -253,13 +274,14 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
         includeVignettes: true,
         includeMultiTag325033: true,
         activeInPageZone: '12557959',
-        activeVignetteZone: '12557974',
+        activeVignetteZone: '12557975',
       })
     ).toBe(true);
     expect(document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)).toBeNull();
     expect(document.getElementById(MONETAG_TAG_12557959_SCRIPT_ID)).not.toBeNull();
     expect(document.getElementById(MONETAG_VIGNETTE_12557973_SCRIPT_ID)).toBeNull();
-    expect(document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID)).not.toBeNull();
+    expect(document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID)).toBeNull();
+    expect(document.getElementById(MONETAG_VIGNETTE_12557975_SCRIPT_ID)).not.toBeNull();
   });
 
   it('validates HTTPS URLs in Trusted Types/CSP parity files and keeps useSubscription ad-free semantics accurate', async () => {
@@ -314,6 +336,7 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
     expect(html).toContain('predictpro-monetag-tag-12557967');
     expect(html).toContain('predictpro-monetag-vignette-12557973');
     expect(html).toContain('predictpro-monetag-vignette-12557974');
+    expect(html).toContain('predictpro-monetag-vignette-12557975');
     expect(html).toContain('https://nap5k.com/tag.min.js');
     expect(html).toContain('https://5gvci.com/act/files/tag.min.js?z=12557967');
     expect(html).toContain('https://n6wxm.com/vignette.min.js');

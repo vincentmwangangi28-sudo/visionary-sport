@@ -18,6 +18,7 @@ import {
 import {
   MONETAG_VIGNETTE_12557973_SCRIPT_ID,
   MONETAG_VIGNETTE_12557974_SCRIPT_ID,
+  MONETAG_VIGNETTE_12557975_SCRIPT_ID,
   MONETAG_MULTITAG_SCRIPT_ID,
   triggerMonetagSupportAd,
   unmountMonetagMultitag,
@@ -121,7 +122,8 @@ describe('NewVisitorWelcomeModal (1-minute guest prompt)', () => {
       expect(storedUntil).toBeGreaterThan(Date.now() + (NEW_VISITOR_AD_SUPPORT_SNOOZE_HOURS - 1) * 3_600_000);
       expect(
         document.getElementById(MONETAG_VIGNETTE_12557973_SCRIPT_ID) ||
-          document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID)
+          document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID) ||
+          document.getElementById(MONETAG_VIGNETTE_12557975_SCRIPT_ID)
       ).not.toBeNull();
       expect(document.getElementById(MONETAG_MULTITAG_SCRIPT_ID)).not.toBeNull();
     } finally {
@@ -142,6 +144,6 @@ describe('NewVisitorWelcomeModal (1-minute guest prompt)', () => {
     });
     const ok = triggerMonetagSupportAd({ pathname: '/standings', isAdFree: false });
     expect(ok.triggered).toBe(true);
-    expect(['12557973', '12557974']).toContain(ok.zoneId);
+    expect(['12557973', '12557974', '12557975']).toContain(ok.zoneId);
   });
 });

@@ -14,6 +14,7 @@ import {
  * - Direct Tag Zone 12557967 (`https://5gvci.com/act/files/tag.min.js?z=12557967`)
  * - Vignette Zone 12557973 (`https://n6wxm.com/vignette.min.js`)
  * - Vignette Zone 12557974 (`https://n6wxm.com/vignette.min.js`)
+ * - Vignette Zone 12557975 (`https://n6wxm.com/vignette.min.js`)
  * - Service Worker Zone 12512698 (`https://5gvci.com/act/files/service-worker.min.js?r=sw` in /sw.js & /monetag-sw.js)
  * - Optional MultiTag Zone 325033 (`https://quge5.com/88/tag.min.js`)
  *
@@ -48,6 +49,10 @@ export const MONETAG_VIGNETTE_12557974_ZONE_ID = '12557974';
 export const MONETAG_VIGNETTE_12557974_SCRIPT_URL = 'https://n6wxm.com/vignette.min.js';
 export const MONETAG_VIGNETTE_12557974_SCRIPT_ID = 'predictpro-monetag-vignette-12557974';
 
+export const MONETAG_VIGNETTE_12557975_ZONE_ID = '12557975';
+export const MONETAG_VIGNETTE_12557975_SCRIPT_URL = 'https://n6wxm.com/vignette.min.js';
+export const MONETAG_VIGNETTE_12557975_SCRIPT_ID = 'predictpro-monetag-vignette-12557975';
+
 export const MONETAG_SW_DOMAIN = '5gvci.com';
 export const MONETAG_SW_ZONE_ID = 12512698;
 export const MONETAG_SCRIPT_ORIGINS = [
@@ -69,7 +74,7 @@ const MONETAG_VIGNETTE_IDX_KEY = 'predictpro_monetag_vignette_idx_v1';
 const MONETAG_VIGNETTE_LAST_KEY = 'predictpro_monetag_vignette_last_v1';
 
 export type MonetagInPageZoneId = '12512790' | '12557959';
-export type MonetagVignetteZoneId = '12557973' | '12557974';
+export type MonetagVignetteZoneId = '12557973' | '12557974' | '12557975';
 
 const INPAGE_ZONE_PAIR: readonly MonetagInPageZoneId[] = [
   MONETAG_TAG_12512790_ZONE_ID,
@@ -79,6 +84,7 @@ const INPAGE_ZONE_PAIR: readonly MonetagInPageZoneId[] = [
 const VIGNETTE_ZONE_PAIR: readonly MonetagVignetteZoneId[] = [
   MONETAG_VIGNETTE_12557973_ZONE_ID,
   MONETAG_VIGNETTE_12557974_ZONE_ID,
+  MONETAG_VIGNETTE_12557975_ZONE_ID,
 ];
 
 function safeReadSessionNumber(key: string): number {
@@ -128,7 +134,7 @@ export function resolveActiveMonetagInPageZone(
 
 /**
  * Calculates how long to wait before mounting the next single Monetag vignette overlay
- * (`12557973` <-> `12557974`) based on session dwell, organic landing protection, and
+ * (`12557973` -> `12557974` -> `12557975`) based on session dwell, organic landing protection, and
  * the configured cooldown interval.
  */
 export function getMonetagVignetteSchedule(options: {
@@ -301,6 +307,7 @@ export function unmountMonetagMultitag(): void {
     MONETAG_TAG_12557967_SCRIPT_ID,
     MONETAG_VIGNETTE_12557973_SCRIPT_ID,
     MONETAG_VIGNETTE_12557974_SCRIPT_ID,
+    MONETAG_VIGNETTE_12557975_SCRIPT_ID,
   ]) {
     const existing = document.getElementById(id);
     if (existing) {
@@ -385,8 +392,23 @@ export function mountMonetagMultitag(options?: MountMonetagOptions): boolean {
     } else {
       document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID)?.remove();
     }
+
+    if (!activeVignette || activeVignette === MONETAG_VIGNETTE_12557975_ZONE_ID) {
+      injectMonetagTagScript(
+        MONETAG_VIGNETTE_12557975_SCRIPT_ID,
+        MONETAG_VIGNETTE_12557975_ZONE_ID,
+        MONETAG_VIGNETTE_12557975_SCRIPT_URL,
+        target
+      );
+    } else {
+      document.getElementById(MONETAG_VIGNETTE_12557975_SCRIPT_ID)?.remove();
+    }
   } else {
-    for (const id of [MONETAG_VIGNETTE_12557973_SCRIPT_ID, MONETAG_VIGNETTE_12557974_SCRIPT_ID]) {
+    for (const id of [
+      MONETAG_VIGNETTE_12557973_SCRIPT_ID,
+      MONETAG_VIGNETTE_12557974_SCRIPT_ID,
+      MONETAG_VIGNETTE_12557975_SCRIPT_ID,
+    ]) {
       const vig = document.getElementById(id);
       if (vig) vig.remove();
     }

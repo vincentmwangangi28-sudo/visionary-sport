@@ -556,7 +556,7 @@ export const AdminSystemConfigTab: React.FC = () => {
               </div>
             </div>
             <CardDescription className="text-xs">
-              Active partner: Monetag (MultiTag #325033, In-Page #12512790 / #12557959, Push #12557967, Vignettes #12557973 / #12557974, SW #12512698). Adsterra and HilltopAds are paused by default and can be toggled back on anytime.
+              Active partner: Monetag (MultiTag #325033, In-Page #12512790 / #12557959, Push #12557967, Vignettes #12557973 / #12557974 / #12557975, SW #12512698). Adsterra and HilltopAds are paused by default and can be toggled back on anytime.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pt-1">
@@ -642,7 +642,7 @@ export const AdminSystemConfigTab: React.FC = () => {
 
             <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/20">
               <div className="space-y-0.5 pr-2">
-                <Label className="text-xs font-medium cursor-pointer">Monetag Vignette Ads (Zones 12557973 &amp; 12557974 · n6wxm.com)</Label>
+                <Label className="text-xs font-medium cursor-pointer">Monetag Vignette Ads (Zones 12557973, 12557974 &amp; 12557975 · n6wxm.com)</Label>
                 <p className="text-[11px] text-muted-foreground">
                   Full-screen overlay vignette layer controlled independently so you can disable it without pausing your main Monetag tags.
                 </p>

@@ -36,7 +36,7 @@ import {
  * Keeps all Monetag formats connected across every public route without colliding scripts:
  * - Immediate on every public page: MultiTag 325033 (`quge5.com`), Push 12557967 (`5gvci.com`),
  *   one rotating In-Page/Tag zone (`12512790` <-> `12557959` on a 60s cooldown), and SW 12512698 (`/sw.js`).
- * - Interval-gated Vignette overlay (`12557973` <-> `12557974`, strictly one at a time):
+ * - Interval-gated Vignette overlay (`12557973` -> `12557974` -> `12557975`, strictly one at a time):
  *   15s initial dwell for direct/returning visitors (45s on organic search first landing view),
  *   then rotated on a 120s cooldown so ads never spam readers or overlap.
  * - Adsterra and HilltopAds remain cleanly paused unless explicitly re-enabled in Admin.
