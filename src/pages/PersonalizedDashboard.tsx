@@ -19,7 +19,6 @@ import {
   Shield,
   Trophy,
   Calendar,
-  Sparkles,
   Plus,
   PlusCircle,
   UserCheck,
@@ -155,48 +154,31 @@ export default function PersonalizedDashboard() {
         <section className="rounded-2xl border border-[#1E2B38] bg-gradient-to-br from-[#101820] via-[#101820] to-[#141E27] p-5 sm:p-7">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-2">
-              <div className="flex items-center gap-2 flex-wrap">
-                <Badge
-                  variant="secondary"
-                  className="text-xs font-semibold px-2.5 py-1 gap-1.5 bg-[#16C784]/15 text-[#16C784] border border-[#16C784]/30"
-                >
-                  <Pin className="h-3.5 w-3.5" />
+              <div className="flex items-center gap-2 flex-wrap text-xs">
+                <span className="font-semibold text-[#16C784] inline-flex items-center gap-1.5">
+                  <Pin className="h-3.5 w-3.5" aria-hidden="true" />
                   Personal Research Workspace
-                </Badge>
-
+                </span>
+                <span className="text-[#475569]" aria-hidden="true">·</span>
                 {isAuthenticated ? (
                   syncStatus === 'cloud_synced' ? (
-                    <Badge
-                      variant="outline"
-                      className="text-xs gap-1 text-[#16C784] border-[#16C784]/30 bg-[#16C784]/10"
-                    >
-                      <UserCheck className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 text-[#16C784]">
+                      <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
                       Account Synced ({user?.email})
-                    </Badge>
+                    </span>
                   ) : syncStatus === 'sync_error' ? (
-                    <Badge
-                      variant="outline"
-                      className="text-xs gap-1 text-[#F5B942] border-[#F5B942]/30 bg-[#F5B942]/10"
-                    >
-                      <CloudOff className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 text-[#F5B942]">
+                      <CloudOff className="h-3.5 w-3.5" aria-hidden="true" />
                       Local Fallback ({user?.email})
-                    </Badge>
+                    </span>
                   ) : (
-                    <Badge
-                      variant="outline"
-                      className="text-xs gap-1 text-sky-400 border-sky-500/30 bg-sky-500/10"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 text-sky-400">
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Private Workspace ({user?.email})
-                    </Badge>
+                    </span>
                   )
                 ) : (
-                  <Badge
-                    variant="outline"
-                    className="text-xs gap-1 text-[#F5B942] border-[#F5B942]/30 bg-[#F5B942]/10"
-                  >
-                    Free Browsing Mode
-                  </Badge>
+                  <span className="text-[#F5B942]">Free Browsing Mode</span>
                 )}
               </div>
 
@@ -236,7 +218,7 @@ export default function PersonalizedDashboard() {
           {!isAuthenticated && (
             <div className="mt-5 p-3 rounded-xl bg-[#F5B942]/10 border border-[#F5B942]/30 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-[#F1F5F9]">
-                <Sparkles className="h-4 w-4 text-[#F5B942] flex-shrink-0" />
+                <UserCheck className="h-4 w-4 text-[#F5B942] flex-shrink-0" aria-hidden="true" />
                 <span>
                   <strong>Account Sync:</strong> Sign in or create a free account to sync your
                   favourite teams, players, saved matches, and alert settings privately to your
@@ -292,10 +274,44 @@ export default function PersonalizedDashboard() {
                 <Bookmark className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-[10px] uppercase font-bold text-[#94A3B8]">Saved Matches</p>
-                <p className="text-base font-black font-mono text-[#F1F5F9]">{savedMatches.length}</p>
+                <p className="text-[10px] font-bold text-[#94A3B8]">Saved Matches</p>
+                <p className="text-base font-black font-mono tabular-nums text-[#F1F5F9]">{savedMatches.length}</p>
               </div>
             </div>
+          </div>
+
+          <div
+            className="mt-4 pt-3 border-t border-[#1E2B38] flex items-center gap-2 overflow-x-auto scrollbar-none flex-nowrap"
+            data-testid="dashboard-quick-actions"
+          >
+            <Link
+              to="/live"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg border border-[#1E2B38] bg-[#141E27] hover:border-[#16C784] text-xs font-semibold text-[#F1F5F9] whitespace-nowrap shrink-0 transition-colors"
+            >
+              <Activity className="h-3.5 w-3.5 text-[#16C784]" aria-hidden="true" />
+              Live Centre
+            </Link>
+            <Link
+              to="/upcoming"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg border border-[#1E2B38] bg-[#141E27] hover:border-[#16C784] text-xs font-semibold text-[#F1F5F9] whitespace-nowrap shrink-0 transition-colors"
+            >
+              <Calendar className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+              Upcoming Fixtures
+            </Link>
+            <Link
+              to="/alert-center"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg border border-[#1E2B38] bg-[#141E27] hover:border-[#16C784] text-xs font-semibold text-[#F1F5F9] whitespace-nowrap shrink-0 transition-colors"
+            >
+              <BellRing className="h-3.5 w-3.5 text-[#F5B942]" aria-hidden="true" />
+              Alert Center
+            </Link>
+            <Link
+              to="/rewards"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg border border-[#1E2B38] bg-[#141E27] hover:border-[#16C784] text-xs font-semibold text-[#F1F5F9] whitespace-nowrap shrink-0 transition-colors"
+            >
+              <Trophy className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+              Daily Rewards
+            </Link>
           </div>
         </section>
 
@@ -384,8 +400,8 @@ export default function PersonalizedDashboard() {
           className="space-y-6"
         >
           <div className="flex items-center justify-between gap-3 flex-wrap border-b border-[#1E2B38] pb-2">
-            <TabsList className="h-auto flex-wrap p-1 bg-[#101820] border border-[#1E2B38]">
-              <TabsTrigger value="overview" className="text-xs font-semibold gap-1.5 px-3 py-2 min-h-[44px]">
+            <TabsList className="h-auto w-full sm:w-auto justify-start overflow-x-auto scrollbar-none flex-nowrap sm:flex-wrap p-1 bg-[#101820] border border-[#1E2B38]">
+              <TabsTrigger value="overview" className="text-xs font-semibold gap-1.5 px-3 py-2 min-h-[44px] whitespace-nowrap shrink-0">
                 <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                 Overview
               </TabsTrigger>

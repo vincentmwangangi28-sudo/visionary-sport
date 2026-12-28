@@ -360,6 +360,18 @@ export default function MatchPrediction() {
       : baseMatchDesc;
 
   // Exact Poisson multi-market lines derived from fixture xG or 1X2 probabilities
+  const hasExplicitXg =
+    typeof prediction.home_xg === 'number' &&
+    Number.isFinite(prediction.home_xg) &&
+    typeof prediction.away_xg === 'number' &&
+    Number.isFinite(prediction.away_xg);
+  const hasExplicitProbabilities =
+    typeof prediction.home_win_probability === 'number' &&
+    Number.isFinite(prediction.home_win_probability) &&
+    typeof prediction.draw_probability === 'number' &&
+    Number.isFinite(prediction.draw_probability) &&
+    typeof prediction.away_win_probability === 'number' &&
+    Number.isFinite(prediction.away_win_probability);
   const { homeXg, awayXg, totalXg } = extractMatchExpectedGoals(prediction);
   const bttsProb = computeBttsProbPct(homeXg, awayXg);
   const over25Prob = poissonOverProbPct(totalXg, 2);
@@ -551,9 +563,13 @@ export default function MatchPrediction() {
                 />
               </div>
               <h2 className="text-base sm:text-2xl font-extrabold text-white truncate w-full">{prediction.home_team}</h2>
-              <span className="text-xs text-slate-400 font-mono mt-0.5">
-                {prediction.home_record ? `${prediction.home_record} · ` : ''}{homeXgVal} xG
-              </span>
+              {(prediction.home_record || hasExplicitXg) && (
+                <span className="text-xs text-slate-400 font-mono tabular-nums mt-0.5">
+                  {prediction.home_record ? prediction.home_record : ''}
+                  {prediction.home_record && hasExplicitXg ? ' · ' : ''}
+                  {hasExplicitXg ? `${homeXgVal} xG` : ''}
+                </span>
+              )}
             </div>
 
             <div className="flex flex-col items-center justify-center flex-shrink-0 px-2">
@@ -568,8 +584,8 @@ export default function MatchPrediction() {
                     {prediction.home_score} - {prediction.away_score}
                   </span>
                   {isRealLive && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-rose-400 animate-pulse">
-                      <Radio className="h-3 w-3" /> {prediction.minute || 'LIVE'}
+                    <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-rose-400">
+                      <Radio className="h-3 w-3" aria-hidden="true" /> {prediction.minute || 'Live'}
                     </span>
                   )}
                   {isRealFinished && (
@@ -615,9 +631,13 @@ export default function MatchPrediction() {
                 />
               </div>
               <h2 className="text-base sm:text-2xl font-extrabold text-white truncate w-full">{prediction.away_team}</h2>
-              <span className="text-xs text-slate-400 font-mono mt-0.5">
-                {prediction.away_record ? `${prediction.away_record} · ` : ''}{awayXgVal} xG
-              </span>
+              {(prediction.away_record || hasExplicitXg) && (
+                <span className="text-xs text-slate-400 font-mono tabular-nums mt-0.5">
+                  {prediction.away_record ? prediction.away_record : ''}
+                  {prediction.away_record && hasExplicitXg ? ' · ' : ''}
+                  {hasExplicitXg ? `${awayXgVal} xG` : ''}
+                </span>
+              )}
             </div>
           </div>
 
@@ -855,8 +875,8 @@ export default function MatchPrediction() {
             <Card className="border-border bg-card shadow-sm">
               <CardContent className="p-6 text-center space-y-4">
                 <div>
-                  <p className="text-xs text-muted-foreground mb-1.5 uppercase font-bold tracking-wider">
-                    Model Projected Outcome
+                  <p className="text-xs text-muted-foreground mb-1.5 font-semibold">
+                    {hasExplicitProbabilities ? 'Model Projected Outcome' : 'Model Projected Outcome · Est.'}
                   </p>
                   <Badge
                     className={`text-base px-4 py-1.5 font-bold ${
@@ -867,8 +887,13 @@ export default function MatchPrediction() {
                           : 'bg-amber-600'
                     } text-white`}
                   >
-                    {outcome} ({confidence}% Model Confidence)
+                    {outcome} ({hasExplicitProbabilities ? `${confidence}%` : `~${confidence}% est.`} confidence)
                   </Badge>
+                  {(!hasExplicitXg || !hasExplicitProbabilities) && (
+                    <p className="text-[11px] text-muted-foreground mt-2" data-testid="match-prediction-estimate-note">
+                      Derived model estimate — live feed {!hasExplicitXg && !hasExplicitProbabilities ? 'xG and exact win probabilities are' : !hasExplicitXg ? 'xG is' : 'exact win probabilities are'} not yet available for this fixture.
+                    </p>
+                  )}
                 </div>
 
                 <div className="py-2 flex justify-center">

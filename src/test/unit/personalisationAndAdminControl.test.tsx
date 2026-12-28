@@ -36,6 +36,7 @@ vi.mock('@/hooks/useUserPreferences', () => ({
 const mockUseAuth = vi.fn();
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => mockUseAuth(),
+  useOptionalAuth: () => mockUseAuth(),
 }));
 
 const mockUpsert = vi.fn().mockResolvedValue({ error: null });

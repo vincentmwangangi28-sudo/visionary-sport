@@ -240,7 +240,7 @@ export const GlobalMatchdayCommandRibbon: React.FC = () => {
             to="/live"
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10 transition-colors"
           >
-            <Radio className="h-3 w-3 animate-pulse" aria-hidden="true" />
+            <Radio className="h-3 w-3" aria-hidden="true" />
             <span>Live Centre</span>
           </Link>
           <Link

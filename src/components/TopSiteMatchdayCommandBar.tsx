@@ -32,6 +32,7 @@ import {
   VolumeX,
   Scale,
   Layers,
+  ChevronDown,
 } from 'lucide-react';
 
 export interface TopSiteMatchdayCommandBarProps {
@@ -52,6 +53,7 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
   predictions,
 }) => {
   const [activeTab, setActiveTab] = useState<CommandTab>('ev_steam');
+  const [mobileExpanded, setMobileExpanded] = useState(false);
   const { addSelection, setIsOpen, stake, selections } = useBetSlip();
   const { oddsFormat, setOddsFormat, formatOdds, preferences, updatePreferences } =
     useUserPreferences();
@@ -244,25 +246,39 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
       className="rounded-xl border border-border bg-card overflow-hidden shadow-2xs"
     >
       {/* Top Header & Segmented Switcher */}
-      <div className="px-3.5 py-2.5 border-b border-border bg-muted/20 flex flex-wrap items-center justify-between gap-2">
+      <div className={`px-3.5 py-2.5 bg-muted/20 flex flex-wrap items-center justify-between gap-2 ${mobileExpanded ? 'border-b border-border' : 'sm:border-b sm:border-border'}`}>
         <div className="flex items-center gap-2 text-xs">
           <span className="font-bold text-foreground">Matchday Pro Command Bar</span>
-          <span aria-hidden="true" className="text-muted-foreground">
+          <span aria-hidden="true" className="hidden sm:inline text-muted-foreground">
             ·
           </span>
           <Link
             to="/pro-command-center"
-            className="text-primary font-semibold hover:underline inline-flex items-center gap-1"
+            className="hidden sm:inline-flex text-primary font-semibold hover:underline items-center gap-1"
           >
             <span>Open Full Pro Command Center</span>
             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         </div>
 
+        <button
+          type="button"
+          onClick={() => setMobileExpanded((prev) => !prev)}
+          aria-expanded={mobileExpanded}
+          data-testid="command-bar-mobile-toggle"
+          className="sm:hidden inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-md border border-border bg-background text-xs font-semibold text-foreground cursor-pointer"
+        >
+          <span>{mobileExpanded ? 'Hide' : 'Show tools'}</span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${mobileExpanded ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+
         <div
           role="tablist"
           aria-label="Matchday analytics mode selector"
-          className="flex items-center gap-1 p-1 rounded-lg bg-muted/70 border border-border/60 overflow-x-auto no-scrollbar"
+          className={`${mobileExpanded ? 'flex' : 'hidden sm:flex'} w-full sm:w-auto items-center gap-1 p-1 rounded-lg bg-muted/70 border border-border/60 overflow-x-auto no-scrollbar`}
         >
           {(
             [
@@ -299,6 +315,7 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
         </div>
       </div>
 
+      <div className={mobileExpanded ? 'block' : 'hidden sm:block'}>
       {/* Panel 1: Oddspedia / Action Network +EV Value & Steam Drops */}
       {activeTab === 'ev_steam' && (
         <div>
@@ -1051,6 +1068,7 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
           </div>
         </div>
       )}
+      </div>
     </section>
   );
 };

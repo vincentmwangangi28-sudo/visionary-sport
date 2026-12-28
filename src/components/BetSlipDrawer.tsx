@@ -25,9 +25,9 @@ import {
   Trash2,
   Share2,
   Copy,
-  Sparkles,
   ExternalLink,
   ChevronRight,
+  ChevronDown,
   Flame,
   CheckCheck,
   Globe,
@@ -35,7 +35,6 @@ import {
   Vibrate,
   Download,
   ArrowLeftRight,
-  Bookmark,
   BookmarkCheck,
   History,
   CheckCircle2,
@@ -125,6 +124,21 @@ export const BetSlipDrawer = () => {
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<'active' | 'saved'>('active');
   const [liveAndFinishedFeed, setLiveAndFinishedFeed] = useState<Prediction[]>([]);
+  const [showMoreTools, setShowMoreTools] = useState(false);
+  const [isMobileSheet, setIsMobileSheet] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 639px)').matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    const handleChange = (e: MediaQueryListEvent) => setIsMobileSheet(e.matches);
+    setIsMobileSheet(mq.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
 
   const [savedSlips, setSavedSlips] = useState<SavedBetSlipRecord[]>(() => {
     try {
@@ -726,12 +740,18 @@ export const BetSlipDrawer = () => {
 
       {/* Bet Slip Sheet */}
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col h-full overflow-hidden">
-          <SheetHeader className="p-4 pb-3 border-b bg-card space-y-2.5">
+        <SheetContent
+          side={isMobileSheet ? 'bottom' : 'right'}
+          className="w-full sm:max-w-md p-0 flex flex-col h-[88dvh] max-h-[88dvh] sm:h-full sm:max-h-full rounded-t-2xl sm:rounded-none overflow-hidden"
+        >
+          <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0 bg-card" aria-hidden="true">
+            <span className="h-1.5 w-10 rounded-full bg-muted-foreground/30" />
+          </div>
+          <SheetHeader className="p-4 pt-2 sm:pt-4 pb-3 border-b bg-card space-y-2.5">
             <div className="flex items-center justify-between">
-              <SheetTitle className="flex items-center gap-2 text-lg">
+              <SheetTitle className="flex items-center gap-2 text-base sm:text-lg">
                 <Ticket className="h-5 w-5 text-primary" />
-                <span>Smart Bet Slip &amp; ROI</span>
+                <span>Bet Slip</span>
               </SheetTitle>
               <div className="flex items-center gap-1.5">
                 <button
@@ -948,8 +968,8 @@ export const BetSlipDrawer = () => {
                                   </span>
                                 )}
                                 {legGrade.status === 'LIVE' && (
-                                  <span className="px-1 py-0.5 rounded bg-rose-500/20 text-rose-600 dark:text-rose-400 font-mono text-[9px] font-black animate-pulse">
-                                    {legGrade.minute || 'LIVE'}
+                                  <span className="text-rose-600 dark:text-rose-400 font-mono text-[10px] font-bold">
+                                    · {legGrade.minute || 'Live'}
                                   </span>
                                 )}
                               </div>
@@ -1163,9 +1183,9 @@ export const BetSlipDrawer = () => {
                               </>
                             )}
                             {legGrade.status === 'Live' && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-mono text-[10px] font-black animate-pulse">
-                                <Radio className="h-2.5 w-2.5" />
-                                {legGrade.minute || 'LIVE'}
+                              <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-mono text-[10px] font-bold">
+                                <Radio className="h-2.5 w-2.5" aria-hidden="true" />
+                                {legGrade.minute || 'Live'}
                               </span>
                             )}
                             {(legGrade.status === 'Won' || legGrade.status === 'Lost') && (
@@ -1273,8 +1293,8 @@ export const BetSlipDrawer = () => {
                   <div className="bg-primary/5 border border-primary/25 rounded-xl p-3 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-primary flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5" />
-                        AI Acca Enhancer
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        Suggested Addition
                       </span>
                       <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/30">
                         +{recommendedEnhancer.boostPercent}% Payout Boost
@@ -1314,6 +1334,23 @@ export const BetSlipDrawer = () => {
                   </div>
                 )}
 
+                {/* Collapsible Secondary Tools: Auditor, Booking Codes, Audio Alerts & Payout Comparison */}
+                <button
+                  type="button"
+                  onClick={() => setShowMoreTools((prev) => !prev)}
+                  aria-expanded={showMoreTools}
+                  data-testid="betslip-more-tools-toggle"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-border bg-background hover:bg-muted/50 flex items-center justify-between text-xs font-semibold text-foreground transition-colors cursor-pointer"
+                >
+                  <span>More slip tools &amp; booking codes</span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-muted-foreground transition-transform ${showMoreTools ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {showMoreTools && (
+                <div className="space-y-3">
                 {/* #7 Weakest-Leg Auditor & Smart Hedge Advisor */}
                 {selections.length >= 2 && slipAudit.weakestLeg && (
                   <div className="rounded-xl border border-border bg-background p-3 space-y-2 text-xs">
@@ -1386,9 +1423,6 @@ export const BetSlipDrawer = () => {
                         >
                           <span aria-hidden="true">{bookie.flag}</span>
                           <span>{bookie.name}</span>
-                          {isRegional && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block ml-0.5" aria-hidden="true" />
-                          )}
                         </Button>
                       );
                     })}
@@ -1397,9 +1431,9 @@ export const BetSlipDrawer = () => {
                   {/* Flashscore-Style Web Audio Notification Engine & Fair Cash-Out Equity */}
                   <div className="rounded-lg border border-border/70 bg-muted/20 p-2.5 space-y-2">
                     <div className="flex items-center justify-between text-[10px]">
-                      <span className="font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                        <Radio className="h-3 w-3 text-emerald-500 animate-pulse" />
-                        Flashscore Audio Engine &amp; Live Tracker
+                      <span className="font-bold text-muted-foreground flex items-center gap-1.5">
+                        <Radio className="h-3 w-3 text-emerald-500" aria-hidden="true" />
+                        Live Audio Alerts
                       </span>
                       <span className="font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                         Fair Equity: {currency.symbol}
@@ -1617,6 +1651,8 @@ export const BetSlipDrawer = () => {
                     );
                   })()}
                 </div>
+                </div>
+                )}
               </div>
 
               {/* Summary and Calculation Footer */}
@@ -1653,10 +1689,9 @@ export const BetSlipDrawer = () => {
                           setStake(aiRecommendedStake);
                           toast.success(`AI Recommended Stake applied: ${currency} ${aiRecommendedStake}`);
                         }}
-                        className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1 bg-primary/10 px-1.5 py-0.5 rounded transition-colors"
+                        className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1 bg-primary/10 px-2 py-0.5 rounded transition-colors cursor-pointer"
                       >
-                        <Sparkles className="h-3 w-3" />
-                        AI Stake: {currency} {aiRecommendedStake}
+                        Suggested: {currency} {aiRecommendedStake}
                       </button>
                       <div className="flex gap-1" role="group" aria-label="Select currency">
                         {Array.from(new Set([currentConfig.code, 'USD', 'EUR', 'GBP', 'KES', 'NGN'])).slice(0, 4).map((c) => {
@@ -1735,52 +1770,37 @@ export const BetSlipDrawer = () => {
                   </div>
                 </div>
 
-                {/* Save & Track Slip Button */}
-                <div className="grid grid-cols-2 gap-2">
+                {/* Single Primary Action CTA + Compact Secondary Actions */}
+                <Button
+                  type="button"
+                  onClick={handleSaveCurrentSlip}
+                  className="w-full h-11 text-sm font-bold gap-2 cursor-pointer"
+                >
+                  <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
+                  Save &amp; Track Slip
+                </Button>
+
+                <div className="grid grid-cols-4 gap-1.5">
                   <Button
                     type="button"
-                    variant="secondary"
-                    onClick={handleSaveCurrentSlip}
-                    className="h-9 text-xs font-bold gap-1.5 border border-primary/30"
+                    variant="outline"
+                    onClick={handleShareSlip}
+                    className="h-10 sm:h-9 gap-1 text-[11px] font-semibold px-1.5"
+                    title="Share slip link"
                   >
-                    <BookmarkCheck className="h-4 w-4 text-primary" />
-                    Save to ROI Tracker
-                  </Button>
-                  <Link
-                    to="/bet-tracker"
-                    onClick={() => setIsOpen(false)}
-                    className="inline-flex items-center justify-center h-9 px-3 rounded-md border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground transition-colors"
-                  >
-                    Open Full ROI Ledger →
-                  </Link>
-                </div>
-
-                {/* Action Buttons: Share / WhatsApp / Telegram / Export */}
-                <div className="grid grid-cols-2 gap-2">
-                  <a
-                    href={`https://wa.me/?text=${encodeURIComponent(formattedSlipShareText)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-md text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
-                  >
-                    <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    WhatsApp Slip
-                  </a>
-                  <a
-                    href={`https://t.me/share/url?url=${encodeURIComponent(shareableSlipUrl)}&text=${encodeURIComponent(formattedSlipShareText)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-md text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white transition-colors"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    Telegram Slip
-                  </a>
-                </div>
-                <div className="flex gap-2">
-                  <Button onClick={handleShareSlip} className="flex-1 gap-1.5 h-9 text-xs font-bold shadow-md">
-                    <Share2 className="h-3.5 w-3.5" /> {t('slip.share', 'Share Link')}
+                    <Share2 className="h-3.5 w-3.5" aria-hidden="true" /> Share
                   </Button>
                   <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleCopySlipText}
+                    className="h-10 sm:h-9 gap-1 text-[11px] font-semibold px-1.5"
+                    title="Copy Full Slip Summary"
+                  >
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" /> Copy
+                  </Button>
+                  <Button
+                    type="button"
                     variant="outline"
                     onClick={() => {
                       triggerHaptic('success');
@@ -1795,48 +1815,66 @@ export const BetSlipDrawer = () => {
                       });
                       toast.success('Downloaded high-DPI Slip Card PNG!');
                     }}
-                    className="gap-1.5 h-9 text-xs font-semibold"
+                    className="h-10 sm:h-9 gap-1 text-[11px] font-semibold px-1.5"
                     title="Save Slip as High-DPI PNG Card"
                   >
-                    <Download className="h-3.5 w-3.5" /> Save PNG
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" /> PNG
                   </Button>
                   <Button
+                    type="button"
                     variant="outline"
-                    onClick={handleCopySlipText}
-                    className="gap-1.5 h-9 text-xs"
-                    title="Copy Full Slip Summary"
-                  >
-                    <Copy className="h-3.5 w-3.5" /> Copy
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => handleGenerateCode(selectedBookmakerId)}
-                    className="gap-1.5 h-9 text-xs"
+                    onClick={() => {
+                      setShowMoreTools(true);
+                      handleGenerateCode(selectedBookmakerId);
+                    }}
+                    className="h-10 sm:h-9 gap-1 text-[11px] font-semibold px-1.5"
                     title="Export Booking Code"
                   >
-                    <Ticket className="h-3.5 w-3.5" /> {t('slip.export_code', 'Code')}
+                    <Ticket className="h-3.5 w-3.5" aria-hidden="true" /> {t('slip.export_code', 'Code')}
                   </Button>
                 </div>
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleSaveDrawerLegsToWatchlist}
-                  disabled={allDrawerLegsSaved}
-                  className={`w-full h-8 gap-1.5 text-xs font-semibold ${
-                    allDrawerLegsSaved ? 'border-emerald-500/40 text-emerald-500' : ''
-                  }`}
-                >
-                  {allDrawerLegsSaved ? (
-                    <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  {allDrawerLegsSaved
-                    ? 'All Legs Saved in Watchlist'
-                    : `Save ${selections.length} Leg${selections.length === 1 ? '' : 's'} to Watchlist`}
-                </Button>
+                <div className="flex items-center justify-between gap-2 text-xs pt-0.5">
+                  <div className="flex items-center gap-3">
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(formattedSlipShareText)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline"
+                    >
+                      WhatsApp
+                    </a>
+                    <span className="text-muted-foreground" aria-hidden="true">·</span>
+                    <a
+                      href={`https://t.me/share/url?url=${encodeURIComponent(shareableSlipUrl)}&text=${encodeURIComponent(formattedSlipShareText)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sky-700 dark:text-sky-400 font-semibold hover:underline"
+                    >
+                      Telegram
+                    </a>
+                    <span className="text-muted-foreground" aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      onClick={handleSaveDrawerLegsToWatchlist}
+                      disabled={allDrawerLegsSaved}
+                      className={`font-semibold cursor-pointer ${
+                        allDrawerLegsSaved
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {allDrawerLegsSaved ? 'Saved' : 'Watchlist'}
+                    </button>
+                  </div>
+                  <Link
+                    to="/bet-tracker"
+                    onClick={() => setIsOpen(false)}
+                    className="text-primary font-semibold hover:underline whitespace-nowrap"
+                  >
+                    ROI Ledger →
+                  </Link>
+                </div>
 
                 {!user && (
                   <button
@@ -1845,17 +1883,12 @@ export const BetSlipDrawer = () => {
                       setIsOpen(false);
                       triggerGuestAccountInvite();
                     }}
-                    className="w-full mt-1 p-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/15 transition-colors flex items-center justify-between gap-2 text-left cursor-pointer"
+                    className="w-full py-2 px-2.5 rounded-lg border border-border bg-muted/40 hover:bg-muted/70 transition-colors flex items-center justify-between gap-2 text-left cursor-pointer text-xs"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Sparkles className="h-4 w-4 text-emerald-500 shrink-0" />
-                      <span className="text-xs font-bold text-foreground truncate">
-                        Sync saved slips across devices with a Free Account
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 shrink-0">
-                      +50 Coins
+                    <span className="font-medium text-foreground truncate">
+                      Sign in to sync slips across devices
                     </span>
+                    <span className="text-primary font-semibold shrink-0">Sync →</span>
                   </button>
                 )}
               </div>

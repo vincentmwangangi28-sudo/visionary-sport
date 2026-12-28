@@ -27,7 +27,23 @@ export const VerifiedAccuracyBreakdown: React.FC = () => {
   }
 
   if (!stats || stats.totalPredictions <= 0) {
-    return null;
+    return (
+      <section
+        aria-label="Verified League and Confidence Accuracy Breakdown"
+        data-testid="verified-accuracy-breakdown-empty"
+        className="rounded-xl border border-border bg-card p-5 space-y-1.5"
+      >
+        <div className="flex items-center gap-2">
+          <CheckCircle2 className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
+          <h2 className="text-sm sm:text-base font-bold text-foreground">
+            Verified Accuracy by League &amp; Confidence
+          </h2>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          No settled historical rows are available in this session right now. Completed fixture results appear here automatically once synced from the audited ledger.
+        </p>
+      </section>
+    );
   }
 
   const latestWeek = [...stats.weekly]
@@ -94,7 +110,7 @@ export const VerifiedAccuracyBreakdown: React.FC = () => {
       {/* League & Confidence Splits */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
         <div className="space-y-2.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+          <h3 className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
             <Layers className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             By Competition
           </h3>
@@ -123,7 +139,7 @@ export const VerifiedAccuracyBreakdown: React.FC = () => {
         </div>
 
         <div className="space-y-2.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+          <h3 className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
             <BarChart3 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             By Model Confidence Band
           </h3>
@@ -155,7 +171,7 @@ export const VerifiedAccuracyBreakdown: React.FC = () => {
       {/* Weekly Trend */}
       {stats.weekly.length > 0 && (
         <div className="pt-3 border-t border-border/60 space-y-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+          <h3 className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
             <TrendingUp className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
             Recent Weekly Hit Rate
           </h3>
