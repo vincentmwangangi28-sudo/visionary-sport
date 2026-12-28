@@ -152,7 +152,7 @@
     <meta name="author" content="PredictPro" />
 
     <!-- Enforce HTTPS & Strong Content Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-acqHHUzA4CbNCWRGwOvyf4heOUXS9wo2fa23YxBWrEY=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https://phoroglopsu.com https://*.phoroglopsu.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-i/TuU4DpgEv8hOQcDotD81q1x89XJvr5k1kyn/Wy5Uw=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https://phoroglopsu.com https://*.phoroglopsu.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <!-- Search Engine & Webmaster Ownership Verification -->
@@ -276,12 +276,13 @@
             if (rawPath === excluded[i] || rawPath.indexOf(excluded[i] + '/') === 0) return;
           }
 
-          var cfg = { enabled: true, testMode: false, adsenseReviewMode: false, adsterraEnabled: true, monetagEnabled: true, monetagVignettesEnabled: true, monetagMultitagEnabled: true, hilltopAdsEnabled: false, hilltopPopEnabled: false };
+          var cfg = { enabled: true, testMode: false, adsenseReviewMode: false, adsterraEnabled: true, monetagEnabled: true, monetagVignettesEnabled: true, monetagMultitagEnabled: true, hilltopAdsEnabled: true, hilltopPopEnabled: true };
           try {
             var rawCfg = window.localStorage && window.localStorage.getItem('predictpro_adsense_config_v1');
             if (rawCfg) {
               var parsed = JSON.parse(rawCfg);
               if (parsed && typeof parsed === 'object') {
+                var isV2 = parsed.configVersion === 2;
                 if (typeof parsed.enabled === 'boolean') cfg.enabled = parsed.enabled;
                 if (typeof parsed.testMode === 'boolean') cfg.testMode = parsed.testMode;
                 if (typeof parsed.adsenseReviewMode === 'boolean') cfg.adsenseReviewMode = parsed.adsenseReviewMode;
@@ -289,8 +290,8 @@
                 if (typeof parsed.monetagEnabled === 'boolean') cfg.monetagEnabled = parsed.monetagEnabled;
                 if (typeof parsed.monetagVignettesEnabled === 'boolean') cfg.monetagVignettesEnabled = parsed.monetagVignettesEnabled;
                 if (typeof parsed.monetagMultitagEnabled === 'boolean') cfg.monetagMultitagEnabled = parsed.monetagMultitagEnabled;
-                if (typeof parsed.hilltopAdsEnabled === 'boolean') cfg.hilltopAdsEnabled = parsed.hilltopAdsEnabled;
-                if (typeof parsed.hilltopPopEnabled === 'boolean') cfg.hilltopPopEnabled = parsed.hilltopPopEnabled;
+                if (isV2 && typeof parsed.hilltopAdsEnabled === 'boolean') cfg.hilltopAdsEnabled = parsed.hilltopAdsEnabled;
+                if (isV2 && typeof parsed.hilltopPopEnabled === 'boolean') cfg.hilltopPopEnabled = parsed.hilltopPopEnabled;
               }
             }
           } catch (e) {}
@@ -412,7 +413,15 @@
                   hHost.appendChild(hs);
                 }
               }
-              if (cfg.hilltopPopEnabled && !document.getElementById('predictpro-hilltop-anti-adblock')) {
+              var popExcluded = ['/live', '/match-centre', '/accumulator-builder', '/bet-builder', '/slip-generator', '/shop', '/checkout', '/bankroll', '/alert-center'];
+              var isPopExcluded = false;
+              for (var pe = 0; pe < popExcluded.length; pe++) {
+                if (rawPath === popExcluded[pe] || rawPath.indexOf(popExcluded[pe] + '/') === 0) {
+                  isPopExcluded = true;
+                  break;
+                }
+              }
+              if (cfg.hilltopPopEnabled && !isPopExcluded && !document.getElementById('predictpro-hilltop-anti-adblock')) {
                 var hp = document.createElement('script');
                 hp.id = 'predictpro-hilltop-anti-adblock';
                 hp.async = true;

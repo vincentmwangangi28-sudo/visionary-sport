@@ -350,14 +350,15 @@ describe('useSEOManager - International SEO & Locale Detection', () => {
       expect(xml).toContain('https://www.predictpro.guru/predict/mamelodi-sundowns-vs-orlando-pirates');
     });
 
-    it('generates valid sitemap-index.xml referencing all category sub-sitemaps', () => {
+    it('generates valid disjoint sitemap-index.xml referencing category sub-sitemaps without overlap', () => {
       const indexXml = generateSitemapIndexXml();
       expect(indexXml).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
       expect(indexXml).toContain('https://www.predictpro.guru/sitemap-core.xml');
       expect(indexXml).toContain('https://www.predictpro.guru/sitemap-leagues.xml');
       expect(indexXml).toContain('https://www.predictpro.guru/sitemap-matches.xml');
       expect(indexXml).toContain('https://www.predictpro.guru/sitemap-blog.xml');
-      expect(indexXml).toContain('https://www.predictpro.guru/sitemap-yandex.xml');
+      expect(indexXml).not.toContain('https://www.predictpro.guru/sitemap.xml');
+      expect(indexXml).not.toContain('https://www.predictpro.guru/sitemap-yandex.xml');
     });
 
     it('generates route-specific AI Search Markdown titles & summaries for Semrush indexed routes (/about, /accumulator, /afcon-predictions, /archive)', () => {

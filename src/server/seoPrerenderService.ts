@@ -471,16 +471,25 @@ export async function resolveRouteSeoPayload(
       ...integration.competitorKeywords.slice(0, 8),
     ].join(', ');
 
+    const parsedKickoff = new Date(matchRecord.matchDate);
+    const validStart = Number.isNaN(parsedKickoff.getTime()) ? new Date() : parsedKickoff;
+    const startDateIso = validStart.toISOString();
+    const endDateIso = new Date(validStart.getTime() + 2 * 60 * 60 * 1000).toISOString();
+    const venueName = `${matchRecord.homeTeam} Stadium (${matchRecord.league})`;
+
     const sportsEventSchema = {
       '@context': 'https://schema.org',
       '@type': 'SportsEvent',
+      '@id': `${canonicalUrl}#sportsevent`,
       name: `${matchRecord.homeTeam} vs ${matchRecord.awayTeam} (${matchRecord.league})`,
       description,
-      startDate: matchRecord.matchDate,
+      startDate: startDateIso,
+      endDate: endDateIso,
       eventStatus: 'https://schema.org/EventScheduled',
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       sport: 'Association Football',
       url: canonicalUrl,
-      image: [matchRecord.ogImageUrl],
+      image: [matchRecord.ogImageUrl, `${baseUrl}/og-image.jpg`],
       homeTeam: {
         '@type': 'SportsTeam',
         name: matchRecord.homeTeam,
@@ -491,9 +500,31 @@ export async function resolveRouteSeoPayload(
         name: matchRecord.awayTeam,
         url: `${baseUrl}/teams/${matchRecord.awayTeamSlug}`,
       },
+      competitor: [
+        {
+          '@type': 'SportsTeam',
+          name: matchRecord.homeTeam,
+          url: `${baseUrl}/teams/${matchRecord.homeTeamSlug}`,
+        },
+        {
+          '@type': 'SportsTeam',
+          name: matchRecord.awayTeam,
+          url: `${baseUrl}/teams/${matchRecord.awayTeamSlug}`,
+        },
+      ],
       location: {
         '@type': 'Place',
-        name: `${matchRecord.homeTeam} Stadium (${matchRecord.league})`,
+        name: venueName,
+        address: {
+          '@type': 'PostalAddress',
+          name: venueName,
+        },
+      },
+      organizer: {
+        '@type': 'SportsOrganization',
+        name: matchRecord.league || 'Global Football',
+        sport: 'Football',
+        url: baseUrl,
       },
     };
 
@@ -661,14 +692,16 @@ export async function resolveRouteSeoPayload(
     image: ogImageUrl,
     datePublished: '2026-05-15',
     dateModified: ahrefsBundle.lastModifiedIso,
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    publisher: {
+      '@type': 'Organization',
+      name: 'PredictPro',
+      url: baseUrl,
+    },
     speakable: {
       '@type': 'SpeakableSpecification',
       cssSelector: ['[data-speakable="true"]', 'h1'],
-    },
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
     },
   };
 
@@ -680,6 +713,8 @@ export async function resolveRouteSeoPayload(
     name: routeTitle,
     description: routeDescription,
     image: [ogImageUrl],
+    inLanguage: 'en',
+    isAccessibleForFree: true,
     datePublished: '2026-05-15T00:00:00Z',
     dateModified: `${ahrefsBundle.lastModifiedIso}T06:00:00Z`,
     author: {

@@ -149,11 +149,12 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     expect(comparison.insight).toContain('Monetag led at');
   });
 
-  it('enables HilltopAds display zones and sponsor fallback by default while keeping popups paused', () => {
+  it('enables all active ad networks and sponsor fallback by default while disabling extra mobile Tier-1 vignette softening', () => {
     const defaults = getAdSenseConfig();
     expect(defaults.hilltopAdsEnabled).toBe(true);
-    expect(defaults.hilltopPopEnabled).toBe(false);
+    expect(defaults.hilltopPopEnabled).toBe(true);
     expect(defaults.sponsorFallbackEnabled).toBe(true);
+    expect(defaults.geoDeviceSofteningEnabled).toBe(false);
   });
 
   it('handles empty or header-only CSV inputs gracefully with warnings', () => {

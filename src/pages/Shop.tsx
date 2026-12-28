@@ -85,18 +85,18 @@ export default function Shop() {
         {safeJsonLd({
           "@context": "https://schema.org",
           "@type": "Product",
-          "@id": "https://predictpro.guru/shop#product",
+          "@id": "https://www.predictpro.guru/shop#product",
           name: "PredictPro Open-Access Football Analytics & VIP Pass",
           description:
             "All PredictPro AI football predictions, Expected Goals (xG) models, Correct Score Poisson matrices, and 40+ league analytics are 100% free with zero paywalls.",
-          image: "https://predictpro.guru/og-image.jpg",
+          image: "https://www.predictpro.guru/og-image.jpg",
           brand: {
             "@type": "Brand",
             name: "PredictPro",
           },
           offers: {
             "@type": "Offer",
-            url: "https://predictpro.guru/shop",
+            url: "https://www.predictpro.guru/shop",
             priceCurrency: "USD",
             price: "0.00",
             priceValidUntil: "2027-12-31",

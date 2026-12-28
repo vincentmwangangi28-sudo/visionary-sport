@@ -110,7 +110,11 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   onStatusChange,
 }) => {
   const resolvedPlacement = placement ?? resolveDefaultPlacement(format);
-  const shouldLoadEagerly = eager ?? resolvedPlacement === 'sidebar';
+  const shouldLoadEagerly =
+    eager ??
+    (resolvedPlacement === 'sidebar' ||
+      resolvedPlacement === 'mobile-strip' ||
+      resolvedPlacement === 'skyscraper');
 
   const subscriptionState = useSubscription() as {
     isAdFree?: boolean;
@@ -217,7 +221,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
           observer.disconnect();
         }
       },
-      { rootMargin: '1000px 0px' }
+      { rootMargin: '2500px 0px' }
     );
 
     observer.observe(target);

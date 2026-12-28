@@ -952,12 +952,10 @@ ${items}
 export function generateSitemapIndexXml(baseUrl: string = BASE_URL): string {
   const today = new Date().toISOString().split('T')[0];
   const subSitemaps = [
-    'sitemap.xml',
     'sitemap-core.xml',
     'sitemap-leagues.xml',
     'sitemap-matches.xml',
     'sitemap-blog.xml',
-    'sitemap-yandex.xml',
   ];
   const entries = subSitemaps
     .map(

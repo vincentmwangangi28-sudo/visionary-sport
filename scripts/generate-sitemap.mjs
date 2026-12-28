@@ -1172,8 +1172,6 @@ export function buildSitemapIndexXml() {
     { loc: `${BASE_URL}/sitemap-leagues.xml`, lastmod: TODAY },
     { loc: `${BASE_URL}/sitemap-matches.xml`, lastmod: TODAY },
     { loc: `${BASE_URL}/sitemap-blog.xml`, lastmod: WEEK_START },
-    { loc: `${BASE_URL}/sitemap-discover-news.xml`, lastmod: TODAY },
-    { loc: `${BASE_URL}/sitemap-yandex.xml`, lastmod: TODAY },
   ];
   const nodes = subSitemaps.map(({ loc, lastmod }) => `  <sitemap>
     <loc>${escapeXml(loc)}</loc>

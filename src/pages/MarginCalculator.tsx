@@ -53,14 +53,10 @@ export default function MarginCalculator() {
       name: 'Bookmaker Margin, Overround & No-Vig Fair Odds Calculator',
       applicationCategory: 'SportsApplication',
       operatingSystem: 'All',
-      url: 'https://predictpro.guru/margin-calculator',
+      url: 'https://www.predictpro.guru/margin-calculator',
       description:
         'Free sportsbook margin (overround / vig / juice) calculator. Strip bookmaker commission from 2-way and 3-way football odds to reveal true no-vig fair odds.',
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-      },
+      isAccessibleForFree: true,
     }),
     []
   );

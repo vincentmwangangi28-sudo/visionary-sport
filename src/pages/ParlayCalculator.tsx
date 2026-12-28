@@ -64,14 +64,10 @@ export default function ParlayCalculator() {
       name: 'Parlay & Football Accumulator Odds Calculator',
       applicationCategory: 'SportsApplication',
       operatingSystem: 'All',
-      url: 'https://predictpro.guru/parlay-calculator',
+      url: 'https://www.predictpro.guru/parlay-calculator',
       description:
         'Free multi-leg Parlay and Football Accumulator (Acca) odds calculator. Calculate combined decimal odds, implied hit probability, and exact multi-bet payouts.',
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-      },
+      isAccessibleForFree: true,
     }),
     []
   );

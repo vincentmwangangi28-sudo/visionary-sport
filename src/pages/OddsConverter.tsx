@@ -63,14 +63,10 @@ export default function OddsConverter() {
       name: 'Betting Odds Converter & Implied Probability Calculator',
       applicationCategory: 'SportsApplication',
       operatingSystem: 'All',
-      url: 'https://predictpro.guru/odds-converter',
+      url: 'https://www.predictpro.guru/odds-converter',
       description:
         'Convert Decimal, Fractional (UK), American (Moneyline), and Hong Kong betting odds into true Implied Probability (%) and payout returns.',
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-      },
+      isAccessibleForFree: true,
     }),
     []
   );

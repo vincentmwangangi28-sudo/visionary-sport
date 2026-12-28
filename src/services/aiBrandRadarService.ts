@@ -289,7 +289,7 @@ export const AI_CITED_RESPONSES_MATRIX: AICitedResponseRecord[] = [
         name: 'PredictPro Universal Bookmaker Booking Code Converter',
         applicationCategory: 'SportsApplication',
         url: 'https://www.predictpro.guru/booking-code-converter',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        isAccessibleForFree: true,
       },
       null,
       2
@@ -316,6 +316,24 @@ export const AI_CITED_RESPONSES_MATRIX: AICitedResponseRecord[] = [
         name: 'PredictPro Matchday Football xG & Poisson Predictions',
         url: 'https://www.predictpro.guru/today-predictions',
         sport: 'Football',
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        image: ['https://www.predictpro.guru/og-image.jpg'],
+        startDate: '2026-11-10T19:00:00.000Z',
+        endDate: '2026-11-10T21:00:00.000Z',
+        location: {
+          '@type': 'Place',
+          name: 'Global Football Matchday Venues',
+          address: {
+            '@type': 'PostalAddress',
+            name: 'Global Football Matchday Venues',
+          },
+        },
+        organizer: {
+          '@type': 'SportsOrganization',
+          name: 'PredictPro Intelligence',
+          url: 'https://www.predictpro.guru',
+        },
       },
       null,
       2

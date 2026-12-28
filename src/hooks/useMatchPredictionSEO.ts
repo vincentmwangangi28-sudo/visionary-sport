@@ -294,11 +294,14 @@ export function resolveMatchPredictionForSEO(
 
   const keywords = `${homeTeam} vs ${awayTeam} analysis, ${homeTeam} vs ${awayTeam} xg stats, ${homeTeam} ${awayTeam} head to head, ${homeTeam} ${awayTeam} lineups, ${league} football statistics`;
 
-  const statusRaw = explicitPrediction?.status || saved?.status || 'pending';
-  const eventStatusSchema =
-    statusRaw === 'won' || statusRaw === 'lost' || statusRaw === 'settled'
-      ? 'https://schema.org/EventCompleted'
-      : 'https://schema.org/EventScheduled';
+  const statusRaw = String(explicitPrediction?.status || saved?.status || 'pending').toLowerCase();
+  const eventStatusSchema = statusRaw.includes('cancel')
+    ? 'https://schema.org/EventCancelled'
+    : statusRaw.includes('postpon')
+      ? 'https://schema.org/EventPostponed'
+      : statusRaw.includes('resched')
+        ? 'https://schema.org/EventRescheduled'
+        : 'https://schema.org/EventScheduled';
 
   return {
     slug,
@@ -369,6 +372,10 @@ export function buildMatchPredictionJsonLdNodes(
     location: {
       '@type': 'Place',
       name: `${match.homeTeam} Home Ground`,
+      address: {
+        '@type': 'PostalAddress',
+        name: `${match.homeTeam} Home Ground`,
+      },
     },
     organizer: {
       '@type': 'SportsOrganization',

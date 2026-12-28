@@ -81,14 +81,10 @@ export default function ArbitrageCalculator() {
       name: 'Implied Probability & Proportional Staking Calculator (2-Way & 3-Way)',
       applicationCategory: 'SportsApplication',
       operatingSystem: 'All',
-      url: 'https://predictpro.guru/arbitrage-calculator',
+      url: 'https://www.predictpro.guru/arbitrage-calculator',
       description:
         'Free 2-way and 3-way implied probability and dutching calculator. Compare decimal odds across markets to calculate proportional stakes and equalized returns.',
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-      },
+      isAccessibleForFree: true,
     }),
     []
   );

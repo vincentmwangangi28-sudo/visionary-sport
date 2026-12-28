@@ -400,21 +400,54 @@ export default function MatchPrediction() {
   const pinnedThisLeague = Boolean(prediction.league && isLeaguePinned(prediction.league));
 
   const canonicalMatchUrl = `https://www.predictpro.guru/predict/${canonicalMatchSlug}`;
+  const rawKickoffDate = new Date(prediction.match_date);
+  const validKickoffDate = Number.isNaN(rawKickoffDate.getTime()) ? new Date() : rawKickoffDate;
+  const startDateIso = validKickoffDate.toISOString();
+  const endDateIso = new Date(validKickoffDate.getTime() + 2 * 60 * 60 * 1000).toISOString();
+  const statusLower = String(prediction.status || '').toLowerCase();
+  const eventStatusUrl = statusLower.includes('cancel')
+    ? 'https://schema.org/EventCancelled'
+    : statusLower.includes('postpon')
+      ? 'https://schema.org/EventPostponed'
+      : statusLower.includes('resched')
+        ? 'https://schema.org/EventRescheduled'
+        : 'https://schema.org/EventScheduled';
+  const venueName =
+    prediction.venue?.trim() || `${prediction.home_team} Home Ground`;
   const matchStructuredData = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'SportsEvent',
+        '@id': `${canonicalMatchUrl}#sportsevent`,
         name: `${prediction.home_team} vs ${prediction.away_team}`,
         description,
-        startDate: prediction.match_date,
+        startDate: startDateIso,
+        endDate: endDateIso,
+        eventStatus: eventStatusUrl,
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        image: [dynamicOgImageUrl, 'https://www.predictpro.guru/og-image.jpg'],
         sport: 'Association Football',
         url: canonicalMatchUrl,
+        location: {
+          '@type': 'Place',
+          name: venueName,
+          address: {
+            '@type': 'PostalAddress',
+            name: venueName,
+          },
+        },
         homeTeam: { '@type': 'SportsTeam', name: prediction.home_team },
         awayTeam: { '@type': 'SportsTeam', name: prediction.away_team },
+        competitor: [
+          { '@type': 'SportsTeam', name: prediction.home_team },
+          { '@type': 'SportsTeam', name: prediction.away_team },
+        ],
         organizer: {
           '@type': 'SportsOrganization',
           name: prediction.league || 'Global Football',
+          sport: 'Football',
+          url: 'https://www.predictpro.guru',
         },
       },
       {

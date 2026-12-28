@@ -17,6 +17,7 @@ export interface AdSenseConfig {
   adsenseReviewMode: boolean;
   sponsorFallbackEnabled: boolean;
   geoDeviceSofteningEnabled: boolean;
+  configVersion?: number;
   slots: {
     horizontal: string;
     rectangle: string;
@@ -26,6 +27,7 @@ export interface AdSenseConfig {
 }
 
 const STORAGE_KEY = 'predictpro_adsense_config_v1';
+const CURRENT_AD_CONFIG_VERSION = 2;
 const ADSENSE_CHANGE_EVENT = 'predictpro:adsense-config-changed';
 
 export const DEFAULT_ADSENSE_PUB_ID = '';
@@ -45,10 +47,11 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   monetagVignettesEnabled: true,
   monetagMultitagEnabled: true,
   hilltopAdsEnabled: true,
-  hilltopPopEnabled: false,
+  hilltopPopEnabled: true,
   adsenseReviewMode: false,
   sponsorFallbackEnabled: true,
-  geoDeviceSofteningEnabled: true,
+  geoDeviceSofteningEnabled: false,
+  configVersion: CURRENT_AD_CONFIG_VERSION,
   slots: {
     horizontal: '32898856',
     rectangle: '32898855',
@@ -66,10 +69,12 @@ export function getAdSenseConfig(): AdSenseConfig {
     }
     const parsed = JSON.parse(raw);
     const storedSlots = parsed.slots || {};
+    const isCurrentVersion = parsed.configVersion === CURRENT_AD_CONFIG_VERSION;
     return {
       ...DEFAULT_ADSENSE_CONFIG,
       ...parsed,
       publisherId: '',
+      configVersion: CURRENT_AD_CONFIG_VERSION,
       adsterraEnabled: typeof parsed.adsterraEnabled === 'boolean' ? parsed.adsterraEnabled : true,
       monetagEnabled: typeof parsed.monetagEnabled === 'boolean' ? parsed.monetagEnabled : true,
       monetagVignettesEnabled:
@@ -77,17 +82,21 @@ export function getAdSenseConfig(): AdSenseConfig {
       monetagMultitagEnabled:
         typeof parsed.monetagMultitagEnabled === 'boolean' ? parsed.monetagMultitagEnabled : true,
       hilltopAdsEnabled:
-        typeof parsed.hilltopAdsEnabled === 'boolean' ? parsed.hilltopAdsEnabled : true,
+        isCurrentVersion && typeof parsed.hilltopAdsEnabled === 'boolean'
+          ? parsed.hilltopAdsEnabled
+          : true,
       hilltopPopEnabled:
-        typeof parsed.hilltopPopEnabled === 'boolean' ? parsed.hilltopPopEnabled : false,
+        isCurrentVersion && typeof parsed.hilltopPopEnabled === 'boolean'
+          ? parsed.hilltopPopEnabled
+          : true,
       adsenseReviewMode:
         typeof parsed.adsenseReviewMode === 'boolean' ? parsed.adsenseReviewMode : false,
       sponsorFallbackEnabled:
         typeof parsed.sponsorFallbackEnabled === 'boolean' ? parsed.sponsorFallbackEnabled : true,
       geoDeviceSofteningEnabled:
-        typeof parsed.geoDeviceSofteningEnabled === 'boolean'
+        isCurrentVersion && typeof parsed.geoDeviceSofteningEnabled === 'boolean'
           ? parsed.geoDeviceSofteningEnabled
-          : true,
+          : false,
       slots: {
         horizontal: isValidLiveAdSlot(storedSlots.horizontal)
           ? storedSlots.horizontal
@@ -114,6 +123,7 @@ export function saveAdSenseConfig(updates: Partial<AdSenseConfig>): AdSenseConfi
     ...current,
     ...updates,
     publisherId: '',
+    configVersion: CURRENT_AD_CONFIG_VERSION,
     slots: {
       ...current.slots,
       ...(updates.slots || {}),
