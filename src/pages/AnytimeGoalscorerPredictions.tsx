@@ -102,11 +102,11 @@ export default function AnytimeGoalscorerPredictions() {
           name: 'Anytime Goalscorer & Player Shots on Target Predictions Today (xG/90 Model)',
           description:
             'Daily Anytime Goalscorer, First Goalscorer, and 1+ / 2+ Player Shots on Target predictions powered by non-penalty Expected Goals per 90 (npxG/90) and penalty-taker duty.',
-          url: 'https://predictpro.guru/anytime-goalscorer-predictions',
+          url: 'https://www.predictpro.guru/anytime-goalscorer-predictions',
           creator: {
             '@type': 'Organization',
             name: 'PredictPro',
-            url: 'https://predictpro.guru',
+            url: 'https://www.predictpro.guru',
           },
         },
       ],

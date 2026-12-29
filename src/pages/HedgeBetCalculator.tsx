@@ -51,7 +51,7 @@ export default function HedgeBetCalculator() {
         operatingSystem: 'All',
         description:
           'Free sports Hedge Stake Calculator. Compare bookmaker Cash-Out offers against manual counter-hedging to equalize net returns across outcomes.',
-        url: 'https://predictpro.guru/hedge-bet-calculator',
+        url: 'https://www.predictpro.guru/hedge-bet-calculator',
       },
     ],
     []

@@ -206,7 +206,7 @@ export default function AccumulatorBuilder() {
       `\n\nCombined Odds: ${totalOdds.toFixed(2)} (${combinedConfidence}%)\n` +
       `Stake: ${currency} ${stake.toLocaleString('en-US', { maximumFractionDigits: 0 })} → Est. Return: ${currency} ${effectiveReturn.toLocaleString('en-US', { maximumFractionDigits: 0 })}\n` +
       (generatedCode ? `Code (${selectedBookmaker}): ${generatedCode}\n` : '') +
-      `https://predictpro.guru/accumulator`;
+      `https://www.predictpro.guru/accumulator`;
     if (preferNativeShare && navigator.share) {
       await navigator.share({ title: 'My Accumulator', text });
     } else {
@@ -314,7 +314,7 @@ export default function AccumulatorBuilder() {
         .join('\n\n') +
       `\n\n*Total Odds:* ${totalOdds.toFixed(2)}\n*Combined Confidence:* ${combinedConfidence}%\n` +
       (generatedCode ? `*Booking Code (${selectedBookmaker}):* ${generatedCode}\n` : '') +
-      `\nhttps://predictpro.guru/accumulator`;
+      `\nhttps://www.predictpro.guru/accumulator`;
     const link = document.createElement('a');
     link.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
     link.target = '_blank';

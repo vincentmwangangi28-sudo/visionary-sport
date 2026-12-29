@@ -39,11 +39,11 @@ export default function WinToNilPredictions() {
           name: 'Win to Nil & Clean Sheet Football Predictions Today',
           description:
             'Daily Win to Nil and Clean Sheet football predictions powered by defensive Expected Goals Against (xGA) and Poisson zero-goal probability matrices.',
-          url: 'https://predictpro.guru/win-to-nil-predictions',
+          url: 'https://www.predictpro.guru/win-to-nil-predictions',
           creator: {
             '@type': 'Organization',
             name: 'PredictPro',
-            url: 'https://predictpro.guru',
+            url: 'https://www.predictpro.guru',
           },
         },
       ],

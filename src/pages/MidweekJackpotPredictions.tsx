@@ -183,7 +183,7 @@ export default function MidweekJackpotPredictions() {
       name: '13-Game & 15-Game Midweek Jackpot Predictions Today (SportPesa & Betika)',
       description:
         'Live synchronized 13-game SportPesa and 15-game Betika Midweek Jackpot predictions with Bivariate Poisson probabilities and Double Chance budget optimization.',
-      url: 'https://predictpro.guru/midweek-jackpot-predictions',
+      url: 'https://www.predictpro.guru/midweek-jackpot-predictions',
     }),
     []
   );

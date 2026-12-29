@@ -242,7 +242,7 @@ export default function StreaksRadar() {
       `📊 Trend: ${streak.title} (${streak.streakCount} games straight)\n` +
       `🤖 AI Sustainability: ${streak.sustainability.score}% (${streak.sustainability.verdict})\n` +
       `⚽ Next Game: vs ${streak.nextMatch.opponent} | Market: ${streak.nextMatch.marketName} @ ${streak.nextMatch.odds}\n` +
-      `👉 Track on PredictPro: https://predictpro.guru/streaks`;
+      `👉 Track on PredictPro: https://www.predictpro.guru/streaks`;
 
     if (navigator.clipboard) {
       navigator.clipboard.writeText(shareText);

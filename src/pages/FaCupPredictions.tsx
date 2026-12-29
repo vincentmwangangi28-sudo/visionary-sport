@@ -15,11 +15,11 @@ export default function FaCupPredictions() {
     name: 'English FA Cup & Carabao EFL Cup AI Football Predictions Today',
     description:
       'Daily English FA Cup and Carabao EFL Cup AI football predictions, squad rotation adjustments, giant-killing upset probabilities, and Over 2.5 goals tips.',
-    url: 'https://predictpro.guru/fa-cup-predictions',
+    url: 'https://www.predictpro.guru/fa-cup-predictions',
     creator: {
       '@type': 'Organization',
       name: 'PredictPro',
-      url: 'https://predictpro.guru',
+      url: 'https://www.predictpro.guru',
     },
   };
 

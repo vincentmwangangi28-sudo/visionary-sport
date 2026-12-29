@@ -13,11 +13,11 @@ export default function SaudiProLeaguePredictions() {
     name: 'Saudi Pro League (Roshn SPL) Football Predictions: Al-Hilal, Al-Nassr & Al-Ittihad',
     description:
       'Daily Saudi Pro League (SPL) football predictions, Over 2.5 goals probabilities, BTTS tips, and xG forecasts for Al-Hilal, Al-Nassr, Al-Ittihad, and Al-Ahli.',
-    url: 'https://predictpro.guru/saudi-pro-league-predictions',
+    url: 'https://www.predictpro.guru/saudi-pro-league-predictions',
     creator: {
       '@type': 'Organization',
       name: 'PredictPro',
-      url: 'https://predictpro.guru',
+      url: 'https://www.predictpro.guru',
     },
   };
 

@@ -76,11 +76,11 @@ export default function WeekendPredictions() {
           name: 'Weekend AI Football Predictions: Saturday & Sunday Banker Accumulator Tips',
           description:
             'High-confidence Saturday and Sunday football predictions across Premier League, La Liga, Serie A, Bundesliga, and Ligue 1 with 5-fold weekend accumulator slips.',
-          url: 'https://predictpro.guru/weekend-predictions',
+          url: 'https://www.predictpro.guru/weekend-predictions',
           creator: {
             '@type': 'Organization',
             name: 'PredictPro',
-            url: 'https://predictpro.guru',
+            url: 'https://www.predictpro.guru',
           },
         },
         {

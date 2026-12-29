@@ -112,7 +112,7 @@ export const RolloverLadderSimulatorPage: React.FC = () => {
       <SEO
         title="Compound Rollover & Profit-Skim Simulator | PredictPro"
         description="Interactive 3-Day, 7-Day & 10-Day football rollover planner with Partial Profit Skimming to lock realized gains and lower drawdown variance."
-        canonicalUrl="https://predictpro.guru/rollover-challenge"
+        canonicalUrl="https://www.predictpro.guru/rollover-challenge"
       />
       <Navbar />
 

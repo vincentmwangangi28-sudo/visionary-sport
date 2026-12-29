@@ -518,7 +518,7 @@ export const SetPieceSpecialistsPage: React.FC = () => {
       <SEO
         title="Penalty Takers, Free-Kick & Corner Threat Hub | PredictPro"
         description="Penalty takers, conversion rates, free-kick specialists, and corner takers with aerial targets across European & African football clubs."
-        canonicalUrl="https://predictpro.guru/set-piece-specialists"
+        canonicalUrl="https://www.predictpro.guru/set-piece-specialists"
       />
       <Navbar />
 

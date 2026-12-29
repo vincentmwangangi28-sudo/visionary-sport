@@ -132,7 +132,7 @@ export const StadiumAltitudeWeatherPage: React.FC = () => {
       <SEO
         title="Stadium Altitude, Weather & Fatigue xG Modifiers"
         description="Model how stadium altitude (Nairobi, Johannesburg, Mexico City), CAF/UCL travel distance, and pitch weather shift Expected Goals (xG)."
-        canonicalUrl="https://predictpro.guru/stadium-altitude-weather"
+        canonicalUrl="https://www.predictpro.guru/stadium-altitude-weather"
       />
       <Navbar />
 

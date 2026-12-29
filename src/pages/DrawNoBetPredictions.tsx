@@ -43,11 +43,11 @@ export default function DrawNoBetPredictions() {
           name: 'Draw No Bet (DNB) Football Predictions Today & Stake-Refund Tips',
           description:
             'Daily Draw No Bet (DNB / Asian Handicap 0.0) football predictions with automatic stake refund protection if the match finishes in a 90-minute draw.',
-          url: 'https://predictpro.guru/draw-no-bet-predictions',
+          url: 'https://www.predictpro.guru/draw-no-bet-predictions',
           creator: {
             '@type': 'Organization',
             name: 'PredictPro',
-            url: 'https://predictpro.guru',
+            url: 'https://www.predictpro.guru',
           },
         },
       ],

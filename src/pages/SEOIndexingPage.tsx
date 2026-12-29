@@ -6,6 +6,7 @@ import { SEOSiteAuditSuite } from '@/components/SEOSiteAuditSuite';
 import { GoogleSearchConsoleHub } from '@/components/GoogleSearchConsoleHub';
 import { LiveServerSeoInspector } from '@/components/LiveServerSeoInspector';
 import { AhrefsWebAnalyticsPanel } from '@/components/AhrefsWebAnalyticsPanel';
+import { AhrefsSiteExplorerPanel } from '@/components/AhrefsSiteExplorerPanel';
 import { AIBrandRadarPanel } from '@/components/AIBrandRadarPanel';
 import { PageSpeedInsightsPanel } from '@/components/PageSpeedInsightsPanel';
 import { AdSensePolicyAuditor } from '@/components/AdSensePolicyAuditor';
@@ -631,6 +632,9 @@ export default function SEOIndexingPage() {
 
         {/* Ahrefs Web Analytics v3 (project_id=10277130) Live Traffic & Search Telemetry Panel */}
         <AhrefsWebAnalyticsPanel />
+
+        {/* Ahrefs Site Explorer v3 (metrics-history, pages-history, keywords-history, metrics) */}
+        <AhrefsSiteExplorerPanel />
 
         {/* Phase 16: Ahrefs v3 AI Brand Radar (ai-responses-count), Machine Readability (100/100) & IndexNow Delta Queue */}
         <div className="mb-8">

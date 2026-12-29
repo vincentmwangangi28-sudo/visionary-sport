@@ -244,7 +244,7 @@ export const SharpMoneySplitsPage: React.FC = () => {
       <SEO
         title="Sharp Money, Public Splits & Reverse Line Movement"
         description="Track Public Ticket % vs Sharp Money Handle % across European and African football. Spot Reverse Line Movement (RLM) traps and ride institutional syndicate steam."
-        canonicalUrl="https://predictpro.guru/sharp-money-splits"
+        canonicalUrl="https://www.predictpro.guru/sharp-money-splits"
       />
       <Navbar />
 

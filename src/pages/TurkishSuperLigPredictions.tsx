@@ -15,11 +15,11 @@ export default function TurkishSuperLigPredictions() {
     name: 'Turkish Süper Lig AI Football Predictions: Galatasaray, Fenerbahçe & Beşiktaş',
     description:
       'Daily Turkish Süper Lig AI football predictions, Over 2.5 goals, cards, and Asian Handicap tips for Galatasaray, Fenerbahçe, Beşiktaş, and Trabzonspor.',
-    url: 'https://predictpro.guru/turkish-super-lig-predictions',
+    url: 'https://www.predictpro.guru/turkish-super-lig-predictions',
     creator: {
       '@type': 'Organization',
       name: 'PredictPro',
-      url: 'https://predictpro.guru',
+      url: 'https://www.predictpro.guru',
     },
   };
 

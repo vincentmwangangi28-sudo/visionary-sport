@@ -38,11 +38,11 @@ export default function Over35GoalsPredictions() {
           name: 'Over 3.5 Goals Football Predictions Today (4+ Match Goals High-Odds Tips)',
           description:
             'Daily Over 3.5 goals football predictions targeting high-tempo matchups with 3.30+ combined Expected Goals (xG) and Bivariate Poisson 4+ goal probabilities.',
-          url: 'https://predictpro.guru/over-3-5-goals-predictions',
+          url: 'https://www.predictpro.guru/over-3-5-goals-predictions',
           creator: {
             '@type': 'Organization',
             name: 'PredictPro',
-            url: 'https://predictpro.guru',
+            url: 'https://www.predictpro.guru',
           },
         },
       ],

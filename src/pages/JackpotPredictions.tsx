@@ -292,7 +292,7 @@ export default function JackpotPredictions() {
     const shareText = `🏆 PredictPro ${currentMeta.name} Predictions (${currentPool.length} Fixtures)\n\n` +
       picksList.join('\n') +
       `\n\n🎯 AI Banker Locks: ${bankerCount} | ⚖️ Draw Alerts: ${drawAlertCount}\n` +
-      `📊 View full mathematical xG & Poisson breakdown: https://predictpro.guru/jackpot-predictions`;
+      `📊 View full mathematical xG & Poisson breakdown: https://www.predictpro.guru/jackpot-predictions`;
     const link = document.createElement('a');
     link.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
     link.target = '_blank';

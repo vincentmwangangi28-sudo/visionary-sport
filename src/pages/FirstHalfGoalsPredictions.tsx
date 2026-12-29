@@ -53,11 +53,11 @@ export default function FirstHalfGoalsPredictions() {
           name: 'Over 0.5 & 1.5 First Half Goals Predictions Today (1H Goal Tips)',
           description:
             'Daily 1st Half Over 0.5 and Over 1.5 goals football predictions powered by first-45-minute Expected Goals (1H xG) and early-tempo pressing metrics.',
-          url: 'https://predictpro.guru/first-half-goals-predictions',
+          url: 'https://www.predictpro.guru/first-half-goals-predictions',
           creator: {
             '@type': 'Organization',
             name: 'PredictPro',
-            url: 'https://predictpro.guru',
+            url: 'https://www.predictpro.guru',
           },
         },
       ],

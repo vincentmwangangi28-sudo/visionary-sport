@@ -120,7 +120,7 @@ export default function RolloverBetsPredictions() {
     const legsText = rolloverLegs
       .map((l, i) => `${i + 1}. ${l.match} — ${l.market} (@${l.odds})`)
       .join('\n');
-    return `🔥 Today's PredictPro ${combinedRolloverOdds}x VIP Rollover Challenge Ticket:\n${legsText}\nBooking Codes: SportyBet SB-8942K | Betika BTK-4190R | SportPesa SP-6612M\nTrack the 10-Day Rollover Ladder: https://predictpro.guru/rollover-bets-predictions\nVIP WhatsApp: +254721418238`;
+    return `🔥 Today's PredictPro ${combinedRolloverOdds}x VIP Rollover Challenge Ticket:\n${legsText}\nBooking Codes: SportyBet SB-8942K | Betika BTK-4190R | SportPesa SP-6612M\nTrack the 10-Day Rollover Ladder: https://www.predictpro.guru/rollover-bets-predictions\nVIP WhatsApp: +254721418238`;
   }, [rolloverLegs, combinedRolloverOdds]);
 
   const shareWhatsApp = () => {
@@ -129,7 +129,7 @@ export default function RolloverBetsPredictions() {
   };
 
   const shareTelegram = () => {
-    const url = `https://t.me/share/url?url=${encodeURIComponent('https://predictpro.guru/rollover-bets-predictions')}&text=${encodeURIComponent(shareText)}`;
+    const url = `https://t.me/share/url?url=${encodeURIComponent('https://www.predictpro.guru/rollover-bets-predictions')}&text=${encodeURIComponent(shareText)}`;
     window.location.href = url;
   };
 
@@ -161,7 +161,7 @@ export default function RolloverBetsPredictions() {
         name: 'Daily Rollover Football Predictions (1.50x to 2.00x 10-Day Challenge)',
         description:
           'Ultra-safe daily rollover football predictions and interactive 10-day compounding calculator for 1.50x and 2.00x low-variance tickets.',
-        url: 'https://predictpro.guru/rollover-bets-predictions',
+        url: 'https://www.predictpro.guru/rollover-bets-predictions',
       },
     ],
     []

@@ -392,7 +392,7 @@ export default function BookingCodeConverterPage() {
     const legsList = activePreset.legs
       .map((l, i) => `${i + 1}. ${l.homeTeam} vs ${l.awayTeam} — ${l.market} (@${l.baseOdds})`)
       .join('\n');
-    const text = `🔥 PredictPro Converted VIP Slip (${sourceBookie.name} ${customCodeInput} → ${targetBookie.name} ${convertedCode}):\n${legsList}\nCombined Odds: ${baseCombinedOdds.toFixed(2)}x\nConvert codes free at: https://predictpro.guru/booking-code-converter\nVIP WhatsApp Support: +254721418238`;
+    const text = `🔥 PredictPro Converted VIP Slip (${sourceBookie.name} ${customCodeInput} → ${targetBookie.name} ${convertedCode}):\n${legsList}\nCombined Odds: ${baseCombinedOdds.toFixed(2)}x\nConvert codes free at: https://www.predictpro.guru/booking-code-converter\nVIP WhatsApp Support: +254721418238`;
     window.location.href = `https://wa.me/254721418238?text=${encodeURIComponent(text)}`;
   };
 
@@ -405,7 +405,7 @@ export default function BookingCodeConverterPage() {
       operatingSystem: 'Web',
       description:
         'Convert football bet slip booking codes instantly between SportyBet, Betika, SportPesa, 1xBet, Betway, MozzartBet, Odibets, and Stake with AI leg probability auditing.',
-      url: 'https://predictpro.guru/booking-code-converter',
+      url: 'https://www.predictpro.guru/booking-code-converter',
     }),
     []
   );

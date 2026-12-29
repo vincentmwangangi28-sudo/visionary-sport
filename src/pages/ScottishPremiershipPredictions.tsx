@@ -15,11 +15,11 @@ export default function ScottishPremiershipPredictions() {
     name: 'Scottish Premiership (SPFL) AI Football Predictions: Celtic, Rangers, Aberdeen & Hearts',
     description:
       'Daily Scottish Premiership (SPFL) AI football predictions, Over 2.5 goals, corners, and Asian Handicap forecasts for Celtic, Rangers, Aberdeen, and Hearts.',
-    url: 'https://predictpro.guru/scottish-premiership-predictions',
+    url: 'https://www.predictpro.guru/scottish-premiership-predictions',
     creator: {
       '@type': 'Organization',
       name: 'PredictPro',
-      url: 'https://predictpro.guru',
+      url: 'https://www.predictpro.guru',
     },
   };
 

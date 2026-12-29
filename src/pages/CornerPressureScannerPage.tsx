@@ -83,7 +83,7 @@ export const CornerPressureScannerPage: React.FC = () => {
       <SEO
         title="Corner Tempo & 1st-Half Corners Scanner | PredictPro"
         description="Per-90 team corner won/conceded matrix, First-Half Over 4.5 Corners tempo, and Poisson Over 8.5 / 9.5 / 10.5 Corners & Corner Handicap scanner."
-        canonicalUrl="https://predictpro.guru/corner-stats-scanner"
+        canonicalUrl="https://www.predictpro.guru/corner-stats-scanner"
       />
       <Navbar />
 

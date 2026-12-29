@@ -76,11 +76,11 @@ export default function AsianHandicapPredictions() {
           name: 'Asian Handicap Football Predictions Today (-0.5, -0.75, -1.0 & -1.5 Lines)',
           description:
             'Mathematical Asian Handicap football predictions eliminating the draw outcome with lower bookmaker vig and expected goal (xG) margin differentials.',
-          url: 'https://predictpro.guru/asian-handicap-predictions',
+          url: 'https://www.predictpro.guru/asian-handicap-predictions',
           creator: {
             '@type': 'Organization',
             name: 'PredictPro',
-            url: 'https://predictpro.guru',
+            url: 'https://www.predictpro.guru',
           },
         },
         {

@@ -45,11 +45,11 @@ export default function FiveOddsPredictions() {
           name: 'Sure 5 Odds & 10 Odds Daily Football Accumulator Predictions',
           description:
             'Daily 5.00 Odds 4-fold and 10.00 Odds 5-fold football accumulator predictions built with uncorrelated league selections and Poisson goal probabilities.',
-          url: 'https://predictpro.guru/5-odds-predictions',
+          url: 'https://www.predictpro.guru/5-odds-predictions',
           creator: {
             '@type': 'Organization',
             name: 'PredictPro',
-            url: 'https://predictpro.guru',
+            url: 'https://www.predictpro.guru',
           },
         },
       ],

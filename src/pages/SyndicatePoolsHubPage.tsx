@@ -214,7 +214,7 @@ export const SyndicatePoolsHubPage: React.FC = () => {
       <SEO
         title="17-Game Jackpot Syndicate & Mini-Leagues | PredictPro"
         description="Join collaborative 17-Game Mega Jackpot permutation syndicates (SportPesa, Betika, SportyBet) or create private CLV Mini-Leagues with shareable invite codes."
-        canonicalUrl="https://predictpro.guru/syndicate-pools"
+        canonicalUrl="https://www.predictpro.guru/syndicate-pools"
       />
       <Navbar />
 

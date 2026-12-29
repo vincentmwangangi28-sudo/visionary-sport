@@ -13,11 +13,11 @@ export default function BrazilianSerieAPredictions() {
     name: 'Brazilian Serie A (Brasileirão) Football Predictions: Flamengo, Palmeiras & Botafogo',
     description:
       'Daily Brasileirão Serie A football predictions, 1X2 home advantage probabilities, Under/Over 2.5 goals, and BTTS tips across Brazil’s top flight.',
-    url: 'https://predictpro.guru/brazilian-serie-a-predictions',
+    url: 'https://www.predictpro.guru/brazilian-serie-a-predictions',
     creator: {
       '@type': 'Organization',
       name: 'PredictPro',
-      url: 'https://predictpro.guru',
+      url: 'https://www.predictpro.guru',
     },
   };
 

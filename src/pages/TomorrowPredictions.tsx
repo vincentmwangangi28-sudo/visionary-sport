@@ -82,11 +82,11 @@ export default function TomorrowPredictions() {
           name: "Tomorrow's AI Football Predictions & Early Opening Line Value Picks",
           description:
             'Early-market AI football predictions for tomorrow across 40+ global leagues. Beat bookmaker odds compression with Poisson xG models, BTTS, Over 2.5, and 1X2 banker forecasts.',
-          url: 'https://predictpro.guru/tomorrow-predictions',
+          url: 'https://www.predictpro.guru/tomorrow-predictions',
           creator: {
             '@type': 'Organization',
             name: 'PredictPro',
-            url: 'https://predictpro.guru',
+            url: 'https://www.predictpro.guru',
           },
         },
         {

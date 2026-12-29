@@ -451,7 +451,7 @@ export default function RefereeStatsPredictions() {
       name: 'Football Referee Card Stats, VAR Penalty Rates & Bookings Predictions Today',
       description:
         'Quantitative referee strictness database tracking yellow cards per 90, fouls per card, VAR penalty rates, and Over 3.5/4.5 cards predictions.',
-      url: 'https://predictpro.guru/referee-stats-predictions',
+      url: 'https://www.predictpro.guru/referee-stats-predictions',
     }),
     []
   );

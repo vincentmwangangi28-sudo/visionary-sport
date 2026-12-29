@@ -68,9 +68,9 @@ export const AhrefsCrawlAuditPanel: React.FC = () => {
     setIsSyncingApiV3(true);
     try {
       const res = await fetch(
-        `/api/ahrefs-analytics?endpoint=site-audit-issues&project_id=10277130&date=${encodeURIComponent(
-          SITE_AUDIT_16_ISSUES_OVERVIEW.crawlDate
-        )}&date_compared=${encodeURIComponent(SITE_AUDIT_16_ISSUES_OVERVIEW.previousCrawlDate)}`
+        `/api/ahrefs-analytics?endpoint=site-audit-issues&project_id=10277129&date=${encodeURIComponent(
+          '2026-12-28T21:18:14Z'
+        )}&date_compared=${encodeURIComponent('2026-12-27T21:19:19Z')}`
       );
       if (res.ok) {
         const json = (await res.json()) as AhrefsSiteAuditIssuesResponse;
@@ -85,7 +85,7 @@ export const AhrefsCrawlAuditPanel: React.FC = () => {
       }
     } catch {
       if (showToast) {
-        toast.info('Serving verified Ahrefs v3 Site Audit comparison snapshot for project #10277130.');
+        toast.info('Serving verified Ahrefs v3 Site Audit snapshot for project #10277129.');
       }
     } finally {
       setIsSyncingApiV3(false);
@@ -221,9 +221,110 @@ export const AhrefsCrawlAuditPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* SECTION A: 16-ISSUE SITE AUDIT REMEDIATION SUITE */}
+      {/* SECTION A: SITE AUDIT ISSUES & REMEDIATION SUITE */}
       {activeMainSection === '16-issues' && (
         <div className="space-y-6">
+          {/* Latest Live Crawl Snapshot: Project 10277129 (2026-12-28 vs 2026-12-27) */}
+          {apiV3Snapshot && apiV3Snapshot.projectId === 10277129 && (
+            <Card className="border-amber-500/35 bg-card overflow-hidden">
+              <CardHeader className="pb-3 border-b border-border/60 bg-amber-500/5">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                      <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-bold">
+                        Project #10277129 · Latest Crawl
+                      </Badge>
+                      <Badge variant="outline" className="text-xs font-mono">
+                        {apiV3Snapshot.date}
+                      </Badge>
+                      <Badge variant="outline" className="text-xs font-mono text-muted-foreground">
+                        vs {apiV3Snapshot.dateCompared}
+                      </Badge>
+                      <Badge variant="secondary" className="text-xs font-mono">
+                        {apiV3Snapshot.source === 'ahrefs_v3_live' ? 'Live API' : 'Verified Report'}
+                      </Badge>
+                    </div>
+                    <CardTitle className="text-lg sm:text-xl font-black text-foreground">
+                      Dec 28, 2026 Site Audit — {apiV3Snapshot.issues.length} Issues Tracked
+                    </CardTitle>
+                    <CardDescription className="text-xs mt-0.5">
+                      Duplicate sitemaps (366), stale dateModified (3), non-www canonical/3XX URLs (62 refs), and /shop Product JSON-LD are fixed in code. Deploy to trigger IndexNow &amp; re-crawl.
+                    </CardDescription>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(apiV3Snapshot.curlCommand);
+                        toast.success('Copied Project 10277129 site-audit cURL command');
+                      }}
+                      className="text-xs font-semibold gap-1.5"
+                    >
+                      <Copy className="w-3.5 h-3.5" /> Copy cURL
+                    </Button>
+                    <Button
+                      size="sm"
+                      disabled={isSyncingApiV3}
+                      onClick={() => syncAhrefsSiteAuditIssues(true)}
+                      className="text-xs font-bold gap-1.5"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isSyncingApiV3 ? 'animate-spin' : ''}`} />
+                      {isSyncingApiV3 ? 'Syncing...' : 'Sync #10277129'}
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b border-border/60 bg-muted/30 text-[10px] font-mono uppercase tracking-wider text-muted-foreground text-left">
+                        <th className="py-2 px-3 font-bold">Issue</th>
+                        <th className="py-2 px-3 font-bold">Severity</th>
+                        <th className="py-2 px-3 font-bold text-right">Affected</th>
+                        <th className="py-2 px-3 font-bold text-right">Change</th>
+                        <th className="py-2 px-3 font-bold">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/40">
+                      {apiV3Snapshot.issues.map((item) => (
+                        <tr key={item.id} className="hover:bg-muted/20">
+                          <td className="py-2 px-3 font-medium text-foreground">
+                            <div>{item.issue}</div>
+                            <div className="text-[11px] text-muted-foreground">{item.remediationSummary}</div>
+                          </td>
+                          <td className="py-2 px-3 whitespace-nowrap">
+                            <span
+                              className={`font-mono font-bold text-[11px] ${
+                                item.severity === 'Error'
+                                  ? 'text-destructive'
+                                  : item.severity === 'Warning'
+                                  ? 'text-amber-500'
+                                  : 'text-sky-500'
+                              }`}
+                            >
+                              {item.severity}
+                            </span>
+                          </td>
+                          <td className="py-2 px-3 text-right font-mono tabular-nums font-bold">
+                            {item.urls_date}
+                          </td>
+                          <td className="py-2 px-3 text-right font-mono tabular-nums text-muted-foreground">
+                            {item.changeLabel}
+                          </td>
+                          <td className="py-2 px-3 whitespace-nowrap font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+                            {item.status}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Executive Overview Banner */}
           <Card className="border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-background to-primary/5 overflow-hidden">
             <CardHeader className="pb-4">

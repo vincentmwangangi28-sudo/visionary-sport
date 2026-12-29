@@ -80,11 +80,11 @@ export default function TwoOddsPredictions() {
           name: 'Sure 2 Odds & 3 Odds Daily Football Predictions (Rollover Banker Tickets)',
           description:
             'Daily Sure 2.00 Odds and 3.00 Odds football banker doubles and rollover challenge tickets powered by low-variance Poisson probability models.',
-          url: 'https://predictpro.guru/2-odds-predictions',
+          url: 'https://www.predictpro.guru/2-odds-predictions',
           creator: {
             '@type': 'Organization',
             name: 'PredictPro',
-            url: 'https://predictpro.guru',
+            url: 'https://www.predictpro.guru',
           },
         },
       ],

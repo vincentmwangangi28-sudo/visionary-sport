@@ -15,11 +15,11 @@ export default function BelgianProLeaguePredictions() {
     name: 'Belgian Pro League (Jupiler Pro League) AI Football Predictions: Club Brugge, Anderlecht & Genk',
     description:
       'Daily Belgian Jupiler Pro League AI football predictions, BTTS, Over 2.5 goals, and Championship Playoff xG forecasts for Club Brugge, Anderlecht, Genk, and Union SG.',
-    url: 'https://predictpro.guru/belgian-pro-league-predictions',
+    url: 'https://www.predictpro.guru/belgian-pro-league-predictions',
     creator: {
       '@type': 'Organization',
       name: 'PredictPro',
-      url: 'https://predictpro.guru',
+      url: 'https://www.predictpro.guru',
     },
   };
 

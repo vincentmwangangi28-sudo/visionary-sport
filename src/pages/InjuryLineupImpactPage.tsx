@@ -283,7 +283,7 @@ export const InjuryLineupImpactPage: React.FC = () => {
       <SEO
         title="Confirmed Lineups, Key Injuries & xG Impact Analyzer"
         description="Interactive Lineup & Injury xG Impact Simulator. Toggle starters IN or OUT to see how absences shift Expected Goals (xG), xGA, and Fair 1X2 Odds."
-        canonicalUrl="https://predictpro.guru/injury-lineup-impact"
+        canonicalUrl="https://www.predictpro.guru/injury-lineup-impact"
       />
       <Navbar />
 

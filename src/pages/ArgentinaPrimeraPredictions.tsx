@@ -15,11 +15,11 @@ export default function ArgentinaPrimeraPredictions() {
     name: 'Argentina Liga Profesional (Primera División) AI Predictions: River Plate & Boca Juniors',
     description:
       'Daily Argentine Primera División (Liga Profesional) AI football predictions, Under/Over 2.5 goals, Draw No Bet, and 1X2 odds for River Plate, Boca Juniors, and Racing Club.',
-    url: 'https://predictpro.guru/argentina-primera-predictions',
+    url: 'https://www.predictpro.guru/argentina-primera-predictions',
     creator: {
       '@type': 'Organization',
       name: 'PredictPro',
-      url: 'https://predictpro.guru',
+      url: 'https://www.predictpro.guru',
     },
   };
 

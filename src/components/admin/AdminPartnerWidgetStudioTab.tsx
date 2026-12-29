@@ -38,7 +38,7 @@ export const AdminPartnerWidgetStudioTab: React.FC = () => {
         : widgetType === 'BOOKING_CODE_MINI'
         ? 'booking-codes'
         : 'daily-bankers';
-    return `https://predictpro.guru/embed/${slug}?theme=${theme.toLowerCase()}&league=${encodeURIComponent(
+    return `https://www.predictpro.guru/embed/${slug}?theme=${theme.toLowerCase()}&league=${encodeURIComponent(
       leagueFilter
     )}&ref=${encodeURIComponent(partnerRefId || 'partner')}`;
   }, [widgetType, theme, leagueFilter, partnerRefId]);
@@ -105,7 +105,7 @@ export const AdminPartnerWidgetStudioTab: React.FC = () => {
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
-              Generate ready-to-paste HTML `&lt;iframe&gt;` widgets for partner football blogs, news portals, and tipster websites. Every embed includes a high-authority `rel=&quot;dofollow&quot;` SEO backlink to `https://predictpro.guru`.
+              Generate ready-to-paste HTML `&lt;iframe&gt;` widgets for partner football blogs, news portals, and tipster websites. Every embed includes a high-authority `rel=&quot;dofollow&quot;` SEO backlink to `https://www.predictpro.guru`.
             </p>
           </div>
           <Button

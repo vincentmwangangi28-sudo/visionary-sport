@@ -143,5 +143,3 @@ User-agent: DotBot
 Disallow: /
 
 Sitemap: https://www.predictpro.guru/sitemap-index.xml
-Sitemap: https://www.predictpro.guru/sitemap-discover-news.xml
-Sitemap: https://www.predictpro.guru/sitemap-yandex.xml

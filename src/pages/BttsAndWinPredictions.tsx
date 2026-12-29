@@ -41,11 +41,11 @@ export default function BttsAndWinPredictions() {
           name: 'Both Teams to Score and Win (BTTS & Win / BTTS & Over 2.5) Football Predictions Today',
           description:
             'High-odds Both Teams to Score & Match Winner (BTTS + Win) and BTTS + Over 2.5 Goals combo predictions backed by Bivariate Poisson scoreline probabilities.',
-          url: 'https://predictpro.guru/both-teams-to-score-and-win-predictions',
+          url: 'https://www.predictpro.guru/both-teams-to-score-and-win-predictions',
           creator: {
             '@type': 'Organization',
             name: 'PredictPro',
-            url: 'https://predictpro.guru',
+            url: 'https://www.predictpro.guru',
           },
         },
       ],

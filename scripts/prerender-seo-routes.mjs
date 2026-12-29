@@ -21,6 +21,7 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const SITEMAP_PATH = path.join(ROOT_DIR, 'public', 'sitemap.xml');
 
 const BASE_URL = 'https://www.predictpro.guru';
+const BUILD_MODIFIED_ISO = new Date().toISOString().replace(/\.\d{3}Z$/, '+00:00');
 
 const ROUTE_META = {
   '/': {
@@ -1624,6 +1625,7 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
       name: title,
       description: description,
       url: canonicalUrl,
+      dateModified: BUILD_MODIFIED_ISO,
       license: 'https://creativecommons.org/licenses/by/4.0/',
       isAccessibleForFree: true,
       creator: {
@@ -1640,6 +1642,31 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
       ],
     },
   ];
+
+  // 1b. Product JSON-LD for /shop so non-JS crawlers always validate Product schema
+  if (routePath === '/shop') {
+    graph.push({
+      '@type': 'Product',
+      '@id': `${BASE_URL}/shop#product`,
+      name: 'PredictPro Open-Access Football Analytics & Community Pass',
+      description:
+        'All PredictPro AI football predictions, Expected Goals (xG) models, Correct Score Poisson matrices, and 40+ league analytics are 100% free with zero paywalls.',
+      image: `${BASE_URL}/og-image.jpg`,
+      brand: {
+        '@type': 'Brand',
+        name: 'PredictPro',
+      },
+      offers: {
+        '@type': 'Offer',
+        url: `${BASE_URL}/shop`,
+        priceCurrency: 'USD',
+        price: '0.00',
+        priceValidUntil: '2027-12-31',
+        availability: 'https://schema.org/InStock',
+        itemCondition: 'https://schema.org/NewCondition',
+      },
+    });
+  }
 
   // 2. Category Page ItemList Schema (/blog, /tournaments, /standings, /predict)
   if (routePath === '/blog') {
@@ -1851,7 +1878,7 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
       '@id': canonicalUrl,
     },
     datePublished: '2025-01-15T08:00:00+00:00',
-    dateModified: '2026-11-13T06:00:00+00:00',
+    dateModified: BUILD_MODIFIED_ISO,
     author: {
       '@type': 'Organization',
       name: isBlog ? 'PredictPro Quantitative Research Desk' : 'PredictPro Data Science Desk',

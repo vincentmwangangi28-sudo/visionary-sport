@@ -122,7 +122,7 @@ export const AIBrandRadarPanel: React.FC = () => {
     const newRecord: IndexNowDeltaRecord = {
       id: `in-${Date.now()}`,
       urlPath: cleanPath,
-      canonicalUrl: `https://predictpro.guru${cleanPath === '/' ? '/' : cleanPath}`,
+      canonicalUrl: `https://www.predictpro.guru${cleanPath === '/' ? '/' : cleanPath}`,
       changeReason: 'Manual operator delta queue addition',
       lastModifiedIso: new Date().toISOString(),
       contentHashSha256: Array.from({ length: 64 }, (_, i) =>

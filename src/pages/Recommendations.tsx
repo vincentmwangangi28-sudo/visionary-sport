@@ -171,7 +171,7 @@ export default function Recommendations() {
     const topPicks = predictions.slice(0, 3).map(p => 
       `• ${p.home_team} vs ${p.away_team} ➔ ${p.predicted_outcome || p.prediction || 'Home Win'} (${getConfidence(p) || 75}% Conf)`
     ).join('\n');
-    return `🔥 PredictPro AI Recommended Football Bets Today:\n\n${topPicks}\n\nView full verified algorithmic recommendations: https://predictpro.guru/recommendations`;
+    return `🔥 PredictPro AI Recommended Football Bets Today:\n\n${topPicks}\n\nView full verified algorithmic recommendations: https://www.predictpro.guru/recommendations`;
   }, [predictions]);
 
   return (

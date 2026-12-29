@@ -235,7 +235,7 @@ export const TacticalMismatchMatrixPage: React.FC = () => {
       <SEO
         title="Tactical Style Mismatch, PPDA & Coaching DNA Matrix"
         description="Analyze tactical mismatches: High-Line vs Low-Block counters, PPDA pressing intensity, and wing-cross overloads for Bet Builder picks."
-        canonicalUrl="https://predictpro.guru/tactical-mismatch-matrix"
+        canonicalUrl="https://www.predictpro.guru/tactical-mismatch-matrix"
       />
       <Navbar />
 

@@ -365,7 +365,7 @@ export const AlertCenterPage: React.FC = () => {
     const digest = [
       '🔥 *PREDICTPRO DAILY AI BANKER DIGEST*',
       ...lines,
-      '📲 Copy 1-Click Booking Codes: https://predictpro.guru/community-slips',
+      '📲 Copy 1-Click Booking Codes: https://www.predictpro.guru/community-slips',
     ].join('\n');
 
     try {
