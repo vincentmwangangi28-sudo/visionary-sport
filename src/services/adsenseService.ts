@@ -12,6 +12,8 @@ export interface AdSenseConfig {
   monetagEnabled: boolean;
   monetagVignettesEnabled: boolean;
   monetagMultitagEnabled: boolean;
+  monetagInPageEnabled: boolean;
+  monetagDirectTagEnabled: boolean;
   monetagVignetteInitialDelaySec: number;
   monetagVignetteOrganicDelaySec: number;
   monetagVignetteCooldownSec: number;
@@ -31,7 +33,7 @@ export interface AdSenseConfig {
 }
 
 const STORAGE_KEY = 'predictpro_adsense_config_v1';
-const CURRENT_AD_CONFIG_VERSION = 3;
+const CURRENT_AD_CONFIG_VERSION = 4;
 const ADSENSE_CHANGE_EVENT = 'predictpro:adsense-config-changed';
 
 export const DEFAULT_ADSENSE_PUB_ID = '';
@@ -50,9 +52,11 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   monetagEnabled: true,
   monetagVignettesEnabled: true,
   monetagMultitagEnabled: true,
-  monetagVignetteInitialDelaySec: 15,
-  monetagVignetteOrganicDelaySec: 45,
-  monetagVignetteCooldownSec: 120,
+  monetagInPageEnabled: false,
+  monetagDirectTagEnabled: false,
+  monetagVignetteInitialDelaySec: 8,
+  monetagVignetteOrganicDelaySec: 12,
+  monetagVignetteCooldownSec: 75,
   monetagInPageRotationSec: 60,
   hilltopAdsEnabled: false,
   hilltopPopEnabled: false,
@@ -92,17 +96,28 @@ export function getAdSenseConfig(): AdSenseConfig {
         typeof parsed.monetagVignettesEnabled === 'boolean' ? parsed.monetagVignettesEnabled : true,
       monetagMultitagEnabled:
         typeof parsed.monetagMultitagEnabled === 'boolean' ? parsed.monetagMultitagEnabled : true,
+      monetagInPageEnabled:
+        isCurrentVersion && typeof parsed.monetagInPageEnabled === 'boolean'
+          ? parsed.monetagInPageEnabled
+          : false,
+      monetagDirectTagEnabled:
+        isCurrentVersion && typeof parsed.monetagDirectTagEnabled === 'boolean'
+          ? parsed.monetagDirectTagEnabled
+          : false,
       monetagVignetteInitialDelaySec:
+        isCurrentVersion &&
         typeof parsed.monetagVignetteInitialDelaySec === 'number' &&
         Number.isFinite(parsed.monetagVignetteInitialDelaySec)
           ? Math.min(300, Math.max(0, Math.round(parsed.monetagVignetteInitialDelaySec)))
           : DEFAULT_ADSENSE_CONFIG.monetagVignetteInitialDelaySec,
       monetagVignetteOrganicDelaySec:
+        isCurrentVersion &&
         typeof parsed.monetagVignetteOrganicDelaySec === 'number' &&
         Number.isFinite(parsed.monetagVignetteOrganicDelaySec)
           ? Math.min(300, Math.max(0, Math.round(parsed.monetagVignetteOrganicDelaySec)))
           : DEFAULT_ADSENSE_CONFIG.monetagVignetteOrganicDelaySec,
       monetagVignetteCooldownSec:
+        isCurrentVersion &&
         typeof parsed.monetagVignetteCooldownSec === 'number' &&
         Number.isFinite(parsed.monetagVignetteCooldownSec)
           ? Math.min(900, Math.max(30, Math.round(parsed.monetagVignetteCooldownSec)))

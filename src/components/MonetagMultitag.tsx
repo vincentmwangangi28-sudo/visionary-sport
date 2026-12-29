@@ -99,6 +99,8 @@ export const MonetagMultitag: React.FC = () => {
           isAdFree: isAdFreeUser,
           includeVignettes: false,
           includeMultiTag325033: adConfig.monetagMultitagEnabled,
+          includeInPageTags: adConfig.monetagInPageEnabled,
+          includeDirectTag12557967: adConfig.monetagDirectTagEnabled,
           activeInPageZone,
         });
       } else {
@@ -116,6 +118,8 @@ export const MonetagMultitag: React.FC = () => {
           isAdFree: isAdFreeUser,
           includeVignettes: mountVignetteNow,
           includeMultiTag325033: adConfig.monetagMultitagEnabled,
+          includeInPageTags: adConfig.monetagInPageEnabled,
+          includeDirectTag12557967: adConfig.monetagDirectTagEnabled,
           activeInPageZone,
           activeVignetteZone: schedule.zoneId,
         });
@@ -131,6 +135,8 @@ export const MonetagMultitag: React.FC = () => {
               isAdFree: isAdFreeUser,
               includeVignettes: true,
               includeMultiTag325033: adConfig.monetagMultitagEnabled,
+              includeInPageTags: adConfig.monetagInPageEnabled,
+              includeDirectTag12557967: adConfig.monetagDirectTagEnabled,
               activeInPageZone: resolveActiveMonetagInPageZone(false),
               activeVignetteZone: schedule.zoneId,
             });
@@ -177,6 +183,8 @@ export const MonetagMultitag: React.FC = () => {
     adConfig.monetagEnabled,
     adConfig.monetagVignettesEnabled,
     adConfig.monetagMultitagEnabled,
+    adConfig.monetagInPageEnabled,
+    adConfig.monetagDirectTagEnabled,
     adConfig.monetagVignetteInitialDelaySec,
     adConfig.monetagVignetteOrganicDelaySec,
     adConfig.monetagVignetteCooldownSec,

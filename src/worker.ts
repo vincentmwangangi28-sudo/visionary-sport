@@ -46,12 +46,26 @@ export default {
 
     // 1. Handle /mcp agentic protocol discovery
     if (url.pathname === '/mcp' || url.pathname === '/api/a2a') {
-      return mcpHandler(request);
+      try {
+        return await mcpHandler(request);
+      } catch {
+        return new Response(JSON.stringify({ error: 'MCP handler error' }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
     }
 
     // 2. Handle all /api/* serverless endpoints
     if (url.pathname.startsWith('/api/')) {
-      return handleApiRequest({ request, env });
+      try {
+        return await handleApiRequest({ request, env });
+      } catch {
+        return new Response(JSON.stringify({ error: 'API handler error' }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+        });
+      }
     }
 
     // 3. Enforce single isolated CSP header strictly on the sandboxed Adsterra banner frame.

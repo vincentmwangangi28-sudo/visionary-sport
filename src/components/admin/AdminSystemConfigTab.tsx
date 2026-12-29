@@ -144,7 +144,7 @@ export const AdminSystemConfigTab: React.FC = () => {
         actorEmail: 'vincentmwangangi28@gmail.com',
         category: 'config',
         action: 'Updated Monetag Monetization & Display Intervals',
-        details: `Saved live config: VIP=${config.vipGateEnforced ? 'Strict' : 'Off'}, Model=${config.geminiModel}, Ads=${adConfig.enabled ? 'Enabled' : 'Disabled'}, Monetag=${adConfig.monetagEnabled}, Vignettes=${adConfig.monetagVignettesEnabled}, MultiTag=${adConfig.monetagMultitagEnabled}, VignetteDelay=${adConfig.monetagVignetteInitialDelaySec}s/${adConfig.monetagVignetteOrganicDelaySec}s, VignetteCooldown=${adConfig.monetagVignetteCooldownSec}s, InPageRotation=${adConfig.monetagInPageRotationSec}s, Adsterra=${adConfig.adsterraEnabled}, HilltopAds=${adConfig.hilltopAdsEnabled}, HilltopPop=${adConfig.hilltopPopEnabled}`,
+        details: `Saved live config: VIP=${config.vipGateEnforced ? 'Strict' : 'Off'}, Model=${config.geminiModel}, Ads=${adConfig.enabled ? 'Enabled' : 'Disabled'}, Monetag=${adConfig.monetagEnabled}, Vignettes=${adConfig.monetagVignettesEnabled}, MultiTag=${adConfig.monetagMultitagEnabled}, InPage=${adConfig.monetagInPageEnabled}, DirectTag=${adConfig.monetagDirectTagEnabled}, VignetteDelay=${adConfig.monetagVignetteInitialDelaySec}s/${adConfig.monetagVignetteOrganicDelaySec}s, VignetteCooldown=${adConfig.monetagVignetteCooldownSec}s, InPageRotation=${adConfig.monetagInPageRotationSec}s, Adsterra=${adConfig.adsterraEnabled}, HilltopAds=${adConfig.hilltopAdsEnabled}, HilltopPop=${adConfig.hilltopPopEnabled}`,
         severity: config.maintenanceMode ? 'warning' : 'info',
         ipAddress: '197.237.142.88 (Nairobi, KE)',
       });
@@ -661,13 +661,41 @@ export const AdminSystemConfigTab: React.FC = () => {
               <div className="space-y-0.5 pr-2">
                 <Label className="text-xs font-medium cursor-pointer">Monetag MultiTag (Zone 325033 · quge5.com)</Label>
                 <p className="text-[11px] text-muted-foreground">
-                  Smart all-in-one Monetag tag active across all public routes alongside rotating In-Page &amp; Push tags.
+                  Top earner — smart all-in-one tag active across all public routes (child zone #12512694 earned $1.158 CPM / 52.5% of profit).
                 </p>
               </div>
               <Switch
                 checked={adConfig.monetagMultitagEnabled}
                 onCheckedChange={(checked) => handleAdConfigChange('monetagMultitagEnabled', checked)}
               />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/20">
+                <div className="space-y-0.5 pr-2">
+                  <Label className="text-xs font-medium cursor-pointer">In-Page Tags (12512790 &amp; 12557959 · nap5k.com)</Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Paused by default: 4,631 impressions earned $0.011 ($0.002 CPM). Re-enable anytime to re-test.
+                  </p>
+                </div>
+                <Switch
+                  checked={adConfig.monetagInPageEnabled}
+                  onCheckedChange={(checked) => handleAdConfigChange('monetagInPageEnabled', checked)}
+                />
+              </div>
+
+              <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/20">
+                <div className="space-y-0.5 pr-2">
+                  <Label className="text-xs font-medium cursor-pointer">Direct Tag (12557967 · 5gvci.com)</Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Paused by default: recorded 0 impressions / $0.000 in Monetag stats. Re-enable anytime to re-test.
+                  </p>
+                </div>
+                <Switch
+                  checked={adConfig.monetagDirectTagEnabled}
+                  onCheckedChange={(checked) => handleAdConfigChange('monetagDirectTagEnabled', checked)}
+                />
+              </div>
             </div>
 
             {/* Editable Monetag Display Interval Controls */}
@@ -702,7 +730,7 @@ export const AdminSystemConfigTab: React.FC = () => {
                     }
                     className="h-8 text-xs font-mono"
                   />
-                  <p className="text-[10px] text-muted-foreground">Default: 15s (0–300)</p>
+                  <p className="text-[10px] text-muted-foreground">Default: 8s (0–300)</p>
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="monetag-vig-organic" className="text-[11px] font-medium">
@@ -722,7 +750,7 @@ export const AdminSystemConfigTab: React.FC = () => {
                     }
                     className="h-8 text-xs font-mono"
                   />
-                  <p className="text-[10px] text-muted-foreground">Default: 45s (0–300)</p>
+                  <p className="text-[10px] text-muted-foreground">Default: 12s (0–300)</p>
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="monetag-vig-cooldown" className="text-[11px] font-medium">
@@ -742,7 +770,7 @@ export const AdminSystemConfigTab: React.FC = () => {
                     }
                     className="h-8 text-xs font-mono"
                   />
-                  <p className="text-[10px] text-muted-foreground">Default: 120s (30–900)</p>
+                  <p className="text-[10px] text-muted-foreground">Default: 75s (30–900)</p>
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="monetag-inpage-rot" className="text-[11px] font-medium">
@@ -781,14 +809,14 @@ export const AdminSystemConfigTab: React.FC = () => {
                 });
                 const liveGlobal = adConfig.enabled && adConfig.monetagEnabled && !adConfig.testMode && !adConfig.adsenseReviewMode;
                 const zones = [
-                  { id: '325033', role: 'MultiTag', domain: 'quge5.com', active: liveGlobal && adConfig.monetagMultitagEnabled, current: false },
-                  { id: '12512790', role: 'In-Page (1/2)', domain: 'nap5k.com', active: liveGlobal, current: activeInPage === '12512790' },
-                  { id: '12557959', role: 'In-Page (2/2)', domain: 'nap5k.com', active: liveGlobal, current: activeInPage === '12557959' },
-                  { id: '12557967', role: 'Direct Tag', domain: '5gvci.com', active: liveGlobal, current: false },
-                  { id: '12557973', role: 'Vignette (1/3)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557973' },
-                  { id: '12557974', role: 'Vignette (2/3)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557974' },
-                  { id: '12557975', role: 'Vignette (3/3)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557975' },
+                  { id: '325033', role: 'MultiTag ($1.16 top)', domain: 'quge5.com', active: liveGlobal && adConfig.monetagMultitagEnabled, current: false },
+                  { id: '12557974', role: 'Vignette 1/3 ($0.57)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557974' },
+                  { id: '12557975', role: 'Vignette 2/3 ($0.37)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557975' },
+                  { id: '12557973', role: 'Vignette 3/3 ($0.25)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557973' },
                   { id: '12512698', role: 'Service Worker', domain: '/sw.js', active: liveGlobal, current: false },
+                  { id: '12512790', role: 'In-Page ($0.004)', domain: 'nap5k.com', active: liveGlobal && adConfig.monetagInPageEnabled, current: adConfig.monetagInPageEnabled && activeInPage === '12512790' },
+                  { id: '12557959', role: 'In-Page ($0.000)', domain: 'nap5k.com', active: liveGlobal && adConfig.monetagInPageEnabled, current: adConfig.monetagInPageEnabled && activeInPage === '12557959' },
+                  { id: '12557967', role: 'Direct Tag (0 impr)', domain: '5gvci.com', active: liveGlobal && adConfig.monetagDirectTagEnabled, current: false },
                 ];
                 return (
                   <div className="pt-3 mt-1 border-t border-border/70 space-y-2" data-testid="admin-monetag-zones-status">

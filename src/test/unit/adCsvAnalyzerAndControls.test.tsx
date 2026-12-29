@@ -154,9 +154,11 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     expect(defaults.monetagEnabled).toBe(true);
     expect(defaults.monetagVignettesEnabled).toBe(true);
     expect(defaults.monetagMultitagEnabled).toBe(true);
-    expect(defaults.monetagVignetteInitialDelaySec).toBe(15);
-    expect(defaults.monetagVignetteOrganicDelaySec).toBe(45);
-    expect(defaults.monetagVignetteCooldownSec).toBe(120);
+    expect(defaults.monetagInPageEnabled).toBe(false);
+    expect(defaults.monetagDirectTagEnabled).toBe(false);
+    expect(defaults.monetagVignetteInitialDelaySec).toBe(8);
+    expect(defaults.monetagVignetteOrganicDelaySec).toBe(12);
+    expect(defaults.monetagVignetteCooldownSec).toBe(75);
     expect(defaults.monetagInPageRotationSec).toBe(60);
     expect(defaults.adsterraEnabled).toBe(false);
     expect(defaults.hilltopAdsEnabled).toBe(false);
@@ -167,7 +169,7 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     localStorage.setItem(
       'predictpro_adsense_config_v1',
       JSON.stringify({
-        configVersion: 3,
+        configVersion: 4,
         monetagVignetteInitialDelaySec: -10,
         monetagVignetteOrganicDelaySec: 999,
         monetagVignetteCooldownSec: 5,
@@ -193,7 +195,7 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
 
   it('pauses all third-party ad tags and banners when AdSense Review Mode is enabled', async () => {
     expect(getAdSenseConfig().adsenseReviewMode).toBe(false);
-    saveAdSenseConfig({ adsterraEnabled: true, hilltopAdsEnabled: true });
+    saveAdSenseConfig({ adsterraEnabled: true, hilltopAdsEnabled: true, monetagInPageEnabled: true });
 
     const { rerender } = render(
       <MemoryRouter initialEntries={['/']}>

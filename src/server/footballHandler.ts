@@ -801,22 +801,57 @@ function formatEspnDateYmd(ms: number): string {
 
 
 
+function isCloudflareWorkerRuntime(): boolean {
+  try {
+    const ua = typeof navigator !== 'undefined' ? String(navigator.userAgent || '') : '';
+    if (/Cloudflare-Workers/i.test(ua)) return true;
+    if (
+      typeof window === 'undefined' &&
+      typeof (globalThis as Record<string, unknown>).WebSocketPair !== 'undefined'
+    ) {
+      return true;
+    }
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
 let espnCooldownUntil = 0;
 let espnActiveCount = 0;
 const espnWaitQueue: Array<() => void> = [];
 const espnInflightMap = new Map<string, Promise<{ ok: boolean; status: number; text: string; errorCategory?: ErrorCategory; errorMessage?: string }>>();
 const espnResponseCache = new Map<string, { expiresAt: number; status: number; text: string }>();
 
-async function acquireEspnSlot(): Promise<void> {
+async function acquireEspnSlot(): Promise<boolean> {
+  // Never share module-level wait queues across incoming Cloudflare Worker requests
+  if (isCloudflareWorkerRuntime()) return false;
   const maxConcurrent = typeof window !== 'undefined' ? 2 : 4;
   if (espnActiveCount < maxConcurrent) {
     espnActiveCount++;
-    return;
+    return true;
   }
-  await new Promise<void>((resolve) => espnWaitQueue.push(resolve));
+  await new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guardTimer);
+      resolve();
+    };
+    const guardTimer = setTimeout(() => {
+      const idx = espnWaitQueue.indexOf(finish);
+      if (idx !== -1) espnWaitQueue.splice(idx, 1);
+      espnActiveCount++;
+      finish();
+    }, 4500);
+    espnWaitQueue.push(finish);
+  });
+  return true;
 }
 
-function releaseEspnSlot(): void {
+function releaseEspnSlot(acquired: boolean): void {
+  if (!acquired) return;
   if (espnWaitQueue.length > 0) {
     const next = espnWaitQueue.shift()!;
     next();
@@ -872,79 +907,92 @@ async function fetchWithBrowserSafeTimeout(url: string, timeoutMs = 4200): Promi
     });
   }
 
-  let pending = espnInflightMap.get(url);
-  if (!pending) {
-    pending = (async () => {
-      await acquireEspnSlot();
-      try {
-        if (isEspnInCooldown()) {
-          return { ok: false, status: 503, text: '{}', errorCategory: 'rate_limited' as ErrorCategory };
-        }
+  const isWorker = isCloudflareWorkerRuntime();
+  const executeSingle = async (): Promise<{ ok: boolean; status: number; text: string; errorCategory?: ErrorCategory; errorMessage?: string }> => {
+    const acquired = await acquireEspnSlot();
+    try {
+      if (isEspnInCooldown()) {
+        return { ok: false, status: 503, text: '{}', errorCategory: 'rate_limited' as ErrorCategory };
+      }
 
-        const attemptFetch = async (): Promise<{ ok: boolean; status: number; text: string; errorCategory?: ErrorCategory; errorMessage?: string }> => {
-          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-          try {
-            const res = await fetch(url, {
-              headers: CHROME_HEADERS,
-              ...(controller ? { signal: controller.signal } : {}),
-            });
-            if (timer) clearTimeout(timer);
-            if (!res.ok) {
-              if (res.status === 429 || res.status === 403) {
-                markEspnCooldown(120_000, true);
-              }
-              return {
-                ok: false,
-                status: res.status,
-                text: '{}',
-                errorCategory: classifyUpstreamError(null, res.status),
-                errorMessage: `HTTP ${res.status}`,
-              };
+      const attemptFetch = async (): Promise<{ ok: boolean; status: number; text: string; errorCategory?: ErrorCategory; errorMessage?: string }> => {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        try {
+          const res = await fetch(url, {
+            headers: CHROME_HEADERS,
+            ...(controller ? { signal: controller.signal } : {}),
+          });
+          if (!res.ok) {
+            if (res.status === 429 || res.status === 403) {
+              markEspnCooldown(isWorker ? 20_000 : 45_000, typeof window !== 'undefined');
             }
-            const text = await res.text();
-            if (espnResponseCache.size > 120) {
-              espnResponseCache.clear();
-            }
-            espnResponseCache.set(url, {
-              expiresAt: Date.now() + 25_000,
-              status: res.status,
-              text,
-            });
-            return { ok: true, status: res.status, text };
-          } catch (err: any) {
-            if (timer) clearTimeout(timer);
-            const cat = classifyUpstreamError(err);
             return {
               ok: false,
-              status: cat === 'upstream_timeout' ? 504 : 503,
+              status: res.status,
               text: '{}',
-              errorCategory: cat,
-              errorMessage: sanitizeHealthErrorMessage(err),
+              errorCategory: classifyUpstreamError(null, res.status),
+              errorMessage: `HTTP ${res.status}`,
             };
           }
-        };
+          const text = await res.text();
+          if (espnResponseCache.size > 120) {
+            espnResponseCache.clear();
+          }
+          espnResponseCache.set(url, {
+            expiresAt: Date.now() + 30_000,
+            status: res.status,
+            text,
+          });
+          return { ok: true, status: res.status, text };
+        } catch (err: any) {
+          const cat = classifyUpstreamError(err);
+          return {
+            ok: false,
+            status: cat === 'upstream_timeout' ? 504 : 503,
+            text: '{}',
+            errorCategory: cat,
+            errorMessage: sanitizeHealthErrorMessage(err),
+          };
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      };
 
-        let attempt = await attemptFetch();
-        // Single bounded retry ONLY on transient 5xx / network failures (not rate-limit or abort timeout)
-        if (!attempt.ok && attempt.status >= 500 && attempt.errorCategory !== 'upstream_timeout' && !isEspnInCooldown()) {
-          await new Promise((r) => setTimeout(r, 250));
-          attempt = await attemptFetch();
-        }
-        if (!attempt.ok && attempt.errorCategory === 'network_error') {
-          markEspnCooldown(15_000, false);
-        }
-        return attempt;
-      } finally {
-        releaseEspnSlot();
+      let attempt = await attemptFetch();
+      // Skip retry sleep on Cloudflare Workers to keep request latency & CPU minimal
+      if (
+        !isWorker &&
+        !attempt.ok &&
+        attempt.status >= 500 &&
+        attempt.errorCategory !== 'upstream_timeout' &&
+        !isEspnInCooldown()
+      ) {
+        await new Promise((r) => setTimeout(r, 250));
+        attempt = await attemptFetch();
       }
-    })().finally(() => {
-      espnInflightMap.delete(url);
-    });
-    espnInflightMap.set(url, pending);
-  }
+      if (!attempt.ok && attempt.errorCategory === 'network_error') {
+        markEspnCooldown(10_000, false);
+      }
+      return attempt;
+    } finally {
+      releaseEspnSlot(acquired);
+    }
+  };
 
-  const result = await pending;
+  let result: { ok: boolean; status: number; text: string; errorCategory?: ErrorCategory; errorMessage?: string };
+  if (isWorker) {
+    result = await executeSingle();
+  } else {
+    let pending = espnInflightMap.get(url);
+    if (!pending) {
+      pending = executeSingle().finally(() => {
+        espnInflightMap.delete(url);
+      });
+      espnInflightMap.set(url, pending);
+    }
+    result = await pending;
+  }
   return new Response(result.text, {
     status: result.status,
     statusText: result.errorMessage || '',
@@ -970,20 +1018,25 @@ export async function fetchServerUpcomingFixtures(leagueFilter?: string): Promis
     return freshCache.data;
   }
 
-  // 2. Singleflight coalescing for concurrent identical requests
-  const existingInflight = inflightUpcomingMap.get(normalizedKey);
-  if (existingInflight) {
-    return existingInflight;
+  const isWorker = isCloudflareWorkerRuntime();
+
+  // 2. Singleflight coalescing for concurrent identical requests (never cross-request in Cloudflare Workers)
+  if (!isWorker) {
+    const existingInflight = inflightUpcomingMap.get(normalizedKey);
+    if (existingInflight) {
+      return existingInflight;
+    }
   }
 
   const runFetch = (async (): Promise<RawFootballFixture[]> => {
     const startMs = Date.now();
     const isBrowserRuntime = typeof window !== 'undefined';
+    const compactFanout = isBrowserRuntime || isWorker;
     const fixtures: RawFootballFixture[] = [];
     const seenKeys = new Set<string>();
 
-    // Bounded date & league fan-out (prevents serverless 71-request storm timeouts!)
-    const dateOffsets = isBrowserRuntime ? [0, 1] : [0, 1, 2, 3];
+    // Bounded date & league fan-out (prevents Worker CPU limit spikes & serverless storm timeouts)
+    const dateOffsets = compactFanout ? [0, 1] : [0, 1, 2, 3];
     const dateYmds = dateOffsets.map((offset) => formatEspnDateYmd(now + offset * 86_400_000));
     const urlsToFetch: Array<{ url: string; fallbackLeague: string }> = [];
 
@@ -994,7 +1047,7 @@ export async function fetchServerUpcomingFixtures(leagueFilter?: string): Promis
           fallbackLeague: 'All',
         });
       }
-      if (!isBrowserRuntime) {
+      if (!compactFanout) {
         for (const league of SERVER_LEAGUES.slice(0, 6)) {
           urlsToFetch.push({
             url: `https://site.api.espn.com/apis/site/v2/sports/soccer/${league.code}/scoreboard`,
@@ -1221,10 +1274,10 @@ export async function fetchServerUpcomingFixtures(leagueFilter?: string): Promis
     });
     return [];
   })().finally(() => {
-    inflightUpcomingMap.delete(normalizedKey);
+    if (!isWorker) inflightUpcomingMap.delete(normalizedKey);
   });
 
-  inflightUpcomingMap.set(normalizedKey, runFetch);
+  if (!isWorker) inflightUpcomingMap.set(normalizedKey, runFetch);
   return runFetch;
 }
 
@@ -1242,13 +1295,15 @@ export async function fetchServerLiveMatches(): Promise<RawFootballLiveMatch[]> 
     return cachedLive.data;
   }
 
-  if (inflightLivePromise) {
+  const isWorker = isCloudflareWorkerRuntime();
+  if (!isWorker && inflightLivePromise) {
     return inflightLivePromise;
   }
 
-  inflightLivePromise = (async (): Promise<RawFootballLiveMatch[]> => {
+  const runLiveFetch = (async (): Promise<RawFootballLiveMatch[]> => {
     const startMs = Date.now();
     const isBrowserRuntime = typeof window !== 'undefined';
+    const compactFanout = isBrowserRuntime || isWorker;
     const liveMatches: RawFootballLiveMatch[] = [];
     const seenKeys = new Set<string>();
 
@@ -1256,8 +1311,8 @@ export async function fetchServerLiveMatches(): Promise<RawFootballLiveMatch[]> 
     const todayYmd = formatEspnDateYmd(now);
     const tomorrowYmd = formatEspnDateYmd(now + 86_400_000);
 
-    // Bounded upstream live fan-out: global scoreboard today/yesterday/tomorrow + top 5 leagues
-    const urlsToFetch: Array<{ url: string; fallbackLeague: string }> = isBrowserRuntime
+    // Bounded upstream live fan-out: global scoreboard today/yesterday on compact/Worker runtimes
+    const urlsToFetch: Array<{ url: string; fallbackLeague: string }> = compactFanout
       ? [
           {
             url: `https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${todayYmd}`,
@@ -1469,10 +1524,11 @@ export async function fetchServerLiveMatches(): Promise<RawFootballLiveMatch[]> 
     });
     return [];
   })().finally(() => {
-    inflightLivePromise = null;
+    if (!isWorker) inflightLivePromise = null;
   });
 
-  return inflightLivePromise;
+  if (!isWorker) inflightLivePromise = runLiveFetch;
+  return runLiveFetch;
 }
 
 /**
@@ -1946,8 +2002,11 @@ export async function fetchServerStandings(leagueParam = 'EPL') {
     return hit.data;
   }
 
-  const pending = inflightStandingsMap.get(espnCode);
-  if (pending) return pending;
+  const isWorker = isCloudflareWorkerRuntime();
+  if (!isWorker) {
+    const pending = inflightStandingsMap.get(espnCode);
+    if (pending) return pending;
+  }
 
   const task = (async () => {
     const startMs = Date.now();
@@ -2080,10 +2139,10 @@ export async function fetchServerStandings(leagueParam = 'EPL') {
       return [];
     }
   })().finally(() => {
-    inflightStandingsMap.delete(espnCode);
+    if (!isWorker) inflightStandingsMap.delete(espnCode);
   });
 
-  inflightStandingsMap.set(espnCode, task);
+  if (!isWorker) inflightStandingsMap.set(espnCode, task);
   return task;
 }
 

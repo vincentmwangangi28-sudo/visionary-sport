@@ -152,7 +152,7 @@
     <meta name="author" content="PredictPro" />
 
     <!-- Enforce HTTPS & Strong Content Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-IDMvUzjL3BmhnoYpr2+xsGLEkI728gTTe/bmthoSHLY=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https://phoroglopsu.com https://*.phoroglopsu.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTyzm406pUdw6uzJj1GeLWD0uB9umchgU2zY1eE2Zlw=' 'sha256-Cc3KxgTsR5vLQWPGGBZvq3n9XUbTbVsQVTgJGFco9j0=' 'sha256-RFVJoGdh8oSHoQ8qeqZCxDkfK1YwahbV8MqH8JLjSLs=' 'sha256-AP6lLRogs6kUxpQxgJNH8m2cy1/4CInk1TzalENpK8k=' 'sha256-PkfamMRQ9InaRaJa34nWpMykaYgatwPZFL+q87iT1mk=' 'sha256-P6nv9b26eB8Riv+pt4k8wa+OYXCaKzxXsSjpEtSPdHQ=' https://www.googletagmanager.com https://czernik.org https://*.czernik.org https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https://*.monetag.com https://juvenilechoice.com https://*.juvenilechoice.com https://periodic-teacher.com https://*.periodic-teacher.com https://troubled-entertainment.com https://*.troubled-entertainment.com https://ptekuwiny.pro https://*.ptekuwiny.pro https://phoroglopsu.com https://*.phoroglopsu.com https:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob: https://quge5.com https://*.quge5.com https://nap5k.com https://*.nap5k.com https://e2ertt.com https://*.e2ertt.com https://5gvci.com https://*.5gvci.com https://n6wxm.com https://*.n6wxm.com https://3nbf4.com https://*.3nbf4.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; require-trusted-types-for 'script'; trusted-types default goog#html 'allow-duplicates'; upgrade-insecure-requests;" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <!-- Search Engine & Webmaster Ownership Verification -->
@@ -276,22 +276,24 @@
             if (rawPath === excluded[i] || rawPath.indexOf(excluded[i] + '/') === 0) return;
           }
 
-          var cfg = { enabled: true, testMode: false, adsenseReviewMode: false, adsterraEnabled: false, monetagEnabled: true, monetagVignettesEnabled: true, monetagMultitagEnabled: true, hilltopAdsEnabled: false, hilltopPopEnabled: false };
+          var cfg = { enabled: true, testMode: false, adsenseReviewMode: false, adsterraEnabled: false, monetagEnabled: true, monetagVignettesEnabled: true, monetagMultitagEnabled: true, monetagInPageEnabled: false, monetagDirectTagEnabled: false, hilltopAdsEnabled: false, hilltopPopEnabled: false };
           try {
             var rawCfg = window.localStorage && window.localStorage.getItem('predictpro_adsense_config_v1');
             if (rawCfg) {
               var parsed = JSON.parse(rawCfg);
               if (parsed && typeof parsed === 'object') {
-                var isV3 = parsed.configVersion === 3;
+                var isV4 = parsed.configVersion === 4;
                 if (typeof parsed.enabled === 'boolean') cfg.enabled = parsed.enabled;
                 if (typeof parsed.testMode === 'boolean') cfg.testMode = parsed.testMode;
                 if (typeof parsed.adsenseReviewMode === 'boolean') cfg.adsenseReviewMode = parsed.adsenseReviewMode;
-                if (isV3 && typeof parsed.adsterraEnabled === 'boolean') cfg.adsterraEnabled = parsed.adsterraEnabled;
+                if (isV4 && typeof parsed.adsterraEnabled === 'boolean') cfg.adsterraEnabled = parsed.adsterraEnabled;
                 if (typeof parsed.monetagEnabled === 'boolean') cfg.monetagEnabled = parsed.monetagEnabled;
                 if (typeof parsed.monetagVignettesEnabled === 'boolean') cfg.monetagVignettesEnabled = parsed.monetagVignettesEnabled;
                 if (typeof parsed.monetagMultitagEnabled === 'boolean') cfg.monetagMultitagEnabled = parsed.monetagMultitagEnabled;
-                if (isV3 && typeof parsed.hilltopAdsEnabled === 'boolean') cfg.hilltopAdsEnabled = parsed.hilltopAdsEnabled;
-                if (isV3 && typeof parsed.hilltopPopEnabled === 'boolean') cfg.hilltopPopEnabled = parsed.hilltopPopEnabled;
+                if (isV4 && typeof parsed.monetagInPageEnabled === 'boolean') cfg.monetagInPageEnabled = parsed.monetagInPageEnabled;
+                if (isV4 && typeof parsed.monetagDirectTagEnabled === 'boolean') cfg.monetagDirectTagEnabled = parsed.monetagDirectTagEnabled;
+                if (isV4 && typeof parsed.hilltopAdsEnabled === 'boolean') cfg.hilltopAdsEnabled = parsed.hilltopAdsEnabled;
+                if (isV4 && typeof parsed.hilltopPopEnabled === 'boolean') cfg.hilltopPopEnabled = parsed.hilltopPopEnabled;
               }
             }
           } catch (e) {}
@@ -377,31 +379,35 @@
               ['predictpro-monetag-tag-12512790', '12512790'],
               ['predictpro-monetag-tag-12557959', '12557959']
             ];
-            var inPageIdx = 0;
-            try {
-              var storedIdx = parseInt(window.sessionStorage.getItem('predictpro_monetag_inpage_idx_v1') || '0', 10);
-              var storedLast = parseInt(window.sessionStorage.getItem('predictpro_monetag_inpage_last_v1') || '0', 10);
-              var nowMs = Date.now();
-              if (storedIdx >= 0 && isFinite(storedIdx)) inPageIdx = storedIdx % 2;
-              if (!storedLast || !isFinite(storedLast)) {
-                window.sessionStorage.setItem('predictpro_monetag_inpage_idx_v1', String(inPageIdx));
-                window.sessionStorage.setItem('predictpro_monetag_inpage_last_v1', String(nowMs));
-              } else if (nowMs - storedLast >= 60000) {
-                inPageIdx = (inPageIdx + 1) % 2;
-                window.sessionStorage.setItem('predictpro_monetag_inpage_idx_v1', String(inPageIdx));
-                window.sessionStorage.setItem('predictpro_monetag_inpage_last_v1', String(nowMs));
-              }
-            } catch (e) {}
-            mountTag(inPagePair[inPageIdx][0], inPagePair[inPageIdx][1], 'https://nap5k.com/tag.min.js');
-            mountTag('predictpro-monetag-tag-12557967', null, 'https://5gvci.com/act/files/tag.min.js?z=12557967');
-            mountedZones.push('12557967');
+            if (cfg.monetagInPageEnabled) {
+              var inPageIdx = 0;
+              try {
+                var storedIdx = parseInt(window.sessionStorage.getItem('predictpro_monetag_inpage_idx_v1') || '0', 10);
+                var storedLast = parseInt(window.sessionStorage.getItem('predictpro_monetag_inpage_last_v1') || '0', 10);
+                var nowMs = Date.now();
+                if (storedIdx >= 0 && isFinite(storedIdx)) inPageIdx = storedIdx % 2;
+                if (!storedLast || !isFinite(storedLast)) {
+                  window.sessionStorage.setItem('predictpro_monetag_inpage_idx_v1', String(inPageIdx));
+                  window.sessionStorage.setItem('predictpro_monetag_inpage_last_v1', String(nowMs));
+                } else if (nowMs - storedLast >= 60000) {
+                  inPageIdx = (inPageIdx + 1) % 2;
+                  window.sessionStorage.setItem('predictpro_monetag_inpage_idx_v1', String(inPageIdx));
+                  window.sessionStorage.setItem('predictpro_monetag_inpage_last_v1', String(nowMs));
+                }
+              } catch (e) {}
+              mountTag(inPagePair[inPageIdx][0], inPagePair[inPageIdx][1], 'https://nap5k.com/tag.min.js');
+            }
+            if (cfg.monetagDirectTagEnabled) {
+              mountTag('predictpro-monetag-tag-12557967', null, 'https://5gvci.com/act/files/tag.min.js?z=12557967');
+              mountedZones.push('12557967');
+            }
             if (cfg.monetagVignettesEnabled) {
-              // Deferred to MonetagMultitag interval scheduler (15s direct / 45s organic first view, 120s cooldown)
-              // so paired vignette overlays never collide simultaneously on page load.
+              // Deferred to MonetagMultitag interval scheduler (8s direct / 12s organic first view, 75s cooldown)
+              // ordered by verified CPM: 12557974 ($0.574) -> 12557975 ($0.372) -> 12557973 ($0.249).
               window.__predictproMonetagVignettes = [
-                ['predictpro-monetag-vignette-12557973', '12557973', 'https://n6wxm.com/vignette.min.js'],
                 ['predictpro-monetag-vignette-12557974', '12557974', 'https://n6wxm.com/vignette.min.js'],
-                ['predictpro-monetag-vignette-12557975', '12557975', 'https://n6wxm.com/vignette.min.js']
+                ['predictpro-monetag-vignette-12557975', '12557975', 'https://n6wxm.com/vignette.min.js'],
+                ['predictpro-monetag-vignette-12557973', '12557973', 'https://n6wxm.com/vignette.min.js']
               ];
             }
             if (cfg.monetagMultitagEnabled) {
@@ -578,9 +584,7 @@
     <link rel="preconnect" href="https://quge5.com" crossorigin />
     <link rel="preconnect" href="https://juvenilechoice.com" crossorigin />
     <link rel="preconnect" href="https://periodic-teacher.com" crossorigin />
-    <link rel="preload" as="script" href="https://nap5k.com/tag.min.js" crossorigin />
     <link rel="preload" as="script" href="https://quge5.com/88/tag.min.js" crossorigin />
-    <link rel="preload" as="script" href="https://5gvci.com/act/files/tag.min.js?z=12557967" crossorigin />
     <link rel="preload" as="script" href="https://n6wxm.com/vignette.min.js" crossorigin />
     <link rel="dns-prefetch" href="https://czernik.org" />
     <link rel="dns-prefetch" href="https://nap5k.com" />

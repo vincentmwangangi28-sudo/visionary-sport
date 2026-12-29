@@ -361,9 +361,16 @@ export async function handleBraveSearchRequest(params?: {
     }
   }
 
-  const existingInflight = inflightSearches.get(cacheKey);
-  if (existingInflight) {
-    return existingInflight;
+  const isWorkerRuntime =
+    typeof window === 'undefined' &&
+    ((typeof navigator !== 'undefined' && /Cloudflare-Workers/i.test(String(navigator.userAgent || ''))) ||
+      typeof (globalThis as Record<string, unknown>).WebSocketPair !== 'undefined');
+
+  if (!isWorkerRuntime) {
+    const existingInflight = inflightSearches.get(cacheKey);
+    if (existingInflight) {
+      return existingInflight;
+    }
   }
 
   const taskPromise = (async (): Promise<BraveSearchResponse> => {
@@ -734,10 +741,10 @@ export async function handleBraveSearchRequest(params?: {
 
     return responsePayload;
   })().finally(() => {
-    inflightSearches.delete(cacheKey);
+    if (!isWorkerRuntime) inflightSearches.delete(cacheKey);
   });
 
-  inflightSearches.set(cacheKey, taskPromise);
+  if (!isWorkerRuntime) inflightSearches.set(cacheKey, taskPromise);
   return taskPromise;
 }
 

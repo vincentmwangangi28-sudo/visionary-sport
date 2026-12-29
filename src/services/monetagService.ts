@@ -63,9 +63,9 @@ export const MONETAG_SCRIPT_ORIGINS = [
   'https://quge5.com',
 ] as const;
 
-export const MONETAG_VIGNETTE_INITIAL_DELAY_MS = 15_000;
-export const MONETAG_VIGNETTE_ORGANIC_DELAY_MS = 45_000;
-export const MONETAG_VIGNETTE_COOLDOWN_MS = 120_000;
+export const MONETAG_VIGNETTE_INITIAL_DELAY_MS = 8_000;
+export const MONETAG_VIGNETTE_ORGANIC_DELAY_MS = 12_000;
+export const MONETAG_VIGNETTE_COOLDOWN_MS = 75_000;
 export const MONETAG_INPAGE_ROTATION_INTERVAL_MS = 60_000;
 
 const MONETAG_INPAGE_IDX_KEY = 'predictpro_monetag_inpage_idx_v1';
@@ -81,10 +81,11 @@ const INPAGE_ZONE_PAIR: readonly MonetagInPageZoneId[] = [
   MONETAG_TAG_12557959_ZONE_ID,
 ];
 
+// Ordered by verified CPM from Monetag stats: 12557974 ($0.574) -> 12557975 ($0.372) -> 12557973 ($0.249)
 const VIGNETTE_ZONE_PAIR: readonly MonetagVignetteZoneId[] = [
-  MONETAG_VIGNETTE_12557973_ZONE_ID,
   MONETAG_VIGNETTE_12557974_ZONE_ID,
   MONETAG_VIGNETTE_12557975_ZONE_ID,
+  MONETAG_VIGNETTE_12557973_ZONE_ID,
 ];
 
 function safeReadSessionNumber(key: string): number {
@@ -192,6 +193,10 @@ export interface MountMonetagOptions {
   isAdFree?: boolean;
   includeVignettes?: boolean;
   includeMultiTag325033?: boolean;
+  /** Toggle nap5k.com In-Page tags (12512790 / 12557959). Defaults to true when called directly; MonetagMultitag passes config flag. */
+  includeInPageTags?: boolean;
+  /** Toggle 5gvci.com direct tag (12557967). Defaults to true when called directly; MonetagMultitag passes config flag. */
+  includeDirectTag12557967?: boolean;
   /** When specified, mounts only this nap5k.com zone to prevent same-format collisions. */
   activeInPageZone?: MonetagInPageZoneId;
   /** When specified, mounts only this n6wxm.com vignette zone to prevent overlay collisions. */
@@ -339,35 +344,45 @@ export function mountMonetagMultitag(options?: MountMonetagOptions): boolean {
     return false;
   }
 
-  const activeInPage = options?.activeInPageZone;
-  if (!activeInPage || activeInPage === MONETAG_TAG_12512790_ZONE_ID) {
-    injectMonetagTagScript(
-      MONETAG_TAG_12512790_SCRIPT_ID,
-      MONETAG_TAG_12512790_ZONE_ID,
-      MONETAG_TAG_12512790_SCRIPT_URL,
-      target
-    );
+  const includeInPageTags = options?.includeInPageTags !== false;
+  if (includeInPageTags) {
+    const activeInPage = options?.activeInPageZone;
+    if (!activeInPage || activeInPage === MONETAG_TAG_12512790_ZONE_ID) {
+      injectMonetagTagScript(
+        MONETAG_TAG_12512790_SCRIPT_ID,
+        MONETAG_TAG_12512790_ZONE_ID,
+        MONETAG_TAG_12512790_SCRIPT_URL,
+        target
+      );
+    } else {
+      document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)?.remove();
+    }
+
+    if (!activeInPage || activeInPage === MONETAG_TAG_12557959_ZONE_ID) {
+      injectMonetagTagScript(
+        MONETAG_TAG_12557959_SCRIPT_ID,
+        MONETAG_TAG_12557959_ZONE_ID,
+        MONETAG_TAG_12557959_SCRIPT_URL,
+        target
+      );
+    } else {
+      document.getElementById(MONETAG_TAG_12557959_SCRIPT_ID)?.remove();
+    }
   } else {
     document.getElementById(MONETAG_TAG_12512790_SCRIPT_ID)?.remove();
-  }
-
-  if (!activeInPage || activeInPage === MONETAG_TAG_12557959_ZONE_ID) {
-    injectMonetagTagScript(
-      MONETAG_TAG_12557959_SCRIPT_ID,
-      MONETAG_TAG_12557959_ZONE_ID,
-      MONETAG_TAG_12557959_SCRIPT_URL,
-      target
-    );
-  } else {
     document.getElementById(MONETAG_TAG_12557959_SCRIPT_ID)?.remove();
   }
 
-  injectMonetagTagScript(
-    MONETAG_TAG_12557967_SCRIPT_ID,
-    null,
-    MONETAG_TAG_12557967_SCRIPT_URL,
-    target
-  );
+  if (options?.includeDirectTag12557967 !== false) {
+    injectMonetagTagScript(
+      MONETAG_TAG_12557967_SCRIPT_ID,
+      null,
+      MONETAG_TAG_12557967_SCRIPT_URL,
+      target
+    );
+  } else {
+    document.getElementById(MONETAG_TAG_12557967_SCRIPT_ID)?.remove();
+  }
 
   if (options?.includeVignettes !== false) {
     const activeVignette = options?.activeVignetteZone;
@@ -462,6 +477,8 @@ export function triggerMonetagSupportAd(options?: {
     isAdFree: false,
     includeVignettes: true,
     includeMultiTag325033: true,
+    includeInPageTags: false,
+    includeDirectTag12557967: false,
     activeInPageZone,
     activeVignetteZone: nextZone,
   });

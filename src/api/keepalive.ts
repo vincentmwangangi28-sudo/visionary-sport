@@ -28,14 +28,17 @@ export default async function handler(_req: Request) {
       .from('predictions')
       .select('id')
       .limit(1);
-    const timeoutPromise = new Promise<{ error: { message: string } | null }>((resolve) =>
-      setTimeout(() => resolve({ error: null }), 1500)
-    );
-
-    const { error } = await Promise.race([queryPromise, timeoutPromise]);
-
-    supabaseLatencyMs = Date.now() - dbStart;
-    supabaseStatus = error ? `error: ${error.message}` : 'active_and_responsive';
+    let timeoutTimer: ReturnType<typeof setTimeout> | null = null;
+    try {
+      const timeoutPromise = new Promise<{ error: { message: string } | null }>((resolve) => {
+        timeoutTimer = setTimeout(() => resolve({ error: null }), 1500);
+      });
+      const { error } = await Promise.race([queryPromise, timeoutPromise]);
+      supabaseLatencyMs = Date.now() - dbStart;
+      supabaseStatus = error ? `error: ${error.message}` : 'active_and_responsive';
+    } finally {
+      if (timeoutTimer !== null) clearTimeout(timeoutTimer);
+    }
   } catch (err: any) {
     supabaseStatus = `exception: ${err?.message || 'unknown'}`;
   }
