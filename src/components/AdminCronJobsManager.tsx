@@ -307,7 +307,7 @@ export function AdminCronJobsManager() {
   const [copiedSql, setCopiedSql] = useState(false);
 
   const handleCopyWebhookUrl = () => {
-    navigator.clipboard.writeText('https://predictpro.guru/api/keepalive');
+    navigator.clipboard.writeText('https://www.predictpro.guru/api/keepalive');
     setCopiedUrl(true);
     toast.success('Keep-Alive Webhook URL Copied!', {
       description: 'Add to UptimeRobot, BetterStack, or Cron-job.org for external 24/7 triggers.',

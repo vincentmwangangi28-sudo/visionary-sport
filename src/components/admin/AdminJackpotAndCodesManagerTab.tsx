@@ -277,7 +277,7 @@ ${codeLines}
 ${bankerLines}
 
 📊 *Convert any code across SportyBet, 1xBet, Bet9ja & SportPesa + view full 6x6 Poisson Score Matrices:*
-👉 https://predictpro.guru/slip-generator`;
+👉 https://www.predictpro.guru/slip-generator`;
   }, [codes, jackpotPool]);
 
   return (

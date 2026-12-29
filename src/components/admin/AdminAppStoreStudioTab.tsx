@@ -52,14 +52,14 @@ const DEFAULT_RELEASE_CONFIG: NativeReleaseConfig = {
   otaAutoReload: true,
   playStoreUrl: 'https://play.google.com/store/apps/details?id=guru.predictpro.twa',
   appStoreUrl: 'https://apps.apple.com/app/predictpro-football-xg/id6739104821',
-  directApkMirrorUrl: 'https://predictpro.guru/releases/predictpro-v2.6.0-signed.apk',
+  directApkMirrorUrl: 'https://www.predictpro.guru/releases/predictpro-v2.6.0-signed.apk',
   releaseNotes:
     'Added 17-Game Mega Jackpot mathematical optimizer, Universal Booking Code converter (SportyBet, 1xBet, Bet9ja, SportPesa), and Bivariate Poisson 6x6 exact score matrices.',
   lastUpdated: new Date().toISOString(),
 };
 
 export const AdminAppStoreStudioTab: React.FC = () => {
-  const [domain, setDomain] = useState('https://predictpro.guru');
+  const [domain, setDomain] = useState('https://www.predictpro.guru');
   const [packageId, setPackageId] = useState('guru.predictpro.twa');
   const [iosBundleId, setIosBundleId] = useState('guru.predictpro.app');
   const [appleTeamId, setAppleTeamId] = useState('TEAMID1234');

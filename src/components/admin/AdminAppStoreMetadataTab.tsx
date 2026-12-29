@@ -224,7 +224,7 @@ export const AdminAppStoreMetadataTab: React.FC = () => {
   const [fetchedMeta, setFetchedMeta] = useState<FetchedAppMetadata>(DEFAULT_FETCHED_METADATA);
   const [fetchingMeta, setFetchingMeta] = useState<boolean>(false);
 
-  const [baseDomain, setBaseDomain] = useState<string>('https://predictpro.guru');
+  const [baseDomain, setBaseDomain] = useState<string>('https://www.predictpro.guru');
   const [privacyTemplate, setPrivacyTemplate] = useState<string>('https://{domain}/privacy');
   const [packageId, setPackageId] = useState<string>('guru.predictpro.twa');
   const [supportEmail, setSupportEmail] = useState<string>('vincentmwangangi28@gmail.com');

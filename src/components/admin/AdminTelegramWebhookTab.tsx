@@ -92,7 +92,7 @@ export const AdminTelegramWebhookTab: React.FC = () => {
         `🎟️ <b>SportyBet Code:</b> <code>${sporty?.code || 'PENDING'}</code>`,
         `🎟️ <b>1xBet Code:</b> <code>${onex?.code || 'PENDING'}</code>`,
         `📐 <b>Recommended Kelly Stake:</b> 2.5% Bankroll`,
-        `🌐 <b>Interactive Match Multi-View:</b> https://predictpro.guru/live-multiview`,
+        `🌐 <b>Interactive Match Multi-View:</b> https://www.predictpro.guru/live-multiview`,
       ].join('\n');
     }
 
@@ -108,7 +108,7 @@ export const AdminTelegramWebhookTab: React.FC = () => {
         `⚫ <b>Betway:</b> <code>${betway?.code || 'BW88310'}</code> (${Number(betway?.totalOdds || 5.40).toFixed(2)} Odds)`,
         `━━━━━━━━━━━━━━━━━━━━━━`,
         `🔄 Need another bookie (Betika, SportPesa, Melbet, Parimatch)?`,
-        `Convert any code in 1 click at: https://predictpro.guru/booking-code-converter`,
+        `Convert any code in 1 click at: https://www.predictpro.guru/booking-code-converter`,
       ].join('\n');
     }
 
@@ -122,7 +122,7 @@ export const AdminTelegramWebhookTab: React.FC = () => {
         `🎲 <b>Value Double-Chance Hedges:</b> 5 Draw-Weighted Mismatches (1X / X2)`,
         `━━━━━━━━━━━━━━━━━━━━━━`,
         `📊 Generate your custom 17-game combination slips &amp; download CSV/PNG at:`,
-        `👉 https://predictpro.guru/jackpot-generator`,
+        `👉 https://www.predictpro.guru/jackpot-generator`,
       ].join('\n');
     }
 
@@ -136,7 +136,7 @@ export const AdminTelegramWebhookTab: React.FC = () => {
       `🛡️ <b>Audit Hash:</b> <code>${latestProof?.verificationHash || 'PP-SHA256-98F4A2'}</code>`,
       `━━━━━━━━━━━━━━━━━━━━━━`,
       `📂 Inspect full immutable archive &amp; Poisson scoreline proofs:`,
-      `👉 https://predictpro.guru/archive`,
+      `👉 https://www.predictpro.guru/archive`,
     ].join('\n');
   }, [selectedTemplate, bookingCodes, jackpotConfig, certifiedProofs, livePredictions]);
 
@@ -170,13 +170,13 @@ export const AdminTelegramWebhookTab: React.FC = () => {
             [
               {
                 text: config.defaultButtonLabel || '🔥 Open Slip on PredictPro.guru',
-                url: config.defaultAffiliateUrl || 'https://predictpro.guru/slip-generator',
+                url: config.defaultAffiliateUrl || 'https://www.predictpro.guru/slip-generator',
               },
             ],
             [
               {
                 text: `🎁 Claim ${affiliateLinks[0]?.bookmaker || 'SportyBet'} Bonus (${affiliateLinks[0]?.promoCode || 'PREDICTPRO'})`,
-                url: affiliateLinks[0]?.affiliateUrl || 'https://predictpro.guru/booking-code-converter',
+                url: affiliateLinks[0]?.affiliateUrl || 'https://www.predictpro.guru/booking-code-converter',
               },
             ],
           ],
@@ -453,7 +453,7 @@ jobs:
             -d '{
               "chat_id": "'"\${TELEGRAM_CHAT_ID}"'",
               "parse_mode": "HTML",
-              "text": "🔥 <b>PREDICTPRO DAILY VIP BANKERS & BOOKING CODES LIVE</b>\\n\\n🎟️ Load SportyBet, 1xBet, Bet9ja & Betway codes in 1 click:\\n👉 https://predictpro.guru/booking-code-converter"
+              "text": "🔥 <b>PREDICTPRO DAILY VIP BANKERS & BOOKING CODES LIVE</b>\\n\\n🎟️ Load SportyBet, 1xBet, Bet9ja & Betway codes in 1 click:\\n👉 https://www.predictpro.guru/booking-code-converter"
             }'`;
   }, [config.telegramChatId]);
 

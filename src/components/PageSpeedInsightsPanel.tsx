@@ -26,7 +26,7 @@ const INITIAL_MOBILE_SNAPSHOT: PageSpeedStrategySnapshot = {
   reportId: 'ysdzesjvw2',
   reportUrl:
     'https://pagespeed.web.dev/analysis/https-www-predictpro-guru/ysdzesjvw2?form_factor=mobile',
-  analyzedUrl: 'https://predictpro.guru',
+  analyzedUrl: 'https://www.predictpro.guru',
   fetchedAt: new Date().toISOString(),
   environment:
     'Emulated Moto G Power · Slow 4G (1.6 Mbps, 150ms RTT) · 4x CPU Slowdown',

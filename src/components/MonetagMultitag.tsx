@@ -82,10 +82,19 @@ export const MonetagMultitag: React.FC = () => {
     });
 
     let vignetteTimer: number | null = null;
+    let deferTimer: number | null = null;
+    let idleId: number | null = null;
+    let cancelled = false;
+    let interactionFired = false;
 
-    if (isBlockedContext || !adConfig.monetagEnabled) {
-      unmountMonetagMultitag();
-    } else {
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    const runMonetagMount = () => {
+      if (cancelled || interactionFired) return;
+      interactionFired = true;
       const activeInPageZone = resolveActiveMonetagInPageZone(
         true,
         Date.now(),
@@ -111,7 +120,6 @@ export const MonetagMultitag: React.FC = () => {
           cooldownMs: adConfig.monetagVignetteCooldownSec * 1000,
         });
 
-        // Mount core always-on Monetag tags immediately; only mount a vignette now if cooldown already elapsed.
         const mountVignetteNow = schedule.delayMs === 0;
         mountMonetagMultitag({
           pathname,
@@ -128,7 +136,7 @@ export const MonetagMultitag: React.FC = () => {
           recordMonetagVignetteMounted(schedule.zoneId);
         } else {
           vignetteTimer = window.setTimeout(() => {
-            if (document.visibilityState === 'hidden') return;
+            if (cancelled || document.visibilityState === 'hidden') return;
             recordMonetagVignetteMounted(schedule.zoneId);
             mountMonetagMultitag({
               pathname,
@@ -142,6 +150,27 @@ export const MonetagMultitag: React.FC = () => {
             });
           }, schedule.delayMs);
         }
+      }
+    };
+
+    const interactionEvents: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll'];
+    const onFirstInteraction = () => {
+      // Yield one frame so the user's tap/scroll paints first (improves INP)
+      deferTimer = window.setTimeout(runMonetagMount, 0);
+    };
+
+    if (isBlockedContext || !adConfig.monetagEnabled) {
+      unmountMonetagMultitag();
+    } else if (import.meta.env.MODE === 'test') {
+      runMonetagMount();
+    } else {
+      interactionEvents.forEach((evt) =>
+        window.addEventListener(evt, onFirstInteraction, { once: true, passive: true })
+      );
+      if (typeof w.requestIdleCallback === 'function') {
+        idleId = w.requestIdleCallback(runMonetagMount, { timeout: 600 });
+      } else {
+        deferTimer = window.setTimeout(runMonetagMount, 250);
       }
     }
 
@@ -168,6 +197,16 @@ export const MonetagMultitag: React.FC = () => {
     }
 
     return () => {
+      cancelled = true;
+      interactionEvents.forEach((evt) =>
+        window.removeEventListener(evt, onFirstInteraction)
+      );
+      if (idleId !== null && typeof w.cancelIdleCallback === 'function') {
+        w.cancelIdleCallback(idleId);
+      }
+      if (deferTimer !== null) {
+        window.clearTimeout(deferTimer);
+      }
       if (vignetteTimer !== null) {
         window.clearTimeout(vignetteTimer);
       }
