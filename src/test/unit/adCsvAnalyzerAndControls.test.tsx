@@ -156,9 +156,9 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     expect(defaults.monetagMultitagEnabled).toBe(true);
     expect(defaults.monetagInPageEnabled).toBe(false);
     expect(defaults.monetagDirectTagEnabled).toBe(false);
-    expect(defaults.monetagVignetteInitialDelaySec).toBe(8);
-    expect(defaults.monetagVignetteOrganicDelaySec).toBe(12);
-    expect(defaults.monetagVignetteCooldownSec).toBe(75);
+    expect(defaults.monetagVignetteInitialDelaySec).toBe(5);
+    expect(defaults.monetagVignetteOrganicDelaySec).toBe(8);
+    expect(defaults.monetagVignetteCooldownSec).toBe(60);
     expect(defaults.monetagInPageRotationSec).toBe(60);
     expect(defaults.adsterraEnabled).toBe(false);
     expect(defaults.hilltopAdsEnabled).toBe(false);
@@ -169,7 +169,7 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     localStorage.setItem(
       'predictpro_adsense_config_v1',
       JSON.stringify({
-        configVersion: 4,
+        configVersion: 5,
         monetagVignetteInitialDelaySec: -10,
         monetagVignetteOrganicDelaySec: 999,
         monetagVignetteCooldownSec: 5,

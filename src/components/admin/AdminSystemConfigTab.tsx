@@ -730,7 +730,7 @@ export const AdminSystemConfigTab: React.FC = () => {
                     }
                     className="h-8 text-xs font-mono"
                   />
-                  <p className="text-[10px] text-muted-foreground">Default: 8s (0–300)</p>
+                  <p className="text-[10px] text-muted-foreground">Default: 5s (0–300)</p>
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="monetag-vig-organic" className="text-[11px] font-medium">
@@ -750,7 +750,7 @@ export const AdminSystemConfigTab: React.FC = () => {
                     }
                     className="h-8 text-xs font-mono"
                   />
-                  <p className="text-[10px] text-muted-foreground">Default: 12s (0–300)</p>
+                  <p className="text-[10px] text-muted-foreground">Default: 8s (0–300)</p>
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="monetag-vig-cooldown" className="text-[11px] font-medium">
@@ -770,7 +770,7 @@ export const AdminSystemConfigTab: React.FC = () => {
                     }
                     className="h-8 text-xs font-mono"
                   />
-                  <p className="text-[10px] text-muted-foreground">Default: 75s (30–900)</p>
+                  <p className="text-[10px] text-muted-foreground">Default: 60s (30–900)</p>
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="monetag-inpage-rot" className="text-[11px] font-medium">
@@ -809,10 +809,10 @@ export const AdminSystemConfigTab: React.FC = () => {
                 });
                 const liveGlobal = adConfig.enabled && adConfig.monetagEnabled && !adConfig.testMode && !adConfig.adsenseReviewMode;
                 const zones = [
-                  { id: '325033', role: 'MultiTag ($1.16 top)', domain: 'quge5.com', active: liveGlobal && adConfig.monetagMultitagEnabled, current: false },
-                  { id: '12557974', role: 'Vignette 1/3 ($0.57)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557974' },
-                  { id: '12557975', role: 'Vignette 2/3 ($0.37)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557975' },
-                  { id: '12557973', role: 'Vignette 3/3 ($0.25)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557973' },
+                  { id: '325033', role: '#1 MultiTag ($1.16 top)', domain: 'quge5.com', active: liveGlobal && adConfig.monetagMultitagEnabled, current: false },
+                  { id: '12557974', role: '#2 Vignette · 50% ($0.57)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557974' },
+                  { id: '12557975', role: '#3 Vignette · 25% ($0.37)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557975' },
+                  { id: '12557973', role: '#4 Vignette · 25% ($0.25)', domain: 'n6wxm.com', active: liveGlobal && adConfig.monetagVignettesEnabled, current: nextVignette.zoneId === '12557973' },
                   { id: '12512698', role: 'Service Worker', domain: '/sw.js', active: liveGlobal, current: false },
                   { id: '12512790', role: 'In-Page ($0.004)', domain: 'nap5k.com', active: liveGlobal && adConfig.monetagInPageEnabled, current: adConfig.monetagInPageEnabled && activeInPage === '12512790' },
                   { id: '12557959', role: 'In-Page ($0.000)', domain: 'nap5k.com', active: liveGlobal && adConfig.monetagInPageEnabled, current: adConfig.monetagInPageEnabled && activeInPage === '12557959' },

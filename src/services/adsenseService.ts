@@ -33,7 +33,7 @@ export interface AdSenseConfig {
 }
 
 const STORAGE_KEY = 'predictpro_adsense_config_v1';
-const CURRENT_AD_CONFIG_VERSION = 4;
+const CURRENT_AD_CONFIG_VERSION = 5;
 const ADSENSE_CHANGE_EVENT = 'predictpro:adsense-config-changed';
 
 export const DEFAULT_ADSENSE_PUB_ID = '';
@@ -54,9 +54,9 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   monetagMultitagEnabled: true,
   monetagInPageEnabled: false,
   monetagDirectTagEnabled: false,
-  monetagVignetteInitialDelaySec: 8,
-  monetagVignetteOrganicDelaySec: 12,
-  monetagVignetteCooldownSec: 75,
+  monetagVignetteInitialDelaySec: 5,
+  monetagVignetteOrganicDelaySec: 8,
+  monetagVignetteCooldownSec: 60,
   monetagInPageRotationSec: 60,
   hilltopAdsEnabled: false,
   hilltopPopEnabled: false,

@@ -63,15 +63,15 @@ export const MONETAG_SCRIPT_ORIGINS = [
   'https://quge5.com',
 ] as const;
 
-export const MONETAG_VIGNETTE_INITIAL_DELAY_MS = 8_000;
-export const MONETAG_VIGNETTE_ORGANIC_DELAY_MS = 12_000;
-export const MONETAG_VIGNETTE_COOLDOWN_MS = 75_000;
+export const MONETAG_VIGNETTE_INITIAL_DELAY_MS = 5_000;
+export const MONETAG_VIGNETTE_ORGANIC_DELAY_MS = 8_000;
+export const MONETAG_VIGNETTE_COOLDOWN_MS = 60_000;
 export const MONETAG_INPAGE_ROTATION_INTERVAL_MS = 60_000;
 
 const MONETAG_INPAGE_IDX_KEY = 'predictpro_monetag_inpage_idx_v1';
 const MONETAG_INPAGE_LAST_KEY = 'predictpro_monetag_inpage_last_v1';
-const MONETAG_VIGNETTE_IDX_KEY = 'predictpro_monetag_vignette_idx_v1';
-const MONETAG_VIGNETTE_LAST_KEY = 'predictpro_monetag_vignette_last_v1';
+const MONETAG_VIGNETTE_IDX_KEY = 'predictpro_monetag_vignette_idx_v2';
+const MONETAG_VIGNETTE_LAST_KEY = 'predictpro_monetag_vignette_last_v2';
 
 export type MonetagInPageZoneId = '12512790' | '12557959';
 export type MonetagVignetteZoneId = '12557973' | '12557974' | '12557975';
@@ -81,8 +81,20 @@ const INPAGE_ZONE_PAIR: readonly MonetagInPageZoneId[] = [
   MONETAG_TAG_12557959_ZONE_ID,
 ];
 
-// Ordered by verified CPM from Monetag stats: 12557974 ($0.574) -> 12557975 ($0.372) -> 12557973 ($0.249)
+/**
+ * Revenue-weighted vignette rotation (4-slot cycle):
+ * - 50% share -> 12557974 ($0.859 profit, $0.574 CPM — top vignette earner)
+ * - 25% share -> 12557975 ($0.372 CPM — high-potential scaling zone)
+ * - 25% share -> 12557973 ($0.399 profit, $0.249 CPM — diversity fallback)
+ */
+export const MONETAG_VIGNETTE_PRIORITY_WEIGHTS: Record<MonetagVignetteZoneId, number> = {
+  '12557974': 50,
+  '12557975': 25,
+  '12557973': 25,
+};
+
 const VIGNETTE_ZONE_PAIR: readonly MonetagVignetteZoneId[] = [
+  MONETAG_VIGNETTE_12557974_ZONE_ID,
   MONETAG_VIGNETTE_12557974_ZONE_ID,
   MONETAG_VIGNETTE_12557975_ZONE_ID,
   MONETAG_VIGNETTE_12557973_ZONE_ID,
@@ -172,8 +184,21 @@ export function recordMonetagVignetteMounted(
   zoneId: MonetagVignetteZoneId,
   nowMs = Date.now()
 ): void {
-  const idx = VIGNETTE_ZONE_PAIR.indexOf(zoneId);
-  safeWriteSessionNumber(MONETAG_VIGNETTE_IDX_KEY, idx >= 0 ? idx : 0);
+  const prevIdx = safeReadSessionNumber(MONETAG_VIGNETTE_IDX_KEY) % VIGNETTE_ZONE_PAIR.length;
+  const lastAt = safeReadSessionNumber(MONETAG_VIGNETTE_LAST_KEY);
+  const nextCandidate = (prevIdx + 1) % VIGNETTE_ZONE_PAIR.length;
+
+  let storedIdx: number;
+  if (lastAt === 0 && VIGNETTE_ZONE_PAIR[prevIdx] === zoneId) {
+    storedIdx = prevIdx;
+  } else if (VIGNETTE_ZONE_PAIR[nextCandidate] === zoneId) {
+    storedIdx = nextCandidate;
+  } else {
+    const matched = VIGNETTE_ZONE_PAIR.indexOf(zoneId);
+    storedIdx = matched >= 0 ? matched : 0;
+  }
+
+  safeWriteSessionNumber(MONETAG_VIGNETTE_IDX_KEY, storedIdx);
   safeWriteSessionNumber(MONETAG_VIGNETTE_LAST_KEY, nowMs);
 }
 
@@ -344,6 +369,66 @@ export function mountMonetagMultitag(options?: MountMonetagOptions): boolean {
     return false;
   }
 
+  // Priority #1: Mount highest-revenue MultiTag 325033 first (child zone #12512694 drives 52.5% of profit at $1.158 CPM)
+  if (options?.includeMultiTag325033) {
+    injectMonetagTagScript(
+      MONETAG_MULTITAG_SCRIPT_ID,
+      MONETAG_MULTITAG_ZONE_ID,
+      MONETAG_MULTITAG_SCRIPT_URL,
+      target
+    );
+  } else {
+    const secondary = document.getElementById(MONETAG_MULTITAG_SCRIPT_ID);
+    if (secondary) secondary.remove();
+  }
+
+  // Priority #2: Mount revenue-weighted Vignette overlays (#12557974 50%, #12557975 25%, #12557973 25%)
+  if (options?.includeVignettes !== false) {
+    const activeVignette = options?.activeVignetteZone;
+    if (!activeVignette || activeVignette === MONETAG_VIGNETTE_12557974_ZONE_ID) {
+      injectMonetagTagScript(
+        MONETAG_VIGNETTE_12557974_SCRIPT_ID,
+        MONETAG_VIGNETTE_12557974_ZONE_ID,
+        MONETAG_VIGNETTE_12557974_SCRIPT_URL,
+        target
+      );
+    } else {
+      document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID)?.remove();
+    }
+
+    if (!activeVignette || activeVignette === MONETAG_VIGNETTE_12557975_ZONE_ID) {
+      injectMonetagTagScript(
+        MONETAG_VIGNETTE_12557975_SCRIPT_ID,
+        MONETAG_VIGNETTE_12557975_ZONE_ID,
+        MONETAG_VIGNETTE_12557975_SCRIPT_URL,
+        target
+      );
+    } else {
+      document.getElementById(MONETAG_VIGNETTE_12557975_SCRIPT_ID)?.remove();
+    }
+
+    if (!activeVignette || activeVignette === MONETAG_VIGNETTE_12557973_ZONE_ID) {
+      injectMonetagTagScript(
+        MONETAG_VIGNETTE_12557973_SCRIPT_ID,
+        MONETAG_VIGNETTE_12557973_ZONE_ID,
+        MONETAG_VIGNETTE_12557973_SCRIPT_URL,
+        target
+      );
+    } else {
+      document.getElementById(MONETAG_VIGNETTE_12557973_SCRIPT_ID)?.remove();
+    }
+  } else {
+    for (const id of [
+      MONETAG_VIGNETTE_12557973_SCRIPT_ID,
+      MONETAG_VIGNETTE_12557974_SCRIPT_ID,
+      MONETAG_VIGNETTE_12557975_SCRIPT_ID,
+    ]) {
+      const vig = document.getElementById(id);
+      if (vig) vig.remove();
+    }
+  }
+
+  // Priority #3 (Paused by default): Low-CPM In-Page tags (nap5k.com: $0.002 CPM) & 0-impr Direct Tag (5gvci.com)
   const includeInPageTags = options?.includeInPageTags !== false;
   if (includeInPageTags) {
     const activeInPage = options?.activeInPageZone;
@@ -382,63 +467,6 @@ export function mountMonetagMultitag(options?: MountMonetagOptions): boolean {
     );
   } else {
     document.getElementById(MONETAG_TAG_12557967_SCRIPT_ID)?.remove();
-  }
-
-  if (options?.includeVignettes !== false) {
-    const activeVignette = options?.activeVignetteZone;
-    if (!activeVignette || activeVignette === MONETAG_VIGNETTE_12557973_ZONE_ID) {
-      injectMonetagTagScript(
-        MONETAG_VIGNETTE_12557973_SCRIPT_ID,
-        MONETAG_VIGNETTE_12557973_ZONE_ID,
-        MONETAG_VIGNETTE_12557973_SCRIPT_URL,
-        target
-      );
-    } else {
-      document.getElementById(MONETAG_VIGNETTE_12557973_SCRIPT_ID)?.remove();
-    }
-
-    if (!activeVignette || activeVignette === MONETAG_VIGNETTE_12557974_ZONE_ID) {
-      injectMonetagTagScript(
-        MONETAG_VIGNETTE_12557974_SCRIPT_ID,
-        MONETAG_VIGNETTE_12557974_ZONE_ID,
-        MONETAG_VIGNETTE_12557974_SCRIPT_URL,
-        target
-      );
-    } else {
-      document.getElementById(MONETAG_VIGNETTE_12557974_SCRIPT_ID)?.remove();
-    }
-
-    if (!activeVignette || activeVignette === MONETAG_VIGNETTE_12557975_ZONE_ID) {
-      injectMonetagTagScript(
-        MONETAG_VIGNETTE_12557975_SCRIPT_ID,
-        MONETAG_VIGNETTE_12557975_ZONE_ID,
-        MONETAG_VIGNETTE_12557975_SCRIPT_URL,
-        target
-      );
-    } else {
-      document.getElementById(MONETAG_VIGNETTE_12557975_SCRIPT_ID)?.remove();
-    }
-  } else {
-    for (const id of [
-      MONETAG_VIGNETTE_12557973_SCRIPT_ID,
-      MONETAG_VIGNETTE_12557974_SCRIPT_ID,
-      MONETAG_VIGNETTE_12557975_SCRIPT_ID,
-    ]) {
-      const vig = document.getElementById(id);
-      if (vig) vig.remove();
-    }
-  }
-
-  if (options?.includeMultiTag325033) {
-    injectMonetagTagScript(
-      MONETAG_MULTITAG_SCRIPT_ID,
-      MONETAG_MULTITAG_ZONE_ID,
-      MONETAG_MULTITAG_SCRIPT_URL,
-      target
-    );
-  } else {
-    const secondary = document.getElementById(MONETAG_MULTITAG_SCRIPT_ID);
-    if (secondary) secondary.remove();
   }
 
   installMonetagNavigationGuard();

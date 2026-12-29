@@ -236,7 +236,7 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
     // After 60s cooldown, rotates to 12557959
     expect(resolveActiveMonetagInPageZone(true, t0 + MONETAG_INPAGE_ROTATION_INTERVAL_MS)).toBe('12557959');
 
-    // Vignette delays: 8s direct, 12s organic first landing view; led by top-CPM zone 12557974
+    // Vignette delays: 5s direct, 8s organic first landing view; revenue-weighted 50/25/25 led by #12557974
     expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 })).toEqual({
       zoneId: '12557974',
       delayMs: MONETAG_VIGNETTE_INITIAL_DELAY_MS,
@@ -246,23 +246,29 @@ describe('Dual-Network Monetag Integration & Non-Redirecting Navigation Guard', 
       delayMs: MONETAG_VIGNETTE_ORGANIC_DELAY_MS,
     });
 
-    // After mounting 12557974, enforces 75s cooldown and cycles 12557975 -> 12557973 -> 12557974
+    // After mounting slot 0 (#12557974), enforces 60s cooldown and gives slot 1 to #12557974 (50% share),
+    // then #12557975 (25%) -> #12557973 (25%) -> #12557974
     recordMonetagVignetteMounted('12557974', t0);
     expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 + 30_000 })).toEqual({
       zoneId: '12557974',
       delayMs: MONETAG_VIGNETTE_COOLDOWN_MS - 30_000,
     });
     expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 + MONETAG_VIGNETTE_COOLDOWN_MS })).toEqual({
+      zoneId: '12557974',
+      delayMs: 0,
+    });
+    recordMonetagVignetteMounted('12557974', t0 + MONETAG_VIGNETTE_COOLDOWN_MS);
+    expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 + MONETAG_VIGNETTE_COOLDOWN_MS * 2 })).toEqual({
       zoneId: '12557975',
       delayMs: 0,
     });
-    recordMonetagVignetteMounted('12557975', t0 + MONETAG_VIGNETTE_COOLDOWN_MS);
-    expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 + MONETAG_VIGNETTE_COOLDOWN_MS * 2 })).toEqual({
+    recordMonetagVignetteMounted('12557975', t0 + MONETAG_VIGNETTE_COOLDOWN_MS * 2);
+    expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 + MONETAG_VIGNETTE_COOLDOWN_MS * 3 })).toEqual({
       zoneId: '12557973',
       delayMs: 0,
     });
-    recordMonetagVignetteMounted('12557973', t0 + MONETAG_VIGNETTE_COOLDOWN_MS * 2);
-    expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 + MONETAG_VIGNETTE_COOLDOWN_MS * 3 })).toEqual({
+    recordMonetagVignetteMounted('12557973', t0 + MONETAG_VIGNETTE_COOLDOWN_MS * 3);
+    expect(getMonetagVignetteSchedule({ isOrganicFirstView: false, nowMs: t0 + MONETAG_VIGNETTE_COOLDOWN_MS * 4 })).toEqual({
       zoneId: '12557974',
       delayMs: 0,
     });
