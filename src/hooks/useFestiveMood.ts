@@ -11,7 +11,7 @@ export function isFestiveSeason(date: Date = new Date()): boolean {
 
 function readStoredMood(): boolean {
   if (typeof window === 'undefined') {
-    return isFestiveSeason();
+    return false;
   }
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -20,7 +20,7 @@ function readStoredMood(): boolean {
   } catch {
     // Ignore storage access errors
   }
-  return isFestiveSeason();
+  return false;
 }
 
 export function useFestiveMood() {

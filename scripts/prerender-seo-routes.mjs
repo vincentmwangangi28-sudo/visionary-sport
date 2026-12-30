@@ -1648,9 +1648,9 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
     graph.push({
       '@type': 'Product',
       '@id': `${BASE_URL}/shop#product`,
-      name: 'PredictPro Open-Access Football Analytics & Community Pass',
+      name: 'PredictPro Ad-Free Pro Supporter',
       description:
-        'All PredictPro AI football predictions, Expected Goals (xG) models, Correct Score Poisson matrices, and 40+ league analytics are 100% free with zero paywalls.',
+        'Monthly supporter pass removing all display banners, vignettes, and ad overlays across PredictPro while keeping core football analytics free for everyone.',
       image: `${BASE_URL}/og-image.jpg`,
       brand: {
         '@type': 'Brand',
@@ -1660,7 +1660,7 @@ function buildRouteSpecificJsonLd(routePath, canonicalUrl, title, description) {
         '@type': 'Offer',
         url: `${BASE_URL}/shop`,
         priceCurrency: 'USD',
-        price: '0.00',
+        price: '4.99',
         priceValidUntil: '2027-12-31',
         availability: 'https://schema.org/InStock',
         itemCondition: 'https://schema.org/NewCondition',

@@ -221,7 +221,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
           observer.disconnect();
         }
       },
-      { rootMargin: '2500px 0px' }
+      { rootMargin: '400px 0px' }
     );
 
     observer.observe(target);
@@ -517,23 +517,31 @@ export const AdBanner: React.FC<AdBannerProps> = ({
             <span aria-hidden="true">·</span>
             <span>Sponsored</span>
           </div>
-          {adConfig.hilltopAdsEnabled ? (
+          <div className="flex items-center gap-2 shrink-0">
             <a
-              href={HILLTOPADS_DIRECT_LINK_URL}
-              target="_blank"
-              rel="noopener noreferrer sponsored"
-              className="font-mono tabular-nums text-[10px] shrink-0 text-primary hover:underline"
+              href="/shop"
+              className="text-[10px] font-medium text-muted-foreground hover:text-primary transition-colors"
             >
-              Featured Partner ↗
+              Remove ads
             </a>
-          ) : (
-            <span className="font-mono tabular-nums text-[10px] shrink-0 text-muted-foreground/80">
-              Featured
-            </span>
-          )}
+            {adConfig.hilltopAdsEnabled ? (
+              <a
+                href={HILLTOPADS_DIRECT_LINK_URL}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                className="font-mono tabular-nums text-[10px] shrink-0 text-primary hover:underline"
+              >
+                Featured Partner ↗
+              </a>
+            ) : (
+              <span className="font-mono tabular-nums text-[10px] shrink-0 text-muted-foreground/80">
+                Featured
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="w-full overflow-hidden rounded-lg min-h-[88px] flex items-center justify-center">
+        <div className="w-full overflow-hidden rounded-lg min-h-[96px] flex items-center justify-center">
           {isNative ? (
             <>
               <div id={ADSTERRA_UNITS.nativeBanner.containerId} className="w-full" />
@@ -566,7 +574,16 @@ export const AdBanner: React.FC<AdBannerProps> = ({
           <span className="text-xs font-bold uppercase tracking-wider text-foreground">
             Partner Spotlight
           </span>
-          <span className="text-[11px] text-muted-foreground">Sponsored</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href="/shop"
+              className="text-[10px] font-medium text-muted-foreground hover:text-primary transition-colors"
+            >
+              Remove ads
+            </a>
+            <span aria-hidden="true" className="text-[10px] text-muted-foreground/50">·</span>
+            <span className="text-[11px] text-muted-foreground">Sponsored</span>
+          </div>
         </div>
         <div className="p-2 flex items-center justify-center">
           <div
@@ -605,7 +622,9 @@ export const AdBanner: React.FC<AdBannerProps> = ({
         {adStatus === 'filled' && (
           <div className="w-full max-w-[320px] flex items-center justify-between text-[10px] text-muted-foreground mb-1">
             <span>Sponsored</span>
-            <span className="font-mono">Ad</span>
+            <a href="/shop" className="hover:text-primary transition-colors">
+              Remove ads
+            </a>
           </div>
         )}
         <div
@@ -662,18 +681,23 @@ export const AdBanner: React.FC<AdBannerProps> = ({
       {adStatus === 'filled' && (
         <div className="w-full max-w-[728px] flex items-center justify-between gap-2 text-[10px] text-muted-foreground mb-2">
           <span>Sponsored · PredictPro Partner</span>
-          {adConfig.hilltopAdsEnabled ? (
-            <a
-              href={HILLTOPADS_DIRECT_LINK_URL}
-              target="_blank"
-              rel="noopener noreferrer sponsored"
-              className="font-mono text-primary hover:underline"
-            >
-              Partner Spotlight ↗
+          <div className="flex items-center gap-2 shrink-0">
+            <a href="/shop" className="hover:text-primary transition-colors">
+              Remove ads
             </a>
-          ) : (
-            <span className="font-mono">Ad</span>
-          )}
+            {adConfig.hilltopAdsEnabled ? (
+              <a
+                href={HILLTOPADS_DIRECT_LINK_URL}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                className="font-mono text-primary hover:underline"
+              >
+                Partner Spotlight ↗
+              </a>
+            ) : (
+              <span className="font-mono">Ad</span>
+            )}
+          </div>
         </div>
       )}
 

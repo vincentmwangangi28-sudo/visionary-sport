@@ -11,7 +11,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
-import { PredictionDetailModal } from '@/components/PredictionDetailModal';
 import { AdBannerCardFooter, AdBannerInFeed } from '@/components/AdBanner';
 import { TelegramPromoBanner } from '@/components/TelegramPromoBanner';
 import { fetchRealtimeUpcomingFixtures } from '@/services/realtimeFootball';
@@ -52,7 +51,6 @@ import {
 import { toast } from 'sonner';
 import { useBetSlip } from '@/hooks/useBetSlip';
 import { OddsComparisonTable } from '@/components/OddsComparisonTable';
-import { ViralSlipShareCard } from '@/components/ViralSlipShareCard';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { TeamLogo, TeamJerseyBadge } from '@/components/TeamLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
@@ -62,7 +60,6 @@ import { MatchVerdictCard } from '@/components/MatchVerdictCard';
 import { PredictionDetailSkeleton } from '@/components/PredictionCardSkeleton';
 import { ConfidenceMeter } from '@/components/ConfidenceMeter';
 import { QuickInsightCard } from '@/components/QuickInsightCard';
-import { LiveStreamHubModal } from '@/components/LiveStreamHubModal';
 import { MatchDeepSummaryPanel } from '@/components/MatchDeepSummaryPanel';
 import {
   PostMatchGeminiSummary,
@@ -88,6 +85,15 @@ const RefereeSetPieceMatrix = lazyWithRetry(() =>
 );
 const MatchProAnalyticsWidget = lazyWithRetry(() =>
   import('@/components/MatchProAnalyticsWidget').then((m) => ({ default: m.MatchProAnalyticsWidget }))
+);
+const PredictionDetailModal = lazyWithRetry(() =>
+  import('@/components/PredictionDetailModal').then((m) => ({ default: m.PredictionDetailModal }))
+);
+const LiveStreamHubModal = lazyWithRetry(() =>
+  import('@/components/LiveStreamHubModal').then((m) => ({ default: m.LiveStreamHubModal }))
+);
+const ViralSlipShareCard = lazyWithRetry(() =>
+  import('@/components/ViralSlipShareCard').then((m) => ({ default: m.ViralSlipShareCard }))
 );
 import { getMatchBroadcastInfo } from '@/services/liveBroadcastService';
 import { Tv, Play, Radio, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
@@ -780,6 +786,56 @@ export default function MatchPrediction() {
           }}
         />
 
+        {/* Concise AI Search & Mobile Quick-Answer Summary */}
+        <section
+          itemScope
+          itemType="https://schema.org/Question"
+          data-speakable="true"
+          aria-label="Quick Match Statistical Summary"
+          className="mb-6 rounded-xl border border-border/70 bg-card/70 px-4 py-3.5 space-y-2"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 itemProp="name" className="text-xs sm:text-sm font-bold text-foreground">
+              What does the model project for {prediction.home_team} vs {prediction.away_team}?
+            </h2>
+            <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+              xG · Bivariate Poisson
+            </span>
+          </div>
+          <div
+            itemProp="acceptedAnswer"
+            itemScope
+            itemType="https://schema.org/Answer"
+            className="space-y-2"
+          >
+            <p itemProp="text" className="text-xs text-muted-foreground leading-relaxed">
+              For {prediction.home_team} vs {prediction.away_team} ({prediction.league}), the statistical model favors{' '}
+              <strong className="text-foreground">{outcome}</strong> ({confidence}% confidence) with projected expected goals of{' '}
+              <strong className="text-foreground">{Number(homeXgVal).toFixed(2)} – {Number(awayXgVal).toFixed(2)} xG</strong>.{' '}
+              Over 2.5 goals carries a <strong className="text-foreground">{over25Prob}%</strong> probability and BTTS Yes sits at{' '}
+              <strong className="text-foreground">{bttsProb}%</strong>.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono tabular-nums">
+              <div className="rounded-lg bg-muted/40 border border-border/50 px-2.5 py-1.5">
+                <span className="text-muted-foreground block text-[10px]">Pick</span>
+                <span className="font-bold text-foreground truncate block">{outcome}</span>
+              </div>
+              <div className="rounded-lg bg-muted/40 border border-border/50 px-2.5 py-1.5">
+                <span className="text-muted-foreground block text-[10px]">Projected xG</span>
+                <span className="font-bold text-foreground">{Number(homeXgVal).toFixed(2)} – {Number(awayXgVal).toFixed(2)}</span>
+              </div>
+              <div className="rounded-lg bg-muted/40 border border-border/50 px-2.5 py-1.5">
+                <span className="text-muted-foreground block text-[10px]">Over 2.5 Goals</span>
+                <span className="font-bold text-foreground">{over25Prob}%</span>
+              </div>
+              <div className="rounded-lg bg-muted/40 border border-border/50 px-2.5 py-1.5">
+                <span className="text-muted-foreground block text-[10px]">BTTS Yes</span>
+                <span className="font-bold text-foreground">{bttsProb}%</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Automated Gemini 3-Paragraph Post-Match Summary after match concludes */}
         {isConcludedMatchStatus(prediction.status) &&
           typeof prediction.home_score === 'number' &&
@@ -1132,28 +1188,30 @@ export default function MatchPrediction() {
               confidence={confidence}
             />
 
-            <ViralSlipShareCard
-              title={`${prediction.home_team} vs ${prediction.away_team} — AI Match Slip`}
-              items={[
-                {
-                  homeTeam: prediction.home_team,
-                  awayTeam: prediction.away_team,
-                  league: prediction.league,
-                  market: outcome,
-                  odds: projectedPickOdds,
-                  confidence,
-                },
-                {
-                  homeTeam: prediction.home_team,
-                  awayTeam: prediction.away_team,
-                  league: prediction.league,
-                  market: over25Prob >= 58 ? 'Over 2.5 Goals' : 'Over 1.5 Goals',
-                  odds: over25Prob >= 58 ? 1.85 : 1.32,
-                  confidence: over25Prob >= 58 ? over25Prob : over15Prob,
-                },
-              ]}
-              canonicalPath={`/predict/${canonicalMatchSlug}`}
-            />
+            <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+              <ViralSlipShareCard
+                title={`${prediction.home_team} vs ${prediction.away_team} — AI Match Slip`}
+                items={[
+                  {
+                    homeTeam: prediction.home_team,
+                    awayTeam: prediction.away_team,
+                    league: prediction.league,
+                    market: outcome,
+                    odds: projectedPickOdds,
+                    confidence,
+                  },
+                  {
+                    homeTeam: prediction.home_team,
+                    awayTeam: prediction.away_team,
+                    league: prediction.league,
+                    market: over25Prob >= 58 ? 'Over 2.5 Goals' : 'Over 1.5 Goals',
+                    odds: over25Prob >= 58 ? 1.85 : 1.32,
+                    confidence: over25Prob >= 58 ? over25Prob : over15Prob,
+                  },
+                ]}
+                canonicalPath={`/predict/${canonicalMatchSlug}`}
+              />
+            </Suspense>
           </TabsContent>
 
           {/* TAB 2: Bookmaker Odds & Instant Booking Codes */}
@@ -1168,20 +1226,22 @@ export default function MatchPrediction() {
               predictedOutcome={outcome}
               confidence={confidence}
             />
-            <ViralSlipShareCard
-              title={`${prediction.home_team} vs ${prediction.away_team} — Multi-Market Slip`}
-              items={[
-                {
-                  homeTeam: prediction.home_team,
-                  awayTeam: prediction.away_team,
-                  league: prediction.league,
-                  market: outcome,
-                  odds: projectedPickOdds,
-                  confidence,
-                },
-              ]}
-              canonicalPath={`/predict/${canonicalMatchSlug}`}
-            />
+            <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+              <ViralSlipShareCard
+                title={`${prediction.home_team} vs ${prediction.away_team} — Multi-Market Slip`}
+                items={[
+                  {
+                    homeTeam: prediction.home_team,
+                    awayTeam: prediction.away_team,
+                    league: prediction.league,
+                    market: outcome,
+                    odds: projectedPickOdds,
+                    confidence,
+                  },
+                ]}
+                canonicalPath={`/predict/${canonicalMatchSlug}`}
+              />
+            </Suspense>
           </TabsContent>
 
           {/* TAB 3: Historical Head-to-Head & Game Flow Momentum */}
@@ -1338,6 +1398,8 @@ export default function MatchPrediction() {
                     { label: 'Double Chance', to: '/double-chance-predictions' },
                     { label: 'H2H Comparison', to: '/h2h' },
                     { label: 'Poisson Calculator', to: '/poisson-calculator' },
+                    { label: 'Asian Handicap', to: '/asian-handicap-predictions' },
+                    { label: 'Research Guides', to: '/blog' },
                   ].map((item) => (
                     <Link
                       key={item.to}
@@ -1373,6 +1435,14 @@ export default function MatchPrediction() {
                   content={canonicalMatchSlug}
                   message={`Share ${prediction.home_team} vs ${prediction.away_team} or get daily pre-kickoff alerts on Telegram.`}
                 />
+                <div className="px-4 py-2.5 border-t border-border/60 bg-primary/5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-muted-foreground">
+                    Prefer clean, distraction-free match previews?
+                  </span>
+                  <Link to="/shop" className="font-bold text-primary hover:underline shrink-0">
+                    Go Ad-Free Pro ($4.99/mo) →
+                  </Link>
+                </div>
                 <AdBannerCardFooter />
               </div>
             </section>
@@ -1380,27 +1450,33 @@ export default function MatchPrediction() {
         })()}
       </main>
       <Footer />
-      {showModal && <PredictionDetailModal prediction={prediction} open={showModal} onClose={() => setShowModal(false)} />}
+      {showModal && (
+        <Suspense fallback={null}>
+          <PredictionDetailModal prediction={prediction} open={showModal} onClose={() => setShowModal(false)} />
+        </Suspense>
+      )}
       {showStreamHub && (
-        <LiveStreamHubModal
-          match={{
-            id: prediction.id,
-            homeTeam: prediction.home_team,
-            awayTeam: prediction.away_team,
-            league: prediction.league,
-            homeScore: settledHomeGoals,
-            awayScore: settledAwayGoals,
-            minute: "65'",
-            status: 'live',
-            homeXG: Number(homeXgVal),
-            awayXG: Number(awayXgVal),
-            homePossession: 54,
-            awayPossession: 46,
-            prediction: outcome,
-          }}
-          regionId={region.id}
-          onClose={() => setShowStreamHub(false)}
-        />
+        <Suspense fallback={null}>
+          <LiveStreamHubModal
+            match={{
+              id: prediction.id,
+              homeTeam: prediction.home_team,
+              awayTeam: prediction.away_team,
+              league: prediction.league,
+              homeScore: settledHomeGoals,
+              awayScore: settledAwayGoals,
+              minute: "65'",
+              status: 'live',
+              homeXG: Number(homeXgVal),
+              awayXG: Number(awayXgVal),
+              homePossession: 54,
+              awayPossession: 46,
+              prediction: outcome,
+            }}
+            regionId={region.id}
+            onClose={() => setShowStreamHub(false)}
+          />
+        </Suspense>
       )}
     </div>
   );

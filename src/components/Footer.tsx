@@ -113,9 +113,16 @@ export const Footer = () => {
               <ul className="space-y-2 text-muted-foreground">
                 <li><Link to="/premier-league-predictions" className="hover:text-foreground transition-colors">Premier League (EPL)</Link></li>
                 <li><Link to="/champions-league-predictions" className="hover:text-foreground transition-colors">UEFA Champions League</Link></li>
+                <li><Link to="/europa-league-predictions" className="hover:text-foreground transition-colors">UEFA Europa League</Link></li>
                 <li><Link to="/la-liga-predictions" className="hover:text-foreground transition-colors">Spanish LaLiga</Link></li>
                 <li><Link to="/serie-a-predictions" className="hover:text-foreground transition-colors">Italian Serie A</Link></li>
                 <li><Link to="/bundesliga-predictions" className="hover:text-foreground transition-colors">German Bundesliga</Link></li>
+                <li><Link to="/eredivisie-predictions" className="hover:text-foreground transition-colors">Dutch Eredivisie</Link></li>
+                <li><Link to="/primeira-liga-predictions" className="hover:text-foreground transition-colors">Portuguese Primeira Liga</Link></li>
+                <li><Link to="/turkish-super-lig-predictions" className="hover:text-foreground transition-colors">Turkish Süper Lig</Link></li>
+                <li><Link to="/scottish-premiership-predictions" className="hover:text-foreground transition-colors">Scottish Premiership</Link></li>
+                <li><Link to="/copa-libertadores-predictions" className="hover:text-foreground transition-colors">Copa Libertadores</Link></li>
+                <li><Link to="/carabao-cup-predictions" className="hover:text-foreground transition-colors">Carabao Cup</Link></li>
                 <li><Link to="/kpl-predictions" className="hover:text-foreground transition-colors">FKF Kenyan Premier League</Link></li>
                 <li><Link to="/afcon-predictions" className="hover:text-foreground transition-colors">AFCON &amp; African Football</Link></li>
                 <li><Link to="/mls-predictions" className="hover:text-foreground transition-colors">Major League Soccer (MLS)</Link></li>
@@ -125,16 +132,22 @@ export const Footer = () => {
 
             <div className="space-y-2.5">
               <h2 className="font-bold text-foreground uppercase tracking-wider text-[11px]">
-                Models &amp; Education
+                Markets &amp; Education
               </h2>
               <ul className="space-y-2 text-muted-foreground">
                 <li><Link to="/beyond-the-scoreline" className="hover:text-foreground transition-colors font-semibold text-primary">Beyond the Scoreline</Link></li>
                 <li><Link to="/model-transparency" className="hover:text-foreground transition-colors font-semibold text-primary">Model Transparency</Link></li>
                 <li><Link to="/methodology" className="hover:text-foreground transition-colors">Data Methodology</Link></li>
                 <li><Link to="/poisson-calculator" className="hover:text-foreground transition-colors">Poisson 6×6 Simulator</Link></li>
+                <li><Link to="/btts" className="hover:text-foreground transition-colors">BTTS Predictions</Link></li>
                 <li><Link to="/over-under-predictions" className="hover:text-foreground transition-colors">Over/Under Goals Models</Link></li>
+                <li><Link to="/double-chance-predictions" className="hover:text-foreground transition-colors">Double Chance</Link></li>
+                <li><Link to="/draw-predictions" className="hover:text-foreground transition-colors">Draw Predictions</Link></li>
+                <li><Link to="/asian-handicap-predictions" className="hover:text-foreground transition-colors">Asian Handicap</Link></li>
+                <li><Link to="/clean-sheet-predictions" className="hover:text-foreground transition-colors">Clean Sheet Models</Link></li>
                 <li><Link to="/correct-score" className="hover:text-foreground transition-colors">Exact Score Matrices</Link></li>
-                <li><Link to="/standings" className="hover:text-foreground transition-colors">League Standings</Link></li>
+                <li><Link to="/winning-margin-predictions" className="hover:text-foreground transition-colors">Winning Margin</Link></li>
+                <li><Link to="/score-draw-predictions" className="hover:text-foreground transition-colors">Score Draw</Link></li>
                 <li><Link to="/xpts-standings" className="hover:text-foreground transition-colors">Expected Points (xPTS)</Link></li>
                 <li><Link to="/h2h" className="hover:text-foreground transition-colors">Head-to-Head Analysis</Link></li>
                 <li><Link to="/archive" className="hover:text-foreground transition-colors">Historical Match Archive</Link></li>
@@ -144,9 +157,10 @@ export const Footer = () => {
 
             <div className="space-y-2.5">
               <h2 className="font-bold text-foreground uppercase tracking-wider text-[11px]">
-                About &amp; Legal
+                Pro &amp; Legal
               </h2>
               <ul className="space-y-2 text-muted-foreground">
+                <li><Link to="/shop" className="hover:text-foreground transition-colors font-semibold text-primary">Ad-Free Pro Supporter</Link></li>
                 <li><Link to="/about" className="hover:text-foreground transition-colors">About PredictPro</Link></li>
                 <li><Link to="/editorial-policy" className="hover:text-foreground transition-colors">Editorial Policy</Link></li>
                 <li><Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link></li>

@@ -84,7 +84,7 @@ export default function Blog() {
           .from('blog_posts')
           .select('slug, title, description, category, read_time, published_at')
           .order('published_at', { ascending: false })
-          .limit(12);
+          .limit(100);
         setDbPosts(Array.isArray(data) ? (data as DbPost[]) : []);
       } catch (err) {
         console.warn('Error fetching dynamic editorial guides:', err);
@@ -283,6 +283,34 @@ export default function Blog() {
                 >
                   <span>{cat}</span>
                   <span className="text-[11px] opacity-80 font-mono">({count})</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            className="flex items-center gap-1.5 flex-wrap text-[11px]"
+            aria-label="Popular AI research search topics"
+          >
+            <span className="text-muted-foreground font-medium mr-0.5">Quick tags:</span>
+            {['xG', 'Poisson', 'BTTS', 'Asian Handicap', 'xPTS', 'Per-90', 'Form', 'HT/FT'].map((tag) => {
+              const active = searchQuery.toLowerCase() === tag.toLowerCase();
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory('all');
+                    setSearchQuery(active ? '' : tag);
+                  }}
+                  aria-pressed={active}
+                  className={`px-2 py-0.5 rounded-md border font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-muted/40 border-border/70 text-muted-foreground hover:text-foreground hover:border-primary/40'
+                  }`}
+                >
+                  {tag}
                 </button>
               );
             })}

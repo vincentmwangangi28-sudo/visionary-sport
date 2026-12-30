@@ -69,8 +69,8 @@ export const AhrefsCrawlAuditPanel: React.FC = () => {
     try {
       const res = await fetch(
         `/api/ahrefs-analytics?endpoint=site-audit-issues&project_id=10277129&date=${encodeURIComponent(
-          '2026-12-28T21:18:14Z'
-        )}&date_compared=${encodeURIComponent('2026-12-27T21:19:19Z')}`
+          '2026-12-29T14:31:22Z'
+        )}&date_compared=${encodeURIComponent('2026-12-28T21:18:14Z')}`
       );
       if (res.ok) {
         const json = (await res.json()) as AhrefsSiteAuditIssuesResponse;
@@ -241,14 +241,20 @@ export const AhrefsCrawlAuditPanel: React.FC = () => {
                         vs {apiV3Snapshot.dateCompared}
                       </Badge>
                       <Badge variant="secondary" className="text-xs font-mono">
-                        {apiV3Snapshot.source === 'ahrefs_v3_live' ? 'Live API' : 'Verified Report'}
+                        {apiV3Snapshot.source === 'ahrefs_v3_live'
+                          ? 'Live API'
+                          : 'Verified Dec 29 Report'}
                       </Badge>
                     </div>
                     <CardTitle className="text-lg sm:text-xl font-black text-foreground">
-                      Dec 28, 2026 Site Audit — {apiV3Snapshot.issues.length} Issues Tracked
+                      {apiV3Snapshot.source === 'ahrefs_v3_live'
+                        ? `Dec 29, 2026 Live Site Audit — ${apiV3Snapshot.issues.length} Issues`
+                        : `Dec 29, 2026 Site Audit — ${apiV3Snapshot.issues.length} Actual Issues (1 New)`}
                     </CardTitle>
                     <CardDescription className="text-xs mt-0.5">
-                      Duplicate sitemaps (366), stale dateModified (3), non-www canonical/3XX URLs (62 refs), and /shop Product JSON-LD are fixed in code. Deploy to trigger IndexNow &amp; re-crawl.
+                      {apiV3Snapshot.source === 'ahrefs_v3_live'
+                        ? 'Showing live Ahrefs API v3 comparison for 2026-12-29T14:31:22Z vs 2026-12-28T21:18:14Z.'
+                        : 'Down from 17 issues on Dec 28 (5 cleared: CWV regression, missing dateModified, traffic drop, H1 & title changed). Set AHREFS_API_KEY in server env for automatic live sync.'}
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">

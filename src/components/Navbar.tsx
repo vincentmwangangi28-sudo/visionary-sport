@@ -17,6 +17,9 @@ import {
   Snowflake,
   Users,
   UserRound,
+  BookOpen,
+  Sparkles,
+  Trophy,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -76,6 +79,24 @@ const INTELLIGENCE_MENU_LINKS = [
     label: 'Data Methodology',
     tag: 'xG & Poisson',
     icon: BarChart3,
+  },
+  {
+    to: '/tournaments',
+    label: 'All Competitions',
+    tag: '40+ Leagues',
+    icon: Trophy,
+  },
+  {
+    to: '/blog',
+    label: 'Research Guides',
+    tag: 'Articles',
+    icon: BookOpen,
+  },
+  {
+    to: '/shop',
+    label: 'Ad-Free Pro',
+    tag: 'Supporter',
+    icon: Sparkles,
   },
 ];
 

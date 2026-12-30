@@ -260,17 +260,19 @@ const Index = () => {
         )}
 
         {/* Below-the-fold Trust Recap, Alerts Funnel & Discovery Strip */}
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 py-2 space-y-2.5">
-          <ErrorBoundary compact>
-            <WeeklyAccuracyRecapCard />
-          </ErrorBoundary>
-          <ErrorBoundary compact>
-            <TelegramPromoBanner />
-          </ErrorBoundary>
-          <ErrorBoundary compact>
-            <RetentionDigestStrip />
-          </ErrorBoundary>
-        </div>
+        <DeferredSection minHeightClass="min-h-[160px]">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 py-2 space-y-2.5">
+            <ErrorBoundary compact>
+              <WeeklyAccuracyRecapCard />
+            </ErrorBoundary>
+            <ErrorBoundary compact>
+              <TelegramPromoBanner />
+            </ErrorBoundary>
+            <ErrorBoundary compact>
+              <RetentionDigestStrip />
+            </ErrorBoundary>
+          </div>
+        </DeferredSection>
 
         {/* Featured Football Intelligence & Beyond the Scoreline Series */}
         {(activeMode === 'predictions' || activeMode === 'all') && (
@@ -371,7 +373,18 @@ const Index = () => {
                 { label: 'Correct Score', to: '/correct-score' },
                 { label: 'Poisson Calculator', to: '/poisson-calculator' },
                 { label: 'H2H Comparison', to: '/h2h' },
+                { label: 'Asian Handicap', to: '/asian-handicap-predictions' },
+                { label: 'Clean Sheets', to: '/clean-sheet-predictions' },
+                { label: 'Winning Margin', to: '/winning-margin-predictions' },
+                { label: 'Score Draw', to: '/score-draw-predictions' },
+                { label: 'xPTS Standings', to: '/xpts-standings' },
+                { label: 'Player Centre', to: '/player-centre' },
+                { label: 'All Competitions', to: '/tournaments' },
+                { label: 'Research Series', to: '/beyond-the-scoreline' },
+                { label: 'Model Transparency', to: '/model-transparency' },
                 { label: 'Match Alerts', to: '/alert-center' },
+                { label: 'Research Guides', to: '/blog' },
+                { label: 'Ad-Free Pro', to: '/shop' },
               ].map((hub) => (
                 <Link
                   key={hub.to}
