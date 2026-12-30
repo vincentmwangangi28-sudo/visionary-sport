@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { Suspense, useState, useEffect, useMemo } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { SEO } from '@/components/SEO';
@@ -44,11 +45,22 @@ import { useGeoRegion } from '@/hooks/useGeoRegion';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { TeamLogo } from '@/components/TeamLogo';
 import { CompetitionLogo } from '@/components/CompetitionLogo';
-import { LiveStreamHubModal, WatchableMatchInput } from '@/components/LiveStreamHubModal';
-import { LiveMomentumRadar } from '@/components/LiveMomentumRadar';
-import { InPlayXgMomentumEngine } from '@/components/InPlayXgMomentumEngine';
+import type { WatchableMatchInput } from '@/components/LiveStreamHubModal';
 import { AdBannerCardFooter, AdBannerSidebar } from '@/components/AdBanner';
-import { LiveMatchCenterInspector, ComputedLiveStats } from '@/components/LiveMatchCenterInspector';
+import type { ComputedLiveStats } from '@/components/LiveMatchCenterInspector';
+
+const LiveStreamHubModal = lazyWithRetry(() =>
+  import('@/components/LiveStreamHubModal').then((m) => ({ default: m.LiveStreamHubModal }))
+);
+const LiveMomentumRadar = lazyWithRetry(() =>
+  import('@/components/LiveMomentumRadar').then((m) => ({ default: m.LiveMomentumRadar }))
+);
+const InPlayXgMomentumEngine = lazyWithRetry(() =>
+  import('@/components/InPlayXgMomentumEngine').then((m) => ({ default: m.InPlayXgMomentumEngine }))
+);
+const LiveMatchCenterInspector = lazyWithRetry(() =>
+  import('@/components/LiveMatchCenterInspector').then((m) => ({ default: m.LiveMatchCenterInspector }))
+);
 import { playLiveEventChime } from '@/services/autoSettlementService';
 import { getMatchBroadcastInfo } from '@/services/liveBroadcastService';
 import { supabase } from '@/integrations/supabase/client';
@@ -1162,7 +1174,9 @@ export default function LiveScores() {
         </div>
 
         {/* Honest Live Radar (only mounts when genuine live matches are active) */}
-        <LiveMomentumRadar />
+        <Suspense fallback={null}>
+          <LiveMomentumRadar />
+        </Suspense>
 
         {/* Honest Live Status Notice when no live games are in-play */}
         {!loading && liveCount === 0 && (
@@ -1422,18 +1436,19 @@ export default function LiveScores() {
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {filteredMatches.slice(0, 6).map((m) => (
-                <LiveMatchCenterInspector
-                  key={m.id}
-                  match={m}
-                  stats={getMatchStats(m)}
-                  liveTickSeconds={liveTickSeconds}
-                  isPinned={pinnedIds.includes(m.id)}
-                  hasRecentGoal={Boolean(recentGoalIds[m.id])}
-                  recentGoalSide={recentGoalSides[m.id]}
-                  onTogglePin={() => togglePinMatch(m.id, `${m.home_team} vs ${m.away_team}`)}
-                  onOpenWatchModal={() => handleOpenWatchModal(m)}
-                  onOpenAiPulse={() => handleOpenInPlayPulse(m)}
-                />
+                <Suspense key={m.id} fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+                  <LiveMatchCenterInspector
+                    match={m}
+                    stats={getMatchStats(m)}
+                    liveTickSeconds={liveTickSeconds}
+                    isPinned={pinnedIds.includes(m.id)}
+                    hasRecentGoal={Boolean(recentGoalIds[m.id])}
+                    recentGoalSide={recentGoalSides[m.id]}
+                    onTogglePin={() => togglePinMatch(m.id, `${m.home_team} vs ${m.away_team}`)}
+                    onOpenWatchModal={() => handleOpenWatchModal(m)}
+                    onOpenAiPulse={() => handleOpenInPlayPulse(m)}
+                  />
+                </Suspense>
               ))}
             </div>
           </div>
@@ -1770,18 +1785,20 @@ export default function LiveScores() {
                                       className="mt-3 pt-3 border-t border-slate-800 lg:hidden"
                                       onClick={(e) => e.stopPropagation()}
                                     >
-                                      <LiveMatchCenterInspector
-                                        match={m}
-                                        stats={stats}
-                                        liveTickSeconds={liveTickSeconds}
-                                        isPinned={isPinned}
-                                        hasRecentGoal={hasRecentGoal}
-                                        recentGoalSide={recentGoalSide}
-                                        onTogglePin={() => togglePinMatch(m.id, matchTitle)}
-                                        onOpenWatchModal={() => handleOpenWatchModal(m)}
-                                        onOpenAiPulse={() => handleOpenInPlayPulse(m)}
-                                        onClose={() => setExpandedId(null)}
-                                      />
+                                      <Suspense fallback={<Skeleton className="h-48 w-full rounded-xl" />}>
+                                        <LiveMatchCenterInspector
+                                          match={m}
+                                          stats={stats}
+                                          liveTickSeconds={liveTickSeconds}
+                                          isPinned={isPinned}
+                                          hasRecentGoal={hasRecentGoal}
+                                          recentGoalSide={recentGoalSide}
+                                          onTogglePin={() => togglePinMatch(m.id, matchTitle)}
+                                          onOpenWatchModal={() => handleOpenWatchModal(m)}
+                                          onOpenAiPulse={() => handleOpenInPlayPulse(m)}
+                                          onClose={() => setExpandedId(null)}
+                                        />
+                                      </Suspense>
                                     </div>
                                   )}
                                 </div>
@@ -1798,44 +1815,48 @@ export default function LiveScores() {
               <AdBannerCardFooter className="rounded-xl border border-slate-800 bg-[#101820] text-white" />
 
               {/* Interactive Poisson & Game-State Decay Simulator */}
-              <InPlayXgMomentumEngine
-                key={activeInspectedMatch?.id || 'default'}
-                compact
-                fixture={
-                  activeInspectedMatch
-                    ? {
-                        homeTeam: activeInspectedMatch.home_team,
-                        awayTeam: activeInspectedMatch.away_team,
-                        league: activeInspectedMatch.league,
-                        initialMinute:
-                          Number(String(activeInspectedMatch.minute || '45').replace(/\D/g, '')) || 45,
-                        initialHomeGoals: activeInspectedMatch.home_score ?? 0,
-                        initialAwayGoals: activeInspectedMatch.away_score ?? 0,
-                      }
-                    : undefined
-                }
-              />
+              <Suspense fallback={<Skeleton className="h-48 w-full rounded-xl" />}>
+                <InPlayXgMomentumEngine
+                  key={activeInspectedMatch?.id || 'default'}
+                  compact
+                  fixture={
+                    activeInspectedMatch
+                      ? {
+                          homeTeam: activeInspectedMatch.home_team,
+                          awayTeam: activeInspectedMatch.away_team,
+                          league: activeInspectedMatch.league,
+                          initialMinute:
+                            Number(String(activeInspectedMatch.minute || '45').replace(/\D/g, '')) || 45,
+                          initialHomeGoals: activeInspectedMatch.home_score ?? 0,
+                          initialAwayGoals: activeInspectedMatch.away_score ?? 0,
+                        }
+                      : undefined
+                  }
+                />
+              </Suspense>
             </div>
 
             {/* RIGHT 5 COLUMNS: Sticky Desktop Match Inspector */}
             <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
               {activeInspectedMatch ? (
-                <LiveMatchCenterInspector
-                  match={activeInspectedMatch}
-                  stats={getMatchStats(activeInspectedMatch)}
-                  liveTickSeconds={liveTickSeconds}
-                  isPinned={pinnedIds.includes(activeInspectedMatch.id)}
-                  hasRecentGoal={Boolean(recentGoalIds[activeInspectedMatch.id])}
-                  recentGoalSide={recentGoalSides[activeInspectedMatch.id]}
-                  onTogglePin={() =>
-                    togglePinMatch(
-                      activeInspectedMatch.id,
-                      `${activeInspectedMatch.home_team} vs ${activeInspectedMatch.away_team}`
-                    )
-                  }
-                  onOpenWatchModal={() => handleOpenWatchModal(activeInspectedMatch)}
-                  onOpenAiPulse={() => handleOpenInPlayPulse(activeInspectedMatch)}
-                />
+                <Suspense fallback={<Skeleton className="h-72 w-full rounded-2xl" />}>
+                  <LiveMatchCenterInspector
+                    match={activeInspectedMatch}
+                    stats={getMatchStats(activeInspectedMatch)}
+                    liveTickSeconds={liveTickSeconds}
+                    isPinned={pinnedIds.includes(activeInspectedMatch.id)}
+                    hasRecentGoal={Boolean(recentGoalIds[activeInspectedMatch.id])}
+                    recentGoalSide={recentGoalSides[activeInspectedMatch.id]}
+                    onTogglePin={() =>
+                      togglePinMatch(
+                        activeInspectedMatch.id,
+                        `${activeInspectedMatch.home_team} vs ${activeInspectedMatch.away_team}`
+                      )
+                    }
+                    onOpenWatchModal={() => handleOpenWatchModal(activeInspectedMatch)}
+                    onOpenAiPulse={() => handleOpenInPlayPulse(activeInspectedMatch)}
+                  />
+                </Suspense>
               ) : (
                 <div className="rounded-2xl border border-slate-800 bg-[#101820] p-6 text-center text-xs text-[#A7B2BE]">
                   Select any match on the scoreboard to inspect official lineups, verified boxscore telemetry, and probability splits.
@@ -1847,11 +1868,15 @@ export default function LiveScores() {
           </div>
         )}
 
-        <LiveStreamHubModal
-          match={watchModalMatch}
-          regionId={regionId}
-          onClose={() => setWatchModalMatch(null)}
-        />
+        {watchModalMatch && (
+          <Suspense fallback={null}>
+            <LiveStreamHubModal
+              match={watchModalMatch}
+              regionId={regionId}
+              onClose={() => setWatchModalMatch(null)}
+            />
+          </Suspense>
+        )}
 
         {/* Gemini AI Tactical Tempo Dialog */}
         <Dialog open={!!inplayMatch} onOpenChange={(open) => !open && setInplayMatch(null)}>

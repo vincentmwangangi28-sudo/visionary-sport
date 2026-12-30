@@ -9,6 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { usePersonalizedDashboard } from '@/hooks/usePersonalizedDashboard';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
+import { useSubscription } from '@/hooks/useSubscription';
 import { PinnedTeamCard } from '@/components/PinnedTeamCard';
 import { PinnedLeagueCard } from '@/components/PinnedLeagueCard';
 import { PinSelectionModal } from '@/components/PinSelectionModal';
@@ -41,6 +42,7 @@ import {
   Eye,
   Copy,
   ArrowUpDown,
+  Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -83,6 +85,7 @@ export default function PersonalizedDashboard() {
 
   const { formatKickoff } = useUserPreferences();
   const { streak, lastMatch } = useDailyVisitStreak();
+  const { subscription, isAdFree } = useSubscription();
   const [searchParams] = useSearchParams();
   const [modalOpen, setModalOpen] = useState(false);
   const [savedSort, setSavedSort] = useState<'saved' | 'kickoff' | 'confidence'>('saved');
@@ -236,6 +239,46 @@ export default function PersonalizedDashboard() {
               </Link>
             </div>
           )}
+
+          <div
+            className={`mt-4 p-3 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              isAdFree
+                ? 'bg-[#16C784]/10 border-[#16C784]/35'
+                : 'bg-[#0B1219] border-[#1E2B38]'
+            }`}
+          >
+            <div className="flex items-center gap-2 text-[#F1F5F9]">
+              <Sparkles
+                className={`h-4 w-4 flex-shrink-0 ${isAdFree ? 'text-[#16C784]' : 'text-[#F5B942]'}`}
+                aria-hidden="true"
+              />
+              {isAdFree ? (
+                <span>
+                  <strong>Ad-Free Pro Active</strong>
+                  {subscription?.expires_at && (
+                    <> · Renews / expires {new Date(subscription.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</>
+                  )}
+                </span>
+              ) : (
+                <span>
+                  <strong>Free Ad-Supported Plan:</strong> Upgrade to Ad-Free Pro ($4.99/mo or KES 500/mo) for zero banners, vignettes, or overlays.
+                </span>
+              )}
+            </div>
+            <Link to="/shop" className="shrink-0">
+              <Button
+                size="sm"
+                variant={isAdFree ? 'outline' : 'default'}
+                className={`h-7 text-xs font-bold whitespace-nowrap ${
+                  isAdFree
+                    ? 'border-[#16C784]/40 text-[#16C784]'
+                    : 'bg-[#16C784] text-[#080D12] hover:bg-[#16C784]/90'
+                }`}
+              >
+                {isAdFree ? 'Manage Plan' : 'Go Ad-Free Pro'}
+              </Button>
+            </Link>
+          </div>
 
           {/* 4-KPI WORKSPACE STRIP */}
           <div className="mt-5 pt-4 border-t border-[#1E2B38] grid grid-cols-2 sm:grid-cols-4 gap-3">

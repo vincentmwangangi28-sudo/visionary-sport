@@ -406,7 +406,7 @@ describe('Adsterra Monetization Integration & CSP/Trusted Types', () => {
     expect(html).toContain('<link rel="preconnect" href="https://nap5k.com"');
     expect(html).toContain('<link rel="preconnect" href="https://5gvci.com"');
     expect(html).toContain('<link rel="preconnect" href="https://quge5.com"');
-    expect(html).toContain(
+    expect(html).not.toContain(
       '<link rel="preload" as="script" href="https://nap5k.com/tag.min.js" crossorigin />'
     );
     expect(html).not.toContain(

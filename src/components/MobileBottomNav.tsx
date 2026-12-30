@@ -155,6 +155,8 @@ export const MobileBottomNav = () => {
                       { to: '/statistics', label: 'Statistics Hub' },
                       { to: '/beyond-the-scoreline', label: 'Beyond the Scoreline' },
                       { to: '/model-transparency', label: 'Model Transparency' },
+                      { to: '/blog', label: 'Research Guides' },
+                      { to: '/shop', label: 'Ad-Free Pro' },
                     ].map((item) => (
                       <Link
                         key={item.to}
