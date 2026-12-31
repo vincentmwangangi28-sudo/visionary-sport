@@ -33,7 +33,7 @@ export interface AdSenseConfig {
 }
 
 const STORAGE_KEY = 'predictpro_adsense_config_v1';
-const CURRENT_AD_CONFIG_VERSION = 6;
+const CURRENT_AD_CONFIG_VERSION = 7;
 const ADSENSE_CHANGE_EVENT = 'predictpro:adsense-config-changed';
 
 export const DEFAULT_ADSENSE_PUB_ID = '';
@@ -58,7 +58,7 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   monetagVignetteOrganicDelaySec: 5,
   monetagVignetteCooldownSec: 45,
   monetagInPageRotationSec: 60,
-  hilltopAdsEnabled: false,
+  hilltopAdsEnabled: true,
   hilltopPopEnabled: false,
   adsenseReviewMode: false,
   sponsorFallbackEnabled: false,
@@ -130,7 +130,7 @@ export function getAdSenseConfig(): AdSenseConfig {
       hilltopAdsEnabled:
         isCurrentVersion && typeof parsed.hilltopAdsEnabled === 'boolean'
           ? parsed.hilltopAdsEnabled
-          : false,
+          : true,
       hilltopPopEnabled:
         isCurrentVersion && typeof parsed.hilltopPopEnabled === 'boolean'
           ? parsed.hilltopPopEnabled

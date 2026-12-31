@@ -1,16 +1,20 @@
 import { Suspense, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Activity, Download } from 'lucide-react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { triggerPWAInstallFlow } from '@/hooks/usePWAInstall';
 import { useFestiveMood } from '@/hooks/useFestiveMood';
 import { HollyAccent, SantaHatMark } from '@/components/ChristmasAtmosphere';
+import { AdBannerCardFooter } from '@/components/AdBanner';
+import { isMonetagExcludedRoute } from '@/services/monetagService';
 
 const SEOInternalLinkMesh = lazyWithRetry(() =>
   import('@/components/SEOInternalLinkMesh').then((m) => ({ default: m.SEOInternalLinkMesh }))
 );
 
 export const Footer = () => {
+  const { pathname } = useLocation();
+  const showFooterAd = !isMonetagExcludedRoute(pathname);
   const { festiveEnabled } = useFestiveMood();
   const [showMesh, setShowMesh] = useState(
     () =>
@@ -48,6 +52,11 @@ export const Footer = () => {
 
   return (
     <footer className="cv-auto border-t border-border bg-card mt-16 pb-20 md:pb-8">
+      {showFooterAd && (
+        <div className="container mx-auto max-w-7xl px-4 pt-6">
+          <AdBannerCardFooter className="!my-0 !py-2 !border-t-0 !bg-transparent" />
+        </div>
+      )}
       <div className="container mx-auto max-w-7xl px-4 py-10 space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-4 space-y-3">
