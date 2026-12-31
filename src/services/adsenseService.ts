@@ -33,7 +33,7 @@ export interface AdSenseConfig {
 }
 
 const STORAGE_KEY = 'predictpro_adsense_config_v1';
-const CURRENT_AD_CONFIG_VERSION = 5;
+const CURRENT_AD_CONFIG_VERSION = 6;
 const ADSENSE_CHANGE_EVENT = 'predictpro:adsense-config-changed';
 
 export const DEFAULT_ADSENSE_PUB_ID = '';
@@ -48,15 +48,15 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   publisherId: '',
   enabled: true,
   testMode: false,
-  adsterraEnabled: false,
+  adsterraEnabled: true,
   monetagEnabled: true,
   monetagVignettesEnabled: true,
   monetagMultitagEnabled: true,
   monetagInPageEnabled: false,
   monetagDirectTagEnabled: false,
-  monetagVignetteInitialDelaySec: 5,
-  monetagVignetteOrganicDelaySec: 8,
-  monetagVignetteCooldownSec: 60,
+  monetagVignetteInitialDelaySec: 3,
+  monetagVignetteOrganicDelaySec: 5,
+  monetagVignetteCooldownSec: 45,
   monetagInPageRotationSec: 60,
   hilltopAdsEnabled: false,
   hilltopPopEnabled: false,
@@ -90,7 +90,7 @@ export function getAdSenseConfig(): AdSenseConfig {
       adsterraEnabled:
         isCurrentVersion && typeof parsed.adsterraEnabled === 'boolean'
           ? parsed.adsterraEnabled
-          : false,
+          : true,
       monetagEnabled: typeof parsed.monetagEnabled === 'boolean' ? parsed.monetagEnabled : true,
       monetagVignettesEnabled:
         typeof parsed.monetagVignettesEnabled === 'boolean' ? parsed.monetagVignettesEnabled : true,

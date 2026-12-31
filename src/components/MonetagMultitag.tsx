@@ -82,14 +82,36 @@ export const MonetagMultitag: React.FC = () => {
     });
 
     let vignetteTimer: number | null = null;
-    let deferTimer: number | null = null;
-    let idleId: number | null = null;
     let cancelled = false;
     let interactionFired = false;
+    let visibilityHandler: (() => void) | null = null;
 
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
+    const mountScheduledVignette = (zoneId: ReturnType<typeof getMonetagVignetteSchedule>['zoneId']) => {
+      if (cancelled) return;
+      if (document.visibilityState === 'hidden') {
+        if (!visibilityHandler) {
+          visibilityHandler = () => {
+            if (document.visibilityState === 'visible') {
+              document.removeEventListener('visibilitychange', visibilityHandler!);
+              visibilityHandler = null;
+              mountScheduledVignette(zoneId);
+            }
+          };
+          document.addEventListener('visibilitychange', visibilityHandler);
+        }
+        return;
+      }
+      recordMonetagVignetteMounted(zoneId);
+      mountMonetagMultitag({
+        pathname,
+        isAdFree: isAdFreeUser,
+        includeVignettes: true,
+        includeMultiTag325033: adConfig.monetagMultitagEnabled,
+        includeInPageTags: adConfig.monetagInPageEnabled,
+        includeDirectTag12557967: adConfig.monetagDirectTagEnabled,
+        activeInPageZone: resolveActiveMonetagInPageZone(false),
+        activeVignetteZone: zoneId,
+      });
     };
 
     const runMonetagMount = () => {
@@ -136,42 +158,16 @@ export const MonetagMultitag: React.FC = () => {
           recordMonetagVignetteMounted(schedule.zoneId);
         } else {
           vignetteTimer = window.setTimeout(() => {
-            if (cancelled || document.visibilityState === 'hidden') return;
-            recordMonetagVignetteMounted(schedule.zoneId);
-            mountMonetagMultitag({
-              pathname,
-              isAdFree: isAdFreeUser,
-              includeVignettes: true,
-              includeMultiTag325033: adConfig.monetagMultitagEnabled,
-              includeInPageTags: adConfig.monetagInPageEnabled,
-              includeDirectTag12557967: adConfig.monetagDirectTagEnabled,
-              activeInPageZone: resolveActiveMonetagInPageZone(false),
-              activeVignetteZone: schedule.zoneId,
-            });
+            mountScheduledVignette(schedule.zoneId);
           }, schedule.delayMs);
         }
       }
     };
 
-    const interactionEvents: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll'];
-    const onFirstInteraction = () => {
-      // Yield one frame so the user's tap/scroll paints first (improves INP)
-      deferTimer = window.setTimeout(runMonetagMount, 0);
-    };
-
     if (isBlockedContext || !adConfig.monetagEnabled) {
       unmountMonetagMultitag();
-    } else if (import.meta.env.MODE === 'test') {
-      runMonetagMount();
     } else {
-      interactionEvents.forEach((evt) =>
-        window.addEventListener(evt, onFirstInteraction, { once: true, passive: true })
-      );
-      if (typeof w.requestIdleCallback === 'function') {
-        idleId = w.requestIdleCallback(runMonetagMount, { timeout: 600 });
-      } else {
-        deferTimer = window.setTimeout(runMonetagMount, 250);
-      }
+      runMonetagMount();
     }
 
     if (isBlockedContext || !adConfig.adsterraEnabled) {
@@ -198,14 +194,9 @@ export const MonetagMultitag: React.FC = () => {
 
     return () => {
       cancelled = true;
-      interactionEvents.forEach((evt) =>
-        window.removeEventListener(evt, onFirstInteraction)
-      );
-      if (idleId !== null && typeof w.cancelIdleCallback === 'function') {
-        w.cancelIdleCallback(idleId);
-      }
-      if (deferTimer !== null) {
-        window.clearTimeout(deferTimer);
+      if (visibilityHandler) {
+        document.removeEventListener('visibilitychange', visibilityHandler);
+        visibilityHandler = null;
       }
       if (vignetteTimer !== null) {
         window.clearTimeout(vignetteTimer);

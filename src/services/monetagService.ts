@@ -63,15 +63,16 @@ export const MONETAG_SCRIPT_ORIGINS = [
   'https://quge5.com',
 ] as const;
 
-export const MONETAG_VIGNETTE_INITIAL_DELAY_MS = 5_000;
-export const MONETAG_VIGNETTE_ORGANIC_DELAY_MS = 8_000;
-export const MONETAG_VIGNETTE_COOLDOWN_MS = 60_000;
+export const MONETAG_VIGNETTE_INITIAL_DELAY_MS = 3_000;
+export const MONETAG_VIGNETTE_ORGANIC_DELAY_MS = 5_000;
+export const MONETAG_VIGNETTE_COOLDOWN_MS = 45_000;
 export const MONETAG_INPAGE_ROTATION_INTERVAL_MS = 60_000;
 
 const MONETAG_INPAGE_IDX_KEY = 'predictpro_monetag_inpage_idx_v1';
 const MONETAG_INPAGE_LAST_KEY = 'predictpro_monetag_inpage_last_v1';
 const MONETAG_VIGNETTE_IDX_KEY = 'predictpro_monetag_vignette_idx_v2';
 const MONETAG_VIGNETTE_LAST_KEY = 'predictpro_monetag_vignette_last_v2';
+const MONETAG_SESSION_START_KEY = 'predictpro_monetag_session_start_v1';
 
 export type MonetagInPageZoneId = '12512790' | '12557959';
 export type MonetagVignetteZoneId = '12557973' | '12557974' | '12557975';
@@ -165,9 +166,20 @@ export function getMonetagVignetteSchedule(options: {
   const lastAt = safeReadSessionNumber(MONETAG_VIGNETTE_LAST_KEY);
 
   if (lastAt === 0) {
+    const baseDelay = options.isOrganicFirstView ? organicDelayMs : initialDelayMs;
+    let delayMs = baseDelay;
+    if (options.nowMs === undefined) {
+      let sessionStart = safeReadSessionNumber(MONETAG_SESSION_START_KEY);
+      if (sessionStart === 0) {
+        sessionStart = nowMs;
+        safeWriteSessionNumber(MONETAG_SESSION_START_KEY, sessionStart);
+      }
+      const sessionElapsed = Math.max(0, nowMs - sessionStart);
+      delayMs = Math.max(0, baseDelay - sessionElapsed);
+    }
     return {
       zoneId: VIGNETTE_ZONE_PAIR[idx],
-      delayMs: options.isOrganicFirstView ? organicDelayMs : initialDelayMs,
+      delayMs,
     };
   }
 

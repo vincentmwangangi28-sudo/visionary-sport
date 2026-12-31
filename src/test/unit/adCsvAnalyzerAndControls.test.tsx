@@ -149,18 +149,18 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     expect(comparison.insight).toContain('Monetag led at');
   });
 
-  it('defaults to Monetag-only mode with Adsterra, HilltopAds, and extra mobile Tier-1 softening disabled', () => {
+  it('defaults to Monetag + Adsterra display/native mode with HilltopAds, nap5k In-Page, and Direct Tag paused', () => {
     const defaults = getAdSenseConfig();
     expect(defaults.monetagEnabled).toBe(true);
     expect(defaults.monetagVignettesEnabled).toBe(true);
     expect(defaults.monetagMultitagEnabled).toBe(true);
     expect(defaults.monetagInPageEnabled).toBe(false);
     expect(defaults.monetagDirectTagEnabled).toBe(false);
-    expect(defaults.monetagVignetteInitialDelaySec).toBe(5);
-    expect(defaults.monetagVignetteOrganicDelaySec).toBe(8);
-    expect(defaults.monetagVignetteCooldownSec).toBe(60);
+    expect(defaults.monetagVignetteInitialDelaySec).toBe(3);
+    expect(defaults.monetagVignetteOrganicDelaySec).toBe(5);
+    expect(defaults.monetagVignetteCooldownSec).toBe(45);
     expect(defaults.monetagInPageRotationSec).toBe(60);
-    expect(defaults.adsterraEnabled).toBe(false);
+    expect(defaults.adsterraEnabled).toBe(true);
     expect(defaults.hilltopAdsEnabled).toBe(false);
     expect(defaults.hilltopPopEnabled).toBe(false);
     expect(defaults.sponsorFallbackEnabled).toBe(false);
@@ -169,7 +169,7 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     localStorage.setItem(
       'predictpro_adsense_config_v1',
       JSON.stringify({
-        configVersion: 5,
+        configVersion: 6,
         monetagVignetteInitialDelaySec: -10,
         monetagVignetteOrganicDelaySec: 999,
         monetagVignetteCooldownSec: 5,
