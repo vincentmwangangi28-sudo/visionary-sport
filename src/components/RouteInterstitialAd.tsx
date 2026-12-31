@@ -1,0 +1,218 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { X } from 'lucide-react';
+import { useSubscription } from '@/hooks/useSubscription';
+import { AdBanner } from '@/components/AdBanner';
+import {
+  getAdSenseConfig,
+  subscribeAdSenseConfig,
+  type AdSenseConfig,
+} from '@/services/adsenseService';
+import { isAutomatedAuditBrowser, isEmbeddedPreviewHost } from '@/services/adsterraService';
+import { HILLTOPADS_DIRECT_LINK_URL } from '@/services/hilltopAdsService';
+import { isMonetagExcludedRoute } from '@/services/monetagService';
+
+export const INTERSTITIAL_NAV_COUNT_KEY = 'predictpro_interstitial_nav_count_v1';
+export const INTERSTITIAL_LAST_SHOWN_KEY = 'predictpro_interstitial_last_shown_v1';
+export const INTERSTITIAL_NAV_INTERVAL = 2;
+export const INTERSTITIAL_COOLDOWN_MS = 60_000;
+
+const EXTRA_INTERSTITIAL_EXCLUDED_PREFIXES = ['/shop', '/checkout'] as const;
+
+export function isInterstitialExcludedRoute(pathname: string): boolean {
+  const normalized = (pathname || '/').toLowerCase();
+  if (isMonetagExcludedRoute(normalized)) return true;
+  return EXTRA_INTERSTITIAL_EXCLUDED_PREFIXES.some(
+    (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
+  );
+}
+
+function readSessionNumber(key: string): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = window.sessionStorage.getItem(key);
+    const parsed = raw ? Number.parseInt(raw, 10) : 0;
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeSessionNumber(key: string, value: number): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(key, String(Math.floor(value)));
+  } catch {
+    // ignore storage restrictions
+  }
+}
+
+/**
+ * Between-pages interstitial ad shown cleanly on internal public route transitions.
+ * - Never blocks initial landing pageviews (safe for organic search UX).
+ * - Frequency-capped (every 2nd route transition with a 60s cooldown per session).
+ * - Always immediately closeable via Close button, Continue button, Backdrop, or Escape.
+ * - Renders Adsterra 300x250 eagerly with automatic HilltopAds partner fallback if unfilled.
+ */
+export const RouteInterstitialAd: React.FC = () => {
+  const { pathname } = useLocation();
+  const subscriptionState = useSubscription() as {
+    isAdFree?: boolean;
+    isPremium?: boolean | (() => boolean);
+  };
+  const isAdFreeUser =
+    typeof subscriptionState.isAdFree === 'boolean'
+      ? subscriptionState.isAdFree
+      : typeof subscriptionState.isPremium === 'boolean'
+      ? subscriptionState.isPremium
+      : false;
+
+  const [adConfig, setAdConfig] = useState<AdSenseConfig>(getAdSenseConfig);
+  const [isOpen, setIsOpen] = useState(false);
+  const lastPathnameRef = useRef<string | null>(null);
+
+  useEffect(() => subscribeAdSenseConfig(setAdConfig), []);
+
+  const canShowAds =
+    !isAdFreeUser &&
+    adConfig.enabled &&
+    !adConfig.testMode &&
+    !adConfig.adsenseReviewMode &&
+    (adConfig.adsterraEnabled || adConfig.hilltopAdsEnabled) &&
+    !isAutomatedAuditBrowser() &&
+    !isEmbeddedPreviewHost();
+
+  const closeModal = useCallback(() => {
+    setIsOpen(false);
+  }, []);
+
+  useEffect(() => {
+    if (!canShowAds || isInterstitialExcludedRoute(pathname)) {
+      setIsOpen(false);
+      lastPathnameRef.current = pathname;
+      return;
+    }
+
+    // Never trigger on the initial landing pageview
+    if (lastPathnameRef.current === null) {
+      lastPathnameRef.current = pathname;
+      return;
+    }
+
+    // Only count genuine pathname transitions
+    if (lastPathnameRef.current === pathname) {
+      return;
+    }
+    lastPathnameRef.current = pathname;
+
+    const nextCount = readSessionNumber(INTERSTITIAL_NAV_COUNT_KEY) + 1;
+    const lastShownAt = readSessionNumber(INTERSTITIAL_LAST_SHOWN_KEY);
+    const now = Date.now();
+    const cooldownElapsed = lastShownAt === 0 || now - lastShownAt >= INTERSTITIAL_COOLDOWN_MS;
+
+    if (nextCount >= INTERSTITIAL_NAV_INTERVAL && cooldownElapsed) {
+      writeSessionNumber(INTERSTITIAL_NAV_COUNT_KEY, 0);
+      writeSessionNumber(INTERSTITIAL_LAST_SHOWN_KEY, now);
+      setIsOpen(true);
+    } else {
+      writeSessionNumber(INTERSTITIAL_NAV_COUNT_KEY, nextCount);
+    }
+  }, [pathname, canShowAds]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeModal();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, closeModal]);
+
+  if (!isOpen || !canShowAds) {
+    return null;
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Sponsored message between pages"
+      data-testid="route-interstitial-ad"
+      onClick={closeModal}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-sm rounded-2xl border border-border bg-card shadow-2xl overflow-hidden"
+      >
+        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border bg-muted/30">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Sponsored · Between Pages
+            </p>
+            <p className="text-xs font-medium text-foreground truncate">
+              Supporting free PredictPro analytics
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={closeModal}
+            aria-label="Close ad and continue"
+            className="h-8 w-8 rounded-full border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="p-4 flex flex-col items-center justify-center gap-3">
+          {adConfig.adsterraEnabled ? (
+            <AdBanner
+              format="rectangle"
+              placement="sidebar"
+              eager
+              className="!my-0 !border-0 !shadow-none w-full"
+            />
+          ) : (
+            <div className="w-full rounded-xl border border-border/70 bg-muted/20 p-5 text-center space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Featured Matchday Partner
+              </p>
+              <p className="text-sm text-foreground">
+                Explore today&apos;s partner offer while helping keep football stats free.
+              </p>
+              <a
+                href={HILLTOPADS_DIRECT_LINK_URL}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+              >
+                Visit Partner ↗
+              </a>
+            </div>
+          )}
+
+          <div className="w-full flex items-center justify-between gap-3 pt-1">
+            <Link
+              to="/shop"
+              onClick={closeModal}
+              className="text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+            >
+              Remove ads ($4.99/mo)
+            </Link>
+            <button
+              type="button"
+              onClick={closeModal}
+              className="inline-flex items-center justify-center rounded-lg border border-border bg-muted/50 hover:bg-muted px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors cursor-pointer"
+            >
+              Continue to page
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default RouteInterstitialAd;

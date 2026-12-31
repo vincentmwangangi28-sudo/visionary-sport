@@ -59,6 +59,9 @@ const MobileStickyAnchorAd = lazyWithRetry(() =>
 const DesktopSkyscraperRail = lazyWithRetry(() =>
   import("@/components/DesktopSkyscraperRail").then((m) => ({ default: m.DesktopSkyscraperRail }))
 );
+const RouteInterstitialAd = lazyWithRetry(() =>
+  import("@/components/RouteInterstitialAd").then((m) => ({ default: m.RouteInterstitialAd }))
+);
 const ChristmasSnowfall = lazyWithRetry(() =>
   import("@/components/ChristmasAtmosphere").then((m) => ({ default: m.ChristmasSnowfall }))
 );
@@ -549,6 +552,7 @@ const App = () => (
                         <MonetagMultitag />
                         <MobileStickyAnchorAd />
                         <DesktopSkyscraperRail />
+                        <RouteInterstitialAd />
                       </Suspense>
                     </ErrorBoundary>
                     <BetSlipProvider>
