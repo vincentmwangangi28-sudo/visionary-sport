@@ -534,12 +534,6 @@ describe('Ahrefs 12-Pillar SEO Opportunities & Server Prerender Verification', (
       expect(sitemapPaths.has(`/players/${playerSlug}`)).toBe(true);
     }
     const redirectedLegacyRoutes = new Set([
-      '/first-team-to-score-predictions',
-      '/highest-scoring-half-predictions',
-      '/early-goal-15-minutes-predictions',
-      '/late-goal-75-90-predictions',
-      '/goal-in-both-halves-predictions',
-      '/odd-even-goals-predictions',
       '/in-play-repricer',
     ]);
     for (const route of [

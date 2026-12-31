@@ -23,6 +23,9 @@ export interface AdSenseConfig {
   adsenseReviewMode: boolean;
   sponsorFallbackEnabled: boolean;
   geoDeviceSofteningEnabled: boolean;
+  interstitialEnabled: boolean;
+  interstitialNavInterval: number;
+  interstitialCooldownSec: number;
   configVersion?: number;
   slots: {
     horizontal: string;
@@ -33,7 +36,7 @@ export interface AdSenseConfig {
 }
 
 const STORAGE_KEY = 'predictpro_adsense_config_v1';
-const CURRENT_AD_CONFIG_VERSION = 7;
+const CURRENT_AD_CONFIG_VERSION = 8;
 const ADSENSE_CHANGE_EVENT = 'predictpro:adsense-config-changed';
 
 export const DEFAULT_ADSENSE_PUB_ID = '';
@@ -63,6 +66,9 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   adsenseReviewMode: false,
   sponsorFallbackEnabled: false,
   geoDeviceSofteningEnabled: false,
+  interstitialEnabled: true,
+  interstitialNavInterval: 1,
+  interstitialCooldownSec: 30,
   configVersion: CURRENT_AD_CONFIG_VERSION,
   slots: {
     horizontal: '32898856',
@@ -145,6 +151,22 @@ export function getAdSenseConfig(): AdSenseConfig {
         isCurrentVersion && typeof parsed.geoDeviceSofteningEnabled === 'boolean'
           ? parsed.geoDeviceSofteningEnabled
           : false,
+      interstitialEnabled:
+        isCurrentVersion && typeof parsed.interstitialEnabled === 'boolean'
+          ? parsed.interstitialEnabled
+          : true,
+      interstitialNavInterval:
+        isCurrentVersion &&
+        typeof parsed.interstitialNavInterval === 'number' &&
+        Number.isFinite(parsed.interstitialNavInterval)
+          ? Math.min(10, Math.max(1, Math.round(parsed.interstitialNavInterval)))
+          : DEFAULT_ADSENSE_CONFIG.interstitialNavInterval,
+      interstitialCooldownSec:
+        isCurrentVersion &&
+        typeof parsed.interstitialCooldownSec === 'number' &&
+        Number.isFinite(parsed.interstitialCooldownSec)
+          ? Math.min(600, Math.max(15, Math.round(parsed.interstitialCooldownSec)))
+          : DEFAULT_ADSENSE_CONFIG.interstitialCooldownSec,
       slots: {
         horizontal: isValidLiveAdSlot(storedSlots.horizontal)
           ? storedSlots.horizontal

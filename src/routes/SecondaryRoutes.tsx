@@ -203,6 +203,31 @@ const AwayUnder05GoalsPredictions  = lazyWithRetry(() => import("../pages/AwayUn
 const ClvCalibrationAuditorPage    = lazyWithRetry(() => import("../pages/ClvCalibrationAuditorPage"));
 const AhDutchingLabPage            = lazyWithRetry(() => import("../pages/AhDutchingLabPage"));
 const LineupShockAnalyzerPage      = lazyWithRetry(() => import("../pages/LineupShockAnalyzerPage"));
+const Shop                         = lazyWithRetry(() => import("../pages/Shop"));
+const OddsConverter                = lazyWithRetry(() => import("../pages/OddsConverter"));
+const MarginCalculator             = lazyWithRetry(() => import("../pages/MarginCalculator"));
+const HungarianNb1Predictions      = lazyWithRetry(() => import("../pages/HungarianNb1Predictions"));
+const SerbianSuperLigaPredictions  = lazyWithRetry(() => import("../pages/SerbianSuperLigaPredictions"));
+const BulgarianFirstLeaguePredictions = lazyWithRetry(() => import("../pages/BulgarianFirstLeaguePredictions"));
+const SlovenianPrvaLigaPredictions = lazyWithRetry(() => import("../pages/SlovenianPrvaLigaPredictions"));
+const IsraeliPremierLeaguePredictions = lazyWithRetry(() => import("../pages/IsraeliPremierLeaguePredictions"));
+const CyprusFirstDivisionPredictions = lazyWithRetry(() => import("../pages/CyprusFirstDivisionPredictions"));
+const AlgerianLigue1Predictions    = lazyWithRetry(() => import("../pages/AlgerianLigue1Predictions"));
+const TunisianLigue1Predictions    = lazyWithRetry(() => import("../pages/TunisianLigue1Predictions"));
+const FirstTeamToScorePredictions  = lazyWithRetry(() => import("../pages/FirstTeamToScorePredictions"));
+const HighestScoringHalfPredictions = lazyWithRetry(() => import("../pages/HighestScoringHalfPredictions"));
+const EarlyGoal15MinutesPredictions = lazyWithRetry(() => import("../pages/EarlyGoal15MinutesPredictions"));
+const LateGoal7590Predictions      = lazyWithRetry(() => import("../pages/LateGoal7590Predictions"));
+const GoalInBothHalvesPredictions  = lazyWithRetry(() => import("../pages/GoalInBothHalvesPredictions"));
+const OddEvenGoalsPredictions      = lazyWithRetry(() => import("../pages/OddEvenGoalsPredictions"));
+const IcelandicBestaDeildPredictions = lazyWithRetry(() => import("../pages/IcelandicBestaDeildPredictions"));
+const BosnianPremierLeaguePredictions = lazyWithRetry(() => import("../pages/BosnianPremierLeaguePredictions"));
+const AzerbaijanPremierLeaguePredictions = lazyWithRetry(() => import("../pages/AzerbaijanPremierLeaguePredictions"));
+const KazakhstanPremierLeaguePredictions = lazyWithRetry(() => import("../pages/KazakhstanPremierLeaguePredictions"));
+const UzbekistanSuperLeaguePredictions = lazyWithRetry(() => import("../pages/UzbekistanSuperLeaguePredictions"));
+const MalaysiaSuperLeaguePredictions = lazyWithRetry(() => import("../pages/MalaysiaSuperLeaguePredictions"));
+const ThaiLeague1Predictions       = lazyWithRetry(() => import("../pages/ThaiLeague1Predictions"));
+const BolivianPrimeraDivisionPredictions = lazyWithRetry(() => import("../pages/BolivianPrimeraDivisionPredictions"));
 const NotFound                     = lazyWithRetry(() => import("../pages/NotFound"));
 
 const SecondaryLoadingFallback = memo(() => (
@@ -318,7 +343,7 @@ export default function SecondaryRoutes() {
       <Route path="/upcoming-fixtures" element={<Navigate to="/upcoming" replace />} />
       <Route path="/recommendations" element={<Navigate to="/match-centre" replace />} />
       <Route path="/performance" element={<SecondaryRouteBoundary component={Performance} />} />
-      <Route path="/shop" element={<Navigate to="/" replace />} />
+      <Route path="/shop" element={<SecondaryRouteBoundary component={Shop} />} />
       <Route path="/rewards" element={<Navigate to="/" replace />} />
       <Route path="/correct-score" element={<SecondaryRouteBoundary component={CorrectScore} />} />
       <Route path="/btts" element={<SecondaryRouteBoundary component={BTTS} />} />
@@ -372,7 +397,7 @@ export default function SecondaryRoutes() {
       <Route path="/draw-no-bet-predictions" element={<SecondaryRouteBoundary component={DrawNoBetPredictions} />} />
       <Route path="/win-to-nil-predictions" element={<SecondaryRouteBoundary component={WinToNilPredictions} />} />
       <Route path="/arbitrage-calculator" element={<Navigate to="/statistics" replace />} />
-      <Route path="/odds-converter" element={<Navigate to="/statistics" replace />} />
+      <Route path="/odds-converter" element={<SecondaryRouteBoundary component={OddsConverter} />} />
       <Route path="/saudi-pro-league-predictions" element={<SecondaryRouteBoundary component={SaudiProLeaguePredictions} />} />
       <Route path="/brazilian-serie-a-predictions" element={<SecondaryRouteBoundary component={BrazilianSerieAPredictions} />} />
       <Route path="/scottish-premiership-predictions" element={<SecondaryRouteBoundary component={ScottishPremiershipPredictions} />} />
@@ -381,7 +406,7 @@ export default function SecondaryRoutes() {
       <Route path="/both-teams-to-score-and-win-predictions" element={<SecondaryRouteBoundary component={BttsAndWinPredictions} />} />
       <Route path="/anytime-goalscorer-predictions" element={<SecondaryRouteBoundary component={AnytimeGoalscorerPredictions} />} />
       <Route path="/parlay-calculator" element={<Navigate to="/statistics" replace />} />
-      <Route path="/margin-calculator" element={<Navigate to="/statistics" replace />} />
+      <Route path="/margin-calculator" element={<SecondaryRouteBoundary component={MarginCalculator} />} />
       <Route path="/fa-cup-predictions" element={<SecondaryRouteBoundary component={FaCupPredictions} />} />
       <Route path="/turkish-super-lig-predictions" element={<SecondaryRouteBoundary component={TurkishSuperLigPredictions} />} />
       <Route path="/belgian-pro-league-predictions" element={<SecondaryRouteBoundary component={BelgianProLeaguePredictions} />} />
@@ -533,12 +558,12 @@ export default function SecondaryRoutes() {
       <Route path="/finnish-veikkausliiga-predictions" element={<SecondaryRouteBoundary component={FinnishVeikkausliigaPredictions} />} />
       <Route path="/irish-premier-division-predictions" element={<SecondaryRouteBoundary component={IrishPremierDivisionPredictions} />} />
       <Route path="/slovak-nike-liga-predictions" element={<SecondaryRouteBoundary component={SlovakNikeLigaPredictions} />} />
-      <Route path="/first-team-to-score-predictions" element={<Navigate to="/match-centre" replace />} />
-      <Route path="/highest-scoring-half-predictions" element={<Navigate to="/match-centre" replace />} />
-      <Route path="/early-goal-15-minutes-predictions" element={<Navigate to="/match-centre" replace />} />
-      <Route path="/late-goal-75-90-predictions" element={<Navigate to="/match-centre" replace />} />
-      <Route path="/goal-in-both-halves-predictions" element={<Navigate to="/match-centre" replace />} />
-      <Route path="/odd-even-goals-predictions" element={<Navigate to="/match-centre" replace />} />
+      <Route path="/first-team-to-score-predictions" element={<SecondaryRouteBoundary component={FirstTeamToScorePredictions} />} />
+      <Route path="/highest-scoring-half-predictions" element={<SecondaryRouteBoundary component={HighestScoringHalfPredictions} />} />
+      <Route path="/early-goal-15-minutes-predictions" element={<SecondaryRouteBoundary component={EarlyGoal15MinutesPredictions} />} />
+      <Route path="/late-goal-75-90-predictions" element={<SecondaryRouteBoundary component={LateGoal7590Predictions} />} />
+      <Route path="/goal-in-both-halves-predictions" element={<SecondaryRouteBoundary component={GoalInBothHalvesPredictions} />} />
+      <Route path="/odd-even-goals-predictions" element={<SecondaryRouteBoundary component={OddEvenGoalsPredictions} />} />
       <Route path="/in-play-repricer" element={<Navigate to="/match-centre" replace />} />
       <Route path="/copa-do-brasil-predictions" element={<SecondaryRouteBoundary component={CopaDoBrasilPredictions} />} />
       <Route path="/knvb-beker-predictions" element={<SecondaryRouteBoundary component={KnvbBekerPredictions} />} />
@@ -559,6 +584,39 @@ export default function SecondaryRoutes() {
       <Route path="/clv-calibration-auditor" element={<SecondaryRouteBoundary component={ClvCalibrationAuditorPage} />} />
       <Route path="/ah-dutching-lab" element={<SecondaryRouteBoundary component={AhDutchingLabPage} />} />
       <Route path="/lineup-shock-analyzer" element={<SecondaryRouteBoundary component={LineupShockAnalyzerPage} />} />
+      <Route path="/hungarian-nb-1-predictions" element={<SecondaryRouteBoundary component={HungarianNb1Predictions} />} />
+      <Route path="/hungary-nb1" element={<Navigate to="/hungarian-nb-1-predictions" replace />} />
+      <Route path="/otp-bank-liga" element={<Navigate to="/hungarian-nb-1-predictions" replace />} />
+      <Route path="/serbian-superliga-predictions" element={<SecondaryRouteBoundary component={SerbianSuperLigaPredictions} />} />
+      <Route path="/serbia-superliga" element={<Navigate to="/serbian-superliga-predictions" replace />} />
+      <Route path="/bulgarian-first-league-predictions" element={<SecondaryRouteBoundary component={BulgarianFirstLeaguePredictions} />} />
+      <Route path="/parva-liga" element={<Navigate to="/bulgarian-first-league-predictions" replace />} />
+      <Route path="/slovenian-prvaliga-predictions" element={<SecondaryRouteBoundary component={SlovenianPrvaLigaPredictions} />} />
+      <Route path="/prvaliga-slovenia" element={<Navigate to="/slovenian-prvaliga-predictions" replace />} />
+      <Route path="/israeli-premier-league-predictions" element={<SecondaryRouteBoundary component={IsraeliPremierLeaguePredictions} />} />
+      <Route path="/ligat-ha-al" element={<Navigate to="/israeli-premier-league-predictions" replace />} />
+      <Route path="/cyprus-first-division-predictions" element={<SecondaryRouteBoundary component={CyprusFirstDivisionPredictions} />} />
+      <Route path="/cyprus-league" element={<Navigate to="/cyprus-first-division-predictions" replace />} />
+      <Route path="/algerian-ligue-1-predictions" element={<SecondaryRouteBoundary component={AlgerianLigue1Predictions} />} />
+      <Route path="/algeria-ligue-1" element={<Navigate to="/algerian-ligue-1-predictions" replace />} />
+      <Route path="/tunisian-ligue-1-predictions" element={<SecondaryRouteBoundary component={TunisianLigue1Predictions} />} />
+      <Route path="/tunisia-ligue-1" element={<Navigate to="/tunisian-ligue-1-predictions" replace />} />
+      <Route path="/icelandic-besta-deild-predictions" element={<SecondaryRouteBoundary component={IcelandicBestaDeildPredictions} />} />
+      <Route path="/besta-deild" element={<Navigate to="/icelandic-besta-deild-predictions" replace />} />
+      <Route path="/bosnian-premier-league-predictions" element={<SecondaryRouteBoundary component={BosnianPremierLeaguePredictions} />} />
+      <Route path="/premijer-liga-bih" element={<Navigate to="/bosnian-premier-league-predictions" replace />} />
+      <Route path="/azerbaijan-premier-league-predictions" element={<SecondaryRouteBoundary component={AzerbaijanPremierLeaguePredictions} />} />
+      <Route path="/premyer-liqa" element={<Navigate to="/azerbaijan-premier-league-predictions" replace />} />
+      <Route path="/kazakhstan-premier-league-predictions" element={<SecondaryRouteBoundary component={KazakhstanPremierLeaguePredictions} />} />
+      <Route path="/qpl-predictions" element={<Navigate to="/kazakhstan-premier-league-predictions" replace />} />
+      <Route path="/uzbekistan-super-league-predictions" element={<SecondaryRouteBoundary component={UzbekistanSuperLeaguePredictions} />} />
+      <Route path="/uzbekistan-super-liga" element={<Navigate to="/uzbekistan-super-league-predictions" replace />} />
+      <Route path="/malaysia-super-league-predictions" element={<SecondaryRouteBoundary component={MalaysiaSuperLeaguePredictions} />} />
+      <Route path="/liga-super-malaysia" element={<Navigate to="/malaysia-super-league-predictions" replace />} />
+      <Route path="/thai-league-1-predictions" element={<SecondaryRouteBoundary component={ThaiLeague1Predictions} />} />
+      <Route path="/thai-league" element={<Navigate to="/thai-league-1-predictions" replace />} />
+      <Route path="/bolivian-primera-division-predictions" element={<SecondaryRouteBoundary component={BolivianPrimeraDivisionPredictions} />} />
+      <Route path="/bolivia-primera" element={<Navigate to="/bolivian-primera-division-predictions" replace />} />
       <Route path="/odds-comparison" element={<Navigate to="/statistics" replace />} />
       <Route path="/bookmaker-odds" element={<Navigate to="/statistics" replace />} />
       <Route path="/surebet-finder" element={<Navigate to="/statistics" replace />} />
@@ -745,7 +803,7 @@ export default function SecondaryRoutes() {
       <Route path="/fixtures" element={<Navigate to="/upcoming" replace />} />
       <Route path="/vip" element={<Navigate to="/" replace />} />
       <Route path="/premium" element={<Navigate to="/" replace />} />
-      <Route path="/pricing" element={<Navigate to="/" replace />} />
+      <Route path="/pricing" element={<Navigate to="/shop" replace />} />
       <Route path="/jackpot" element={<Navigate to="/jackpot-predictions" replace />} />
       <Route path="/mega-jackpot" element={<Navigate to="/jackpot-predictions" replace />} />
       <Route path="/sportpesa-jackpot" element={<Navigate to="/jackpot-predictions" replace />} />

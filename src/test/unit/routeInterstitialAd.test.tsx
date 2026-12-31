@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup, fireEvent, screen } from '@testing-library/react';
+import { render, cleanup, fireEvent, screen, act } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import {
   INTERSTITIAL_COOLDOWN_MS,
@@ -8,6 +8,7 @@ import {
   RouteInterstitialAd,
   isInterstitialExcludedRoute,
 } from '@/components/RouteInterstitialAd';
+import { dispatchRouteChangeAdTrigger } from '@/hooks/useRouteChangeTrigger';
 import { saveAdSenseConfig } from '@/services/adsenseService';
 import * as adsterraService from '@/services/adsterraService';
 
@@ -27,6 +28,9 @@ const NavHarness: React.FC = () => {
       <button type="button" onClick={() => navigate('/standings')}>
         Go Standings
       </button>
+      <button type="button" onClick={() => navigate('/standings?league=39')}>
+        Filter EPL
+      </button>
       <button type="button" onClick={() => navigate('/live')}>
         Go Live
       </button>
@@ -44,7 +48,7 @@ const NavHarness: React.FC = () => {
   );
 };
 
-describe('RouteInterstitialAd (between-pages ads)', () => {
+describe('RouteInterstitialAd (route-change triggers & between-pages modal)', () => {
   beforeEach(() => {
     mockIsAdFree = false;
     localStorage.clear();
@@ -71,7 +75,7 @@ describe('RouteInterstitialAd (between-pages ads)', () => {
     expect(isInterstitialExcludedRoute('/checkout')).toBe(true);
   });
 
-  it('skips the initial landing pageview and opens cleanly on the 2nd public route change', () => {
+  it('skips the initial landing view and opens on the very first route change by default (interval 1)', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <NavHarness />
@@ -80,14 +84,9 @@ describe('RouteInterstitialAd (between-pages ads)', () => {
 
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
 
-    // 1st navigation: should not open yet
+    // 1st genuine public route transition triggers modal immediately
     fireEvent.click(screen.getByRole('button', { name: 'Go Standings' }));
-    expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
-
-    // 2nd navigation: opens between-pages ad with Remove ads link and close controls
-    fireEvent.click(screen.getByRole('button', { name: 'Go Live' }));
-    const dialog = screen.getByTestId('route-interstitial-ad');
-    expect(dialog).not.toBeNull();
+    expect(screen.getByTestId('route-interstitial-ad')).not.toBeNull();
     expect(screen.getByRole('link', { name: 'Remove ads ($4.99/mo)' }).getAttribute('href')).toBe('/shop');
 
     // Closes cleanly via Escape
@@ -95,9 +94,40 @@ describe('RouteInterstitialAd (between-pages ads)', () => {
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
   });
 
-  it('enforces cooldown and stays hidden when moving to excluded routes or while Ad-Free Pro is active', () => {
+  it('triggers on search/filter transitions, respects custom interval & cooldown, and supports programmatic triggers', () => {
+    saveAdSenseConfig({ interstitialNavInterval: 2, interstitialCooldownSec: 30 });
+
+    render(
+      <MemoryRouter initialEntries={['/standings']}>
+        <NavHarness />
+      </MemoryRouter>
+    );
+
+    // Search filter change counts as nav #1 (interval is 2)
+    fireEvent.click(screen.getByRole('button', { name: 'Filter EPL' }));
+    expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
+
+    // Programmatic custom trigger counts as nav #2 -> opens modal!
+    act(() => {
+      dispatchRouteChangeAdTrigger('league_tab_switch');
+    });
+    expect(screen.getByTestId('route-interstitial-ad')).not.toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to page' }));
+    expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
+
+    // Immediately navigating again is blocked by 30s cooldown
+    fireEvent.click(screen.getByRole('button', { name: 'Go Live' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Go Teams' }));
+    expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
+  });
+
+  it('stays hidden on excluded routes, when disabled in config, or while Ad-Free Pro is active', () => {
     const now = Date.now();
-    sessionStorage.setItem(INTERSTITIAL_LAST_SHOWN_KEY, String(now));
+    sessionStorage.setItem(
+      INTERSTITIAL_LAST_SHOWN_KEY,
+      String(now - INTERSTITIAL_COOLDOWN_MS - 1000)
+    );
 
     const { rerender } = render(
       <MemoryRouter initialEntries={['/']}>
@@ -105,25 +135,14 @@ describe('RouteInterstitialAd (between-pages ads)', () => {
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Go Standings' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Go Live' }));
-    // Still inside 60s cooldown
-    expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
-
-    // Advance past cooldown by shifting lastShownAt backward
-    sessionStorage.setItem(
-      INTERSTITIAL_LAST_SHOWN_KEY,
-      String(now - INTERSTITIAL_COOLDOWN_MS - 1000)
-    );
-
-    // Moving to /shop or /admin must never trigger interstitial
+    // Excluded routes never trigger modal
     fireEvent.click(screen.getByRole('button', { name: 'Go Shop' }));
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Go Admin' }));
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
 
-    // Paid Ad-Free Pro never sees interstitials
+    // Paid Ad-Free Pro never sees modal
     mockIsAdFree = true;
     rerender(
       <MemoryRouter initialEntries={['/']}>
@@ -131,12 +150,11 @@ describe('RouteInterstitialAd (between-pages ads)', () => {
       </MemoryRouter>
     );
     fireEvent.click(screen.getByRole('button', { name: 'Go Standings' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Go Teams' }));
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
 
-    // Review mode suppresses interstitials
+    // Explicit interstitialEnabled: false suppresses modal
     mockIsAdFree = false;
-    saveAdSenseConfig({ adsenseReviewMode: true });
+    saveAdSenseConfig({ interstitialEnabled: false });
     rerender(
       <MemoryRouter initialEntries={['/']}>
         <NavHarness />
@@ -144,9 +162,19 @@ describe('RouteInterstitialAd (between-pages ads)', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Go Live' }));
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
+
+    // Review mode suppresses modal
+    saveAdSenseConfig({ interstitialEnabled: true, adsenseReviewMode: true });
+    rerender(
+      <MemoryRouter initialEntries={['/']}>
+        <NavHarness />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Go Teams' }));
+    expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
   });
 
-  it('closes when clicking Continue to page or backdrop, and falls back to HilltopAds offer when Adsterra is off', () => {
+  it('closes on backdrop click and falls back cleanly to HilltopAds direct partner offer when Adsterra is off', () => {
     saveAdSenseConfig({ adsterraEnabled: false, hilltopAdsEnabled: true });
 
     render(
@@ -155,11 +183,10 @@ describe('RouteInterstitialAd (between-pages ads)', () => {
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Go Standings' }));
     fireEvent.click(screen.getByRole('button', { name: 'Go Live' }));
     expect(screen.getByRole('link', { name: /Visit Partner/i })).not.toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Continue to page' }));
+    fireEvent.click(screen.getByTestId('route-interstitial-ad'));
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
   });
 });

@@ -659,6 +659,19 @@ export const AdminSystemConfigTab: React.FC = () => {
 
             <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/20">
               <div className="space-y-0.5 pr-2">
+                <Label className="text-xs font-medium cursor-pointer">Between-Pages Interstitial Modal (Route-Change Trigger)</Label>
+                <p className="text-[11px] text-muted-foreground">
+                  Shows a closeable Adsterra 300×250 (with HilltopAds fallback) on every eligible route, filter, and back/forward navigation after a 30s cooldown. Skips initial landing view &amp; Pro users.
+                </p>
+              </div>
+              <Switch
+                checked={adConfig.interstitialEnabled}
+                onCheckedChange={(checked) => handleAdConfigChange('interstitialEnabled', checked)}
+              />
+            </div>
+
+            <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/20">
+              <div className="space-y-0.5 pr-2">
                 <Label className="text-xs font-medium cursor-pointer">Monetag MultiTag (Zone 325033 · quge5.com)</Label>
                 <p className="text-[11px] text-muted-foreground">
                   Top earner — smart all-in-one tag active across all public routes (child zone #12512694 earned $1.158 CPM / 52.5% of profit).

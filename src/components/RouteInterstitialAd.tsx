@@ -2,20 +2,25 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useRouteChangeTrigger } from '@/hooks/useRouteChangeTrigger';
 import { AdBanner } from '@/components/AdBanner';
 import {
   getAdSenseConfig,
   subscribeAdSenseConfig,
   type AdSenseConfig,
 } from '@/services/adsenseService';
-import { isAutomatedAuditBrowser, isEmbeddedPreviewHost } from '@/services/adsterraService';
+import {
+  isAutomatedAuditBrowser,
+  isEmbeddedPreviewHost,
+  recordAdSlotEvent,
+} from '@/services/adsterraService';
 import { HILLTOPADS_DIRECT_LINK_URL } from '@/services/hilltopAdsService';
 import { isMonetagExcludedRoute } from '@/services/monetagService';
 
 export const INTERSTITIAL_NAV_COUNT_KEY = 'predictpro_interstitial_nav_count_v1';
 export const INTERSTITIAL_LAST_SHOWN_KEY = 'predictpro_interstitial_last_shown_v1';
-export const INTERSTITIAL_NAV_INTERVAL = 2;
-export const INTERSTITIAL_COOLDOWN_MS = 60_000;
+export const INTERSTITIAL_NAV_INTERVAL = 1;
+export const INTERSTITIAL_COOLDOWN_MS = 30_000;
 
 const EXTRA_INTERSTITIAL_EXCLUDED_PREFIXES = ['/shop', '/checkout'] as const;
 
@@ -48,14 +53,17 @@ function writeSessionNumber(key: string, value: number): void {
 }
 
 /**
- * Between-pages interstitial ad shown cleanly on internal public route transitions.
+ * Between-pages interstitial modal ad triggered across all public navigation flows:
+ * - Pathname changes, search/filter changes, browser back/forward (`popstate`),
+ *   and custom programmatic navigation triggers (`dispatchRouteChangeAdTrigger`).
  * - Never blocks initial landing pageviews (safe for organic search UX).
- * - Frequency-capped (every 2nd route transition with a 60s cooldown per session).
+ * - Uses configurable interval & cooldown (`interstitialNavInterval`, `interstitialCooldownSec`).
  * - Always immediately closeable via Close button, Continue button, Backdrop, or Escape.
  * - Renders Adsterra 300x250 eagerly with automatic HilltopAds partner fallback if unfilled.
  */
 export const RouteInterstitialAd: React.FC = () => {
   const { pathname } = useLocation();
+  const routeTrigger = useRouteChangeTrigger();
   const subscriptionState = useSubscription() as {
     isAdFree?: boolean;
     isPremium?: boolean | (() => boolean);
@@ -69,13 +77,14 @@ export const RouteInterstitialAd: React.FC = () => {
 
   const [adConfig, setAdConfig] = useState<AdSenseConfig>(getAdSenseConfig);
   const [isOpen, setIsOpen] = useState(false);
-  const lastPathnameRef = useRef<string | null>(null);
+  const handledTriggerIdRef = useRef<number>(0);
 
   useEffect(() => subscribeAdSenseConfig(setAdConfig), []);
 
   const canShowAds =
     !isAdFreeUser &&
     adConfig.enabled &&
+    adConfig.interstitialEnabled &&
     !adConfig.testMode &&
     !adConfig.adsenseReviewMode &&
     (adConfig.adsterraEnabled || adConfig.hilltopAdsEnabled) &&
@@ -86,38 +95,53 @@ export const RouteInterstitialAd: React.FC = () => {
     setIsOpen(false);
   }, []);
 
+  // Immediately close if user enters an excluded route or ads become disabled
   useEffect(() => {
     if (!canShowAds || isInterstitialExcludedRoute(pathname)) {
       setIsOpen(false);
-      lastPathnameRef.current = pathname;
+    }
+  }, [pathname, canShowAds]);
+
+  // Process every genuine navigation trigger (route change, search filter, popstate, custom event)
+  useEffect(() => {
+    if (!routeTrigger) return;
+    if (routeTrigger.id <= handledTriggerIdRef.current) return;
+    handledTriggerIdRef.current = routeTrigger.id;
+
+    if (!canShowAds || isInterstitialExcludedRoute(routeTrigger.pathname)) {
+      setIsOpen(false);
       return;
     }
 
-    // Never trigger on the initial landing pageview
-    if (lastPathnameRef.current === null) {
-      lastPathnameRef.current = pathname;
-      return;
-    }
-
-    // Only count genuine pathname transitions
-    if (lastPathnameRef.current === pathname) {
-      return;
-    }
-    lastPathnameRef.current = pathname;
-
+    const navInterval = Math.max(1, adConfig.interstitialNavInterval || INTERSTITIAL_NAV_INTERVAL);
+    const cooldownMs = Math.max(
+      15_000,
+      (adConfig.interstitialCooldownSec || INTERSTITIAL_COOLDOWN_MS / 1000) * 1000
+    );
     const nextCount = readSessionNumber(INTERSTITIAL_NAV_COUNT_KEY) + 1;
     const lastShownAt = readSessionNumber(INTERSTITIAL_LAST_SHOWN_KEY);
     const now = Date.now();
-    const cooldownElapsed = lastShownAt === 0 || now - lastShownAt >= INTERSTITIAL_COOLDOWN_MS;
+    const cooldownElapsed = lastShownAt === 0 || now - lastShownAt >= cooldownMs;
 
-    if (nextCount >= INTERSTITIAL_NAV_INTERVAL && cooldownElapsed) {
+    if (nextCount >= navInterval && cooldownElapsed) {
       writeSessionNumber(INTERSTITIAL_NAV_COUNT_KEY, 0);
       writeSessionNumber(INTERSTITIAL_LAST_SHOWN_KEY, now);
+      recordAdSlotEvent('interstitial_modal', 'requested');
+      if (!adConfig.adsterraEnabled && adConfig.hilltopAdsEnabled) {
+        recordAdSlotEvent('interstitial_modal', 'fallbackShown');
+      }
       setIsOpen(true);
     } else {
       writeSessionNumber(INTERSTITIAL_NAV_COUNT_KEY, nextCount);
     }
-  }, [pathname, canShowAds]);
+  }, [
+    routeTrigger,
+    canShowAds,
+    adConfig.interstitialNavInterval,
+    adConfig.interstitialCooldownSec,
+    adConfig.adsterraEnabled,
+    adConfig.hilltopAdsEnabled,
+  ]);
 
   useEffect(() => {
     if (!isOpen) return;

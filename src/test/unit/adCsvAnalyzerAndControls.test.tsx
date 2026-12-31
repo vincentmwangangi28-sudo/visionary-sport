@@ -165,15 +165,20 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     expect(defaults.hilltopPopEnabled).toBe(false);
     expect(defaults.sponsorFallbackEnabled).toBe(false);
     expect(defaults.geoDeviceSofteningEnabled).toBe(false);
+    expect(defaults.interstitialEnabled).toBe(true);
+    expect(defaults.interstitialNavInterval).toBe(1);
+    expect(defaults.interstitialCooldownSec).toBe(30);
 
     localStorage.setItem(
       'predictpro_adsense_config_v1',
       JSON.stringify({
-        configVersion: 7,
+        configVersion: 8,
         monetagVignetteInitialDelaySec: -10,
         monetagVignetteOrganicDelaySec: 999,
         monetagVignetteCooldownSec: 5,
         monetagInPageRotationSec: 1200,
+        interstitialNavInterval: 0,
+        interstitialCooldownSec: 5,
       })
     );
     const clamped = getAdSenseConfig();
@@ -181,6 +186,8 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     expect(clamped.monetagVignetteOrganicDelaySec).toBe(300);
     expect(clamped.monetagVignetteCooldownSec).toBe(30);
     expect(clamped.monetagInPageRotationSec).toBe(600);
+    expect(clamped.interstitialNavInterval).toBe(1);
+    expect(clamped.interstitialCooldownSec).toBe(15);
   });
 
   it('handles empty or header-only CSV inputs gracefully with warnings', () => {

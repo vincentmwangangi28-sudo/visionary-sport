@@ -148,6 +148,8 @@ export const Footer = () => {
                 <li><Link to="/model-transparency" className="hover:text-foreground transition-colors font-semibold text-primary">Model Transparency</Link></li>
                 <li><Link to="/methodology" className="hover:text-foreground transition-colors">Data Methodology</Link></li>
                 <li><Link to="/poisson-calculator" className="hover:text-foreground transition-colors">Poisson 6×6 Simulator</Link></li>
+                <li><Link to="/odds-converter" className="hover:text-foreground transition-colors">Odds &amp; Probability Converter</Link></li>
+                <li><Link to="/margin-calculator" className="hover:text-foreground transition-colors">Margin &amp; No-Vig Calculator</Link></li>
                 <li><Link to="/btts" className="hover:text-foreground transition-colors">BTTS Predictions</Link></li>
                 <li><Link to="/over-under-predictions" className="hover:text-foreground transition-colors">Over/Under Goals Models</Link></li>
                 <li><Link to="/double-chance-predictions" className="hover:text-foreground transition-colors">Double Chance</Link></li>
