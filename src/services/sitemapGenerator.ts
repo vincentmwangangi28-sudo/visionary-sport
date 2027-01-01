@@ -674,6 +674,7 @@ export function getAllSitemapEntries(baseUrl: string = BASE_URL): SitemapEntry[]
     { path: '/about', title: 'About PredictPro Intelligence - Educational Football Analytics Platform', priority: 0.80, changeFreq: 'monthly' },
     { path: '/blog', title: 'Educational Football Analytics Research Library & xG Guides', priority: 0.90, changeFreq: 'daily' },
     { path: '/tournaments', title: 'Global Football Tournaments, Continental Cups & International Slates', priority: 0.85, changeFreq: 'daily' },
+    { path: '/directory', title: 'All Football Leagues, Markets, Calculators & Research Directory', priority: 0.9, changeFreq: 'daily' },
     { path: '/screener', title: 'Multi-Filter Quantitative Football Match Screener (xG & Streaks)', priority: 0.85, changeFreq: 'daily' },
     { path: '/track-record', title: 'Model Calibration Audit & Historical Accuracy Metrics', priority: 0.85, changeFreq: 'daily' },
     { path: '/responsible-gaming', title: 'Educational Platform Standards & Informational Disclaimer', priority: 0.75, changeFreq: 'monthly' },

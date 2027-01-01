@@ -75,7 +75,9 @@ describe('RouteInterstitialAd (route-change triggers & between-pages modal)', ()
     expect(isInterstitialExcludedRoute('/checkout')).toBe(true);
   });
 
-  it('skips the initial landing view and opens on the very first route change by default (interval 1)', () => {
+  it('skips the initial landing view and opens on the very first route change when Adsterra/HilltopAds modal is enabled', () => {
+    saveAdSenseConfig({ adsterraEnabled: true });
+
     render(
       <MemoryRouter initialEntries={['/']}>
         <NavHarness />
@@ -95,7 +97,7 @@ describe('RouteInterstitialAd (route-change triggers & between-pages modal)', ()
   });
 
   it('triggers on search/filter transitions, respects custom interval & cooldown, and supports programmatic triggers', () => {
-    saveAdSenseConfig({ interstitialNavInterval: 2, interstitialCooldownSec: 30 });
+    saveAdSenseConfig({ adsterraEnabled: true, interstitialNavInterval: 2, interstitialCooldownSec: 30 });
 
     render(
       <MemoryRouter initialEntries={['/standings']}>
@@ -123,6 +125,7 @@ describe('RouteInterstitialAd (route-change triggers & between-pages modal)', ()
   });
 
   it('stays hidden on excluded routes, when disabled in config, or while Ad-Free Pro is active', () => {
+    saveAdSenseConfig({ adsterraEnabled: true });
     const now = Date.now();
     sessionStorage.setItem(
       INTERSTITIAL_LAST_SHOWN_KEY,
@@ -154,7 +157,7 @@ describe('RouteInterstitialAd (route-change triggers & between-pages modal)', ()
 
     // Explicit interstitialEnabled: false suppresses modal
     mockIsAdFree = false;
-    saveAdSenseConfig({ interstitialEnabled: false });
+    saveAdSenseConfig({ adsterraEnabled: true, interstitialEnabled: false });
     rerender(
       <MemoryRouter initialEntries={['/']}>
         <NavHarness />
@@ -164,7 +167,7 @@ describe('RouteInterstitialAd (route-change triggers & between-pages modal)', ()
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
 
     // Review mode suppresses modal
-    saveAdSenseConfig({ interstitialEnabled: true, adsenseReviewMode: true });
+    saveAdSenseConfig({ adsterraEnabled: true, interstitialEnabled: true, adsenseReviewMode: true });
     rerender(
       <MemoryRouter initialEntries={['/']}>
         <NavHarness />
@@ -174,7 +177,7 @@ describe('RouteInterstitialAd (route-change triggers & between-pages modal)', ()
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
   });
 
-  it('renders Monetag sponsor card in default Monetag-only mode with no Adsterra or HilltopAds links', () => {
+  it('stays hidden in default Monetag-only mode so native Monetag vignettes run without double-modal overlap', () => {
     saveAdSenseConfig({ adsterraEnabled: false, hilltopAdsEnabled: false, monetagEnabled: true });
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -183,10 +186,6 @@ describe('RouteInterstitialAd (route-change triggers & between-pages modal)', ()
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Go Live' }));
-    expect(screen.getByText('Monetag Partner Sponsor')).not.toBeNull();
-    expect(screen.queryByRole('link', { name: /Visit Partner/i })).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'View Sponsor Ad' }));
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
   });
 });

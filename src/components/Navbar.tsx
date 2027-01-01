@@ -83,8 +83,14 @@ const INTELLIGENCE_MENU_LINKS = [
   {
     to: '/tournaments',
     label: 'All Competitions',
-    tag: '40+ Leagues',
+    tag: '100+ Leagues',
     icon: Trophy,
+  },
+  {
+    to: '/directory',
+    label: 'Leagues & Markets Directory',
+    tag: 'Full Index',
+    icon: BookOpen,
   },
   {
     to: '/blog',

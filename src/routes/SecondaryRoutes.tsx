@@ -30,6 +30,7 @@ const BTTS                         = lazyWithRetry(() => import("../pages/BTTS")
 const MatchScreenerPage            = lazyWithRetry(() => import("../pages/MatchScreenerPage"));
 const TrackRecordPage              = lazyWithRetry(() => import("../pages/TrackRecordPage"));
 const GlobalTournaments            = lazyWithRetry(() => import("../pages/GlobalTournaments"));
+const Directory                    = lazyWithRetry(() => import("../pages/Directory"));
 const UpcomingFixturesPage         = lazyWithRetry(() => import("../pages/UpcomingFixturesPage"));
 const SEOIndexingPage              = lazyWithRetry(() => import("../pages/SEOIndexingPage"));
 const AhrefsOpportunitiesPage      = lazyWithRetry(() => import("../pages/AhrefsOpportunitiesPage"));
@@ -335,6 +336,9 @@ export default function SecondaryRoutes() {
       <Route path="/track-record" element={<SecondaryRouteBoundary component={TrackRecordPage} />} />
       <Route path="/tournaments" element={<SecondaryRouteBoundary component={GlobalTournaments} />} />
       <Route path="/global-tournaments" element={<Navigate to="/tournaments" replace />} />
+      <Route path="/directory" element={<SecondaryRouteBoundary component={Directory} />} />
+      <Route path="/all-leagues" element={<Navigate to="/directory" replace />} />
+      <Route path="/all-markets" element={<Navigate to="/directory" replace />} />
       <Route path="/accumulator" element={<Navigate to="/match-centre" replace />} />
       <Route path="/tipsters" element={<Navigate to="/model-transparency" replace />} />
       <Route path="/bankroll" element={<Navigate to="/methodology" replace />} />

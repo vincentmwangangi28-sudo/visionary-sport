@@ -90,7 +90,7 @@ export const RouteInterstitialAd: React.FC = () => {
     adConfig.interstitialEnabled &&
     !adConfig.testMode &&
     !adConfig.adsenseReviewMode &&
-    (adConfig.monetagEnabled || adConfig.adsterraEnabled || adConfig.hilltopAdsEnabled) &&
+    (adConfig.adsterraEnabled || adConfig.hilltopAdsEnabled) &&
     !isAutomatedAuditBrowser() &&
     !isEmbeddedPreviewHost();
 
@@ -130,9 +130,7 @@ export const RouteInterstitialAd: React.FC = () => {
       writeSessionNumber(INTERSTITIAL_NAV_COUNT_KEY, 0);
       writeSessionNumber(INTERSTITIAL_LAST_SHOWN_KEY, now);
       recordAdSlotEvent('interstitial_modal', 'requested');
-      if (!adConfig.adsterraEnabled && !adConfig.hilltopAdsEnabled && adConfig.monetagEnabled) {
-        triggerMonetagSupportAd({ pathname: routeTrigger.pathname, isAdFree: isAdFreeUser });
-      } else if (!adConfig.adsterraEnabled && adConfig.hilltopAdsEnabled) {
+      if (!adConfig.adsterraEnabled && adConfig.hilltopAdsEnabled) {
         recordAdSlotEvent('interstitial_modal', 'fallbackShown');
       }
       setIsOpen(true);
@@ -142,10 +140,8 @@ export const RouteInterstitialAd: React.FC = () => {
   }, [
     routeTrigger,
     canShowAds,
-    isAdFreeUser,
     adConfig.interstitialNavInterval,
     adConfig.interstitialCooldownSec,
-    adConfig.monetagEnabled,
     adConfig.adsterraEnabled,
     adConfig.hilltopAdsEnabled,
   ]);

@@ -305,9 +305,14 @@ export default function GlobalTournaments() {
             <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
               Major Domestic Leagues
             </h2>
-            <Link to="/standings" className="text-xs font-semibold text-primary hover:underline">
-              View All League Tables →
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link to="/directory" className="text-xs font-semibold text-primary hover:underline">
+                Search All 100+ Leagues &amp; Markets →
+              </Link>
+              <Link to="/standings" className="text-xs font-semibold text-primary hover:underline">
+                View All League Tables →
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">

@@ -136,6 +136,7 @@ export const Footer = () => {
                 <li><Link to="/afcon-predictions" className="hover:text-foreground transition-colors">AFCON &amp; African Football</Link></li>
                 <li><Link to="/mls-predictions" className="hover:text-foreground transition-colors">Major League Soccer (MLS)</Link></li>
                 <li><Link to="/tournaments" className="hover:text-foreground transition-colors font-semibold text-primary">All Competitions →</Link></li>
+                <li><Link to="/directory" className="hover:text-foreground transition-colors font-semibold text-primary">Search All Leagues &amp; Markets →</Link></li>
               </ul>
             </div>
 
@@ -163,6 +164,7 @@ export const Footer = () => {
                 <li><Link to="/h2h" className="hover:text-foreground transition-colors">Head-to-Head Analysis</Link></li>
                 <li><Link to="/archive" className="hover:text-foreground transition-colors">Historical Match Archive</Link></li>
                 <li><Link to="/blog" className="hover:text-foreground transition-colors">Football Research Guides</Link></li>
+                <li><Link to="/directory" className="hover:text-foreground transition-colors font-semibold text-primary">Full Directory →</Link></li>
               </ul>
             </div>
 
