@@ -360,7 +360,7 @@ export const NotificationBell = () => {
             <Sparkles className="h-3 w-3 text-primary shrink-0" /> Fresh picks available
           </span>
           <Link
-            to="/recommendations"
+            to="/match-centre"
             onClick={() => setOpen(false)}
             className="text-[11px] font-bold text-primary hover:underline flex items-center gap-0.5"
           >

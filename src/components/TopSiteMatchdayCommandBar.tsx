@@ -253,7 +253,7 @@ export const TopSiteMatchdayCommandBar: React.FC<TopSiteMatchdayCommandBarProps>
             ·
           </span>
           <Link
-            to="/pro-command-center"
+            to="/match-centre"
             className="hidden sm:inline-flex text-primary font-semibold hover:underline items-center gap-1"
           >
             <span>Open Full Pro Command Center</span>

@@ -262,7 +262,7 @@ export default function SystemBetCalculator() {
             </div>
 
             <Button variant="outline" asChild className="w-full">
-              <Link to="/parlay-calculator">
+              <Link to="/statistics">
                 Compare with Standard Parlay Calculator <ArrowRight className="w-4 h-4 ml-1.5" />
               </Link>
             </Button>

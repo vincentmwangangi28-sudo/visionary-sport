@@ -17,11 +17,11 @@ import { isPlayedOrPastMatch } from "@/lib/dateFilterUtils";
 import { buildCanonicalShareUrl } from "@/utils/referralLinks";
 
 const FEATURED_HERO_COMPETITIONS = [
-  "Premier League",
-  "Champions League",
-  "La Liga",
-  "Kenyan Premier League",
-  "CAF Champions League",
+  { name: "Premier League", to: "/premier-league-predictions" },
+  { name: "Champions League", to: "/champions-league-predictions" },
+  { name: "La Liga", to: "/la-liga-predictions" },
+  { name: "Kenyan Premier League", to: "/kpl-predictions" },
+  { name: "CAF Champions League", to: "/caf-champions-league-predictions" },
 ];
 
 function formatSlug(home?: string, away?: string): string {
@@ -125,12 +125,12 @@ export const Hero = () => {
               <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[#A7B2BE]">
                 {FEATURED_HERO_COMPETITIONS.map((comp) => (
                   <Link
-                    key={comp}
-                    to="/football-explorer"
+                    key={comp.name}
+                    to={comp.to}
                     className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
                   >
-                    <CompetitionLogo league={comp} size="xs" />
-                    <span className="font-medium">{comp}</span>
+                    <CompetitionLogo league={comp.name} size="xs" />
+                    <span className="font-medium">{comp.name}</span>
                   </Link>
                 ))}
               </div>

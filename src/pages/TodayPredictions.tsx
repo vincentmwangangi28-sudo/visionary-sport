@@ -48,7 +48,7 @@ export default function TodayPredictions() {
 
         {/* Quick Market Switcher */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <Link to="/sure-win-predictions">
+          <Link to="/match-centre">
             <Card className="hover:border-emerald-500/50 transition-all bg-card/60">
               <CardContent className="p-3 flex items-center justify-between">
                 <div>
@@ -59,7 +59,7 @@ export default function TodayPredictions() {
               </CardContent>
             </Card>
           </Link>
-          <Link to="/bet-of-the-day">
+          <Link to="/match-centre">
             <Card className="hover:border-primary/50 transition-all bg-card/60">
               <CardContent className="p-3 flex items-center justify-between">
                 <div>

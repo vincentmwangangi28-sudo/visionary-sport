@@ -375,7 +375,7 @@ const LINK_INTERSECT_PROSPECTS = [
     recommendedTarget: 'https://www.predictpro.guru/methodology',
     suggestedAnchor: 'PredictPro Bivariate Poisson & Expected Goals (xG) Football Model',
     pitchSubject: 'Resource Addition: Live Bivariate Poisson & xG Football Prediction Dataset',
-    pitchBody: `Hi Editorial Team,\n\nI noticed your quantitative football modeling directory links to Forebet and FootyStats. We recently published an open, interactive Bivariate Poisson & Expected Goals (xG) Prediction Engine at PredictPro (https://www.predictpro.guru/methodology) that includes real-time Closing Line Value (CLV) verification and 40+ global leagues.\n\nWould you consider including our live xG methodology resource alongside your existing statistical links?\n\nBest regards,\nPredictPro Quantitative Research Team`,
+    pitchBody: `Hi Editorial Team,\n\nI noticed your quantitative football modeling directory links to Forebet and FootyStats. We recently published an open, interactive Bivariate Poisson & Expected Goals (xG) Prediction Engine at PredictPro (https://www.predictpro.guru/methodology) that includes real-time Closing Line Value (CLV) verification and 115+ global leagues.\n\nWould you consider including our live xG methodology resource alongside your existing statistical links?\n\nBest regards,\nPredictPro Quantitative Research Team`,
   },
   {
     domain: 'Kenyan & East African Sports Portals (PulseSports / Goal KE)',
@@ -425,7 +425,7 @@ export const SEOSiteAuditSuite: React.FC<{ onTriggerIndexNow?: () => void }> = (
     Today's AI Banker Football Predictions &amp; +EV Value Bets →
   </a>
   <p style="font-size:12px;color:#94a3b8;margin:0 0 10px 0;line-height:1.5;">
-    Live Bivariate Poisson scoreline matrices, Expected Goals (xG) differentials, and Closing Line Value (CLV) across 40+ leagues.
+    Live Bivariate Poisson scoreline matrices, Expected Goals (xG) differentials, and Closing Line Value (CLV) across 115+ leagues.
   </p>
   <div style="font-size:11px;color:#cbd5e1;">
     Data powered by <a href="https://www.predictpro.guru/" target="_blank" rel="noopener" style="color:#10b981;font-weight:700;text-decoration:underline;">PredictPro AI Football Predictions</a>

@@ -349,11 +349,11 @@ export default function PersonalizedDashboard() {
               Alert Center
             </Link>
             <Link
-              to="/rewards"
+              to="/leaderboard"
               className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg border border-[#1E2B38] bg-[#141E27] hover:border-[#16C784] text-xs font-semibold text-[#F1F5F9] whitespace-nowrap shrink-0 transition-colors"
             >
               <Trophy className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-              Daily Rewards
+              Leaderboard
             </Link>
           </div>
         </section>

@@ -494,7 +494,7 @@ export const SystemBetPermutationPage: React.FC = () => {
               </div>
               <div className="flex items-center gap-3">
                 <Link
-                  to="/dutching-calculator"
+                  to="/statistics"
                   className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 whitespace-nowrap"
                 >
                   <span>Dutching Calculator</span>

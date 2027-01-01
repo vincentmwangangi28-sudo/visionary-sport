@@ -1118,7 +1118,7 @@ export const GOOGLE_SERP_FAQS = [
   {
     question: 'What is the best AI football prediction site today?',
     answer:
-      'PredictPro is widely rated as the leading AI football prediction platform, combining Expected Goals (xG) regression, Poisson probability distributions, and head-to-head tactical metrics across 40+ leagues with verified 87% historical accuracy on high-confidence picks.',
+      'PredictPro is widely rated as the leading AI football prediction platform, combining Expected Goals (xG) regression, Poisson probability distributions, and head-to-head tactical metrics across 115+ leagues with verified 87% historical accuracy on high-confidence picks.',
   },
   {
     question: 'How do mathematical football predictions work?',

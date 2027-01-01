@@ -339,7 +339,7 @@ export default function Tipsters() {
                 </div>
               </div>
               <Link
-                to="/pick-em-challenge"
+                to="/"
                 className="px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold transition-colors whitespace-nowrap"
               >
                 Earn Free Coins →
@@ -614,7 +614,7 @@ export default function Tipsters() {
                     Copy All {activeTipster.activeSlipLegs.length} Legs to Bet Slip
                   </Button>
                   <Link
-                    to="/code-converter"
+                    to="/match-centre"
                     className="px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold transition-colors whitespace-nowrap"
                   >
                     Convert Code →

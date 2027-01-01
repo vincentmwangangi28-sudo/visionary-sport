@@ -752,7 +752,7 @@ export const PlayerPropsLabPage: React.FC = () => {
                 </span>
               </div>
               <Link
-                to="/trixie-yankee-calculator"
+                to="/statistics"
                 className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 whitespace-nowrap"
               >
                 <span>Open System Bet Permutation Simulator</span>

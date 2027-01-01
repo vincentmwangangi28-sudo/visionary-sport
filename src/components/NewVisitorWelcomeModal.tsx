@@ -387,13 +387,13 @@ export const NewVisitorWelcomeModal: React.FC<NewVisitorWelcomeModalProps> = ({
               </a>
 
               <Link
-                to="/rewards"
+                to="/directory"
                 onClick={() => handleDismiss(NEW_VISITOR_SNOOZE_HOURS)}
                 className="flex items-center justify-between min-h-[44px] py-2 text-sm text-foreground hover:text-primary transition-colors group"
               >
                 <span className="inline-flex items-center gap-2.5">
                   <Gift className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" aria-hidden="true" />
-                  <span>Daily Rewards &amp; Free Extras</span>
+                  <span>Browse All 115+ Leagues &amp; Markets</span>
                 </span>
                 <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
               </Link>

@@ -587,7 +587,7 @@ export default function JackpotPredictions() {
                     <span>Save Slip PNG</span>
                   </Button>
 
-                  <Link to="/slip-generator" className="shrink-0">
+                  <Link to="/match-centre" className="shrink-0">
                     <Button
                       variant="outline"
                       size="sm"
@@ -1904,7 +1904,7 @@ export default function JackpotPredictions() {
             <div>
               <h3 className="font-black text-base text-foreground">Looking for Daily High-Confidence Banker Picks?</h3>
               <p className="text-xs text-muted-foreground">
-                Explore our daily Best Bets dashboard for verified 1X2 and Over/Under locks across 40+ leagues.
+                Explore our daily Best Bets dashboard for verified 1X2 and Over/Under locks across 115+ leagues.
               </p>
             </div>
             <Link to="/match-centre">

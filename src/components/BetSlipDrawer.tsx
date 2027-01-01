@@ -1401,7 +1401,7 @@ export const BetSlipDrawer = () => {
                       <Globe className="h-3.5 w-3.5 text-primary" /> {t('slip.export_code', 'Global Bookmaker Code Exporter')}
                     </p>
                     <Link
-                      to="/booking-code-converter"
+                      to="/match-centre"
                       onClick={() => setIsOpen(false)}
                       className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1"
                     >
@@ -1544,7 +1544,7 @@ export const BetSlipDrawer = () => {
                         Multi-Bookmaker Live Payout Comparison
                       </span>
                       <Link
-                        to="/pro-command-center"
+                        to="/match-centre"
                         onClick={() => setIsOpen(false)}
                         className="font-mono font-bold text-primary hover:underline"
                       >
@@ -1868,7 +1868,7 @@ export const BetSlipDrawer = () => {
                     </button>
                   </div>
                   <Link
-                    to="/bet-tracker"
+                    to="/match-centre"
                     onClick={() => setIsOpen(false)}
                     className="text-primary font-semibold hover:underline whitespace-nowrap"
                   >

@@ -569,14 +569,14 @@ export const CashOutEquityAuditorPage: React.FC = () => {
               </div>
               <div className="flex items-center gap-3">
                 <Link
-                  to="/cashout-calculator"
+                  to="/statistics"
                   className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 whitespace-nowrap"
                 >
                   <span>3-Way Hedge Calculator</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link
-                  to="/rollover-challenge"
+                  to="/match-centre"
                   className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 whitespace-nowrap"
                 >
                   <span>Compound Rollover Ladder</span>

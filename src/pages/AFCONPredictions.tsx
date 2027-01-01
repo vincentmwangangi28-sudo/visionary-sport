@@ -73,7 +73,7 @@ export default function AFCONPredictions() {
                 <Globe className="h-4 w-4" />
                 {regionId === "pan_africa" ? "All-Africa Feed Active" : "Prioritize All-Africa Feed"}
               </Button>
-              <Link to="/jackpot-predictions">
+              <Link to="/football-explorer">
                 <Button variant="outline" className="w-full gap-2 font-semibold text-xs">
                   <Trophy className="h-3.5 w-3.5 text-amber-500" />
                   17-Game Continental Jackpots

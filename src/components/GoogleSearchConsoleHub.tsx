@@ -273,7 +273,7 @@ export function GoogleSearchConsoleHub({ onTriggerIndexNow }: GoogleSearchConsol
         return {
           title: 'BTTS AI Prediction Today: Both Teams to Score Tips (79% Win Rate) | PredictPro',
           url: 'https://www.predictpro.guru › btts',
-          desc: 'Verified BTTS AI predictions today with 79% win rate. Daily Both Teams to Score and Over 2.5 goals tips with Poisson goal expectancy across 40+ leagues.',
+          desc: 'Verified BTTS AI predictions today with 79% win rate. Daily Both Teams to Score and Over 2.5 goals tips with Poisson goal expectancy across 115+ leagues.',
           richSnippet: 'Rating: 4.9 · ‎1,248 votes · Free AI Tips · Both Teams to Score',
           badge: 'Breakout 55.56% CTR',
           ctrScore: 98,
@@ -327,7 +327,7 @@ export function GoogleSearchConsoleHub({ onTriggerIndexNow }: GoogleSearchConsol
         return {
           title: 'AI Football Predictions Today, xG Statistics & Match Analytics | PredictPro',
           url: 'https://www.predictpro.guru',
-          desc: 'Daily AI football predictions today with 87% model accuracy. Daily Expected Goals (xG) stats, Bivariate Poisson probabilities, and H2H analytics across 40+ leagues.',
+          desc: 'Daily AI football predictions today with 87% model accuracy. Daily Expected Goals (xG) stats, Bivariate Poisson probabilities, and H2H analytics across 115+ leagues.',
           richSnippet: 'Rating: 4.9 · ‎3,420 votes · Free Web Application',
           badge: 'Dominant Position 1.15',
           ctrScore: 99,

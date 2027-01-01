@@ -138,7 +138,7 @@ export const RolloverLadderSimulatorPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Link
-              to="/rollover-bets-predictions"
+              to="/match-centre"
               className="px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted/60 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
             >
               Today&apos;s Rollover Tips

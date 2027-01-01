@@ -16,7 +16,7 @@ const EDITORIAL_GUIDES = [
   {
     to: '/over-under-predictions',
     title: 'Over 2.5 & Over 1.5 Goals xG Trends',
-    desc: 'Goal totals modeled from shot creation volume, penalty-box entries, and defensive concession rates across 40+ leagues.',
+    desc: 'Goal totals modeled from shot creation volume, penalty-box entries, and defensive concession rates across 115+ leagues.',
   },
   {
     to: '/btts',

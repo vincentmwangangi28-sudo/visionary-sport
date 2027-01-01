@@ -278,7 +278,7 @@ export default function RolloverBetsPredictions() {
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-foreground">Official Bookmaker Codes</span>
                   <Link
-                    to="/booking-code-converter"
+                    to="/match-centre"
                     className="text-[11px] font-bold text-primary hover:underline inline-flex items-center gap-1"
                   >
                     <ArrowLeftRight className="h-3 w-3" /> Convert Code →

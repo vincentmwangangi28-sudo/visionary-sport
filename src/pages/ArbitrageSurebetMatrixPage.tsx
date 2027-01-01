@@ -295,7 +295,7 @@ export const ArbitrageSurebetMatrixPage: React.FC = () => {
                 </p>
               </div>
               <Link
-                to="/cashout-calculator"
+                to="/statistics"
                 className="text-xs font-semibold text-primary hover:underline whitespace-nowrap"
               >
                 Cash-Out Hedge Tool →

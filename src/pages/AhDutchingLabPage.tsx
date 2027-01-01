@@ -179,7 +179,7 @@ export default function AhDutchingLabPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Link
-              to="/dutching-calculator"
+              to="/statistics"
               className="inline-flex items-center justify-center min-h-[36px] px-3.5 py-2 rounded-lg border border-border text-xs font-medium text-foreground hover:bg-muted transition-colors whitespace-nowrap shrink-0"
             >
               Standard Dutching Tool

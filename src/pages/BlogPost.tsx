@@ -88,7 +88,7 @@ In any 8-to-12 match sample, actual goals scored diverge sharply from underlying
 
 ## Feeding xG & xGA into the Bivariate Poisson Matrix
 
-PredictPro's **Interactive AI Match Outcome Predictor** converts rolling 10-match non-penalty xG (npxG) and xGA into team-specific attacking and defensive lambdas (λ_Home and λ_Away). These lambdas power our **Correct Score** and **Both Teams to Score (BTTS)** probability distributions across 40+ global leagues.`
+PredictPro's **Interactive AI Match Outcome Predictor** converts rolling 10-match non-penalty xG (npxG) and xGA into team-specific attacking and defensive lambdas (λ_Home and λ_Away). These lambdas power our **Correct Score** and **Both Teams to Score (BTTS)** probability distributions across 115+ global leagues.`
   },
   "halftime-fulltime-ht-ft-predictions-strategy": {
     title: "Half-Time / Full-Time (HT/FT) Football Predictions: Mathematical Turnaround & Draw-Win Strategy",

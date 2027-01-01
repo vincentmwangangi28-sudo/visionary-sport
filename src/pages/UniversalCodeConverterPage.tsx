@@ -204,7 +204,7 @@ export const UniversalCodeConverterPage: React.FC = () => {
 
             <div className="flex items-center gap-2 shrink-0">
               <Link
-                to="/community-slips"
+                to="/"
                 className="px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold transition-colors whitespace-nowrap"
               >
                 Browse Community Codes →

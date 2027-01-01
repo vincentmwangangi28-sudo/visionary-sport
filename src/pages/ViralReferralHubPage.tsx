@@ -407,7 +407,7 @@ export const ViralReferralHubPage: React.FC = () => {
               </p>
             </div>
             <Link
-              to="/community-slips"
+              to="/"
               className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
             >
               Browse Community Copy-Bet Slips

@@ -189,7 +189,7 @@ export default function WeekendPredictions() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Link to="/jackpot-predictions">
+              <Link to="/football-explorer">
                 <Button size="sm" variant="outline" className="text-xs font-semibold gap-1.5 bg-slate-800 border-slate-700 text-white hover:bg-slate-700">
                   <Layers className="h-3.5 w-3.5 text-emerald-400" /> 17-Game Mega Jackpot
                 </Button>

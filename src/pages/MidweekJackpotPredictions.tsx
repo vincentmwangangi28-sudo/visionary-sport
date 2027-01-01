@@ -510,7 +510,7 @@ export default function MidweekJackpotPredictions() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" asChild className="text-xs font-semibold whitespace-nowrap shrink-0">
-              <Link to="/jackpot-predictions">17-Game Mega Hub</Link>
+              <Link to="/football-explorer">17-Game Mega Hub</Link>
             </Button>
             <Button size="sm" asChild className="text-xs font-semibold gap-1.5 whitespace-nowrap shrink-0">
               <Link to={`/jackpot-generator?provider=${provider}`}>

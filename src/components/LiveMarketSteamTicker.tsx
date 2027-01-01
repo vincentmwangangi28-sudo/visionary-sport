@@ -84,7 +84,7 @@ export const LiveMarketSteamTicker: React.FC = () => {
         type: 'ai_lock',
         badge: 'LIVE AI FEED',
         badgeColor: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 font-bold',
-        text: 'Synchronizing upcoming fixtures and real-time market odds across 40+ global leagues...',
+        text: 'Synchronizing upcoming fixtures and real-time market odds across 115+ global leagues...',
         link: '/upcoming',
       });
     }

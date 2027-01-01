@@ -127,13 +127,13 @@ export const MobileBottomNav = () => {
                     <span>{user ? 'My Account' : 'Sign In / Join'}</span>
                   </Link>
                   <Link
-                    to="/rewards"
+                    to="/leaderboard"
                     onClick={() => setSheetOpen(false)}
                     data-testid="mobile-drawer-rewards-link"
                     className="min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors"
                   >
                     <Gift className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span>Daily Rewards</span>
+                    <span>Leaderboard</span>
                   </Link>
                 </div>
 

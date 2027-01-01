@@ -291,7 +291,7 @@ export const InPlayEdgeRadarPage: React.FC = () => {
               <RefreshCw className={`h-3.5 w-3.5 ${syncingLive || isLiveFetching ? 'animate-spin' : ''}`} />
               <span>Sync Live ESPN Matches</span>
             </Button>
-            <Link to="/bet-tracker">
+            <Link to="/match-centre">
               <Button size="sm" className="gap-1.5 text-xs font-bold cursor-pointer">
                 <span>Open ROI Bet Tracker</span>
                 <ArrowRight className="h-3.5 w-3.5" />

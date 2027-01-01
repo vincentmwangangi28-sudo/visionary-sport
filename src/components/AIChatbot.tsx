@@ -114,7 +114,7 @@ export const AIChatbot = () => {
             </div>
             <div className="flex items-center gap-1.5">
               <Link
-                to="/recommendations"
+                to="/match-centre"
                 onClick={() => setOpen(false)}
                 className="text-[10px] font-bold text-primary hover:underline flex items-center gap-1 bg-primary/10 px-2 py-0.5 rounded-full"
               >

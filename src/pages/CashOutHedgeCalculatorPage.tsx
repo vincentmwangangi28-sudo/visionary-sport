@@ -720,10 +720,10 @@ export const CashOutHedgeCalculatorPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-3 text-xs font-semibold">
-                  <Link to="/arbitrage-finder" className="text-primary hover:underline">
+                  <Link to="/statistics" className="text-primary hover:underline">
                     Surebet Arbitrage Matrix →
                   </Link>
-                  <Link to="/code-converter" className="text-muted-foreground hover:text-foreground">
+                  <Link to="/match-centre" className="text-muted-foreground hover:text-foreground">
                     Code Converter →
                   </Link>
                 </div>

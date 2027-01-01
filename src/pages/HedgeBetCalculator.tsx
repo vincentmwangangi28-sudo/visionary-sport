@@ -171,7 +171,7 @@ export default function HedgeBetCalculator() {
             </div>
 
             <Button variant="outline" asChild className="w-full">
-              <Link to="/arbitrage-calculator">
+              <Link to="/statistics">
                 Open 2-Way &amp; 3-Way Arbitrage Calculator <ArrowRight className="w-4 h-4 ml-1.5" />
               </Link>
             </Button>

@@ -182,7 +182,7 @@ export const ClosingLineValuePage: React.FC = () => {
                 <Zap className="h-4 w-4" />
                 Load Top 3 +CLV Treble
               </Button>
-              <Link to="/sgp-builder">
+              <Link to="/match-centre">
                 <Button
                   size="sm"
                   variant="outline"

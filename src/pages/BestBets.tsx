@@ -223,7 +223,7 @@ export default function BestBets() {
               <Zap className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Load Top 3 to Slip</span>
             </Button>
-            <Link to="/slip-generator">
+            <Link to="/match-centre">
               <Button
                 variant="outline"
                 size="sm"

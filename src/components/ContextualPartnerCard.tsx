@@ -12,7 +12,7 @@ const PARTNER_CONTENT: Record<
   calculator: {
     badge: 'Pro Modeling Suite',
     title: 'Turn Fair Odds Into Actionable Daily Edges',
-    description: 'Pair this calculator with live model calibration logs, Brier scores, and Expected Goals (xG) methodology across 40+ leagues.',
+    description: 'Pair this calculator with live model calibration logs, Brier scores, and Expected Goals (xG) methodology across 115+ leagues.',
     ctaLabel: 'Calibration & ROI',
     ctaPath: '/model-transparency',
     secondaryLabel: 'xG Methodology',

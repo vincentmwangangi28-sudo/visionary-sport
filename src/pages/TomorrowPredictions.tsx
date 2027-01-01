@@ -207,7 +207,7 @@ export default function TomorrowPredictions() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Link to="/dropping-odds">
+              <Link to="/match-centre">
                 <Button size="sm" variant="outline" className="text-xs font-semibold gap-1.5 bg-slate-800 border-slate-700 text-white hover:bg-slate-700">
                   <TrendingUp className="h-3.5 w-3.5 text-emerald-400" /> Track Steam Moves
                 </Button>
@@ -313,7 +313,7 @@ export default function TomorrowPredictions() {
                 Professional sports bettors rarely wait until 15 minutes before kickoff to place their wagers. When bookmakers first publish tomorrow&apos;s lines, trading limits are lower and automated pricing algorithms haven&apos;t yet absorbed full syndicate volume.
               </p>
               <p>
-                By cross-referencing our <Link to="/poisson-calculator" className="text-primary underline font-medium">Bivariate Poisson Goal Simulator</Link> and <Link to="/value-bet-calculator" className="text-primary underline font-medium">Expected Value (+EV) Calculator</Link> 24 hours in advance, you can lock in odds of <strong>1.85</strong> on selections that regularly compress to <strong>1.65</strong> by kickoff—guaranteeing long-term Closing Line Value (CLV).
+                By cross-referencing our <Link to="/poisson-calculator" className="text-primary underline font-medium">Bivariate Poisson Goal Simulator</Link> and <Link to="/methodology" className="text-primary underline font-medium">Expected Value (+EV) Calculator</Link> 24 hours in advance, you can lock in odds of <strong>1.85</strong> on selections that regularly compress to <strong>1.65</strong> by kickoff—guaranteeing long-term Closing Line Value (CLV).
               </p>
             </CardContent>
           </Card>
@@ -327,7 +327,7 @@ export default function TomorrowPredictions() {
                 <span>Weekend Football Accumulator Tips</span>
                 <ArrowRight className="h-4 w-4 text-primary" />
               </Link>
-              <Link to="/sure-win-predictions" className="flex items-center justify-between p-2.5 rounded-lg bg-muted/40 hover:bg-primary/10 transition-colors font-semibold">
+              <Link to="/match-centre" className="flex items-center justify-between p-2.5 rounded-lg bg-muted/40 hover:bg-primary/10 transition-colors font-semibold">
                 <span>Sure Win Banker Picks (88%+)</span>
                 <ArrowRight className="h-4 w-4 text-primary" />
               </Link>

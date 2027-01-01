@@ -37,7 +37,7 @@ const DEFAULT_FETCHED_METADATA: FetchedAppMetadata = {
   name: 'PredictPro — AI Football Predictions & Expected Goals (xG)',
   shortName: 'PredictPro',
   description:
-    'Quantitative AI football predictions, Expected Goals (xG) analytics, 6x6 Bivariate Poisson score matrices, 17-game Mega Jackpot generator, and universal booking code converter across 40+ global leagues.',
+    'Quantitative AI football predictions, Expected Goals (xG) analytics, 6x6 Bivariate Poisson score matrices, 17-game Mega Jackpot generator, and universal booking code converter across 115+ global leagues.',
   tags: ['sports', 'football', 'predictions', 'xg', 'poisson', 'jackpot', 'livescore', 'analytics'],
   source: '/manifest.json · /metadata.json',
   fetchedAt: new Date().toISOString(),
@@ -811,7 +811,7 @@ export const AdminAppStoreMetadataTab: React.FC = () => {
       {
         id: 'screen-4',
         filename: 'predictpro-screenshot-4-global-coverage.png',
-        title: '40+ Global Leagues & Live xG',
+        title: '115+ Global Leagues & Live xG',
         kicker: 'MOBILE ANALYTICS COMPANION',
         headline: 'Global Coverage & Offline Speed',
         subhead: 'Instant league hubs, odds conversion & privacy-first editorial access.',
