@@ -212,7 +212,7 @@ export default function TomorrowPredictions() {
                   <TrendingUp className="h-3.5 w-3.5 text-emerald-400" /> Track Steam Moves
                 </Button>
               </Link>
-              <Link to="/accumulator">
+              <Link to="/match-centre">
                 <Button size="sm" variant="outline" className="text-xs font-semibold gap-1.5 bg-slate-800 border-slate-700 text-white hover:bg-slate-700">
                   <Calculator className="h-3.5 w-3.5 text-emerald-400" /> Build Tomorrow Acca
                 </Button>

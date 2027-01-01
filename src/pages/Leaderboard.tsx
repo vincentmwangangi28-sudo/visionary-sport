@@ -162,7 +162,7 @@ export default function Leaderboard() {
                     </Link>
                   </Button>
                   <Button asChild size="sm" variant="outline" className="text-xs">
-                    <Link to="/tipsters">Visit Tipster Hub</Link>
+                    <Link to="/model-transparency">Model Transparency</Link>
                   </Button>
                 </div>
               </div>

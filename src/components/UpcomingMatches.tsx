@@ -194,7 +194,7 @@ export const UpcomingMatches: React.FC = () => {
               <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-primary' : ''}`} />
               Sync
             </Button>
-            <Link to="/accumulator">
+            <Link to="/match-centre">
               <Button variant="outline" size="sm" className="h-10 min-h-[42px] px-3 text-xs font-semibold gap-1.5">
                 <Zap className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                 Acca Builder

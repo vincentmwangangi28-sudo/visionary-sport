@@ -69,12 +69,12 @@ export const CoinShop = () => {
       <div className="grid sm:grid-cols-3 gap-3">
         <Card className="border-border/70">
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-black text-amber-500 mb-1">🪙 Daily Spin</p>
-            <p className="text-xs text-muted-foreground mb-3">Spin the free daily reward wheel every 24 hours</p>
-            <Link to="/rewards">
+            <p className="text-lg font-bold text-foreground mb-1">Daily Leaderboard</p>
+            <p className="text-xs text-muted-foreground mb-3">Track forecasts and compete on the free community rankings</p>
+            <Link to="/leaderboard">
               <Button size="sm" variant="outline" className="w-full gap-1.5 text-xs font-bold">
                 <Gift className="h-3.5 w-3.5 text-primary" />
-                Open Daily Wheel
+                View Leaderboard
               </Button>
             </Link>
           </CardContent>
@@ -82,7 +82,7 @@ export const CoinShop = () => {
 
         <Card className="border-primary/30 bg-primary/5">
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-black text-amber-500 mb-1">🪙 +50 Welcome</p>
+            <p className="text-lg font-bold text-foreground mb-1">+50 Welcome Bonus</p>
             <p className="text-xs text-muted-foreground mb-3">Granted automatically to every free member account</p>
             <Link to={user ? '/dashboard' : '/auth'}>
               <Button size="sm" className="w-full gap-1.5 text-xs font-bold">
@@ -95,12 +95,12 @@ export const CoinShop = () => {
 
         <Card className="border-border/70">
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-black text-amber-500 mb-1">🪙 Community Tips</p>
-            <p className="text-xs text-muted-foreground mb-3">Share match forecasts &amp; climb the public leaderboard</p>
-            <Link to="/tipsters">
+            <p className="text-lg font-bold text-foreground mb-1">Model Transparency</p>
+            <p className="text-xs text-muted-foreground mb-3">Inspect audited forecasts and calibration track records</p>
+            <Link to="/model-transparency">
               <Button size="sm" variant="outline" className="w-full gap-1.5 text-xs font-bold">
                 <Ticket className="h-3.5 w-3.5 text-primary" />
-                Visit Tipsters Hub
+                View Model Transparency
               </Button>
             </Link>
           </CardContent>

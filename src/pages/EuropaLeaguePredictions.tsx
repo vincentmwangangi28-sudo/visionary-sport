@@ -44,7 +44,7 @@ export default function EuropaLeaguePredictions() {
               Champions League
             </Link>
             <Link
-              to="/accumulator"
+              to="/match-centre"
               className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-colors"
             >
               Thursday Acca

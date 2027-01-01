@@ -606,9 +606,9 @@ export const AdminSystemConfigTab: React.FC = () => {
 
               <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/30">
                 <div className="space-y-0.5 pr-2">
-                  <Label className="text-xs font-medium cursor-pointer">Monetag Live Tags (12512790, 12557959, 12557967 + SW 12512698)</Label>
+                  <Label className="text-xs font-medium cursor-pointer">Monetag Live Suite (MultiTag 325033, Vignettes 12557973–75 &amp; SW 12512698)</Label>
                   <p className="text-[11px] text-muted-foreground">
-                    Active across public routes with link/navigation hijack guard enabled.
+                    Default active network across public routes with link/navigation hijack guard enabled. In-Page &amp; Direct tags stay paused below unless manually enabled.
                   </p>
                 </div>
                 <Switch
@@ -659,9 +659,9 @@ export const AdminSystemConfigTab: React.FC = () => {
 
             <div className="flex items-center justify-between rounded-lg border border-border/60 p-3 bg-muted/20">
               <div className="space-y-0.5 pr-2">
-                <Label className="text-xs font-medium cursor-pointer">Between-Pages Interstitial Modal (Route-Change Trigger)</Label>
+                <Label className="text-xs font-medium cursor-pointer">Between-Pages Interstitial Modal (Adsterra / HilltopAds only)</Label>
                 <p className="text-[11px] text-muted-foreground">
-                  Shows a closeable Adsterra 300×250 (with HilltopAds fallback) on every eligible route, filter, and back/forward navigation after a 30s cooldown. Skips initial landing view &amp; Pro users.
+                  Automatically paused in Monetag-only mode so native Monetag vignettes run without double-modal overlap. Activates on route transitions only if Adsterra or HilltopAds is enabled.
                 </p>
               </div>
               <Switch

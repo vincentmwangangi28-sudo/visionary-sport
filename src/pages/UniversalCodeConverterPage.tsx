@@ -210,7 +210,7 @@ export const UniversalCodeConverterPage: React.FC = () => {
                 Browse Community Codes →
               </Link>
               <Link
-                to="/tipsters"
+                to="/model-transparency"
                 className="px-3 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold transition-colors whitespace-nowrap"
               >
                 Verified Tipster Codes →

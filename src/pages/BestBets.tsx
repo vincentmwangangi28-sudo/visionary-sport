@@ -267,7 +267,7 @@ export default function BestBets() {
         {/* High-Equity Contextual Internal Linking Ribbon with Descriptive Anchors */}
         <div className="mb-6 p-3.5 rounded-xl bg-muted/40 border text-xs flex flex-wrap items-center justify-between gap-3">
           <span className="text-muted-foreground">
-            Compare markets: Explore <Link to="/value-bets" className="font-bold text-primary underline">Positive Expected Value (+EV) Football Bets</Link>, <Link to="/btts" className="font-bold text-primary underline">Both Teams to Score (BTTS) &amp; Over 2.5 Goals Tips</Link>, or <Link to="/dropping-odds" className="font-bold text-primary underline">Live Dropping Odds &amp; Sharp Steam Moves</Link>.
+            Compare markets: Explore <Link to="/model-transparency" className="font-bold text-primary underline">Model Transparency &amp; Audit</Link>, <Link to="/btts" className="font-bold text-primary underline">Both Teams to Score (BTTS) &amp; Over 2.5 Goals Tips</Link>, or <Link to="/match-centre" className="font-bold text-primary underline">Live Match Centre &amp; Probabilities</Link>.
           </span>
           <Link to="/blog/draw-no-bet-vs-double-chance-strategy" className="text-primary font-bold hover:underline flex items-center gap-1">
             Read Draw No Bet vs Double Chance ROI Guide &rarr;

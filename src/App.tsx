@@ -65,9 +65,6 @@ const RouteInterstitialAd = lazyWithRetry(() =>
 const AdFreeUpgradeStrip = lazyWithRetry(() =>
   import("@/components/AdFreeUpgradeStrip").then((m) => ({ default: m.AdFreeUpgradeStrip }))
 );
-const ChristmasSnowfall = lazyWithRetry(() =>
-  import("@/components/ChristmasAtmosphere").then((m) => ({ default: m.ChristmasSnowfall }))
-);
 
 import Index from "./pages/Index";
 const MatchCentre           = lazyWithRetry(() => import("./pages/MatchCentre"));
@@ -632,11 +629,6 @@ const App = () => (
                         </ErrorBoundary>
                       </Suspense>
                       <DeferredGlobalOverlays />
-                      <ErrorBoundary fallback={null}>
-                        <Suspense fallback={null}>
-                          <ChristmasSnowfall />
-                        </Suspense>
-                      </ErrorBoundary>
                       <MobileBottomNav />
                     </BetSlipProvider>
                   </UnifiedSearchProvider>

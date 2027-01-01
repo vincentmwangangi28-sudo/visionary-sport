@@ -207,9 +207,9 @@ export default function BTTS() {
         {/* Cross-Linking Banner */}
         <div className="p-3.5 rounded-xl bg-card border border-border text-xs flex flex-wrap items-center justify-between gap-3">
           <span className="text-muted-foreground">
-            Explore related goal &amp; outcome markets: Check <Link to="/correct-score" className="font-bold text-primary underline">Correct Score Matrices</Link>, <Link to="/value-bets" className="font-bold text-primary underline">Daily Value Bets (+EV)</Link>, or read our <Link to="/blog/btts-over-under-strategy" className="font-bold text-primary underline">BTTS &amp; Over 2.5 Strategy Guide</Link>.
+            Explore related goal &amp; outcome markets: Check <Link to="/correct-score" className="font-bold text-primary underline">Correct Score Matrices</Link>, <Link to="/model-transparency" className="font-bold text-primary underline">Model Transparency &amp; Calibration</Link>, or read our <Link to="/blog/btts-over-under-strategy" className="font-bold text-primary underline">BTTS &amp; Over 2.5 Strategy Guide</Link>.
           </span>
-          <Link to="/accumulator" className="text-primary font-bold hover:underline flex items-center gap-1">
+          <Link to="/match-centre" className="text-primary font-bold hover:underline flex items-center gap-1">
             Build 5-Fold Goals Accumulator Slip &rarr;
           </Link>
         </div>

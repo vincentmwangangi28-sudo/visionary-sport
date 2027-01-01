@@ -73,7 +73,7 @@ export default function ChampionsLeaguePredictions() {
                 View UCL Standings
               </Button>
             </Link>
-            <Link to="/accumulator">
+            <Link to="/match-centre">
               <Button
                 variant="outline"
                 size="sm"

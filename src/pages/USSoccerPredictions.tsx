@@ -360,9 +360,9 @@ export default function USSoccerPredictions() {
           <div className="flex flex-wrap gap-2">
             <Link to="/predict"><Button variant="outline" size="sm">AI Pro Tips Today</Button></Link>
             <Link to="/btts"><Button variant="outline" size="sm">BTTS AI Predictions</Button></Link>
-            <Link to="/value-bets"><Button variant="outline" size="sm">Daily Value Bets</Button></Link>
-            <Link to="/accumulator"><Button variant="outline" size="sm">Acca Builder</Button></Link>
-            <Link to="/jackpot-predictions"><Button variant="outline" size="sm">Mega Jackpot Picks</Button></Link>
+            <Link to="/model-transparency"><Button variant="outline" size="sm">Model Transparency</Button></Link>
+            <Link to="/match-centre"><Button variant="outline" size="sm">Match Centre</Button></Link>
+            <Link to="/football-explorer"><Button variant="outline" size="sm">Football Explorer</Button></Link>
           </div>
         </div>
         <AdBannerCardFooter className="mt-6 rounded-xl border border-border/60" />
