@@ -15,7 +15,10 @@ import {
   recordAdSlotEvent,
 } from '@/services/adsterraService';
 import { HILLTOPADS_DIRECT_LINK_URL } from '@/services/hilltopAdsService';
-import { isMonetagExcludedRoute } from '@/services/monetagService';
+import {
+  isMonetagExcludedRoute,
+  triggerMonetagSupportAd,
+} from '@/services/monetagService';
 
 export const INTERSTITIAL_NAV_COUNT_KEY = 'predictpro_interstitial_nav_count_v1';
 export const INTERSTITIAL_LAST_SHOWN_KEY = 'predictpro_interstitial_last_shown_v1';
@@ -87,7 +90,7 @@ export const RouteInterstitialAd: React.FC = () => {
     adConfig.interstitialEnabled &&
     !adConfig.testMode &&
     !adConfig.adsenseReviewMode &&
-    (adConfig.adsterraEnabled || adConfig.hilltopAdsEnabled) &&
+    (adConfig.monetagEnabled || adConfig.adsterraEnabled || adConfig.hilltopAdsEnabled) &&
     !isAutomatedAuditBrowser() &&
     !isEmbeddedPreviewHost();
 
@@ -127,7 +130,9 @@ export const RouteInterstitialAd: React.FC = () => {
       writeSessionNumber(INTERSTITIAL_NAV_COUNT_KEY, 0);
       writeSessionNumber(INTERSTITIAL_LAST_SHOWN_KEY, now);
       recordAdSlotEvent('interstitial_modal', 'requested');
-      if (!adConfig.adsterraEnabled && adConfig.hilltopAdsEnabled) {
+      if (!adConfig.adsterraEnabled && !adConfig.hilltopAdsEnabled && adConfig.monetagEnabled) {
+        triggerMonetagSupportAd({ pathname: routeTrigger.pathname, isAdFree: isAdFreeUser });
+      } else if (!adConfig.adsterraEnabled && adConfig.hilltopAdsEnabled) {
         recordAdSlotEvent('interstitial_modal', 'fallbackShown');
       }
       setIsOpen(true);
@@ -137,8 +142,10 @@ export const RouteInterstitialAd: React.FC = () => {
   }, [
     routeTrigger,
     canShowAds,
+    isAdFreeUser,
     adConfig.interstitialNavInterval,
     adConfig.interstitialCooldownSec,
+    adConfig.monetagEnabled,
     adConfig.adsterraEnabled,
     adConfig.hilltopAdsEnabled,
   ]);
@@ -198,7 +205,7 @@ export const RouteInterstitialAd: React.FC = () => {
               eager
               className="!my-0 !border-0 !shadow-none w-full"
             />
-          ) : (
+          ) : adConfig.hilltopAdsEnabled ? (
             <div className="w-full rounded-xl border border-border/70 bg-muted/20 p-5 text-center space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Featured Matchday Partner
@@ -214,6 +221,25 @@ export const RouteInterstitialAd: React.FC = () => {
               >
                 Visit Partner ↗
               </a>
+            </div>
+          ) : (
+            <div className="w-full rounded-xl border border-border/70 bg-muted/20 p-5 text-center space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Monetag Partner Sponsor
+              </p>
+              <p className="text-sm text-foreground">
+                Support free football predictions, xG models, and live match analytics.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerMonetagSupportAd({ pathname, isAdFree: isAdFreeUser });
+                  closeModal();
+                }}
+                className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer"
+              >
+                View Sponsor Ad
+              </button>
             </div>
           )}
 

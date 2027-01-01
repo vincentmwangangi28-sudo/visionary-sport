@@ -36,7 +36,7 @@ export interface AdSenseConfig {
 }
 
 const STORAGE_KEY = 'predictpro_adsense_config_v1';
-const CURRENT_AD_CONFIG_VERSION = 8;
+const CURRENT_AD_CONFIG_VERSION = 9;
 const ADSENSE_CHANGE_EVENT = 'predictpro:adsense-config-changed';
 
 export const DEFAULT_ADSENSE_PUB_ID = '';
@@ -51,7 +51,7 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   publisherId: '',
   enabled: true,
   testMode: false,
-  adsterraEnabled: true,
+  adsterraEnabled: false,
   monetagEnabled: true,
   monetagVignettesEnabled: true,
   monetagMultitagEnabled: true,
@@ -61,7 +61,7 @@ export const DEFAULT_ADSENSE_CONFIG: AdSenseConfig = {
   monetagVignetteOrganicDelaySec: 5,
   monetagVignetteCooldownSec: 45,
   monetagInPageRotationSec: 60,
-  hilltopAdsEnabled: true,
+  hilltopAdsEnabled: false,
   hilltopPopEnabled: false,
   adsenseReviewMode: false,
   sponsorFallbackEnabled: false,
@@ -96,7 +96,7 @@ export function getAdSenseConfig(): AdSenseConfig {
       adsterraEnabled:
         isCurrentVersion && typeof parsed.adsterraEnabled === 'boolean'
           ? parsed.adsterraEnabled
-          : true,
+          : false,
       monetagEnabled: typeof parsed.monetagEnabled === 'boolean' ? parsed.monetagEnabled : true,
       monetagVignettesEnabled:
         typeof parsed.monetagVignettesEnabled === 'boolean' ? parsed.monetagVignettesEnabled : true,
@@ -136,7 +136,7 @@ export function getAdSenseConfig(): AdSenseConfig {
       hilltopAdsEnabled:
         isCurrentVersion && typeof parsed.hilltopAdsEnabled === 'boolean'
           ? parsed.hilltopAdsEnabled
-          : true,
+          : false,
       hilltopPopEnabled:
         isCurrentVersion && typeof parsed.hilltopPopEnabled === 'boolean'
           ? parsed.hilltopPopEnabled

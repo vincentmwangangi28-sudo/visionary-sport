@@ -149,7 +149,7 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     expect(comparison.insight).toContain('Monetag led at');
   });
 
-  it('defaults to Monetag + Adsterra + HilltopAds zones/fallback mode with popunders, nap5k In-Page, and Direct Tag paused', () => {
+  it('defaults to Monetag-only mode with Adsterra, HilltopAds, popunders, nap5k In-Page, and Direct Tag paused', () => {
     const defaults = getAdSenseConfig();
     expect(defaults.monetagEnabled).toBe(true);
     expect(defaults.monetagVignettesEnabled).toBe(true);
@@ -160,8 +160,8 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     expect(defaults.monetagVignetteOrganicDelaySec).toBe(5);
     expect(defaults.monetagVignetteCooldownSec).toBe(45);
     expect(defaults.monetagInPageRotationSec).toBe(60);
-    expect(defaults.adsterraEnabled).toBe(true);
-    expect(defaults.hilltopAdsEnabled).toBe(true);
+    expect(defaults.adsterraEnabled).toBe(false);
+    expect(defaults.hilltopAdsEnabled).toBe(false);
     expect(defaults.hilltopPopEnabled).toBe(false);
     expect(defaults.sponsorFallbackEnabled).toBe(false);
     expect(defaults.geoDeviceSofteningEnabled).toBe(false);
@@ -172,7 +172,7 @@ describe('Ad CSV Analyzer, Review Mode, Sponsor Fallback, Softening & Site-Wide 
     localStorage.setItem(
       'predictpro_adsense_config_v1',
       JSON.stringify({
-        configVersion: 8,
+        configVersion: 9,
         monetagVignetteInitialDelaySec: -10,
         monetagVignetteOrganicDelaySec: 999,
         monetagVignetteCooldownSec: 5,

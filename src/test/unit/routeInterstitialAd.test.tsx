@@ -174,9 +174,8 @@ describe('RouteInterstitialAd (route-change triggers & between-pages modal)', ()
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
   });
 
-  it('closes on backdrop click and falls back cleanly to HilltopAds direct partner offer when Adsterra is off', () => {
-    saveAdSenseConfig({ adsterraEnabled: false, hilltopAdsEnabled: true });
-
+  it('renders Monetag sponsor card in default Monetag-only mode with no Adsterra or HilltopAds links', () => {
+    saveAdSenseConfig({ adsterraEnabled: false, hilltopAdsEnabled: false, monetagEnabled: true });
     render(
       <MemoryRouter initialEntries={['/']}>
         <NavHarness />
@@ -184,9 +183,10 @@ describe('RouteInterstitialAd (route-change triggers & between-pages modal)', ()
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Go Live' }));
-    expect(screen.getByRole('link', { name: /Visit Partner/i })).not.toBeNull();
+    expect(screen.getByText('Monetag Partner Sponsor')).not.toBeNull();
+    expect(screen.queryByRole('link', { name: /Visit Partner/i })).toBeNull();
 
-    fireEvent.click(screen.getByTestId('route-interstitial-ad'));
+    fireEvent.click(screen.getByRole('button', { name: 'View Sponsor Ad' }));
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
   });
 });
