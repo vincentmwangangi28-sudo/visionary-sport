@@ -28,7 +28,7 @@ export default function ScoreDrawPredictions() {
         { to: '/draw-predictions', label: 'Full-Time Draw (X) Hub' },
         { to: '/correct-score', label: 'Correct Score (1-1 / 2-2)' },
         { to: '/btts', label: 'BTTS Yes Predictions' },
-        { to: '/dutching-calculator', label: 'Dutching Stake Tool' },
+        { to: '/statistics', label: 'Dutching Stake Tool' },
         { to: '/h2h', label: 'Derby H2H Simulator' },
       ]}
     />

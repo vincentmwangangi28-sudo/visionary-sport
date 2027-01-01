@@ -29,7 +29,7 @@ export default function AsianGoalLinesPredictions() {
         { to: '/over-under-predictions', label: 'Standard O/U 2.5 Goals' },
         { to: '/under-2-5-goals-predictions', label: 'Under 2.5 Goals' },
         { to: '/asian-handicap-predictions', label: 'Asian Handicap Sides' },
-        { to: '/value-bet-calculator', label: 'No-Vig +EV Tool' },
+        { to: '/methodology', label: 'No-Vig +EV Tool' },
       ]}
     />
   );

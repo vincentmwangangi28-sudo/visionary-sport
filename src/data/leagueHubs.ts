@@ -116,8 +116,6 @@ export const LEAGUE_HUBS: LeagueHubItem[] = [
   { to: '/thai-league-1-predictions', name: 'Thai League 1', flag: '🇹🇭', shortName: 'Thailand' },
   { to: '/bolivian-primera-division-predictions', name: 'Bolivian Primera División', flag: '🇧🇴', shortName: 'Bolivia' },
   { to: '/kpl-predictions', name: 'Kenya Premier League', flag: '🇰🇪', shortName: 'KPL' },
-  { to: '/jackpot-predictions', name: 'Mega Jackpots (17)', flag: '🎰', shortName: 'Mega Jackpot' },
-  { to: '/midweek-jackpot-predictions', name: 'Midweek Jackpot (13)', flag: '🎰', shortName: 'Midweek JP' },
   { to: '/us-soccer-predictions', name: 'US Soccer & Concacaf', flag: '🇺🇸', shortName: 'US Soccer' },
   { to: '/world-cup-predictions', name: 'FIFA World Cup', flag: '🌍', shortName: 'World Cup' },
   { to: '/afcon-predictions', name: 'AFCON', flag: '🌍', shortName: 'AFCON' },

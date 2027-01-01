@@ -29,7 +29,7 @@ export default function WinAndOver15Predictions() {
         { to: '/over-1-5-goals-predictions', label: 'Over 1.5 Goals' },
         { to: '/home-win-predictions', label: 'Home Win (1)' },
         { to: '/asian-handicap-predictions', label: 'Asian Handicap' },
-        { to: '/sgp-builder', label: 'SGP Copula Lab' },
+        { to: '/match-centre', label: 'SGP Copula Lab' },
       ]}
     />
   );

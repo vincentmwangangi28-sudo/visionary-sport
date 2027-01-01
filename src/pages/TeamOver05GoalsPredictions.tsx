@@ -28,7 +28,7 @@ export default function TeamOver05GoalsPredictions() {
         { to: '/home-over-1-5-goals-predictions', label: 'Home Over 1.5 Goals' },
         { to: '/away-over-1-5-goals-predictions', label: 'Away Over 1.5 Goals' },
         { to: '/clean-sheet-predictions', label: 'Clean Sheet Predictions' },
-        { to: '/daily-2-odds-predictions', label: 'Daily 2 / 3 / 5 Odds' },
+        { to: '/match-centre', label: 'Daily 2 / 3 / 5 Odds' },
         { to: '/over-0-5-goals-predictions', label: 'Match Over 0.5 Goals' },
       ]}
     />

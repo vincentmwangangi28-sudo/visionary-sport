@@ -29,7 +29,7 @@ export default function FirstHalfBttsPredictions() {
         { to: '/btts', label: 'Full-Time BTTS (GG)' },
         { to: '/both-halves-predictions', label: 'Score Both Halves' },
         { to: '/over-3-5-goals-predictions', label: 'Over 3.5 Goals' },
-        { to: '/value-bet-calculator', label: '+EV Odds Calculator' },
+        { to: '/methodology', label: '+EV Odds Calculator' },
       ]}
     />
   );

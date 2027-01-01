@@ -29,7 +29,7 @@ export default function FirstHalfOver15Predictions() {
         { to: '/first-half-btts-predictions', label: '1st Half BTTS (GG)' },
         { to: '/over-3-5-goals-predictions', label: 'Over 3.5 Goals Hub' },
         { to: '/frauen-bundesliga-predictions', label: 'Frauen-Bundesliga' },
-        { to: '/trixie-yankee-calculator', label: 'Trixie & Yankee Calculator' },
+        { to: '/statistics', label: 'Trixie & Yankee Calculator' },
       ]}
     />
   );

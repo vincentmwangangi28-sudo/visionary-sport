@@ -29,7 +29,7 @@ export default function DoubleChanceUnder35Predictions() {
         { to: '/under-3-5-goals-predictions', label: 'Under 3.5 Goals Hub' },
         { to: '/win-and-over-1-5-predictions', label: 'Win & Over 1.5 Combos' },
         { to: '/multigoals-predictions', label: 'Multigoals (1–3 & 2–4)' },
-        { to: '/accumulator', label: 'Smart Acca Builder' },
+        { to: '/match-centre', label: 'Smart Acca Builder' },
       ]}
     />
   );

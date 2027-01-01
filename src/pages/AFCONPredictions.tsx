@@ -223,12 +223,12 @@ export default function AFCONPredictions() {
           <div className="flex flex-wrap gap-2">
             {[
               { to: "/kpl-predictions", l: "🇰🇪 East Africa & KPL Hub" },
-              { to: "/jackpot-predictions", l: "🏆 17-Game Mega & Midweek Jackpots" },
+              { to: "/football-explorer", l: "🏆 17-Game Mega & Midweek Jackpots" },
               { to: "/match-centre", l: "🔒 Today's Banker Bets (75%+ AI)" },
-              { to: "/value-bets", l: "📈 Daily +EV Value Bets" },
+              { to: "/model-transparency", l: "📈 Daily +EV Value Bets" },
               { to: "/correct-score", l: "🎯 Exact Correct Score Matrix" },
               { to: "/btts", l: "⚽ BTTS & Over 2.5 Goals" },
-              { to: "/accumulator", l: "🧮 Smart Accumulator Builder" },
+              { to: "/match-centre", l: "🧮 Smart Accumulator Builder" },
               { to: "/premier-league-predictions", l: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League Predictions" },
               { to: "/champions-league-predictions", l: "🇪🇺 UEFA Champions League" },
               { to: "/world-cup-predictions", l: "🌍 FIFA World Cup 2026" },

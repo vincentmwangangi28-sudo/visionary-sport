@@ -333,35 +333,58 @@ export const UnifiedSearchModal: React.FC = () => {
           {/* 1. ZERO-STATE: Popular & Recent Searches */}
           {!query.trim() && (
             <div className="p-3 sm:p-4 space-y-4">
-              {/* Statistical Consensus Hub Shortcut Banner */}
-              <button
-                type="button"
-                onClick={() => {
-                  closeSearch();
-                  navigate('/recommendations');
-                }}
-                className="w-full text-left p-3 rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent hover:border-primary/60 cursor-pointer transition-all flex items-center justify-between group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-primary/20 text-primary">
-                    <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
-                        AI Recommendations Hub
-                      </span>
-                      <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/20 py-0 px-1.5 h-4">
-                        85%+ Consensus &amp; xG
-                      </Badge>
+              {/* Quick Hub Shortcuts */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeSearch();
+                    navigate('/match-centre');
+                  }}
+                  className="w-full text-left p-3 rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent hover:border-primary/60 cursor-pointer transition-all flex items-center justify-between group"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="p-2 rounded-lg bg-primary/20 text-primary shrink-0">
+                      <Sparkles className="h-4 w-4" aria-hidden="true" />
                     </div>
-                    <p className="text-[11px] text-muted-foreground">
-                      Browse algorithmic consensus forecasts, goal models &amp; statistical insights
-                    </p>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors truncate">
+                          Match Centre &amp; Models
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        Live consensus forecasts, xG &amp; goal models
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" aria-hidden="true" />
-              </button>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeSearch();
+                    navigate('/directory');
+                  }}
+                  className="w-full text-left p-3 rounded-xl border border-border/80 bg-muted/30 hover:border-primary/50 hover:bg-muted/50 cursor-pointer transition-all flex items-center justify-between group"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="p-2 rounded-lg bg-card border border-border text-primary shrink-0">
+                      <TrendingUp className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors block truncate">
+                        All Leagues &amp; Markets Directory
+                      </span>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        Search every league, market &amp; calculator
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" aria-hidden="true" />
+                </button>
+              </div>
 
               {recentSearches.length > 0 && (
                 <div>

@@ -29,7 +29,7 @@ export default function Under35GoalsPredictions() {
         { to: '/over-1-5-goals-predictions', label: 'Over 1.5 Goals' },
         { to: '/multigoals-predictions', label: 'Multigoals 1-3 & 2-4' },
         { to: '/btts-no-predictions', label: 'BTTS No (NG)' },
-        { to: '/accumulator', label: 'Smart Accumulator Builder' },
+        { to: '/match-centre', label: 'Smart Accumulator Builder' },
       ]}
     />
   );

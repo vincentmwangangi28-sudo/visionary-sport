@@ -28,7 +28,7 @@ export default function EarlyGoal15MinutesPredictions() {
         { to: '/first-half-over-0-5-predictions', label: '1st Half Over 0.5 Goals' },
         { to: '/first-team-to-score-predictions', label: 'First Team to Score' },
         { to: '/late-goal-75-90-predictions', label: "Late Goal (76'–90+') Radar" },
-        { to: '/over-2-5-goals-predictions', label: 'Over/Under Goals Hub' },
+        { to: '/over-under-predictions', label: 'Over/Under Goals Hub' },
       ]}
     />
   );

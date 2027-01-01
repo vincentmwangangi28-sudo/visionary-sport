@@ -4,14 +4,14 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 
 const EDITORIAL_GUIDES = [
   {
-    to: '/sure-win-predictions',
-    title: 'Today Sure Win & Banker Predictions (80%+)',
-    desc: 'High-probability fixtures featuring strong home/away form, Expected Goals (xG) advantage, and SportyBet/Betika booking codes.',
+    to: '/match-centre',
+    title: 'Match Centre & Live Probabilities',
+    desc: 'High-probability fixtures featuring home/away form, Expected Goals (xG) advantage, and transparent model signals.',
   },
   {
-    to: '/jackpot-predictions',
-    title: '17-Game Mega & Midweek Jackpot Analysis',
-    desc: 'Mathematical Poisson combinations, double-chance safety hedges, and fixture-by-fixture breakdowns for major jackpots.',
+    to: '/football-explorer',
+    title: 'Global Competitions & Explorer Hub',
+    desc: 'Explore schedules, league tables, team profiles, and statistical projections across major global competitions.',
   },
   {
     to: '/over-under-predictions',
@@ -28,9 +28,9 @@ const EDITORIAL_GUIDES = [
 const QUICK_SEARCH_CLUSTERS = [
   { label: 'Today Football Predictions', to: '/today-predictions' },
   { label: 'Tomorrow Fixtures & Tips', to: '/tomorrow-predictions' },
-  { label: 'Weekend Accumulator Tips', to: '/weekend-predictions' },
-  { label: 'Daily 2.00+ Rollover Odds', to: '/daily-2-odds-predictions' },
-  { label: '5.00+ Odds Smart Acca', to: '/5-odds-predictions' },
+  { label: 'Weekend Football Slate', to: '/weekend-predictions' },
+  { label: 'All Leagues & Markets Directory', to: '/directory' },
+  { label: 'Model Transparency & Audit', to: '/model-transparency' },
   { label: 'Exact Correct Score Tips', to: '/correct-score' },
   { label: 'Draw No Bet (DNB)', to: '/draw-no-bet-predictions' },
   { label: 'Double Chance (1X / X2)', to: '/double-chance-predictions' },
@@ -51,17 +51,17 @@ const QUICK_SEARCH_CLUSTERS = [
   { label: 'Korea K League 1', to: '/k-league-predictions' },
   { label: 'Player Prop Simulator', to: '/player-props' },
   { label: 'Player Ratings & Radar', to: '/players' },
-  { label: 'Booking Code Converter', to: '/booking-code-converter' },
-  { label: '17-Game Jackpot Generator', to: '/jackpot-generator' },
+  { label: 'Odds Format Converter', to: '/odds-converter' },
+  { label: 'Margin & No-Vig Calculator', to: '/margin-calculator' },
   { label: 'Live In-Play Goal Radar', to: '/in-play-predictions' },
   { label: 'Penalty & Set-Piece Takers', to: '/set-piece-specialists' },
-  { label: 'Sharp Money & RLM Splits', to: '/sharp-money-splits' },
+  { label: 'Statistics & Calibration Hub', to: '/statistics' },
   { label: 'Lineup & Injury xG Impact', to: '/injury-lineup-impact' },
   { label: 'Altitude & Weather xG Hub', to: '/stadium-altitude-weather' },
   { label: 'Tactical Mismatch Matrix', to: '/tactical-mismatch-matrix' },
   { label: 'Referee Card & VAR Stats', to: '/referee-stats-predictions' },
   { label: 'Club xG & FDR Hub', to: '/teams' },
-  { label: 'Dropping Odds Radar', to: '/dropping-odds' },
+  { label: 'Bivariate Poisson Methodology', to: '/methodology' },
 ];
 
 export const SEOAuthorityHub: React.FC = () => {

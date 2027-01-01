@@ -251,13 +251,13 @@ export default function MatchPredictor() {
             <a href="/btts" className="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 hover:border-emerald-500 hover:text-white transition-colors font-medium">
               BTTS (Both Teams To Score)
             </a>
-            <a href="/value-bets" className="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 hover:border-emerald-500 hover:text-white transition-colors font-medium">
+            <a href="/model-transparency" className="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 hover:border-emerald-500 hover:text-white transition-colors font-medium">
               Value Bets (+EV)
             </a>
             <a href="/match-centre" className="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 hover:border-emerald-500 hover:text-white transition-colors font-medium">
               Daily Bankers
             </a>
-            <a href="/jackpot-predictions" className="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 hover:border-emerald-500 hover:text-white transition-colors font-medium">
+            <a href="/football-explorer" className="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 hover:border-emerald-500 hover:text-white transition-colors font-medium">
               Jackpot Tips
             </a>
             <a href="/us-soccer-predictions" className="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 hover:border-emerald-500 hover:text-white transition-colors font-medium">

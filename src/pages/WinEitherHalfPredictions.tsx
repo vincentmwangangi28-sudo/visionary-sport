@@ -29,7 +29,7 @@ export default function WinEitherHalfPredictions() {
         { to: '/halftime-fulltime-predictions', label: 'HT / FT Predictions' },
         { to: '/draw-no-bet-predictions', label: 'Draw No Bet (DNB)' },
         { to: '/scottish-championship-predictions', label: 'Scottish Championship' },
-        { to: '/kelly-criterion-calculator', label: 'Kelly Stake Sizing' },
+        { to: '/methodology', label: 'Kelly Stake Sizing' },
       ]}
     />
   );

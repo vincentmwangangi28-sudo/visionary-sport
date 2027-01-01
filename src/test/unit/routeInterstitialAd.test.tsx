@@ -91,8 +91,12 @@ describe('RouteInterstitialAd (route-change triggers & between-pages modal)', ()
     expect(screen.getByTestId('route-interstitial-ad')).not.toBeNull();
     expect(screen.getByRole('link', { name: 'Remove ads ($4.99/mo)' }).getAttribute('href')).toBe('/shop');
 
-    // Closes cleanly via Escape
-    fireEvent.keyDown(window, { key: 'Escape' });
+    // Clicking backdrop does not accidentally dismiss before clicking Close
+    fireEvent.click(screen.getByTestId('route-interstitial-ad'));
+    expect(screen.getByTestId('route-interstitial-ad')).not.toBeNull();
+
+    // Closes cleanly via explicit Close button
+    fireEvent.click(screen.getByRole('button', { name: 'Close ad and continue' }));
     expect(screen.queryByTestId('route-interstitial-ad')).toBeNull();
   });
 

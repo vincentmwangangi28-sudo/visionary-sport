@@ -64,6 +64,7 @@ const CORE_PAGES = [
   { path: '/standings', priority: 0.90, freq: 'daily', title: 'Football League Standings & Form Tables' },
   { path: '/screener', priority: 0.85, freq: 'daily', title: 'Quantitative Football Match Screener & Probability Filter' },
   { path: '/tournaments', priority: 0.85, freq: 'weekly', title: 'Global Football Leagues & Tournaments Directory' },
+  { path: '/directory', priority: 0.90, freq: 'daily', title: 'All Leagues, Markets & Tools Directory | PredictPro' },
   { path: '/track-record', priority: 0.85, freq: 'daily', title: 'Historical Model Calibration Track Record' },
   { path: '/statistics', priority: 0.90, freq: 'weekly', title: 'Football Statistics, Head-to-Head & xG Matrices' },
   { path: '/highlights', priority: 0.80, freq: 'daily', title: 'Football Match Recaps & Tactical Video Summaries' },

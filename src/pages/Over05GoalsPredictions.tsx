@@ -27,7 +27,7 @@ export default function Over05GoalsPredictions() {
       relatedLinks={[
         { to: '/first-half-goals-predictions', label: '1st Half Over 0.5 Goals' },
         { to: '/over-1-5-goals-predictions', label: 'Over 1.5 Goals Hub' },
-        { to: '/rollover-bets-predictions', label: 'Rollover Progression Tracker' },
+        { to: '/match-centre', label: 'Rollover Progression Tracker' },
         { to: '/multigoals-predictions', label: 'Multigoals (1–3 & 2–4)' },
         { to: '/poisson-calculator', label: 'Poisson Goal Simulator' },
       ]}

@@ -37,6 +37,25 @@ const PRO_HIGHLIGHTS = [
   "Directly supports independent football data & research",
 ];
 
+const SHOP_FAQS = [
+  {
+    q: "Do I lose any predictions or xG stats on the free plan?",
+    a: "No. Every match prediction, Poisson matrix, and league hub across 115+ competitions stays open for free, supported by ads.",
+  },
+  {
+    q: "What exactly does Ad-Free Pro remove?",
+    a: "It removes all display banners, in-feed ad slots, sponsor strips, and Monetag vignette overlays across your signed-in devices.",
+  },
+  {
+    q: "Can I pay via M-Pesa or cancel anytime?",
+    a: "Yes. Choose either card billing ($4.99/mo) or M-Pesa (KES 500/mo). You can cancel renewal whenever you like with no lock-in.",
+  },
+  {
+    q: "How fast does ad-free status activate?",
+    a: "Immediately after payment confirmation while signed in to your PredictPro account — refresh any page to browse ad-free.",
+  },
+];
+
 export default function Shop() {
   return (
     <div className="min-h-screen bg-background">
@@ -68,6 +87,20 @@ export default function Shop() {
             availability: "https://schema.org/InStock",
             itemCondition: "https://schema.org/NewCondition",
           },
+        })}
+      </script>
+      <script type="application/ld+json">
+        {safeJsonLd({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: SHOP_FAQS.map((item) => ({
+            "@type": "Question",
+            name: item.q,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: item.a,
+            },
+          })),
         })}
       </script>
       <Navbar />
@@ -217,6 +250,20 @@ export default function Shop() {
             </div>
           </div>
         </div>
+
+        <section aria-label="Ad-Free Pro FAQ" className="mb-10 max-w-3xl mx-auto">
+          <h2 className="text-lg font-bold tracking-tight text-foreground mb-4">
+            Common Questions
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-3 text-xs">
+            {SHOP_FAQS.map((item) => (
+              <div key={item.q} className="rounded-xl border border-border/70 bg-card p-4 space-y-1.5">
+                <p className="font-bold text-foreground">{item.q}</p>
+                <p className="text-muted-foreground leading-relaxed">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         <div className="max-w-3xl mx-auto">
           <CoinShop />

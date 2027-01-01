@@ -1,6 +1,6 @@
 {
   "name": "PredictPro",
-  "description": "Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 40+ global leagues.",
+  "description": "Football match statistics, live scores, league standings, Expected Goals (xG) models, and Bivariate Poisson probability analysis across 115+ global leagues.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

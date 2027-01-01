@@ -28,7 +28,7 @@ export default function AwayWinPredictions() {
         { to: '/home-win-predictions', label: 'Home Win (1) Picks' },
         { to: '/draw-no-bet-predictions', label: 'Draw No Bet (DNB)' },
         { to: '/asian-handicap-predictions', label: 'Asian Handicap Lines' },
-        { to: '/value-bets', label: 'Daily +EV Value Scanner' },
+        { to: '/model-transparency', label: 'Daily +EV Value Scanner' },
         { to: '/win-and-over-1-5-predictions', label: 'Win & Over 1.5 Combo' },
       ]}
     />
