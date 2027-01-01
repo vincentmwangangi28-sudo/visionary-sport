@@ -24,7 +24,7 @@ export default function MatchScreenerPage() {
             Statistical Match Screener
           </h1>
           <p className="text-slate-300 text-xs sm:text-sm mt-1 max-w-2xl">
-            Filter upcoming fixtures across 40+ leagues by win probability, bookmaker value edge (+EV), total Expected Goals (xG), and BTTS rates.
+            Filter upcoming fixtures across 115+ leagues by win probability, bookmaker value edge (+EV), total Expected Goals (xG), and BTTS rates.
           </p>
         </div>
 

@@ -9,14 +9,12 @@ import {
   Trophy,
   X,
   Download,
-  Snowflake,
   User,
   Gift,
 } from 'lucide-react';
 import { useOptionalAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
 import { usePinnedFavorites } from '@/hooks/usePinnedFavorites';
-import { useFestiveMood } from '@/hooks/useFestiveMood';
 import { UnifiedSearchTrigger } from '@/components/UnifiedSearchTrigger';
 import { triggerPWAInstallFlow } from '@/hooks/usePWAInstall';
 
@@ -26,7 +24,6 @@ export const MobileBottomNav = () => {
   const user = auth?.user ?? null;
   const { isAdmin } = useAdmin();
   const { savedMatches } = usePinnedFavorites();
-  const { festiveEnabled, toggleFestiveMood } = useFestiveMood();
   const savedCount = savedMatches.length;
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -151,6 +148,7 @@ export const MobileBottomNav = () => {
                       { to: '/teams', label: 'Teams Profiles' },
                       { to: '/player-centre', label: 'Player Centre' },
                       { to: '/football-explorer', label: 'Competitions Explorer' },
+                      { to: '/directory', label: 'All Leagues & Markets' },
                       { to: '/football-assistant', label: 'AI Football Analyst' },
                       { to: '/statistics', label: 'Statistics Hub' },
                       { to: '/beyond-the-scoreline', label: 'Beyond the Scoreline' },
@@ -198,28 +196,6 @@ export const MobileBottomNav = () => {
                       </Link>
                     ))}
                   </div>
-                </div>
-
-                <div className="pt-2 border-t border-border">
-                  <button
-                    type="button"
-                    onClick={toggleFestiveMood}
-                    aria-pressed={festiveEnabled}
-                    data-testid="mobile-drawer-festive-toggle"
-                    className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
-                      festiveEnabled
-                        ? 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-200 hover:bg-rose-500/20'
-                        : 'border-border bg-muted/30 text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <Snowflake className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>Holiday Snow &amp; Lights</span>
-                    </span>
-                    <span className="font-mono text-[10px]">
-                      {festiveEnabled ? 'ON' : 'OFF'}
-                    </span>
-                  </button>
                 </div>
 
                 {isAdmin && (

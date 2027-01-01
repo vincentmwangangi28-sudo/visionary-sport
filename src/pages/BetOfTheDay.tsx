@@ -64,7 +64,7 @@ export default function BetOfTheDay() {
     {
       question: 'What is the Forecast of the Day on PredictPro?',
       answer:
-        'The Forecast of the Day is our AI ensemble model’s single highest-confidence football prediction across 40+ global leagues, combining Dixon-Coles Poisson distributions, Expected Goals (xG), and positive Expected Value (+EV).',
+        'The Forecast of the Day is our AI ensemble model’s single highest-confidence football prediction across 115+ global leagues, combining Dixon-Coles Poisson distributions, Expected Goals (xG), and positive Expected Value (+EV).',
     },
     {
       question: 'What is the historical accuracy rate of the Forecast of the Day?',

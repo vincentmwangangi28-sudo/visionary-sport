@@ -271,7 +271,7 @@ export default function GlobalTournaments() {
         <div className="bg-slate-900 text-white p-6 rounded-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-400 mb-1">
-              Competitions Directory · 50+ Leagues &amp; Cups
+              Competitions Directory · 115+ Leagues &amp; Cups
             </p>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Leagues, Cups &amp; International Tournaments

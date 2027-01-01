@@ -158,7 +158,7 @@ const PRIORITY_URLS = [
   `${BASE_URL}/late-goal-75-90-predictions`,
   `${BASE_URL}/goal-in-both-halves-predictions`,
   `${BASE_URL}/odd-even-goals-predictions`,
-  `${BASE_URL}/in-play-repricer`,
+  `${BASE_URL}/directory`,
   `${BASE_URL}/copa-do-brasil-predictions`,
   `${BASE_URL}/knvb-beker-predictions`,
   `${BASE_URL}/taca-de-portugal-predictions`,

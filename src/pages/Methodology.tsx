@@ -114,7 +114,7 @@ export default function Methodology() {
               </div>
               <h2 className="font-bold text-base mb-1">1. High-Density Ingestion</h2>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Ingests live match data, rolling 10-game rolling xG, player availability, travel fatigue, and historical head-to-head records across 40+ global leagues.
+                Ingests live match data, rolling 10-game rolling xG, player availability, travel fatigue, and historical head-to-head records across 115+ global leagues.
               </p>
             </CardContent>
           </Card>

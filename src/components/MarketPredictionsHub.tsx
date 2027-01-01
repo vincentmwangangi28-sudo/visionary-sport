@@ -619,16 +619,26 @@ export const MarketPredictionsHub: React.FC<MarketPredictionsHubProps> = ({
     }
   };
 
+  const combinedFaqs = useMemo(() => {
+    if (filteredRows.length === 0) return faqs;
+    const topPick = filteredRows[0];
+    const dynamicItem: MarketHubFaqItem = {
+      q: `What does today's live ${h1} slate average?`,
+      a: `Across ${filteredRows.length} tracked fixtures, the slate averages ${summaryMetrics.avgXg} total expected goals (xG) per match. The highest-probability projection currently is ${topPick.selection} in ${topPick.match.home_team} vs ${topPick.match.away_team} at ${topPick.probability}% (fair odds ${topPick.fairOdds.toFixed(2)}), with a peak modeled edge of +${summaryMetrics.topEdge}%.`,
+    };
+    return [...faqs, dynamicItem];
+  }, [faqs, filteredRows, h1, summaryMetrics]);
+
   const faqSchema = useMemo(
     () => ({
       '@type': 'FAQPage',
-      mainEntity: faqs.map((f) => ({
+      mainEntity: combinedFaqs.map((f) => ({
         '@type': 'Question',
         name: f.q,
         acceptedAnswer: { '@type': 'Answer', text: f.a },
       })),
     }),
-    [faqs]
+    [combinedFaqs]
   );
 
   return (
@@ -917,10 +927,15 @@ export const MarketPredictionsHub: React.FC<MarketPredictionsHubProps> = ({
 
         {/* Cross-Cluster Links */}
         <section className="rounded-xl border border-border bg-card overflow-hidden">
-          <div className="p-4 space-y-2.5">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Related Quantitative Markets &amp; Tools
-            </h2>
+          <div className="p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Related Quantitative Markets &amp; Tools
+              </h2>
+              <Link to="/directory" className="text-xs font-semibold text-primary hover:underline">
+                Full Leagues &amp; Markets Directory →
+              </Link>
+            </div>
             <div className="flex flex-wrap gap-2">
               {relatedLinks.map((lnk) => (
                 <Link
@@ -933,12 +948,36 @@ export const MarketPredictionsHub: React.FC<MarketPredictionsHubProps> = ({
                 </Link>
               ))}
               <Link
+                to="/odds-converter"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background hover:border-primary/50 text-xs font-semibold transition-colors"
+              >
+                <span>Odds Converter</span>
+                <ArrowRight className="h-3 w-3 text-muted-foreground" />
+              </Link>
+              <Link
+                to="/margin-calculator"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background hover:border-primary/50 text-xs font-semibold transition-colors"
+              >
+                <span>Margin Calculator</span>
+                <ArrowRight className="h-3 w-3 text-muted-foreground" />
+              </Link>
+              <Link
                 to="/match-centre"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background hover:border-primary/50 text-xs font-semibold transition-colors"
               >
                 <span>Match Analytics Workbench</span>
                 <ArrowRight className="h-3 w-3 text-muted-foreground" />
               </Link>
+            </div>
+            <div className="pt-2 border-t border-border/60 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              <span className="font-semibold text-foreground">Top League Hubs:</span>
+              <Link to="/premier-league-predictions" className="hover:text-primary transition-colors">Premier League</Link>
+              <Link to="/champions-league-predictions" className="hover:text-primary transition-colors">Champions League</Link>
+              <Link to="/la-liga-predictions" className="hover:text-primary transition-colors">La Liga</Link>
+              <Link to="/serie-a-predictions" className="hover:text-primary transition-colors">Serie A</Link>
+              <Link to="/bundesliga-predictions" className="hover:text-primary transition-colors">Bundesliga</Link>
+              <Link to="/eredivisie-predictions" className="hover:text-primary transition-colors">Eredivisie</Link>
+              <Link to="/kpl-predictions" className="hover:text-primary transition-colors">KPL</Link>
             </div>
           </div>
           <AdBannerCardFooter />
@@ -948,7 +987,7 @@ export const MarketPredictionsHub: React.FC<MarketPredictionsHubProps> = ({
         <section className="pt-2 space-y-3">
           <h2 className="text-lg font-extrabold tracking-tight">{h1} — FAQ</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {faqs.map((faq) => (
+            {combinedFaqs.map((faq) => (
               <div key={faq.q} className="rounded-xl border border-border bg-card p-4 space-y-1.5">
                 <h3 className="text-sm font-bold text-foreground">{faq.q}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">{faq.a}</p>

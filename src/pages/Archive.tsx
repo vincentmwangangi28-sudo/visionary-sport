@@ -258,7 +258,7 @@ export default function Archive() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <SEO
         title="Settled Football Prediction Archive & Verified Results"
-        description="Browse our immutable prediction archive with opening odds, timestamped selections, and audited win/loss outcomes across 50+ global leagues."
+        description="Browse our immutable prediction archive with opening odds, timestamped selections, and audited win/loss outcomes across 115+ global leagues."
         canonical="/archive"
       />
       <Navbar />

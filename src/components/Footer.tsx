@@ -3,8 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { Activity, Download } from 'lucide-react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { triggerPWAInstallFlow } from '@/hooks/usePWAInstall';
-import { useFestiveMood } from '@/hooks/useFestiveMood';
-import { HollyAccent, SantaHatMark } from '@/components/ChristmasAtmosphere';
 import { AdBannerCardFooter } from '@/components/AdBanner';
 import { isMonetagExcludedRoute } from '@/services/monetagService';
 
@@ -15,7 +13,6 @@ const SEOInternalLinkMesh = lazyWithRetry(() =>
 export const Footer = () => {
   const { pathname } = useLocation();
   const showFooterAd = !isMonetagExcludedRoute(pathname);
-  const { festiveEnabled } = useFestiveMood();
   const [showMesh, setShowMesh] = useState(
     () =>
       import.meta.env.MODE === 'test' ||
@@ -62,9 +59,6 @@ export const Footer = () => {
           <div className="md:col-span-4 space-y-3">
             <Link to="/" className="flex items-center gap-2.5">
               <div className="relative h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-2xs">
-                {festiveEnabled && (
-                  <SantaHatMark className="absolute -top-2.5 -left-1.5 h-4 w-5 -rotate-12" />
-                )}
                 <Activity className="h-4 w-4" aria-hidden="true" />
               </div>
               <span className="font-extrabold text-lg tracking-tight text-foreground">
@@ -198,12 +192,6 @@ export const Footer = () => {
             <strong className="text-foreground">Educational Disclaimer:</strong> PredictPro Intelligence (predictpro.guru) is an independent football statistics, data journalism, and educational analytics platform. We do not provide wagering, betting, bookmaker, or gambling services. All statistical models carry inherent uncertainty and are presented strictly for educational and analytical research.
           </p>
           <div className="shrink-0 space-y-1 sm:text-right">
-            {festiveEnabled && (
-              <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-foreground/90">
-                <HollyAccent className="h-3.5 w-5" />
-                <span>Season&apos;s greetings from PredictPro</span>
-              </p>
-            )}
             <p className="font-mono text-[11px]">
               © {new Date().getFullYear()} PredictPro Intelligence. All rights reserved.
             </p>

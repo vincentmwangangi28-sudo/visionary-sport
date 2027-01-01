@@ -85,7 +85,7 @@ export default function Under25GoalsPredictions() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <SEO
         title="Under 2.5 Goals Predictions & Low xGA Picks | PredictPro"
-        description="Daily Under 2.5 goals predictions using Zero-Inflated Poisson models, combined xG under 2.10 filters, and defensive xGA stats across 40+ leagues."
+        description="Daily Under 2.5 goals predictions using Zero-Inflated Poisson models, combined xG under 2.10 filters, and defensive xGA stats across 115+ leagues."
         keywords="under 2.5 goals predictions today, under 2.5 tips, low scoring football predictions, under 2.5 goals stats, defensive xga predictions"
         canonical="/under-2-5-goals-predictions"
         structuredData={datasetSchema}

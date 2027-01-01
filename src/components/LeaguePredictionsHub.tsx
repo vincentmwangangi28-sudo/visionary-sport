@@ -92,16 +92,43 @@ export const LeaguePredictionsHub: React.FC<LeaguePredictionsHubProps> = ({
     }));
   }, [predictions, leagueFilterName]);
 
+  const leagueAverages = useMemo(() => {
+    if (leagueMatrixRows.length === 0) return null;
+    const count = leagueMatrixRows.length;
+    const avgXg = (
+      leagueMatrixRows.reduce((sum, r) => sum + r.matrix.lambdaH + r.matrix.lambdaA, 0) / count
+    ).toFixed(2);
+    const avgOver25 = Math.round(
+      leagueMatrixRows.reduce((sum, r) => sum + r.matrix.over25Prob, 0) / count
+    );
+    const avgBtts = Math.round(
+      leagueMatrixRows.reduce((sum, r) => sum + r.matrix.bttsYesProb, 0) / count
+    );
+    const avgTopProb = Math.round(
+      leagueMatrixRows.reduce((sum, r) => sum + r.matrix.peak1X2Prob, 0) / count
+    );
+    return { count, avgXg, avgOver25, avgBtts, avgTopProb };
+  }, [leagueMatrixRows]);
+
+  const combinedFaqs = useMemo(() => {
+    if (!leagueAverages) return faqs;
+    const dynamicItem: LeagueHubFaqItem = {
+      q: `What are the current ${breadcrumbLabel} scoring and BTTS averages?`,
+      a: `Across the next ${leagueAverages.count} tracked ${breadcrumbLabel} fixtures, the bivariate Poisson model projects an average of ${leagueAverages.avgXg} total expected goals (xG) per match, with Over 2.5 Goals averaging ${leagueAverages.avgOver25}% and Both Teams to Score (BTTS Yes) averaging ${leagueAverages.avgBtts}%.`,
+    };
+    return [...faqs, dynamicItem];
+  }, [faqs, leagueAverages, breadcrumbLabel]);
+
   const faqSchema = useMemo(
     () => ({
       '@type': 'FAQPage',
-      mainEntity: faqs.map((f) => ({
+      mainEntity: combinedFaqs.map((f) => ({
         '@type': 'Question',
         name: f.q,
         acceptedAnswer: { '@type': 'Answer', text: f.a },
       })),
     }),
-    [faqs]
+    [combinedFaqs]
   );
 
   return (
@@ -195,6 +222,48 @@ export const LeaguePredictionsHub: React.FC<LeaguePredictionsHubProps> = ({
           <h2 className="text-sm font-extrabold text-foreground">{aiOverviewQuestion}</h2>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{aiOverviewAnswer}</p>
         </section>
+
+        {/* Live League Slate Averages (1px hairline dividers, tabular-nums) */}
+        {leagueAverages && (
+          <section
+            aria-label={`${breadcrumbLabel} current slate averages`}
+            data-testid="league-slate-averages"
+            className="rounded-xl border border-border bg-card grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border"
+          >
+            <div className="px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Avg Total xG
+              </div>
+              <div className="text-lg sm:text-xl font-black font-mono tabular-nums text-foreground mt-0.5">
+                {leagueAverages.avgXg}
+              </div>
+            </div>
+            <div className="px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Avg Over 2.5
+              </div>
+              <div className="text-lg sm:text-xl font-black font-mono tabular-nums text-emerald-800 dark:text-emerald-300 mt-0.5">
+                {leagueAverages.avgOver25}%
+              </div>
+            </div>
+            <div className="px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Avg BTTS Yes
+              </div>
+              <div className="text-lg sm:text-xl font-black font-mono tabular-nums text-foreground mt-0.5">
+                {leagueAverages.avgBtts}%
+              </div>
+            </div>
+            <div className="px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Avg 1X2 Peak
+              </div>
+              <div className="text-lg sm:text-xl font-black font-mono tabular-nums text-foreground mt-0.5">
+                {leagueAverages.avgTopProb}%
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Inline League Multi-Market Bivariate Poisson Matrix */}
         {leagueMatrixRows.length > 0 && (
@@ -302,12 +371,25 @@ export const LeaguePredictionsHub: React.FC<LeaguePredictionsHubProps> = ({
         <PredictionsDashboard initialLeague={leagueFilterName} />
 
         <section className="rounded-xl border border-border bg-card overflow-hidden">
-          <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-foreground">Explore Deeper {breadcrumbLabel} Analytics</span>
-            <div className="flex flex-wrap items-center gap-3 text-primary font-semibold">
-              <Link to="/match-centre" className="hover:underline">Match Centre</Link>
-              <Link to="/teams" className="hover:underline">Team Profiles</Link>
-              <Link to="/poisson-calculator" className="hover:underline">Poisson Simulator</Link>
+          <div className="px-4 py-3.5 space-y-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold text-foreground">Explore Deeper {breadcrumbLabel} Markets &amp; Tools</span>
+              <Link to="/directory" className="text-primary font-semibold hover:underline">
+                Full 115+ Leagues &amp; Markets Directory →
+              </Link>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-muted-foreground">
+              <Link to="/btts" className="hover:text-primary transition-colors">BTTS Models</Link>
+              <Link to="/over-under-predictions" className="hover:text-primary transition-colors">Over / Under 2.5</Link>
+              <Link to="/asian-handicap-predictions" className="hover:text-primary transition-colors">Asian Handicap</Link>
+              <Link to="/double-chance-predictions" className="hover:text-primary transition-colors">Double Chance</Link>
+              <Link to="/correct-score" className="hover:text-primary transition-colors">Correct Score</Link>
+              <Link to="/clean-sheet-predictions" className="hover:text-primary transition-colors">Clean Sheets</Link>
+              <Link to="/odds-converter" className="hover:text-primary transition-colors">Odds Converter</Link>
+              <Link to="/margin-calculator" className="hover:text-primary transition-colors">Margin Calculator</Link>
+              <Link to="/poisson-calculator" className="hover:text-primary transition-colors">Poisson Simulator</Link>
+              <Link to="/match-centre" className="hover:text-primary transition-colors">Match Centre</Link>
+              <Link to="/teams" className="hover:text-primary transition-colors">Team Profiles</Link>
             </div>
           </div>
           <AdBannerCardFooter />
@@ -317,7 +399,7 @@ export const LeaguePredictionsHub: React.FC<LeaguePredictionsHubProps> = ({
         <section className="pt-4 border-t border-border space-y-3">
           <h2 className="text-lg font-extrabold tracking-tight">{breadcrumbLabel} Analytical FAQ</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {faqs.map((f) => (
+            {combinedFaqs.map((f) => (
               <div key={f.q} className="rounded-xl border border-border bg-card p-4 space-y-1.5">
                 <h3 className="font-bold text-sm text-foreground">{f.q}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">{f.a}</p>

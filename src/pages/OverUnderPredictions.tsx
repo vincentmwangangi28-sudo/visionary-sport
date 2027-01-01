@@ -122,7 +122,7 @@ export default function OverUnderPredictions() {
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between">
       <SEO
         title="Over 2.5 Goals & O/U 2.5 AI Predictions | PredictPro"
-        description="Daily Over 2.5, Under 2.5, and Under 3.5 goals football predictions powered by Bivariate Poisson goal expectancy and combined xG across 40+ leagues."
+        description="Daily Over 2.5, Under 2.5, and Under 3.5 goals football predictions powered by Bivariate Poisson goal expectancy and combined xG across 115+ leagues."
         canonical="/over-under-predictions"
         keywords="over 2.5 goals predictions today, under 2.5 tips, over 1.5 predictions, under 3.5 goals predictions, multigoals 2-4 tips, poisson over under tips"
         structuredData={{
@@ -142,7 +142,7 @@ export default function OverUnderPredictions() {
               name: 'Which leagues are included in daily Over/Under goal analytics?',
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: 'Coverage spans 40+ global leagues including the Premier League, UEFA Champions League, La Liga, Serie A, Bundesliga, FKF Kenyan Premier League, and MLS.',
+                text: 'Coverage spans 115+ global leagues including the Premier League, UEFA Champions League, La Liga, Serie A, Bundesliga, FKF Kenyan Premier League, and MLS.',
               },
             },
             {
@@ -175,7 +175,7 @@ export default function OverUnderPredictions() {
                 Over / Under 2.5 Goals Predictions
               </h1>
               <p className="text-slate-300 text-xs sm:text-sm mt-1 max-w-2xl">
-                Scan high-scoring fixtures and tight defensive low-blocks ranked by true Bivariate Poisson goal expectancy (xG) across 40+ leagues worldwide.
+                Scan high-scoring fixtures and tight defensive low-blocks ranked by true Bivariate Poisson goal expectancy (xG) across 115+ leagues worldwide.
               </p>
             </div>
           </div>

@@ -161,7 +161,7 @@ export default function BTTS() {
     <div className="min-h-screen bg-background">
       <SEO
         title="BTTS AI Prediction Today: Both Teams Score | PredictPro"
-        description="Verified BTTS AI prediction today with Bivariate Poisson goal expectancy, Over 2.5 correlation matrices, and non-penalty xG splits across 40+ leagues."
+        description="Verified BTTS AI prediction today with Bivariate Poisson goal expectancy, Over 2.5 correlation matrices, and non-penalty xG splits across 115+ leagues."
         canonical="/btts"
         keywords="btts ai prediction today, both teams to score predictions today, btts no predictions, gg predictions today, over 2.5 goals predictions, sportybet btts codes"
         breadcrumbs={[
@@ -189,7 +189,7 @@ export default function BTTS() {
               Both Teams To Score (BTTS) &amp; Over 2.5 Goals
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 mt-1">
-              Bivariate Poisson goal expectancy and defensive concession probabilities across 40+ leagues.
+              Bivariate Poisson goal expectancy and defensive concession probabilities across 115+ leagues.
             </p>
           </div>
           <Button 

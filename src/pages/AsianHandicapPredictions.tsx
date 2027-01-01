@@ -137,7 +137,7 @@ export default function AsianHandicapPredictions() {
                 Asian Handicap Predictions Today (-0.5, -1.0 &amp; +0.5 Lines)
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Eliminate the draw and slash bookmaker juice in half. Our Expected Goal Margin (xGD) engine simulates 10,000 goal-difference outcomes to price fair Asian Handicap spreads across 40+ global leagues.
+                Eliminate the draw and slash bookmaker juice in half. Our Expected Goal Margin (xGD) engine simulates 10,000 goal-difference outcomes to price fair Asian Handicap spreads across 115+ global leagues.
               </p>
             </div>
 

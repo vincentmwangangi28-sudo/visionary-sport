@@ -210,22 +210,14 @@ const Index = () => {
           />
         </div>
 
-        {/* Saved Favourites & Quick Matchday Alerts Strip */}
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 pt-2.5 space-y-2">
-          <ErrorBoundary compact>
-            <SavedFavoritesBar />
-          </ErrorBoundary>
-          <ErrorBoundary compact>
-            <MatchdayReturnStrip />
-          </ErrorBoundary>
-          <div className="flex md:hidden items-center justify-between gap-2 text-xs font-semibold text-muted-foreground px-0.5 pt-0.5">
-            <span className="shrink-0">Jump to:</span>
-            <div className="flex items-center gap-3 overflow-x-auto scrollbar-none">
-              <a href="#section-daily-top-5" className="text-primary hover:underline whitespace-nowrap py-1.5">Top 5</a>
-              <a href="#section-predictions" className="hover:text-foreground whitespace-nowrap py-1.5">Match Grid</a>
-              <Link to="/h2h" className="hover:text-foreground whitespace-nowrap py-1.5">H2H</Link>
-              <Link to="/screener" className="hover:text-foreground whitespace-nowrap py-1.5">Screener</Link>
-            </div>
+        {/* Compact Mobile Section Jump Strip */}
+        <div className="flex md:hidden container mx-auto max-w-7xl px-4 pt-2 items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
+          <span className="shrink-0">Jump to:</span>
+          <div className="flex items-center gap-3 overflow-x-auto scrollbar-none">
+            <a href="#section-daily-top-5" className="text-primary hover:underline whitespace-nowrap py-1.5">Top 5</a>
+            <a href="#section-predictions" className="hover:text-foreground whitespace-nowrap py-1.5">Match Grid</a>
+            <Link to="/h2h" className="hover:text-foreground whitespace-nowrap py-1.5">H2H</Link>
+            <Link to="/directory" className="hover:text-foreground whitespace-nowrap py-1.5">Directory</Link>
           </div>
         </div>
         {/* Live, Upcoming & Completed Football Scoreboard */}
@@ -259,9 +251,15 @@ const Index = () => {
           </section>
         )}
 
-        {/* Below-the-fold Trust Recap, Alerts Funnel & Discovery Strip */}
+        {/* Saved Favourites, Matchday Alerts, Trust Recap & Discovery Strip */}
         <DeferredSection minHeightClass="min-h-[160px]">
           <div className="container mx-auto max-w-7xl px-4 sm:px-6 py-2 space-y-2.5">
+            <ErrorBoundary compact>
+              <SavedFavoritesBar />
+            </ErrorBoundary>
+            <ErrorBoundary compact>
+              <MatchdayReturnStrip />
+            </ErrorBoundary>
             <ErrorBoundary compact>
               <WeeklyAccuracyRecapCard />
             </ErrorBoundary>

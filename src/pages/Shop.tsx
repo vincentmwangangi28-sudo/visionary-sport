@@ -24,7 +24,7 @@ import { Link } from "react-router-dom";
 import { safeJsonLd } from "@/lib/safeJsonLd";
 
 const FREE_HIGHLIGHTS = [
-  "Daily AI match predictions across 40+ global leagues",
+  "Daily AI match predictions across 115+ global leagues",
   "Expected Goals (xG), form streaks & Poisson scoreline matrices",
   "Live Match Centre, standings, xPTS & head-to-head stats",
   "Supported by non-intrusive partner ads",
@@ -71,7 +71,7 @@ export default function Shop() {
         })}
       </script>
       <Navbar />
-      <main className="container mx-auto px-4 py-24 pb-20 md:pb-12 max-w-5xl">
+      <main className="container mx-auto px-4 py-10 sm:py-14 pb-20 md:pb-12 max-w-5xl">
         <div className="text-center mb-10">
           <Badge className="mb-3 bg-primary/10 text-primary border border-primary/25 px-3.5 py-1 text-xs font-bold">
             <Sparkles className="h-3.5 w-3.5 mr-1.5 inline" />

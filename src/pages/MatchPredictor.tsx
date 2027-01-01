@@ -211,7 +211,7 @@ export default function MatchPredictor() {
               name: 'What are AI Pro Tips today on PredictPro?',
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: 'AI Pro Tips today are algorithmic mathematical forecasts combining Poisson distribution, xG metrics, and sharp market line movements to project 1X2 outcomes, Both Teams To Score (BTTS), and positive expected value (+EV) edges across 40+ leagues worldwide.'
+                text: 'AI Pro Tips today are algorithmic mathematical forecasts combining Poisson distribution, xG metrics, and sharp market line movements to project 1X2 outcomes, Both Teams To Score (BTTS), and positive expected value (+EV) edges across 115+ leagues worldwide.'
               }
             },
             {
@@ -242,7 +242,7 @@ export default function MatchPredictor() {
             Custom Match Simulator &amp; Odds Forecaster
           </h1>
           <p className="text-slate-300 text-xs sm:text-sm mt-1 max-w-2xl">
-            Simulate any upcoming fixture across 40+ leagues to compute 1X2 win probabilities, fair bookmaker odds, most likely scorelines, and BTTS ratings.
+            Simulate any upcoming fixture across 115+ leagues to compute 1X2 win probabilities, fair bookmaker odds, most likely scorelines, and BTTS ratings.
           </p>
 
           {/* Clean Quick Market Links inside Header */}
